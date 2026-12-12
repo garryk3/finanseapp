@@ -4,6 +4,8 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+// AppFilterBar использует shadcn Scrollbar — finder должен знать его тип.
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -171,7 +173,7 @@ void main() {
       final rect = tester.getRect(find.text('Всё время'));
       expect(rect.left, greaterThanOrEqualTo(0));
       expect(rect.right, lessThanOrEqualTo(320));
-      expect(find.byType(Scrollbar), findsOneWidget);
+      expect(find.byType(shadcn.Scrollbar), findsOneWidget);
     });
 
     testWidgets('программный сброс подводит первый чип в видимую область', (

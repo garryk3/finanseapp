@@ -5,6 +5,8 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+// uikit использует shadcn-классы Row/Column/Expanded — предикаты ищут их.
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Widget testApp(
   Widget child, {
@@ -43,11 +45,14 @@ void main() {
     testWidgets('599dp — одна колонка', (tester) async {
       await tester.pumpWidget(grid(599));
       final colFinder = find.byWidgetPredicate(
-        (w) => w is Column && w.children.any((c) => c.key == const Key('c1')),
+        (w) =>
+            w is shadcn.Column &&
+            w.children.any((c) => c.key == const Key('c1')),
       );
       expect(colFinder, findsOneWidget);
       final rowFinder = find.byWidgetPredicate(
-        (w) => w is Row && w.children.any((c) => c.key == const Key('c1')),
+        (w) =>
+            w is shadcn.Row && w.children.any((c) => c.key == const Key('c1')),
       );
       expect(rowFinder, findsNothing);
     });
@@ -57,9 +62,9 @@ void main() {
         await tester.pumpWidget(grid(width));
         final rowFinder = find.byWidgetPredicate(
           (w) =>
-              w is Row &&
+              w is shadcn.Row &&
               w.children.any(
-                (c) => c is Expanded && c.child.key == const Key('c1'),
+                (c) => c is shadcn.Expanded && c.child.key == const Key('c1'),
               ),
         );
         expect(rowFinder, findsOneWidget, reason: 'width=$width');
@@ -71,11 +76,14 @@ void main() {
     ) async {
       await tester.pumpWidget(grid(1100, maxColumns: 1));
       final colFinder = find.byWidgetPredicate(
-        (w) => w is Column && w.children.any((c) => c.key == const Key('c1')),
+        (w) =>
+            w is shadcn.Column &&
+            w.children.any((c) => c.key == const Key('c1')),
       );
       expect(colFinder, findsOneWidget);
       final rowFinder = find.byWidgetPredicate(
-        (w) => w is Row && w.children.any((c) => c.key == const Key('c1')),
+        (w) =>
+            w is shadcn.Row && w.children.any((c) => c.key == const Key('c1')),
       );
       expect(rowFinder, findsNothing);
     });

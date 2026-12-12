@@ -16,6 +16,15 @@ abstract final class AppShadcnTheme {
 
   static ThemeData dark() => _base(ColorSchemes.darkZinc);
 
+  /// Резолвит shadcn-тему по яркости системы (как в [AppShadcnThemeScope]).
+  ///
+  /// Нужен для точечной обёртки shadcn-компонентов в dual-режиме, когда
+  /// выше по дереву стоит только material-тема (тесты, legacy-экраны).
+  static ThemeData of(BuildContext context) =>
+      MediaQuery.platformBrightnessOf(context) == Brightness.dark
+      ? dark()
+      : light();
+
   static ThemeData _base(ColorScheme scheme) => ThemeData(
     colorScheme: scheme.copyWith(
       primary: () => AppTheme.seedColor,

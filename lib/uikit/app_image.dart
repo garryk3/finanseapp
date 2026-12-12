@@ -3,7 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Изображение из asset или memory. Контент-изображение обязано получить
 /// [semanticLabel]; декоративное исключается из Semantics.

@@ -1,7 +1,7 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Layout-helper: padding/margin/size/color/border одним виджетом.
 /// Цвет — только из темы; raw `Color(...)` запрещён даже здесь (DESIGN.md §2).

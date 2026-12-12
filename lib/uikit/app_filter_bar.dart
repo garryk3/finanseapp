@@ -3,8 +3,10 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_filter_chip.dart';
 
@@ -114,7 +116,7 @@ class _AppFilterBarState extends State<AppFilterBar> {
   @override
   Widget build(BuildContext context) {
     final showReset = widget.onReset != null && widget.activeCount > 0;
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,17 +125,17 @@ class _AppFilterBarState extends State<AppFilterBar> {
           height: AppSpacing.minTouchTarget,
           child: Stack(
             children: [
-              ScrollbarTheme(
-                data: Theme.of(context).scrollbarTheme.copyWith(
-                  thumbColor: WidgetStatePropertyAll(scheme.onSurfaceVariant),
-                  trackColor: const WidgetStatePropertyAll(Colors.transparent),
-                ),
+              // shadcn Scrollbar читает shadcn-тему; в dual-режиме выше
+              // может стоять только material-тема (тесты) — локальный скоуп.
+              Theme(
+                data: AppShadcnTheme.of(context),
                 child: Scrollbar(
                   controller: _controller,
                   thumbVisibility: true,
                   trackVisibility: false,
                   thickness: 3,
                   radius: const Radius.circular(3),
+                  color: scheme.onSurfaceVariant,
                   child: SingleChildScrollView(
                     controller: _controller,
                     scrollDirection: Axis.horizontal,
