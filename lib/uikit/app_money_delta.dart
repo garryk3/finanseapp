@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -28,12 +29,12 @@ class AppMoneyDelta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final iconData = switch (tone) {
-      AppMoneyTone.income => Icons.arrow_upward,
-      AppMoneyTone.expense => Icons.arrow_downward,
-      AppMoneyTone.transfer => Icons.swap_horiz,
-      AppMoneyTone.neutral => Icons.remove,
+      AppMoneyTone.income => LucideIcons.arrowUp,
+      AppMoneyTone.expense => LucideIcons.arrowDown,
+      AppMoneyTone.transfer => LucideIcons.arrowLeftRight,
+      AppMoneyTone.neutral => LucideIcons.minus,
     };
     final color = resolveMoneyToneColor(context, tone);
     return Semantics(
@@ -48,13 +49,13 @@ class AppMoneyDelta extends StatelessWidget {
           AppMoneyText(
             formattedDelta,
             tone: tone,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: AppTheme.of(context).textTheme.bodyMedium,
           ),
           if (showIcon) ...<Widget>[
             const SizedBox(width: 8),
             AppText(
               directionLabel,
-              style: Theme.of(context).textTheme.bodySmall
+              style: AppTheme.of(context).textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ],

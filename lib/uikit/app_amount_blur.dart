@@ -3,7 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 
 /// Прячет денежное значение за блюром, когда активно [AppMoneyVisibility]

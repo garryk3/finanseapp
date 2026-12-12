@@ -33,6 +33,14 @@ abstract final class AppTheme {
 
   static ThemeData dark() => _base(Brightness.dark);
 
+  /// Шим доступа к теме для uikit/feature-кода (этап 22, контракт K2).
+  ///
+  /// В dual-режиме делегирует material-теме из `MaterialApp` — цепочки
+  /// `.colorScheme.*` / `.textTheme.*` на call-site'ах не меняются.
+  /// После перехода ядра на `ShadcnApp` (22.6) тело переключается на
+  /// shadcn-тему, signature остаётся.
+  static ThemeData of(BuildContext context) => Theme.of(context);
+
   static ThemeData _base(Brightness brightness) {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: seedColor,

@@ -150,7 +150,7 @@
 - **DoD:** общий DoD; визуально приложение не меняется (shadcn-тема пока
   никем, кроме тестов, не потребляется).
 
-### 22.3 uikit слои A+B: смена импорта, шим темы, Lucide
+### 22.3 uikit слои A+B: смена импорта, шим темы, Lucide — [x] (2026-12-12)
 
 - **Приоритет/зависимости:** P1; после 22.2. Меняет 35 файлов `lib/uikit/`.
 - **Суть:** 
@@ -158,13 +158,37 @@
     `app_amount_blur`, `app_box`, `app_category_chip`, `app_chart_data`,
     `app_grid_view`, `app_icon`, `app_image`, `app_list_view`,
     `app_money_visibility`, `app_tap_region`, `app_text` —
-    `material_ui` → `shadcn_flutter` (+`hide` конфликтов), код не меняется.
+    `material_ui` → `shadcn_flutter`, код не меняется (конфликтующих имён
+    эти файлы не используют — проверено по инвентарю).
   - **Слой B (23 файла, `Theme.of`/`Icons.`):** шим-доступ к теме + замена
-    `Icons.*` на `LucideIcons.*` (маппинг 63 пар зафиксирован; `funnel`→`filter`).
+    `Icons.*` на `LucideIcons.*` (8 пар в слое B; `funnel`→`filter` — в D).
+- **Рабочий план (решения до кода):**
+  - **Шим темы:** `AppTheme.of(context)` — новый static в
+    `lib/app/theme/app_theme.dart`, в dual-режиме делегирует material
+    `Theme.of`. Call-site'ы в слое B: `Theme.of(context)` →
+    `AppTheme.of(context)` (только получатель, цепочки `.colorScheme.*` /
+    `.textTheme.*` не меняются → K1, тесты не трогаем: материал-тема
+    продолжает стоять в `MaterialApp`). uikit-файлы при этом **выкидывают
+    импорт `material_ui`** — иначе 22.7 заблокирован (никто не импортирует).
+  - **Импорт слоя B:** `shadcn_flutter` (+ `finanseapp/app/theme/app_theme.dart`
+    там, где есть чтение темы); material-виджетов в слое B нет, кроме
+    особого случая ниже.
+  - **Особый случай `app_filter_bar`:** использует material `ScrollbarTheme`
+    + `Scrollbar` (не попал в классификацию) → переписать на shadcn
+    `Scrollbar`; `Colors.transparent` → shadcn `Colors.transparent`
+    (тот же элемент `dart:ui`, конфликта нет — проверить по analyzer).
+  - **Иконки:** `Icons.*` → `LucideIcons.*` (arrow_downward/upward,
+    edit_outlined, error_outline, inbox_outlined, info_outline, remove,
+    swap_horiz, more_vert — в слое B; маппинг: arrowDown/arrowUp/pencil/
+    circleAlert/inbox/info/minus/arrowLeftRight/ellipsisVertical).
 - **Контракт:** K1 (API не меняются), K4 (raw-виджеты только в uikit).
-- **Files:** Modify — 35 файлов `lib/uikit/app_*.dart`; шим-расширения при
-  необходимости в `lib/app/theme/`. Тесты `test/uikit/` соответствующих
-  компонентов — в той же задаче.
+- **Files:** Modify — 35 файлов `lib/uikit/app_*.dart`,
+  `lib/app/theme/app_theme.dart` (+`AppTheme.of`),
+  `lib/app/theme/app_shadcn_theme.dart` (+`AppShadcnTheme.of` для
+  точечного скоупа shadcn `Scrollbar` в `app_filter_bar`); тесты
+  `test/uikit/layout_test.dart` и `inputs_test.dart` — предикаты/finder
+  переведены на shadcn-типы (`shadcn.Column/Row/Expanded`, `shadcn.Scrollbar`),
+  т.к. material-классы больше не совпадают с виджетами uikit.
 - **DoD:** общий DoD.
 
 ### 22.4 uikit: контроль и ввод

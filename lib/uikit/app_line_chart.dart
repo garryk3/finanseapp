@@ -4,7 +4,8 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/uikit/app_chart_data.dart';
 
@@ -33,7 +34,7 @@ class AppLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final disableAnimations = MediaQuery.of(context).disableAnimations;
     final textScaler = MediaQuery.textScalerOf(context);
 
@@ -103,7 +104,7 @@ class AppLineChart extends StatelessWidget {
                       meta: meta,
                       child: Text(
                         label,
-                        style: Theme.of(context).textTheme.labelSmall
+                        style: AppTheme.of(context).textTheme.labelSmall
                             ?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                     );
@@ -119,7 +120,9 @@ class AppLineChart extends StatelessWidget {
                     LineTooltipItem(
                       _tooltipFor(spot.barIndex, spot.spotIndex),
                       TextStyle(
-                        color: Theme.of(context).colorScheme.onInverseSurface,
+                        color: AppTheme.of(context)
+                            .colorScheme
+                            .onInverseSurface,
                         fontSize: 12,
                       ),
                     ),

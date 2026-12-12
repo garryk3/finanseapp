@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_button.dart';
@@ -19,7 +20,7 @@ class AppWarningBanner extends StatelessWidget {
   const AppWarningBanner({
     super.key,
     required this.message,
-    this.icon = Icons.info_outline,
+    this.icon = LucideIcons.info,
     this.actionLabel,
     this.onAction,
     this.semanticLabel,
@@ -43,8 +44,8 @@ class AppWarningBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
     final tone = resolveStatusToneColor(context, AppStatusTone.warning);
     return Semantics(
       container: true,
