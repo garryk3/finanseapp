@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/router.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
@@ -112,15 +113,19 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
         locator.get<ApplockController>(),
       ),
       // Гейт защиты поверх навигатора: лок-скрин перекрывает любой маршрут
-      // и при этом имеет тему и локализацию (BR-Sec-6).
-      builder: (context, child) => AppLockGate(
-        controller: locator.get<ApplockController>(),
-        lockViewModel: locator.get<ApplockViewModel>(),
-        child: OnboardingGate(
-          repository: locator.get<OnboardingRepository>(),
-          settingsRepository: locator.get<SettingsRepository>(),
-          currencyRepository: locator.get<CurrencyRepository>(),
-          child: child ?? const SizedBox.shrink(),
+      // и при этом имеет тему и локализацию (BR-Sec-6). AppShadcnThemeScope —
+      // dual-режим этапа 22: shadcn-тема и семантические токены поверх
+      // material-темы, пока весь код не перейдёт на shadcn (22.6).
+      builder: (context, child) => AppShadcnThemeScope(
+        child: AppLockGate(
+          controller: locator.get<ApplockController>(),
+          lockViewModel: locator.get<ApplockViewModel>(),
+          child: OnboardingGate(
+            repository: locator.get<OnboardingRepository>(),
+            settingsRepository: locator.get<SettingsRepository>(),
+            currencyRepository: locator.get<CurrencyRepository>(),
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
       // Локали Material/Cupertino/Widgets — из material_ui (Flutter 3.50):
