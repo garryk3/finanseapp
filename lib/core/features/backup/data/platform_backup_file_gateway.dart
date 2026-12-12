@@ -55,7 +55,6 @@ final class PlatformBackupFileGateway implements BackupFileGateway {
       dialogTitle: dialogTitle,
       fileName: file.fileName,
       bytes: await File(file.path).readAsBytes(),
-      type: FileType.any,
     );
     return destination != null;
   }

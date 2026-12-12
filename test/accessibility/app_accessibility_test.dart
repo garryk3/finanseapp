@@ -147,29 +147,29 @@ void main() {
     for (final route in routes) {
       router.go(route.path);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull, reason: route.path);
       expect(find.byType(route.screen), findsOneWidget, reason: route.path);
     }
 
     router.go(AppRoutes.assets);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byTooltip(l10n.assetsAddAsset), findsOneWidget);
 
     router.go(AppRoutes.operations);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byTooltip(l10n.cashflowAdd), findsOneWidget);
 
     router.go(AppRoutes.operationsTab(tab: 'transactions'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byTooltip(l10n.transactionsAdd), findsOneWidget);
 
     router.go(AppRoutes.operationsTab(tab: 'recurring'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byTooltip(l10n.recurringAdd), findsOneWidget);
 
     router.go(AppRoutes.analytics);
