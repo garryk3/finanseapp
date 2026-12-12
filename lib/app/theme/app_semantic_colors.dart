@@ -33,8 +33,13 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.onArchived,
   });
 
-  /// Разрешает extension из текущей темы.
+  /// Разрешает семантические цвета из текущего дерева.
+  ///
+  /// Порядок: сначала [AppSemanticColorsScope] (shadcn-тема не имеет
+  /// `ThemeExtension`), затем material-расширение (dual-режим этапа 22),
+  /// затем сборка из схемы — последний fallback, если тема не установлена.
   static AppSemanticColors of(BuildContext context) =>
+      AppSemanticColorsScope.maybeOf(context) ??
       Theme.of(context).extension<AppSemanticColors>() ??
       AppSemanticColors.fromScheme(Theme.of(context).colorScheme);
 
@@ -163,4 +168,29 @@ Color resolveMoneyToneColor(BuildContext context, AppMoneyTone tone) {
 Color resolveStatusToneColor(BuildContext context, AppStatusTone tone) {
   final scheme = Theme.of(context).colorScheme;
   return AppSemanticColors.of(context).statusColor(tone, scheme);
+}
+
+/// InheritedWidget-доступ к семантическим цветам.
+///
+/// Единственный путь к токенам после перехода на `ShadcnApp` (22.6): у shadcn
+/// нет `ThemeExtension`, а material-расширение вместе с material-темой
+/// исчезнет. В dual-режиме (22.2–22.5) значения совпадают с material-
+/// расширением — источник для scope берётся оттуда же.
+class AppSemanticColorsScope extends InheritedWidget {
+  const AppSemanticColorsScope({
+    super.key,
+    required this.colors,
+    required super.child,
+  });
+
+  final AppSemanticColors colors;
+
+  /// Разрешает scope из контекста; `null` — вне [AppShadcnThemeScope].
+  static AppSemanticColors? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<AppSemanticColorsScope>()
+      ?.colors;
+
+  @override
+  bool updateShouldNotify(AppSemanticColorsScope oldWidget) =>
+      colors != oldWidget.colors;
 }

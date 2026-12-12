@@ -1,0 +1,54 @@
+// ignore_for_file: type=lint
+// Зона дизайн-токенов: shadcn-тема приложения (dual-режим этапа 22).
+// См. DESIGN.md, AGENTS.md «Сырые Material-виджеты».
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+
+/// shadcn-тема FinanseApp: пресет Zinc пакета + бренд-токен на primary.
+///
+/// Вид компонентов shadcn принимается как есть (решение владельца
+/// 2026-12-12): радиусы, размеры и типографика — дефолты пакета. Под токены
+/// приложения настраиваются только цвета: `primary` = [AppTheme.seedColor]
+/// (тот же сид, что у M3-схемы), `primaryForeground` — белый для контраста.
+abstract final class AppShadcnTheme {
+  static ThemeData light() => _base(ColorSchemes.lightZinc);
+
+  static ThemeData dark() => _base(ColorSchemes.darkZinc);
+
+  static ThemeData _base(ColorScheme scheme) => ThemeData(
+    colorScheme: scheme.copyWith(
+      primary: () => AppTheme.seedColor,
+      primaryForeground: () => const Color(0xFFFFFFFF),
+    ),
+    // radius/scaling/typography — дефолты пакета: вид shadcn как есть.
+  );
+}
+
+/// dual-режим этапа 22: ставит shadcn-тему и семантические токены в дерево,
+/// не трогая material-тему [MaterialApp].
+///
+/// Нужен, чтобы shadcn-компоненты (задачи 22.4–22.5) читали свою тему, пока
+/// material-код продолжает читать M3. Снимается в 22.6 при переходе на
+/// `ShadcnApp`.
+class AppShadcnThemeScope extends StatelessWidget {
+  const AppShadcnThemeScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // `themeMode` приложения захардкожен на ThemeMode.system (app.dart),
+    // поэтому platformBrightness даёт то же значение, что у material-темы.
+    final Brightness brightness = MediaQuery.platformBrightnessOf(context);
+    return Theme(
+      data: brightness == Brightness.dark
+          ? AppShadcnTheme.dark()
+          : AppShadcnTheme.light(),
+      child: AppSemanticColorsScope(
+        colors: AppSemanticColors.of(context),
+        child: child,
+      ),
+    );
+  }
+}

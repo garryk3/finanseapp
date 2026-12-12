@@ -52,7 +52,7 @@
 | 19 | Главная: отступы, подушка безопасности, просроченные счета, разбивка капитала | 19.1–19.4 | ✅ | 2026-11-23 |
 | 20 | Исправления по полному QA release candidate v0.9.0 | 20.1–20.2 | ✅ | 2026-11-23 |
 | 21 | Смешанные цели, переводы с инвестициями, курсы, приватность сумм, налог, биометрия | 21.1–21.8 | ✅ | 2026-11-27 |
-| 22 | Миграция дизайн-системы на shadcn_flutter | 22.1–22.8 | ⏳ | 22.1 ✅ 2026-12-12 |
+| 22 | Миграция дизайн-системы на shadcn_flutter | 22.1–22.8 | ⏳ | 22.1 ✅, 22.2 ✅ 2026-12-12 |
 
 ## Текущий этап
 
@@ -118,7 +118,7 @@
     (старый код не должен сломаться).
 - **DoD:** format; analyze×2 зелёные; `flutter test` зелёный; `flutter build apk --release`.
 
-### 22.2 Тема shadcn и семантические токены в дереве
+### 22.2 Тема shadcn и семантические токены в дереве — [x] (2026-12-12)
 
 - **Приоритет/зависимости:** P0; после 22.1. Ничего в feature не трогает.
 - **Суть:** построить shadcn `ThemeData` из наших токенов (`ColorScheme`
@@ -130,12 +130,25 @@
 - **Контракт:** старая M3-тема и `Theme.of(context).textTheme/.colorScheme`
   продолжают работать до 22.6 — call-site'ы не переписываем.
 - **Files:**
-  - Modify: `lib/app/theme/app_theme.dart` (+shadcn-тема из тех же токенов),
-    `lib/app/theme/app_semantic_colors.dart` (+`AppSemanticColors.of(context)`),
-    `lib/app/theme/chart_series_colors.dart`, `lib/app/app.dart` (обёртка темы).
-  - Create: `lib/app/theme/app_shadcn_theme.dart` (сборка shadcn `ThemeData`).
-- **DoD:** общий DoD; визуально приложение не меняется (shadcn-тема пока никем
-  не потребляется).
+  - Create: `lib/app/theme/app_shadcn_theme.dart` — `AppShadcnTheme.light/dark`
+    (пресет Zinc + `primary = AppTheme.seedColor`, `primaryForeground` белый;
+    radius/scaling/typography — дефолты пакета: вид shadcn как есть) и
+    `AppShadcnThemeScope` (ставит shadcn `Theme` + `AppSemanticColorsScope`,
+    brightness — `MediaQuery.platformBrightnessOf`, т.к. `themeMode` захардкожен
+    на `system`).
+  - Modify: `lib/app/theme/app_semantic_colors.dart` (+`AppSemanticColorsScope`
+    — `InheritedWidget`; `AppSemanticColors.of` теперь `scope ??
+    ThemeExtension ?? fromScheme`), `lib/app/app.dart` (обёртка `builder:`
+    в `AppShadcnThemeScope`).
+  - Create: `test/app/theme/shadcn_theme_test.dart` (6 тестов: светлая/тёмная
+    схема, сид-цвет, dual-режим material+shadcn, instance-совпадение scope и
+    расширения, fallback без scope, рендер shadcn-кнопки в скоупе).
+  - Без правок (сознательно): `app_theme.dart` — shadcn-сборка вынесена в
+    отдельный файл, токены (`seedColor`) переиспользуются оттуда;
+    `chart_series_colors.dart` — читает material-схему, она остаётся
+    до 22.6 (контракт: call-site'ы не переписываем).
+- **DoD:** общий DoD; визуально приложение не меняется (shadcn-тема пока
+  никем, кроме тестов, не потребляется).
 
 ### 22.3 uikit слои A+B: смена импорта, шим темы, Lucide
 
