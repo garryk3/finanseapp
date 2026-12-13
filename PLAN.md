@@ -292,9 +292,19 @@
     клипаются по радиусу карточки на всех tappable-карточках (Dashboard summary,
     Активы, Цели, Настройки); в shadcn-версии — `Clickable` с радиусом или
     `ClipRRect`.
+  - [ ] **Главная, «Быстрые действия»:** кнопки «Доход»/«Расход» (`tonal`) и
+    «Перевод» (`outlined`) визуально не отличаются по цвету; раньше `tonal` был
+    заметно залит (`secondaryContainer` M3). Причина: в 22.4 `tonal` →
+    shadcn `SecondaryButton` (нейтральный `secondary`, почти совпадает с фоном
+    карточки), `outlined` → `OutlineButton` (прозрачный + border) — в светлой
+    теме оба выглядят одинаково. Ожидание: вернуть цветовую иерархию
+    filled > tonal > outlined: `tonal` — заметная заливка из семантических
+    токенов (secondaryContainer-аналог), `outlined` — прозрачный с бордером.
+    **Регрессия 22.4 — исправлять в ветке `task/22.4-uikit-controls` до PR.**
 - **Контракт:** K1, K4; вид — DESIGN.md §4 (карточка: radius 16, без теней).
-- **Files:** Modify — `lib/uikit/app_card.dart` (+ `app_summary_card.dart` при
-  необходимости); тест — клип hover/ripple в `test/uikit/` без golden.
+- **Files:** Modify — `lib/uikit/app_card.dart`, `lib/uikit/app_button.dart`
+  (+ `app_summary_card.dart` при необходимости); тест — клип hover/ripple в
+  `test/uikit/` без golden.
 - **DoD:** общий DoD; визуальная проверка на Linux (hover) и Android (ripple/tap).
 
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
