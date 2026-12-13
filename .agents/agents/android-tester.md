@@ -38,31 +38,31 @@ permission:
 ## Окружение
 
 - Git-корень = Flutter-пакет (все `flutter`/`dart` команды — из корня).
-- Android SDK: эмулятор `~/Android/Sdk/emulator/emulator`, adb `~/Android/Sdk/platform-tools/adb`. AVD: `Pixel_10_Pro` (x86_64, Android 16, google_apis_playstore).
+- Android SDK: эмулятор `~/Android/Sdk/emulator/emulator`, adb `~/Android/Sdk/platform-tools/adb`. AVD: **любой доступный** (x86_64, Android 16) — имя не пинить; список: `~/Android/Sdk/emulator/emulator -list-avds`.
 - Пакет приложения: `com.example.finanseapp`, Activity: `.MainActivity`, APK: `build/app/outputs/flutter-apk/app-debug.apk`. Сборка: `flutter build apk --debug`.
 - UI-структуру Flutter отдаёт в `uiautomator dump` как `content-desc`; системные диалоги Android — как `text`/`class` с `package="com.android.*"`. Это подтверждённый способ взаимодействия (виджет-инспектор из IDE недоступен для adb-only).
 
 ## Запуск и установка
 
-1. Проверьте устройство: `adb devices`. Если пусто — запустите эмулятор:
-   `~/Android/Sdk/emulator/emulator -avd Pixel_10_Pro -no-snapshot-load -no-boot-anim &`
-2. Дождитесь загрузки (цикл по `adb -s emulator-5554 shell getprop sys.boot_completed` до `1`; перезапустите `adb devices`, если serial отсутствует — adb-daemon мог перезапуститься).
+1. Проверьте устройство: `adb devices`. Если пусто — запустите **первый доступный** AVD (имя не пинить):
+   `AVD=$(~/Android/Sdk/emulator/emulator -list-avds | head -1); ~/Android/Sdk/emulator/emulator -avd "$AVD" -no-snapshot-load -no-boot-anim &`
+2. Возьмите serial из `adb devices` (`export SERIAL=$(adb devices | awk 'NR==2{print $1}')`) и дождитесь загрузки (цикл по `adb -s "$SERIAL" shell getprop sys.boot_completed` до `1`; перезапустите `adb devices`, если serial отсутствует — adb-daemon мог перезапуститься).
 3. Соберите приложение (если нужна актуальная сборка): `flutter build apk --debug`.
-4. Установите: `adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-debug.apk`.
-5. Запустите: `adb -s emulator-5554 shell am start -n com.example.finanseapp/.MainActivity`.
+4. Установите: `adb -s "$SERIAL" install -r build/app/outputs/flutter-apk/app-debug.apk`.
+5. Запустите: `adb -s "$SERIAL" shell am start -n com.example.finanseapp/.MainActivity`.
 
-Авторитетный serial берите из `adb devices` (эмулятор обычно `emulator-5554`). Если установить stale-сборку нельзя однозначно — пересоберите.
+Авторитетный serial — только из `adb devices` (обычно `emulator-5554`, но не гарантируется). Если установить stale-сборку нельзя однозначно — пересоберите.
 
 ## Как работать с UI (проверенные команды)
 
-- Дамп экрана: `adb -s emulator-5554 shell uiautomator dump /sdcard/ui.xml` затем `adb -s emulator-5554 shell cat /sdcard/ui.xml`.
+- Дамп экрана: `adb -s "$SERIAL" shell uiautomator dump /sdcard/ui.xml` затем `adb -s "$SERIAL" shell cat /sdcard/ui.xml`.
 - Извлекать осмысленные узлы: искать `content-desc="<русский текст>"` (экраны Flutter), `text="<текст>"` (системные диалоги), `bounds="[x1,y1][x2,y2]"` у того же узла.
-- Тап по центру элемента: середина bounds → `adb -s emulator-5554 shell input tap CX CY`.
-- Скролл: `adb -s emulator-5554 shell input swipe X1 Y1 X2 Y2 300`.
-- Назад: `adb -s emulator-5554 shell input keyevent 4`. Ввод текста: `adb -s emulator-5554 shell input text 'Текст'`.
-- Состояние разрешений: `adb -s emulator-5554 shell dumpsys package com.example.finanseapp | grep -E "POST_NOTIFICATIONS"`, сброс `pm revoke com.example.finanseapp android.permission.POST_NOTIFICATIONS`.
-- Логи/падения: `adb -s emulator-5554 logcat -d | grep -iE "FATAL|AndroidRuntime|flutter"`.
-- Скриншот (артефакт): `adb -s emulator-5554 exec-out screencap -p > /tmp/opencode/screen.png`.
+- Тап по центру элемента: середина bounds → `adb -s "$SERIAL" shell input tap CX CY`.
+- Скролл: `adb -s "$SERIAL" shell input swipe X1 Y1 X2 Y2 300`.
+- Назад: `adb -s "$SERIAL" shell input keyevent 4`. Ввод текста: `adb -s "$SERIAL" shell input text 'Текст'`.
+- Состояние разрешений: `adb -s "$SERIAL" shell dumpsys package com.example.finanseapp | grep -E "POST_NOTIFICATIONS"`, сброс `pm revoke com.example.finanseapp android.permission.POST_NOTIFICATIONS`.
+- Логи/падения: `adb -s "$SERIAL" logcat -d | grep -iE "FATAL|AndroidRuntime|flutter"`.
+- Скриншот (артефакт): `adb -s "$SERIAL" exec-out screencap -p > /tmp/opencode/screen.png`.
 
 ## Что тестировать (покрытие продукта)
 

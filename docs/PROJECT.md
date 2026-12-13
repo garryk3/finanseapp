@@ -68,7 +68,7 @@ golden/BR-тесты, Linux e2e и Android QA. 11.4 закрывает release r
 
 ## Окружение
 
-- Эмулятор AVD `Pixel_10_Pro` (x86_64, Android 16), SDK `~/Android/Sdk`.
+- Android-эмулятор: любой доступный AVD (x86_64, Android 16), SDK `~/Android/Sdk`; имя AVD не пинится (список: `emulator -list-avds`).
 - JDK 21 (Temurin); детали окружения — `docs/AGENTS_DETAILS.md`.
 - Integration: `flutter test integration_test -d linux`, только после вопроса владельцу
   перед PR; в CI не запускаются.
