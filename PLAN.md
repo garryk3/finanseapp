@@ -301,10 +301,18 @@
     filled > tonal > outlined: `tonal` — заметная заливка из семантических
     токенов (secondaryContainer-аналог), `outlined` — прозрачный с бордером.
     **Регрессия 22.4 — исправлять в ветке `task/22.4-uikit-controls` до PR.**
+  - [ ] **Форма расхода (`CashflowForm`), табы «Расход/Доход»:** в тёмной теме
+    невыбранный сегмент `AppSegmentedControl` сливается с фоном страницы
+    (transparent `Toggle` на `surface`), не читается как таб. Ожидание: фон,
+    отличный от страницы, — общий трек группы (`scheme.muted`/`secondary` +
+    padding) либо заливка неактивного сегмента; выбранный — контрастнее;
+    проверить светлую/тёмную темы, контраст текста ≥4.5:1. Касается всех
+    сегментов (Операции, Аудит, Категории, Аналитика). **Регрессия 22.4 —
+    исправлять в ветке `task/22.4-uikit-controls` до PR.**
 - **Контракт:** K1, K4; вид — DESIGN.md §4 (карточка: radius 16, без теней).
-- **Files:** Modify — `lib/uikit/app_card.dart`, `lib/uikit/app_button.dart`
-  (+ `app_summary_card.dart` при необходимости); тест — клип hover/ripple в
-  `test/uikit/` без golden.
+- **Files:** Modify — `lib/uikit/app_card.dart`, `lib/uikit/app_button.dart`,
+  `lib/uikit/app_segmented_control.dart` (+ `app_summary_card.dart` при
+  необходимости); тест — клип hover/ripple в `test/uikit/` без golden.
 - **DoD:** общий DoD; визуальная проверка на Linux (hover) и Android (ripple/tap).
 
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
