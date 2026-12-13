@@ -309,9 +309,23 @@
     проверить светлую/тёмную темы, контраст текста ≥4.5:1. Касается всех
     сегментов (Операции, Аудит, Категории, Аналитика). **Регрессия 22.4 —
     исправлять в ветке `task/22.4-uikit-controls` до PR.**
+  - [ ] **Селекты форм (страница расхода и всё приложение):** логические селекты
+    сейчас открывают нижний sheet (`showAppSelectSheet` → `AppBottomSheet`)
+    вместо выпадающего списка у поля. Заменить на shadcn `Select`
+    (пример — components/select) с поиском (`SelectPopup`/`SelectItemList`,
+    `enableSearch`/`searchController`), overlay у поля, клавиатурная навигация.
+    Сигнатуры `App*Select` сохранить (K1): `AppSelect` (`searchable`,
+    `searchLabel`), `AppAssetSelect`, `AppCategorySelect`, `AppCurrencySelect`;
+    поиск по умолчанию для длинных списков (валюты, активы, категории, база),
+    для коротких — тот же Select. `showAppSelectSheet` убрать из пути форм
+    (если останется публичным — пометить deprecated и оставить обёрткой).
+    Экраны не меняются (K2), тесты — finder'ы sheet → popup-list.
+    **Доработка 22.4 — ветка `task/22.4-uikit-controls` до PR.**
 - **Контракт:** K1, K4; вид — DESIGN.md §4 (карточка: radius 16, без теней).
 - **Files:** Modify — `lib/uikit/app_card.dart`, `lib/uikit/app_button.dart`,
-  `lib/uikit/app_segmented_control.dart` (+ `app_summary_card.dart` при
+  `lib/uikit/app_segmented_control.dart`, `lib/uikit/app_select.dart`,
+  `lib/uikit/app_asset_select.dart`, `lib/uikit/app_category_select.dart`,
+  `lib/uikit/app_currency_select.dart` (+ `app_summary_card.dart` при
   необходимости); тест — клип hover/ripple в `test/uikit/` без golden.
 - **DoD:** общий DoD; визуальная проверка на Linux (hover) и Android (ripple/tap).
 
