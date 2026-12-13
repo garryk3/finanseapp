@@ -6,7 +6,7 @@ generated-код, протокол `TASKS.md`, запуск тестировщи
 
 ## Окружение
 
-- Android-эмулятор: AVD `Pixel_10_Pro` (x86_64, Android 16, google_apis_playstore) — единственный AVD в `~/.android/avd` (симлинк на `/mnt/D/android-avd`). adb: `~/Android/Sdk/platform-tools/adb`. Android SDK: `~/Android/Sdk`, NDK закреплён на `28.2.13676358`.
+- Android-эмулятор: подходит **любой доступный AVD** (x86_64, Android 16); имя не пинить — берите первый из `~/Android/Sdk/emulator/emulator -list-avds` (на этой машине сейчас `flutter_pixel`), serial — из `adb devices`. adb: `~/Android/Sdk/platform-tools/adb`. Android SDK: `~/Android/Sdk`, NDK закреплён на `28.2.13676358`.
 - JDK: Temurin 21 в `~/jdks/jdk-21.0.5+11` (поддерживается Gradle 9.1). Пин глобальный, на трёх уровнях: `~/.gradle/gradle.properties` → `org.gradle.java.home` (перекрывает автоопределение JDK из Android Studio для всех проектов машины), `JAVA_HOME` + `PATH` в `~/.profile`/`~/.bashrc`, и `flutter config --jdk-dir`.
 - **Подводный камень (перенесённый опыт):** bundled `jbr` в Android Studio — это Java 25, а Gradle 9.1 держит максимум Java 24; стоит снять пин, и сборка упадёт с `Could not determine the dependencies of task ':app:compileFlutterBuildDebug'. > Index: 1, Size: 1`. Если каталог с JDK переедет или удалят, `org.gradle.java.home` начнёт указывать в пустоту и вернётся ровно эта же ошибка — чинится восстановлением JDK 21 и возвратом пути в пин.
 - **Flutter в CI — плавающий stable, БЕЗ пина** (перенесённое решение): репо в ногу со стейблом; deprecation-волна (в референсе инцидент 2026-11-12 — внезапный подъём stable уронил CI) митигируется оперативным миграционным этапом, не пином. Локальный SDK может отставать от CI — синхронизировать при первых расхождениях гейтов.
