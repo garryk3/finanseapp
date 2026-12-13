@@ -27,6 +27,7 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -369,7 +370,7 @@ void main() {
     await _pump(tester, InvestmentFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(0), 'Инвестиция');
     await tester.enterText(fields.at(1), '1000');
     await tester.ensureVisible(find.text(l10n.commonSave));
@@ -394,7 +395,7 @@ void main() {
     await _pump(tester, InvestmentFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextField).at(0), 'Инвестиция');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), 'Инвестиция');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -424,7 +425,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       isEmpty,
     );
   });
@@ -443,7 +447,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       '1000',
     );
   });
@@ -561,7 +568,7 @@ void main() {
     await _pump(tester, ValuationFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextField).first, '1500');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1500');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -614,8 +621,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Доллар'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '120');
-    await tester.enterText(find.byType(TextField).at(1), '92');
+    await tester.enterText(find.byType(shadcn.TextField).first, '120');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '92');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -667,8 +674,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Доллар (USD)'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField).first, '120');
-      await tester.enterText(find.byType(TextField).at(1), '90');
+      await tester.enterText(find.byType(shadcn.TextField).first, '120');
+      await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
       await tester.ensureVisible(find.text(l10n.commonSave));
       await tester.tap(find.text(l10n.commonSave));
       await tester.pump(const Duration(milliseconds: 300));
@@ -706,7 +713,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.valuationCurrencyLabel), findsNothing);
-    await tester.enterText(find.byType(TextField).first, '1500');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1500');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -833,7 +840,7 @@ void main() {
     await _pump(tester, ValuationFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextField).first, '-5');
+    await tester.enterText(find.byType(shadcn.TextField).first, '-5');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -1126,7 +1133,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(find.byType(TextField).last, '99');
+    await tester.enterText(find.byType(shadcn.TextField).last, '99');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
@@ -1154,7 +1161,7 @@ void main() {
 
     await tester.tap(find.text('Доллар (USD)').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, '121');
+    await tester.enterText(find.byType(shadcn.TextField).last, '121');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
@@ -1194,10 +1201,12 @@ void main() {
 
     await tester.tap(find.text('Доллар (USD)').last);
     await tester.pumpAndSettle();
-    final field = tester.widget<TextField>(find.byType(TextField).last);
+    final field = tester.widget<shadcn.TextField>(
+      find.byType(shadcn.TextField).last,
+    );
     expect(field.controller!.text, '99');
 
-    await tester.enterText(find.byType(TextField).last, '');
+    await tester.enterText(find.byType(shadcn.TextField).last, '');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 

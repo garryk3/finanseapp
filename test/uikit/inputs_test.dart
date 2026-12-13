@@ -71,8 +71,13 @@ void main() {
           ),
         ),
       );
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.decoration?.errorMaxLines, 4);
+      final error = tester.widget<AppText>(
+        find.ancestor(
+          of: find.textContaining('Курс на эту дату уже используется'),
+          matching: find.byType(AppText),
+        ),
+      );
+      expect(error.maxLines, isNull);
     });
 
     testWidgets('onChanged приходит с введённым текстом', (tester) async {
@@ -85,7 +90,7 @@ void main() {
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), 'Счёт в банке');
+      await tester.enterText(find.byType(shadcn.TextField), 'Счёт в банке');
       expect(captured, 'Счёт в банке');
     });
   });
@@ -250,7 +255,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byTooltip('Очистить'));
+      await tester.tap(find.bySemanticsLabel('Очистить'));
       expect(cleared, 1);
     });
   });

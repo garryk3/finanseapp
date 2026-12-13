@@ -77,8 +77,8 @@ Widget _app({
 }
 
 Set<CashflowKind> _selectedKind(WidgetTester tester) => tester
-    .widget<SegmentedButton<CashflowKind>>(
-      find.byType(SegmentedButton<CashflowKind>),
+    .widget<AppSegmentedControl<CashflowKind>>(
+      find.byType(AppSegmentedControl<CashflowKind>),
     )
     .selected;
 

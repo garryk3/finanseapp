@@ -1,8 +1,9 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
@@ -45,8 +46,8 @@ class AppCurrencySelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final selected = items.where((item) => item.code == valueCode).firstOrNull;
     final locked = !enabled && disabledReason != null;
     return Column(
@@ -55,7 +56,11 @@ class AppCurrencySelect extends StatelessWidget {
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.xxs),
-        InkWell(
+        AppSelectField(
+          valueText: selected == null
+              ? '—'
+              : '${selected.name} (${selected.code})',
+          errorText: errorText,
           onTap: enabled
               ? () async {
                   final result = await showAppSelectSheet<String>(
@@ -75,17 +80,6 @@ class AppCurrencySelect extends StatelessWidget {
                   if (result != null) onChanged(result);
                 }
               : null,
-          borderRadius: AppRadii.input,
-          child: InputDecorator(
-            decoration: InputDecoration(errorText: errorText),
-            isEmpty: selected == null,
-            child: AppText(
-              selected == null ? '—' : '${selected.name} (${selected.code})',
-              style: textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
         ),
         if (locked) ...<Widget>[
           const SizedBox(height: AppSpacing.xxs),

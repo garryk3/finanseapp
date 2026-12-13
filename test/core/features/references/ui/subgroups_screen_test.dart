@@ -9,6 +9,7 @@ import 'package:finanseapp/core/features/references/ui/subgroups_view_model.dart
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// In-memory repository без Drift-стримов (widget-тест не должен ждать
 /// zero-timer'ы отмены drift-подписок).
@@ -159,7 +160,7 @@ void main() {
 
     await tester.tap(find.byTooltip(l10n.subgroupAdd));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.enterText(find.byType(TextField), '  Тинькофф  ');
+    await tester.enterText(find.byType(shadcn.TextField), '  Тинькофф  ');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 400));
@@ -175,7 +176,7 @@ void main() {
 
     await tester.tap(find.byTooltip(l10n.subgroupAdd));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.enterText(find.byType(TextField), 'банк раз');
+    await tester.enterText(find.byType(shadcn.TextField), 'банк раз');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 400));

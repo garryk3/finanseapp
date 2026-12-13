@@ -11,6 +11,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -141,9 +142,15 @@ void main() {
   ) async {
     await _pumpEdit(tester, _property(opening: 0, purchase: 0));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, isEmpty);
-    expect(tester.widget<TextField>(fields.at(3)).controller!.text, isEmpty);
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      isEmpty,
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(3)).controller!.text,
+      isEmpty,
+    );
   });
 
   testWidgets('редактирование: ненулевые стоимость и цена показаны как есть', (
@@ -151,9 +158,15 @@ void main() {
   ) async {
     await _pumpEdit(tester, _property(opening: 100000, purchase: 5000000));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, '1000');
-    expect(tester.widget<TextField>(fields.at(3)).controller!.text, '50000');
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      '1000',
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(3)).controller!.text,
+      '50000',
+    );
   });
 
   testWidgets('сохранённый нулевой purchasePrice не превращается в null', (
@@ -175,7 +188,10 @@ void main() {
     final assets = await _pumpEdit(tester, _property(opening: 0));
 
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(3)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(3))
+          .controller!
+          .text,
       isEmpty,
     );
     await tester.ensureVisible(find.text(l10n.commonSave));
@@ -195,8 +211,11 @@ void main() {
       _property(opening: 0, purchase: 5000000),
     );
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(3)).controller!.text, '50000');
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(3)).controller!.text,
+      '50000',
+    );
     await tester.enterText(fields.at(3), '');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));

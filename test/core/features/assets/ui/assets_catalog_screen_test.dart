@@ -18,6 +18,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -283,7 +284,7 @@ void main() {
 
     await tester.tap(find.text(l10n.assetsResetFilters));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(find.byType(TextField), 'Брокер');
+    await tester.enterText(find.byType(shadcn.TextField), 'Брокер');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Брокерский портфель'), findsOneWidget);
     expect(find.text('Вклад'), findsNothing);
@@ -306,7 +307,7 @@ void main() {
   testWidgets('пустой фильтр отличается от пустого каталога', (tester) async {
     await _pump(tester, _viewModel([_account(), _investment()]));
 
-    await tester.enterText(find.byType(TextField), 'нет такого');
+    await tester.enterText(find.byType(shadcn.TextField), 'нет такого');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.assetsFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.assetsEmptyTitle), findsNothing);
@@ -315,7 +316,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Вклад'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField))
+          .controller!
+          .text,
       isEmpty,
     );
   });

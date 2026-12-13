@@ -6,6 +6,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dar
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Money _rubles(int major) => Money(minorUnits: major * 100, currencyCode: 'RUB');
 
@@ -69,7 +70,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.enterText(find.byType(TextField), '20');
+    await tester.enterText(find.byType(shadcn.TextField), '20');
     await tester.pump();
 
     expect(received, 20);
@@ -89,7 +90,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.enterText(find.byType(TextField), '150');
+    await tester.enterText(find.byType(shadcn.TextField), '150');
     await tester.pump();
 
     expect(find.text(l10n.dashboardTaxRateInvalid), findsOneWidget);

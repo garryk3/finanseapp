@@ -22,6 +22,7 @@ import 'package:finanseapp/uikit/app_category_select.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -210,13 +211,18 @@ void main() {
 
     final categorySelect = find.byType(AppCategorySelect);
     await tester.tap(
-      find.descendant(of: categorySelect, matching: find.byType(InkWell)).first,
+      find
+          .descendant(
+            of: categorySelect,
+            matching: find.byType(shadcn.Clickable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Питание').last);
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.recurringMonthly));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(l10n.commonSave));

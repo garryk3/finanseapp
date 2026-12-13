@@ -10,6 +10,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../../database/database_fixtures.dart';
 
@@ -76,8 +77,8 @@ void main() {
     await createInvestment(db, name: 'Брокер');
     await pump(tester, viewModel());
 
-    await tester.enterText(find.byType(TextField).at(0), 'Отпуск');
-    await tester.enterText(find.byType(TextField).at(1), '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), 'Отпуск');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '1000');
     await tester.tap(find.text('Вклад · ${l10n.assetKindAccount}'));
     await tester.tap(find.text('Брокер · ${l10n.assetKindInvestment}'));
     await tester.pump();

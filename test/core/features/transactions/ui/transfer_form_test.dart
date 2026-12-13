@@ -20,6 +20,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_asset_select.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -358,8 +359,8 @@ void main() {
     );
     await _pump(tester, vm);
 
-    await tester.enterText(find.byType(TextField).at(0), '90000');
-    await tester.enterText(find.byType(TextField).at(1), '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), '90000');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '1000');
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
@@ -373,8 +374,8 @@ void main() {
     );
     await _pump(tester, vm);
 
-    await tester.enterText(find.byType(TextField).at(0), '1000');
-    await tester.enterText(find.byType(TextField).at(1), '90000');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '90000');
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
@@ -415,7 +416,7 @@ void main() {
     final transactions = FakeTransactions();
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -463,7 +464,7 @@ void main() {
     expect(investment.kindLabel, l10n.assetKindInvestment);
     expect(investment.currencyCode, 'RUB');
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 

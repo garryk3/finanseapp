@@ -61,3 +61,37 @@ class AppShadcnThemeScope extends StatelessWidget {
     );
   }
 }
+
+/// Точечная обёртка для shadcn-компонентов в dual-режиме (этап 22).
+///
+/// shadcn-виджеты читают тему через `Theme.of` и локализации через
+/// `ShadcnLocalizations.of` — оба бросают assert, если выше по дереву ничего
+/// нет, а тесты и legacy-экраны пампят только `MaterialApp`. Обёртка ставит
+/// недостающее точечно: если скоуп/локализации уже установлены
+/// ([AppShadcnThemeScope] в корне приложения), виджет проходит насквозь.
+/// Снимается в 22.6 при переходе ядра на `ShadcnApp`.
+class AppShadcnLocalTheme extends StatelessWidget {
+  const AppShadcnLocalTheme({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget result = child;
+    final bool hasTheme =
+        context.dependOnInheritedWidgetOfExactType<Theme>() != null;
+    if (!hasTheme) {
+      result = Theme(data: AppShadcnTheme.of(context), child: result);
+    }
+    if (ShadcnLocalizations.maybeOf(context) == null) {
+      result = Localizations.override(
+        context: context,
+        delegates: const <LocalizationsDelegate<dynamic>>[
+          ShadcnLocalizations.delegate,
+        ],
+        child: result,
+      );
+    }
+    return result;
+  }
+}

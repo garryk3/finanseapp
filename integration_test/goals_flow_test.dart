@@ -1,7 +1,7 @@
 import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../test/core/database/database_fixtures.dart';
 import 'helpers/test_app.dart';
@@ -19,10 +19,10 @@ void main() {
 
     await tester.tap(find.text(l10n.goalsAdd).first);
     await tester.pumpAndSettle();
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(0), 'Отпуск');
     await tester.enterText(fields.at(1), '1000');
-    await tester.tap(find.text('Вклад'));
+    await tester.tap(find.textContaining('Вклад'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));

@@ -2,7 +2,7 @@ import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../test/core/database/database_fixtures.dart';
 import 'helpers/test_app.dart';
@@ -34,7 +34,7 @@ void main() {
     // Расход со списанием со счёта создаёт связанную операцию (BR-IE).
     await tester.tap(find.byTooltip(l10n.cashflowAdd));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '300');
+    await tester.enterText(find.byType(shadcn.TextField).first, '300');
     await tester.tap(find.text(l10n.cashflowAffectsBalance));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.cashflowAccountHint));
@@ -70,7 +70,7 @@ Future<void> _addCashflow(
     await tester.tap(find.text(l10n.cashflowIncome));
     await tester.pumpAndSettle();
   }
-  await tester.enterText(find.byType(TextField).first, amount);
+  await tester.enterText(find.byType(shadcn.TextField).first, amount);
   await tester.tap(find.text('—').last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(category).last);

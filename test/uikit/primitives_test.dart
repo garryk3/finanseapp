@@ -4,6 +4,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -47,7 +48,7 @@ void main() {
       expect(semantics.value, 'Выполняется');
     });
 
-    testWidgets('destructive использует error-роль, expense — нет', (
+    testWidgets('destructive использует destructive-роль, filled — primary', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -63,16 +64,19 @@ void main() {
           ),
         ),
       );
-      final scheme = AppTheme.light().colorScheme;
-      final errorButton = tester.widget<FilledButton>(
+      expect(
         find.ancestor(
           of: find.text('Удалить'),
-          matching: find.byType(FilledButton),
+          matching: find.byType(shadcn.DestructiveButton),
         ),
+        findsOneWidget,
       );
       expect(
-        errorButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-        scheme.error,
+        find.ancestor(
+          of: find.text('Расход'),
+          matching: find.byType(shadcn.PrimaryButton),
+        ),
+        findsOneWidget,
       );
     });
   });
@@ -89,8 +93,8 @@ void main() {
           ),
         ),
       );
-      expect(find.byTooltip('Действия'), findsOneWidget);
-      await tester.tap(find.byTooltip('Действия'));
+      expect(find.bySemanticsLabel('Действия'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Действия'));
       await tester.pump();
       expect(taps, 1);
     });
