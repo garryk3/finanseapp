@@ -467,7 +467,7 @@
     `SelectedButton` со своими style/selectedStyle). Тест — `AppSegmentedControl`
     в `test/uikit/inputs_test.dart`; проверено на Linux (release, тёмная тема):
     «Операции» и форма записи — трек и выбранная плашка читаются.
-  - [ ] **Селекты форм (страница расхода и всё приложение):** логические селекты
+  - [x] **Селекты форм (страница расхода и всё приложение):** логические селекты
     сейчас открывают нижний sheet (`showAppSelectSheet` → `AppBottomSheet`)
     вместо выпадающего списка у поля. Заменить на shadcn `Select`
     (пример — components/select) с поиском (`SelectPopup`/`SelectItemList`,
@@ -496,6 +496,15 @@
        в корне (уже закрыто правкой `app.dart` в 22.4).
     Решение: до переписывания шелла на `ShadcnApp` (22.6) оставить нижний sheet
     (работает BACK, нативная навигация, без per-frame тикера).
+    **Реализовано 2026-12-14 в 22.6 (шаг 5):** все четыре селекта — на shadcn
+    `Select` через общий `AppSelectControl` (`lib/uikit/app_select.dart`),
+    сигнатуры сохранены, `showAppSelectSheet` помечен deprecated. Пункты
+    против из откладки выше сняты условиями 22.6: на Android попап
+    конвертируется в drawer с `PopScope` (BACK закрывает список), а в
+    онбординге с вложенным Navigator гейт переведён на `maybePop`, иначе
+    BACK попапа уходил в приложение; `pumpAndSettle` с открытым списком в
+    тестах завершается. Хром триггера (заливка/бордер/error) сохранён через
+    `SelectTheme`.
     **Перенесено в 22.6** (2026-12-14): 22.5 закрыл оверлеи uikit-маршрутами
     (`AppDialog`/`AppBottomSheet`/`AppPopupMenu` на `RawDialogRoute`/
     `PopupRoute`), но сам select требует ещё и поиска, клавиатурной навигации

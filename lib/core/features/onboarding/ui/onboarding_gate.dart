@@ -44,14 +44,17 @@ class _OnboardingGateState extends State<OnboardingGate>
     super.dispose();
   }
 
-  /// Системный BACK закрывает открытый sheet/диалог онбординга, а не приложение.
+  /// Системный BACK закрывает открытый sheet/диалог/попап селекта
+  /// онбординга, а не приложение. `maybePop` (а не `canPop`+`pop`):
+  /// попап shadcn `Select` — не роут, а drawer-overlay с `PopScope`;
+  /// `maybePop` вызывает его `onPopInvoked` и возвращает true, а пара
+  /// `canPop`/`pop` попап не видела и BACK уходил в приложение.
   @override
   Future<bool> didPopRoute() async {
     if (_completed != false) return false;
     final navigator = _navigatorKey.currentState;
-    if (navigator == null || !navigator.canPop()) return false;
-    navigator.pop();
-    return true;
+    if (navigator == null) return false;
+    return navigator.maybePop();
   }
 
   Future<void> _check() async {

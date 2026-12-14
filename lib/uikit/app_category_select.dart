@@ -70,45 +70,86 @@ class AppCategorySelect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
-    final selected = items.where((item) => item.id == valueId).firstOrNull;
+    AppCategoryOption? optionFor(int id) =>
+        items.where((item) => item.id == id).firstOrNull;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.xxs),
-        AppSelectField(
-          valueText: selected?.name ?? '—',
+        AppSelectControl<int>(
+          items: <AppSelectItem<int>>[
+            for (final item in items)
+              AppSelectItem<int>(
+                value: item.id,
+                label: item.name,
+                subtitle: item.archived ? archivedLabel : kindLabel,
+                icon: item.icon,
+                enabled: !item.archived,
+              ),
+          ],
+          value: valueId,
+          enabled: enabled,
+          onChanged: onChanged,
+          placeholder: '—',
           errorText: errorText,
           helperText: kindLabel,
-          leading: selected?.icon == null
-              ? null
-              : Icon(
-                  selected!.icon,
-                  size: 18,
-                  color: resolveCategoryColor(context, selected.colorKey),
-                ),
-          onTap: enabled
-              ? () async {
-                  final result = await showAppSelectSheet<int>(
-                    context: context,
-                    items: <AppSelectItem<int>>[
-                      for (final item in items)
-                        AppSelectItem<int>(
-                          value: item.id,
-                          label: item.name,
-                          subtitle: item.archived ? archivedLabel : kindLabel,
-                          icon: item.icon,
-                          enabled: !item.archived,
+          searchable: true,
+          triggerIcon: (item) {
+            final option = optionFor(item.value);
+            if (option?.icon == null) return null;
+            return Icon(
+              option!.icon,
+              size: 18,
+              color: resolveCategoryColor(context, option.colorKey),
+            );
+          },
+          popupItem: (popupContext, item) {
+            final theme = AppTheme.of(popupContext);
+            final option = optionFor(item.value);
+            return SelectItemButton<int>(
+              value: item.value,
+              enabled: item.enabled,
+              child: Row(
+                children: <Widget>[
+                  if (item.icon != null) ...<Widget>[
+                    Icon(
+                      item.icon,
+                      size: 20,
+                      color: resolveCategoryColor(
+                        popupContext,
+                        option?.colorKey,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                  ],
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AppText(
+                          item.label,
+                          style: theme.textTheme.bodyLarge,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: true,
                         ),
-                    ],
-                    selectedValue: valueId,
-                    title: label,
-                    searchable: true,
-                  );
-                  if (result != null) onChanged(result);
-                }
-              : null,
+                        if (item.subtitle != null)
+                          AppText(
+                            item.subtitle!,
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ],
     );
