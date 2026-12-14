@@ -1,5 +1,4 @@
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -323,13 +322,12 @@ Widget _investmentFormApp(
       ),
     ],
   );
-  return MaterialApp.router(
-    theme: AppTheme.light(),
+  return shadcn.ShadcnApp.router(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
     routerConfig: _router,
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
   );
 }
@@ -339,16 +337,12 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
-      builder: (context, child) => AppShadcnThemeScope(
-        child: shadcn.ToastLayer(child: child ?? const SizedBox.shrink()),
-      ),
       home: child,
     ),
   );
@@ -1277,12 +1271,11 @@ void main() {
       rateRepository: FakeRates(rate: Decimal.fromInt(92)),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.dark,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)

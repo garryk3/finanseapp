@@ -1,6 +1,5 @@
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/database/daos/recurring_dao.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -24,6 +23,8 @@ import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../database/database_fixtures.dart';
@@ -102,12 +103,11 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: child,
       ),

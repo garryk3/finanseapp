@@ -1,6 +1,7 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:material_ui/material_ui.dart';
 
 const _parts = [
@@ -9,8 +10,10 @@ const _parts = [
   DashboardNetWorthPart(label: 'Недвижимость', value: '45 001 234,56 ₽'),
 ];
 
-Widget _app({double textScale = 1.3, bool dark = false}) => MaterialApp(
-  theme: dark ? AppTheme.dark() : AppTheme.light(),
+Widget _app({double textScale = 1.3, bool dark = false}) => shadcn.ShadcnApp(
+  theme: AppShadcnTheme.light(),
+  darkTheme: AppShadcnTheme.dark(),
+  themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
     child: SizedBox(

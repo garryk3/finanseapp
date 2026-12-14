@@ -4,12 +4,19 @@ import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget testApp(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light(),
-    home: Scaffold(body: child),
+Widget testApp(Widget child, {bool dark = false}) {
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
+    supportedLocales: const [Locale('ru')],
+    home: shadcn.Scaffold(child: child),
   );
 }
 
@@ -34,7 +41,6 @@ void main() {
             tone: AppMoneyTone.expense,
             style: theme.textTheme.headlineSmall,
           ),
-          theme: theme,
         ),
       );
       final context = tester.element(find.byType(AppMoneyText));
@@ -267,7 +273,7 @@ void main() {
               value: '−123 456 789 012,34 ₽',
             ),
           ),
-          theme: AppTheme.dark(),
+          dark: true,
         ),
       );
       await tester.pump();

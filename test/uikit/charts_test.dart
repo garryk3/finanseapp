@@ -3,18 +3,23 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as sc;
 
-Widget testApp(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light(),
-    home: Scaffold(body: child),
+Widget testApp(Widget child, {bool dark = false}) {
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
+    supportedLocales: const [Locale('ru')],
+    home: shadcn.Scaffold(child: child),
   );
 }
 
@@ -162,22 +167,26 @@ void main() {
           testApp(
             MediaQuery(
               data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-              child: SizedBox(
-                width: width,
-                height: 160,
-                child: AppCashflowChart(
-                  groups: [
-                    for (final label in labels)
-                      AppCashflowBarGroup(
-                        label: label,
-                        income: 1,
-                        expense: 0.5,
-                        incomeText: '1,00 €',
-                        expenseText: '0,50 €',
-                        netText: '0,50 €',
-                      ),
-                  ],
-                  accessibleSummary: '5 недель.',
+              // Align: shadcn-Scaffold растягивает SizedBox под поверхность.
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  height: 160,
+                  child: AppCashflowChart(
+                    groups: [
+                      for (final label in labels)
+                        AppCashflowBarGroup(
+                          label: label,
+                          income: 1,
+                          expense: 0.5,
+                          incomeText: '1,00 €',
+                          expenseText: '0,50 €',
+                          netText: '0,50 €',
+                        ),
+                    ],
+                    accessibleSummary: '5 недель.',
+                  ),
                 ),
               ),
             ),

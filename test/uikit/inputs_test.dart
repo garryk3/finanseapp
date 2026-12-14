@@ -3,21 +3,20 @@
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:material_ui/material_ui.dart';
 // AppFilterBar использует shadcn Scrollbar — finder должен знать его тип.
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
-Widget testApp(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light(),
-    // Как в app.dart: shadcn-локализация в корне, чтобы диалоги/поповеры
-    // shadcn (Overlay выше AppShadcnLocalTheme) её находили.
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      shadcn.ShadcnLocalizations.delegate,
-    ],
+Widget testApp(Widget child, {bool dark = false}) {
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
-    home: Scaffold(body: child),
+    home: shadcn.Scaffold(child: child),
   );
 }
 
