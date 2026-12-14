@@ -24,6 +24,7 @@ import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -345,6 +346,9 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
         AppLocalizations.delegate,
       ],
       supportedLocales: const [Locale('ru')],
+      builder: (context, child) => AppShadcnThemeScope(
+        child: shadcn.ToastLayer(child: child ?? const SizedBox.shrink()),
+      ),
       home: child,
     ),
   );
@@ -1142,6 +1146,8 @@ void main() {
       const Money(minorUnits: 9900, currencyCode: 'USD'),
     );
     expect(find.text(l10n.lockedSaved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('превышение баланса показывается под полем диалога', (
@@ -1212,6 +1218,8 @@ void main() {
 
     expect(repository.savedLocked.single.isZero, isTrue);
     expect(find.text(l10n.lockedRemoved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('отметка валюты вне breakdown видна и открывается', (

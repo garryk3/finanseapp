@@ -241,6 +241,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonCancel => 'Отмена';
 
   @override
+  String get commonBack => 'Назад';
+
+  @override
   String get commonSave => 'Сохранить';
 
   @override

@@ -311,6 +311,10 @@
   "@commonCancel": {
     "description": "Кнопка отмены."
   },
+  "commonBack": "Назад",
+  "@commonBack": {
+    "description": "Подсказка кнопки «назад» в app bar."
+  },
   "commonSave": "Сохранить",
   "@commonSave": {
     "description": "Кнопка сохранения."

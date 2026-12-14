@@ -30,6 +30,8 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dar
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -280,6 +282,9 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
         AppLocalizations.delegate,
       ],
       supportedLocales: const [Locale('ru')],
+      builder: (context, child) => AppShadcnThemeScope(
+        child: shadcn.ToastLayer(child: child ?? const SizedBox.shrink()),
+      ),
       home: child,
     ),
   );
@@ -424,6 +429,8 @@ void main() {
     expect(repository.transferDeletes, 1);
     expect(repository.deletes, 0);
     expect(find.text(l10n.transferDeleted), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('удаление с нарушением истории баланса объясняет причину', (
@@ -450,6 +457,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.transactionDeleteBalanceBlocked), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('детали операции окрашивают карточку по типу', (tester) async {
@@ -518,5 +527,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(repository.deletes, 1);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 }

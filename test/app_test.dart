@@ -1,6 +1,7 @@
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/settings/ui/more_screen.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -129,7 +130,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
       find.text(l10n.appLockTitle),
-      find.byType(Scrollable).first,
+      find.descendant(
+        of: find.byType(MoreScreen),
+        matching: find.byType(Scrollable),
+      ),
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();

@@ -313,7 +313,7 @@ void main() {
     );
     expect(find.byType(AppChartLegend), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('01.11.26').last,
+      find.textContaining('1\u00A0000'),
       300,
       scrollable: find.byType(Scrollable).first,
     );

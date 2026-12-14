@@ -1,11 +1,13 @@
-// ignore_for_file: type=lint
-// uikit: единственное место, где разрешены сырые Material-виджеты
-// (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_tap_region.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
-/// Показывает SnackBar как дополнительное подтверждение действия — не
-/// единственный канал ошибки (DESIGN.md §5).
+/// Показывает тост как дополнительное подтверждение действия — не
+/// единственный канал ошибки (DESIGN.md §5). Требует `ToastLayer` в дереве
+/// (ставит `ShadcnApp`).
 ///
 /// Экраны: все экраны CRUD — подтверждение create/update/delete/archive,
 /// backup-действия Настроек. `isError` — критические сбои с icon-стилизацией.
@@ -16,36 +18,72 @@ Future<void> showAppSnackBar(
   VoidCallback? onAction,
   bool isError = false,
 }) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  final scheme = AppTheme.of(context).colorScheme;
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Row(
-        children: <Widget>[
-          if (isError) ...<Widget>[
-            Icon(Icons.error_outline, size: 20, color: scheme.onErrorContainer),
-            const SizedBox(width: 8),
-          ],
-          Expanded(
-            child: Text(
-              message,
-              // При errorContainer дефолтный onInverseSurface даёт ~1.2:1 —
-              // явный onErrorContainer (WCAG AA).
-              style: isError ? TextStyle(color: scheme.onErrorContainer) : null,
-            ),
+  final theme = AppTheme.of(context);
+  final scheme = theme.colorScheme;
+  final background = isError ? scheme.errorContainer : scheme.inverseSurface;
+  // При errorContainer дефолтный onInverseSurface даёт ~1.2:1 —
+  // явный onErrorContainer (WCAG AA).
+  final foreground = isError
+      ? scheme.onErrorContainer
+      : scheme.onInverseSurface;
+  showToast(
+    context: context,
+    location: ToastLocation.bottomCenter,
+    showDuration: const Duration(seconds: 4),
+    builder: (context, overlay) => ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: AppRadii.card,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (isError) ...<Widget>[
+                AppIcon(LucideIcons.circleAlert, size: 20, color: foreground),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Flexible(
+                child: AppText(
+                  message,
+                  style: theme.textTheme.bodyMedium.copyWith(color: foreground),
+                ),
+              ),
+              if (actionLabel != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                // Действие рисуем текстом в цвете сообщения: ghost-кнопка
+                // на inverseSurface была бы нечитаема.
+                AppTapRegion(
+                  semanticLabel: actionLabel,
+                  onTap: () {
+                    overlay.close();
+                    onAction?.call();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    child: AppText(
+                      actionLabel,
+                      style: theme.textTheme.bodyMedium.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
-      backgroundColor: isError ? scheme.errorContainer : null,
-      action: actionLabel == null
-          ? null
-          : SnackBarAction(
-              label: actionLabel,
-              textColor: isError ? scheme.onErrorContainer : null,
-              onPressed: onAction ?? () {},
-            ),
     ),
   );
 }
