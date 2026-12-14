@@ -1,6 +1,7 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:flutter/widgets.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -185,6 +186,17 @@ void main() {
       await tester.tap(find.text('Влияет на баланс'));
       await tester.pump();
       expect(value, isTrue);
+    });
+
+    testWidgets('подпись отделена от бокса зазором AppSpacing.sm', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(AppCheckbox(value: true, label: 'Основной', onChanged: (_) {})),
+      );
+      final checkboxRect = tester.getRect(find.byType(shadcn.Checkbox));
+      final labelRect = tester.getRect(find.text('Основной'));
+      expect(labelRect.left - checkboxRect.right, closeTo(AppSpacing.sm, 0.5));
     });
   });
 
