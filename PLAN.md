@@ -427,13 +427,27 @@
      владельцу про e2e; PR в `release/22`.
 - **DoD:** общий DoD; `grep -r "material_ui" lib test` пуст (кроме комментариев).
 
-### 22.8 Документация дизайн-системы
+### 22.8 Документация дизайн-системы — [x] (2026-12-14)
 
 - **Приоритет/зависимости:** P2; после 22.7.
 - **Суть:** переписать контракты под shadcn: `lib/uikit/design/README.md` и
   `lib/uikit/design/*.md`, `DESIGN.md` (§2 цвета — shadcn `ColorScheme`,
   компоненты — shadcn-аналоги), `lib/uikit/uikit.dart` (шапка-докоммент).
 - **Files:** Modify — `lib/uikit/design/*.md`, `DESIGN.md`, `lib/uikit/uikit.dart`.
+- **Рабочий план (2026-12-14, ветка `task/22.8-design-docs`):**
+  1. Сверить каждый документ с кодом: `lib/uikit/*` (компоненты и сигнатуры),
+     `lib/app/theme/*` (токены: shadcn-схема поверх ролей M3-имён),
+     `analysis_options.yaml` (гейты `restrict_raw_flutter`).
+  2. `DESIGN.md`: §2 — цвета из shadcn `ColorScheme` (Zinc + брендовый
+     primary) с ролями `AppColorScheme`; компоненты — shadcn-аналоги; убрать
+     Material-формулировки (M3-тема `AppTheme.light()/dark()`, `Theme.of`).
+  3. `lib/uikit/design/*.md`: контракты по файлам — актуальные виджеты/сигнатуры,
+     запрет сырых виджетов только для `package:flutter/` + `package:shadcn_flutter/`;
+     примеры кода — на `App*`/`shadcn`-префиксе, без `material_ui`.
+  4. `lib/uikit/uikit.dart`: шапка-докоммент под shadcn-ядро.
+  5. Сверка-грепы: `material_ui`, `MaterialApp`, `Theme.of(context).extension`,
+     `AppTheme.light` по docs — только исторические упоминания этапа 22.
+     Гейты: analyze/format; вопрос владельцу про e2e; PR в `release/22`.
 - **DoD:** общий DoD; документация не противоречит коду.
 
 ### 22.9 Доработки по диктовке владельца

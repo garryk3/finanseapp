@@ -1,11 +1,12 @@
 # UIKit FinanseApp — контракты для реализации
 
-Этот каталог содержит проектные контракты, а не Dart-реализацию. Создавать `.dart`
-файлы разрешается только в задаче 3.4 и последующих задачах по мере необходимости.
+Этот каталог содержит проектные контракты компонентов. Реализация — `lib/uikit/*.dart`
+(ядро приложения — `ShadcnApp` из пакета `shadcn_flutter`, этап 22); при расхождении
+контракта и кода контракт правится в той же задаче, что меняет сигнатуру.
 
 ## Порядок чтения
 
-1. `foundations.md` — theme extension, spacing, shapes, semantic colors, типографика.
+1. `foundations.md` — токены темы (`AppTheme.of`, `AppColorScheme`), spacing, shapes, semantic colors, типографика.
 2. `primitives.md` — базовые обёртки, layout, кнопки, навигация, feedback.
 3. `inputs.md` — поля, select, filters и form sections.
 4. `finance.md` — деньги, активы, операции, цели и summary.
@@ -27,10 +28,15 @@
   `CashflowEntry`, repositories, DAO, `AppLocalizations` и `ServiceLocator` запрещены.
 - Все видимые labels приходят готовыми русскими строками из feature View. UIKit не
   содержит словарей и не форматирует бизнес-дату/курс по собственным правилам.
-- Компоненты используют `Theme.of(context)`, `ColorScheme` и `AppSemanticColors`.
-  Прямые `Color(...)`, `Colors.*`, самодельные shadows/gradients запрещены даже внутри
-  новых UIKit widgets; разрешённый seed и chart tokens находятся в `lib/app/theme/`.
-- Сырые Material widgets существуют только внутри соответствующей UIKit-обёртки. Feature
+- Компоненты читают тему через `AppTheme.of(context)` (токены `AppColorScheme`/
+  `AppTextTheme` поверх shadcn-темы) и `AppSemanticColors.of(context)`. Прямые
+  `Color(...)`, `Colors.*`, самодельные shadows/gradients запрещены даже внутри
+  новых UIKit widgets; разрешённый seed (`AppTheme.seedColor`), палитра акцентов
+  и chart tokens находятся в `lib/app/theme/`.
+- Сырые виджеты дизайн-систем (`package:flutter/`, `package:shadcn_flutter/`) существуют
+  только внутри соответствующей UIKit-обёртки и theme-зон (`lib/uikit/**`,
+  `lib/app/theme/**`, тесты): гейт `restrict_raw_flutter` (вендорный форк в
+  `vendor/restrict_raw_flutter`), `dart analyze lib --fatal-infos` в CI. Feature
   код не использует ignore-for-file и не обходит analyzer guard.
 - Touch targets минимум 48×48dp, соседние targets разнесены минимум на 8dp. Icon-only
   action обязан иметь `tooltip`/`semanticLabel`.
@@ -85,7 +91,9 @@ public API). Экраны — из матрицы `docs/architecture/navigation_
 
 ## Общие тестовые фикстуры
 
-Тестовый host использует `AppTheme.light()`/`dark()`, `AppLocalizations` и bounded
+Тестовый host использует `ShadcnApp` (темы `AppShadcnTheme.light()`/`dark()` —
+пресеты Zinc с брендовым primary; локальная обёртка `AppShadcnLocalTheme` — точечно
+под material-host'ами старых тестов), `AppLocalizations` и bounded
 320×640/800×600 размеры. Длинная строка: «Очень длинное название финансовой операции,
 которое должно полностью переноситься без обрезки». Проверяются:
 

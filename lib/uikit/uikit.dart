@@ -1,8 +1,10 @@
 /// Barrel-экспорты UIKit FinanseApp.
 ///
 /// Feature-код импортирует только этот файл (и theme-файлы из
-/// `lib/app/theme/`); сырые Material-виджеты запрещены вне uikit
-/// (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
+/// `lib/app/theme/`); сырые виджеты дизайн-систем (`package:flutter/`,
+/// `package:shadcn_flutter/`) запрещены вне uikit и theme-зон — гейт
+/// `restrict_raw_flutter` (см. AGENTS.md, CI). Ядро приложения — `ShadcnApp`
+/// (пакет `shadcn_flutter`, этап 22); контракты компонентов — `design/*.md`.
 library;
 
 export 'package:finanseapp/uikit/app_adaptive_grid.dart';
