@@ -3513,53 +3513,17 @@ abstract class AppLocalizations {
   /// **'{years} {months} мес'**
   String dashboardSafetyYearsMonths(String years, int months);
 
-  /// База и период усреднения расходов подушки.
+  /// Подпись среднего расхода подушки; сумма выводится отдельно и блюрится (D21.4).
   ///
   /// In ru, this message translates to:
-  /// **'Деньги на всех счетах · средние расходы за 3 полных месяца'**
-  String get dashboardSafetyPeriod;
+  /// **'Средний ежемесячный расход:'**
+  String get dashboardSafetyAvgExpensesLabel;
 
-  /// Целевой размер подушки (для семантики).
+  /// Начало строки недостачи до цели подушки; сумма выводится отдельно (D21.4).
   ///
   /// In ru, this message translates to:
-  /// **'Цель — 6 месяцев расходов ({amount})'**
-  String dashboardSafetyTarget(String amount);
-
-  /// Подпись цели подушки; сумма выводится отдельно и блюрится (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'Цель — 6 месяцев расходов'**
-  String get dashboardSafetyTargetLabel;
-
-  /// Срок достижения цели при текущем профиците (для семантики).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — {months} мес, если откладывать {profit}/мес'**
-  String dashboardSafetyEta(int months, String profit);
-
-  /// Начало строки срока цели; сумма профицита выводится отдельно (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — {months} мес, если откладывать'**
-  String dashboardSafetyEtaPrefix(int months);
-
-  /// Единица профицита в строке срока цели.
-  ///
-  /// In ru, this message translates to:
-  /// **'/мес'**
-  String get dashboardSafetyEtaSuffix;
-
-  /// Срок цели больше 10 лет (для семантики).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — больше 10 лет, если откладывать {profit}/мес'**
-  String dashboardSafetyEtaMoreThan10Years(String profit);
-
-  /// Начало строки срока >10 лет; сумма профицита выводится отдельно (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — больше 10 лет, если откладывать'**
-  String get dashboardSafetyEtaMoreThan10YearsPrefix;
+  /// **'Вам не хватает'**
+  String get dashboardSafetyShortfallPrefix;
 
   /// Подушка достигла целевых 6 месяцев.
   ///
@@ -3567,11 +3531,11 @@ abstract class AppLocalizations {
   /// **'Цель достигнута'**
   String get dashboardSafetyReached;
 
-  /// При нулевом/отрицательном профиците срок цели не считается.
+  /// Тултип карточки подушки: формула и цифры пользователя (22.20).
   ///
   /// In ru, this message translates to:
-  /// **'Доходы не превышают расходы — цель не приближается'**
-  String get dashboardSafetyNoProfit;
+  /// **'Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: {cash}\nСредний расход в месяц за последние 3 полных месяца: {avg}\nЦель — 6 месяцев расходов: {target}'**
+  String dashboardSafetyTooltip(String cash, String avg, String target);
 
   /// Блок предполагаемого налога с процентов по вкладам (D21.6).
   ///

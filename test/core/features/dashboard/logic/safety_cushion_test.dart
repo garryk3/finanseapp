@@ -93,6 +93,37 @@ void main() {
     expect(cushion.monthsToTarget, 30);
   });
 
+  test('недостача и reached: цель 6 мес (22.20)', () {
+    // Средний расход 1000, цель 6000; наличных 3000 — не хватает 3000.
+    final cushion = SafetyCushion.calculate(
+      cash: _rub(3000),
+      lastThreeMonths: _flow(income: 3600, expense: 3000),
+    )!;
+    expect(cushion.reached, isFalse);
+    expect(cushion.shortfall, _rub(3000));
+
+    // Ровно цель — достигнута, недостача 0.
+    final done = SafetyCushion.calculate(
+      cash: _rub(6000),
+      lastThreeMonths: _flow(income: 3600, expense: 3000),
+    )!;
+    expect(done.reached, isTrue);
+    expect(done.shortfall, _rub(0));
+    expect(done.shortfall.currencyCode, 'RUB');
+  });
+
+  test('нет расходов — причины нет: расчёт не строится (22.20)', () {
+    // Главная причина неотображения у владельца: нулевые расходы
+    // за 3 полных месяца (блок скрыт при cashflow == null в VM).
+    expect(
+      SafetyCushion.calculate(
+        cash: _rub(5000),
+        lastThreeMonths: _flow(income: 0, expense: 0),
+      ),
+      isNull,
+    );
+  });
+
   test('ETA округляется вверх', () {
     final cushion = SafetyCushion.calculate(
       cash: _rub(1000),

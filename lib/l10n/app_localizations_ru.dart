@@ -1897,45 +1897,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dashboardSafetyPeriod =>
-      'Деньги на всех счетах · средние расходы за 3 полных месяца';
+  String get dashboardSafetyAvgExpensesLabel => 'Средний ежемесячный расход:';
 
   @override
-  String dashboardSafetyTarget(String amount) {
-    return 'Цель — 6 месяцев расходов ($amount)';
-  }
-
-  @override
-  String get dashboardSafetyTargetLabel => 'Цель — 6 месяцев расходов';
-
-  @override
-  String dashboardSafetyEta(int months, String profit) {
-    return 'До цели — $months мес, если откладывать $profit/мес';
-  }
-
-  @override
-  String dashboardSafetyEtaPrefix(int months) {
-    return 'До цели — $months мес, если откладывать';
-  }
-
-  @override
-  String get dashboardSafetyEtaSuffix => '/мес';
-
-  @override
-  String dashboardSafetyEtaMoreThan10Years(String profit) {
-    return 'До цели — больше 10 лет, если откладывать $profit/мес';
-  }
-
-  @override
-  String get dashboardSafetyEtaMoreThan10YearsPrefix =>
-      'До цели — больше 10 лет, если откладывать';
+  String get dashboardSafetyShortfallPrefix => 'Вам не хватает';
 
   @override
   String get dashboardSafetyReached => 'Цель достигнута';
 
   @override
-  String get dashboardSafetyNoProfit =>
-      'Доходы не превышают расходы — цель не приближается';
+  String dashboardSafetyTooltip(String cash, String avg, String target) {
+    return 'Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: $cash\nСредний расход в месяц за последние 3 полных месяца: $avg\nЦель — 6 месяцев расходов: $target';
+  }
 
   @override
   String get dashboardTaxTitle => 'Предполагаемый налог';
