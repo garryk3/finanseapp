@@ -75,28 +75,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('детализация: period из query выбирает чип', (tester) async {
+  testWidgets('детализация: period из query выбирает селект', (tester) async {
     final router = await pumpApp(tester);
 
     router.go('/more/analytics/details?period=year&kind=income&categoryId=1');
     await tester.pumpAndSettle();
 
-    expect(
-      tester
-          .widget<AppFilterChip>(
-            find.widgetWithText(AppFilterChip, l10n.analyticsPeriodYear),
-          )
-          .selected,
-      isTrue,
-    );
-    expect(
-      tester
-          .widget<AppFilterChip>(
-            find.widgetWithText(AppFilterChip, l10n.analyticsPeriodMonth),
-          )
-          .selected,
-      isFalse,
-    );
+    // Триггер селекта показывает выбранный период из query (22.18).
+    expect(find.text(l10n.analyticsPeriodYear), findsOneWidget);
+    expect(find.text(l10n.analyticsPeriodMonth), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
