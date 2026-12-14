@@ -5,6 +5,7 @@ import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_draft.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
@@ -15,7 +16,9 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_select.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -271,18 +274,34 @@ void main() {
     expect(find.textContaining('90\u00A0000'), findsOneWidget);
   });
 
-  testWidgets('фильтр по виду и поиск сужают список', (tester) async {
-    await _pump(tester, _viewModel([_account(), _investment(), _property()]));
+  testWidgets('мультиселект видов и поиск сужают список', (tester) async {
+    final vm = _viewModel([_account(), _investment(), _property()]);
+    await _pump(tester, vm);
 
-    await tester.tap(
-      find.widgetWithText(AppFilterChip, '${l10n.assetKindAccount} (1)'),
-    );
+    // Открываем мультиселект видов, отмечаем счёт.
+    await tester.tap(find.byType(AppMultiSelect<AssetKind>));
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('${l10n.assetKindAccount} · 1'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(vm.kinds.value, {AssetKind.account});
     expect(find.text('Вклад'), findsOneWidget);
     expect(find.text('Брокерский портфель'), findsNothing);
 
+    // Второй отмеченный вид добавляется к выборке, панель остаётся открытой.
+    await tester.tap(find.text('${l10n.assetKindInvestment} · 1'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(vm.kinds.value, {AssetKind.account, AssetKind.investment});
+
+    // Закрытие панели тапом мимо; оба вида в списке.
+    await tester.tapAt(const Offset(990, 20));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsNothing);
+
     await tester.tap(find.text(l10n.assetsResetFilters));
     await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Дом на Ленина'), findsOneWidget);
     await tester.enterText(find.byType(shadcn.TextField), 'Брокер');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Брокерский портфель'), findsOneWidget);
@@ -345,10 +364,77 @@ void main() {
     expect(find.text(l10n.assetBaseUnavailable), findsOneWidget);
   });
 
-  testWidgets('пустой каталог предлагает создать актив', (tester) async {
+  testWidgets('пустой каталог без кнопки создания (только FAB)', (
+    tester,
+  ) async {
     await _pump(tester, _viewModel([]));
 
     expect(find.text(l10n.assetsEmptyTitle), findsOneWidget);
-    expect(find.text(l10n.assetsAddAsset), findsWidgets);
+    // Кнопки «Добавить актив» в пустом состоянии нет (22.13);
+    // создание доступно через FAB «Актив».
+    expect(find.text(l10n.assetsAddAsset), findsNothing);
+    expect(find.text(l10n.assetsFabLabel), findsOneWidget);
   });
+
+  testWidgets('FAB «Актив» открывает меню типов и ведёт на форму', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => AssetsScreen(viewModel: _viewModel([])),
+        ),
+        GoRoute(
+          path: AppRoutes.accountNew,
+          builder: (context, state) => const AppTextStub('ACCOUNT_NEW'),
+        ),
+        GoRoute(
+          path: AppRoutes.investmentNew,
+          builder: (context, state) => const AppTextStub('INVESTMENT_NEW'),
+        ),
+        GoRoute(
+          path: AppRoutes.propertyNew,
+          builder: (context, state) => const AppTextStub('PROPERTY_NEW'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        routerConfig: router,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text(l10n.assetsFabLabel));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l10n.assetsAddAccount), findsOneWidget);
+    expect(find.text(l10n.assetsAddInvestment), findsOneWidget);
+    expect(find.text(l10n.assetsAddProperty), findsOneWidget);
+
+    await tester.tap(find.text(l10n.assetsAddInvestment));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('INVESTMENT_NEW'), findsOneWidget);
+  });
+}
+
+/// Заглушка экрана формы для навигационных тестов.
+class AppTextStub extends StatelessWidget {
+  const AppTextStub(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => AppText(text);
 }

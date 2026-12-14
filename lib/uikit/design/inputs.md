@@ -104,6 +104,23 @@ class AppSelect<T> extends StatelessWidget {
   final bool enabled, searchable;
   final String searchLabel;
 }
+
+/// Мультиселект (22.13): триггер-поле + якорный попап со строкой-чекбоксом
+/// на опцию; выбор применяется сразу, панель не закрывается; футер —
+/// сброс набора. Пустой набор — placeholder триггера.
+class AppMultiSelect<T> extends StatefulWidget {
+  const AppMultiSelect({
+    super.key, required this.items, required this.values,
+    required this.onChanged, required this.placeholder,
+    this.resetLabel = 'Сбросить', this.enabled = true,
+  });
+  final List<AppSelectItem<T>> items;
+  final Set<T> values;
+  final ValueChanged<Set<T>> onChanged;
+  final String placeholder;
+  final String resetLabel;
+  final bool enabled;
+}
 ```
 
 Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвращает DateTime без
