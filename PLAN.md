@@ -268,50 +268,60 @@
   `test/uikit/` и feature-тесты — только замена типов в finder'ах.
 - **DoD:** общий DoD.
 
-### 22.5 uikit: контейнеры, навигация и оверлеи
+### 22.5 uikit: контейнеры и оверлеи — [x] (2026-12-14)
 
 - **Приоритет/зависимости:** P1; после 22.4 (перекрывает общие зависимости).
-  Меняет 17 файлов.
-- **Суть:** `app_scaffold`, `app_top_app_bar`, `app_navigation_bar`,
-  `app_navigation_rail`, `app_dialog`, `app_bottom_sheet`, `app_snack_bar`,
-  `app_popup_menu`, `app_list_tile`, `app_card`, `app_ink_well`,
-  `app_divider`, `app_tooltip`, `app_progress`, `app_spinner`,
-  `app_refresh_indicator`, `app_floating_action_button`.
-- **Ключевые замены:** `Scaffold(appBar/floatingActionButton/bottomNavigationBar/
-  drawer)` → `Scaffold(child, headers, footers)` (шапка/подвал — через
-  `headers:`/`footers:`, FAB и drawer — композицией: FAB в shadcn отсутствует);
-  `AppBar` → shadcn `AppBar` (**не** `PreferredSizeWidget` — `AppTopAppBar`
-  теряет `preferredSize`, выравнивание через `headers`); `showDialog` →
-  `showOverlay(ctx, DialogConfiguration(), builder: AlertDialog(…))`
-  (`showDialog` в пакете нет); `showModalBottomSheet` → `showOverlay(ctx,
-  SheetConfiguration(…), builder: SheetContainer(…))` (проверено: закрывается
-  back); `SnackBar/ScaffoldMessenger` → `showToast`; `ListTile` → `Basic`;
-  `RefreshIndicator` → `RefreshTrigger`; `CircularProgressIndicator/
-  LinearProgressIndicator` → shadcn-аналоги; `Tooltip` → shadcn `Tooltip`.
-- **Контракт:** K1; `AppScaffold(title:/appBar:)` сохраняет сигнатуру.
-- **Files:** Modify — 17 файлов `lib/uikit/` + их тесты.
+  Мигрировано 12 файлов; каркас/навигация/тосты перенесены в 22.6.
+- **Суть:** `app_card`, `app_ink_well`, `app_list_tile`, `app_divider`,
+  `app_tooltip`, `app_progress`, `app_spinner`, `app_refresh_indicator`,
+  `app_floating_action_button`, `app_dialog`, `app_bottom_sheet`,
+  `app_popup_menu`. `app_scaffold`, `app_top_app_bar`, `app_navigation_bar`,
+  `app_navigation_rail`, `app_snack_bar` → 22.6 (причина в рабочем плане).
+- **Ключевые замены:** `ListTile` → `Basic` внутри `Clickable`;
+  `Card`/`InkWell` → `Clickable`; `Divider`/`LinearProgressIndicator`/
+  `CircularProgressIndicator` → shadcn; `RefreshIndicator` →
+  `RefreshTrigger`; `showDialog` → uikit-маршрут `RawDialogRoute` +
+  shadcn-поверхность; `showModalBottomSheet` → uikit-маршрут `PopupRoute` +
+  панель шторки; `PopupMenuButton` → `MenuGroup`/`MenuPopup`/`MenuButton`
+  в собственном `PopupRoute`; `Tooltip` → семантический `RawTooltip` +
+  `TooltipContainer`.
+- **Контракт:** K1; `AppScaffold(title:/appBar:)`, `AppDialog`,
+  `showAppDialog`, `AppBottomSheet`, `showAppBottomSheet`, `AppPopupMenu`,
+  `AppPopupMenuItem` сохраняют сигнатуры.
+- **Files:** Modify — 12 файлов `lib/uikit/` + их тесты;
+  Create — `test/uikit/overlays_test.dart`.
 - **Рабочий план (2026-12-14, ветка `task/22.5-uikit-containers`):**
   1. ✅ `AppCard`/`AppInkWell` → shadcn `Clickable` (hover/focus меняет
      decoration самой формы, поэтому подсветка не выходит за скругления —
      закрывает 22.9); `AppListTile` → `Basic` внутри `Clickable`;
-     `AppFloatingActionButton` → `heroTag: null` (закрывает 22.9 Hero-дубль).
-  2. ✅ `AppDivider`/`AppTooltip`/`AppProgress`/`AppSpinner`/
-     `AppRefreshIndicator` → shadcn `Divider`/`Tooltip`/
-     `LinearProgressIndicator`/`CircularProgressIndicator`/`RefreshTrigger`.
-  3. Оверлеи (`AppDialog`/`showAppDialog`, `AppBottomSheet`/
-     `showAppBottomSheet`, `AppPopupMenu`) — **не** голый `showOverlay`:
-     shadcn-оверлей не является маршрутом, системный BACK его не закрывает
-     (проверено на `Select`, 22.9), а попап трекает якорь per-frame тикером.
-     Вместо этого — uikit-маршруты поверх `PopupRoute`/`ModalRoute` из
-     `flutter/widgets` (без `material_ui`) + shadcn-поверхности
-     (`AlertDialog`/`SheetContainer`/`DropdownMenu`): BACK и `pumpAndSettle`
-     работают. `AppSnackBar` → `showToast` только после `ToastLayer` в корне
-     (22.6, `ShadcnApp`); до этого остаётся `ScaffoldMessenger`
-     (22.9 SnackBar/FAB перепроверить после 22.6).
-  4. `AppScaffold`/`AppTopAppBar`/`AppNavigationBar`/`AppNavigationRail` —
-     shadcn `Scaffold(child, headers:, footers:)`, `AppBar`, навигация;
-     `AppTopAppBar` теряет `preferredSize` (K1: сигнатура `AppScaffold`
-     сохраняется, внутренний тип — нет).
+     `AppFloatingActionButton` → `heroTag: null` (закрывает 22.9 Hero-дубль;
+     сам виджет остаётся material до 22.6 — shadcn FAB отсутствует).
+  2. ✅ `AppDivider` → `Divider`, `AppProgress` →
+     `LinearProgressIndicator`, `AppSpinner` → `CircularProgressIndicator`,
+     `AppRefreshIndicator` → `RefreshTrigger`.
+  3. ✅ Оверлеи (`AppDialog`/`showAppDialog`, `AppBottomSheet`/
+     `showAppBottomSheet`, `AppPopupMenu`, `AppTooltip`) — **не** голый
+     `showOverlay`: shadcn-оверлей не является маршрутом, системный BACK его
+     не закрывает (проверено на `Select`, 22.9), попап трекает якорь
+     per-frame тикером (`pumpAndSettle` не завершается), а `ModalRoute` из
+     shadcn требует своего overlay-конфига. Поэтому контейнеры — uikit-
+     маршруты поверх `RawDialogRoute`/`PopupRoute` из `flutter/widgets` +
+     shadcn-поверхности; функция-контракт и `Navigator.pop(ctx, value)`
+     внутри контента (~30 call-site'ов) работают как с material-диалогами.
+     Семантика закрытия — arb-ключ `commonDismiss`. Шторка не
+     поддерживает свайп-вниз (закрытие: скрим, BACK, кнопки контента) —
+     вернуть вместе с drag-handle в 22.6.
+  4. ✅ `AppTooltip` — `RawTooltip` (семантика TalkBack + `find.byTooltip`
+     в 15 тестах) с shadcn `TooltipContainer`; `AppIconButton` использует
+     его вместо shadcn `Tooltip` (у того нет ни того, ни другого).
+  5. ✅ `AppScaffold`/`AppTopAppBar`/`AppNavigationBar`/`AppNavigationRail`/
+     `AppSnackBar` — **перенесено в 22.6**: shadcn `Scaffold` не имеет
+     `drawer`/`bottomNavigationBar`/`floatingActionButton` и тянет за собой
+     свой `ToastLayer`, из-за чего `ScaffoldMessenger`-снекбары (~40
+     call-site'ов) остаются без host-Scaffold, а `showToast` не работает из
+     контента диалогов/шторок без корневого `ToastLayer` в `ShadcnApp`;
+     навигационные виджеты зависят от `NavigationBar`-каркаса
+     (`lib/app/router.dart`). Всё это — один атомарный переход в 22.6.
 - **DoD:** общий DoD.
 
 ### 22.6 Ядро: ShadcnApp, шим вызовов, feature-код, тесты
@@ -320,6 +330,16 @@
 - **Суть:** финальный переход:
   - `MaterialApp.router` → `ShadcnApp.router` (локализация ru, dark theme,
     `routerConfig`); `startup_splash`/`splash_screen` — `AnnotatedRegion` остаётся.
+  - **Из 22.5:** `AppScaffold`/`AppTopAppBar`/`AppNavigationBar`/
+    `AppNavigationRail`/`AppSnackBar` — shadcn `Scaffold(child, headers:,
+    footers:)`, `AppBar`, навигация, `showToast`; корневой `ToastLayer` в
+    `ShadcnApp` (иначе `showToast` из контента диалогов/шторок падает) и
+    `AppFloatingActionButton` (у shadcn FAB нет — композиция). Делать одним
+    коммитом с `ShadcnApp`: сейчас material-`Scaffold` держит
+    `ScaffoldMessenger`-снекбары и `drawer`/`bottomNavigationBar`/FAB, а
+    shadcn-`Scaffold` их не имеет, поэтому перевод каркаса и тостов порознь
+    ломает ~40 call-site'ов `showAppSnackBar`. `AppTopAppBar` теряет
+    `preferredSize` (K1: сигнатура `AppScaffold` сохраняется).
   - Шим для call-site'ов: `Theme.of(context).textTheme` (86) и
     `colorScheme.onSurfaceVariant/error/onSurface/…` (65), `scrollbarTheme` (2),
     `.extension<>` (2) — расширения на shadcn `ThemeData`/`ColorScheme`.
@@ -328,6 +348,8 @@
     `shadcn_flutter`/uikit.
   - Тесты: `test/uikit/` (8 файлов / 1 719 LOC — переписать), правки
     feature-тестов, `test/generated_migrations` не трогаем.
+  - Вернуть свайп-вниз у `AppBottomSheet` (drag-handle) вместе с
+    shadcn-панелью шторки.
 - **Контракт:** K2 — больше ничего в feature не меняем; K5.
 - **Files:** Modify — `lib/app/**`, 50 файлов `lib/core/**`, `test/**`;
   Create — шим-расширения `lib/app/theme/`.
