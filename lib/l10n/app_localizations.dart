@@ -2038,23 +2038,23 @@ abstract class AppLocalizations {
   /// **'Сбросить фильтры'**
   String get transactionsResetFilters;
 
+  /// Подпись мультиселекта фильтра по активам в операциях (22.22).
+  ///
+  /// In ru, this message translates to:
+  /// **'Активы'**
+  String get transactionsFilterAssets;
+
+  /// Плейсхолдер мультиселекта активов при пустом выборе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все активы'**
+  String get transactionsFilterAssetsPlaceholder;
+
   /// Кнопка на странице актива: журнал операций по этому активу.
   ///
   /// In ru, this message translates to:
   /// **'Операции по активу'**
   String get assetOperationsLink;
-
-  /// Активный фильтр журнала по одному активу (22.21).
-  ///
-  /// In ru, this message translates to:
-  /// **'Фильтр по активу: {name}'**
-  String assetOperationsFilter(String name);
-
-  /// Сброс фильтра журнала по активу.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сбросить фильтр по активу'**
-  String get assetOperationsClearFilter;
 
   /// Заголовок графика истории актива на странице актива (22.21).
   ///

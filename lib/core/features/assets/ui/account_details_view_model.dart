@@ -172,7 +172,7 @@ class AccountDetailsViewModel {
     if (transactionsRepository == null) return const [];
     try {
       final transactions = await transactionsRepository
-          .watch(TransactionFilter(assetId: assetId, limit: 10000))
+          .watch(TransactionFilter(assetIds: [assetId], limit: 10000))
           .first;
       if (_disposed) return const [];
       return accountHistorySeries(

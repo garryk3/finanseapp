@@ -1077,15 +1077,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsResetFilters => 'Сбросить фильтры';
 
   @override
+  String get transactionsFilterAssets => 'Активы';
+
+  @override
+  String get transactionsFilterAssetsPlaceholder => 'Все активы';
+
+  @override
   String get assetOperationsLink => 'Операции по активу';
-
-  @override
-  String assetOperationsFilter(String name) {
-    return 'Фильтр по активу: $name';
-  }
-
-  @override
-  String get assetOperationsClearFilter => 'Сбросить фильтр по активу';
 
   @override
   String get assetHistoryChartTitle => 'Динамика стоимости';
