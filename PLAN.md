@@ -504,7 +504,8 @@
     онбординге с вложенным Navigator гейт переведён на `maybePop`, иначе
     BACK попапа уходил в приложение; `pumpAndSettle` с открытым списком в
     тестах завершается. Хром триггера (заливка/бордер/error) сохранён через
-    `SelectTheme`.
+    `SelectTheme`; у попапа выключен `follow` (вечный per-frame тикер якоря
+    на desktop ломал `pumpAndSettle` в e2e — cashflow flow).
     **Перенесено в 22.6** (2026-12-14): 22.5 закрыл оверлеи uikit-маршрутами
     (`AppDialog`/`AppBottomSheet`/`AppPopupMenu` на `RawDialogRoute`/
     `PopupRoute`), но сам select требует ещё и поиска, клавиатурной навигации

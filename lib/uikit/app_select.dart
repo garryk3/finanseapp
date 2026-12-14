@@ -355,102 +355,129 @@ class AppSelectControl<T> extends StatelessWidget {
     final scheme = theme.colorScheme;
     final below = errorText ?? helperText;
     return AppShadcnLocalTheme(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Select<T>(
-            value: value,
-            enabled: enabled,
-            onChanged: enabled
-                ? (selected) {
-                    if (selected != null) onChanged(selected);
-                  }
-                : null,
-            placeholder: AppText(
-              placeholder,
-              style: theme.textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            expandIcon: const Icon(LucideIcons.chevronsUpDown),
-            theme: SelectTheme(
-              borderRadius: AppRadii.input,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: (context, states, decoration) {
-                final base = decoration is BoxDecoration
-                    ? decoration
-                    : const BoxDecoration();
-                return base.copyWith(
-                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                  border: Border.all(
-                    color: errorText == null ? scheme.outline : scheme.error,
-                  ),
-                  borderRadius: AppRadii.input,
-                );
-              },
-            ),
-            itemBuilder: (context, itemValue) {
-              final item = _itemFor(itemValue);
-              final icon = item == null ? null : triggerIcon?.call(item);
-              return Row(
-                children: <Widget>[
-                  if (icon != null) ...<Widget>[
-                    icon,
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                  Expanded(
-                    child: AppText(
-                      item == null
-                          ? '—'
-                          : (triggerLabel?.call(item) ?? item.label),
-                      style: theme.textTheme.bodyLarge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+      // Builder: densityGap нужен из shadcn-темы внутри локального скоупа.
+      child: Builder(
+        builder: (context) {
+          final shadcnTheme = Theme.of(context);
+          final densityGap = shadcnTheme.density.baseGap * shadcnTheme.scaling;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Select<T>(
+                value: value,
+                enabled: enabled,
+                onChanged: enabled
+                    ? (selected) {
+                        if (selected != null) onChanged(selected);
+                      }
+                    : null,
+                placeholder: AppText(
+                  placeholder,
+                  style: theme.textTheme.bodyLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                expandIcon: const Icon(LucideIcons.chevronsUpDown),
+                theme: SelectTheme(
+                  // Дефолтная конфигурация попапа Select, но без follow:
+                  // follow тикает каждый кадр за якорем, и на desktop
+                  // `pumpAndSettle` с открытым списком не завершается.
+                  // На мобильной платформе конверсия в drawer не страдает.
+                  overlayConfiguration: PopoverConfiguration(
+                    follow: false,
+                    offset: Offset(0, densityGap),
+                    alignment: Alignment.topCenter,
+                    widthConstraint: PopoverConstraint.anchorFixedSize,
+                    overlayBarrier: OverlayBarrier(
+                      padding: EdgeInsets.symmetric(vertical: densityGap),
+                      borderRadius: BorderRadius.circular(shadcnTheme.radiusLg),
                     ),
                   ),
-                ],
-              );
-            },
-            popup: SelectPopup<T>.builder(
-              enableSearch: searchable,
-              searchPlaceholder: AppText(searchLabel, maxLines: 1),
-              builder: (context, query) {
-                final normalized = (query ?? '').trim().toLowerCase();
-                final filtered = normalized.isEmpty
-                    ? items
-                    : items
-                          .where(
-                            (item) =>
-                                item.label.toLowerCase().contains(normalized) ||
-                                (item.subtitle?.toLowerCase().contains(
+                  borderRadius: AppRadii.input,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: (context, states, decoration) {
+                    final base = decoration is BoxDecoration
+                        ? decoration
+                        : const BoxDecoration();
+                    return base.copyWith(
+                      color: scheme.surfaceContainerHighest.withValues(
+                        alpha: 0.4,
+                      ),
+                      border: Border.all(
+                        color: errorText == null
+                            ? scheme.outline
+                            : scheme.error,
+                      ),
+                      borderRadius: AppRadii.input,
+                    );
+                  },
+                ),
+                itemBuilder: (context, itemValue) {
+                  final item = _itemFor(itemValue);
+                  final icon = item == null ? null : triggerIcon?.call(item);
+                  return Row(
+                    children: <Widget>[
+                      if (icon != null) ...<Widget>[
+                        icon,
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
+                      Expanded(
+                        child: AppText(
+                          item == null
+                              ? '—'
+                              : (triggerLabel?.call(item) ?? item.label),
+                          style: theme.textTheme.bodyLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+                popup: SelectPopup<T>.builder(
+                  enableSearch: searchable,
+                  searchPlaceholder: AppText(searchLabel, maxLines: 1),
+                  builder: (context, query) {
+                    final normalized = (query ?? '').trim().toLowerCase();
+                    final filtered = normalized.isEmpty
+                        ? items
+                        : items
+                              .where(
+                                (item) =>
+                                    item.label.toLowerCase().contains(
                                       normalized,
-                                    ) ??
-                                    false),
-                          )
-                          .toList();
-                return SelectItemList(
-                  children: <Widget>[
-                    for (final item in filtered)
-                      (popupItem ?? _defaultPopupItem)(context, item),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (below != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.xxs),
-            AppText(
-              below,
-              style: errorText == null
-                  ? theme.textTheme.bodySmall
-                  : theme.textTheme.bodySmall.copyWith(color: scheme.error),
-            ),
-          ],
-        ],
+                                    ) ||
+                                    (item.subtitle?.toLowerCase().contains(
+                                          normalized,
+                                        ) ??
+                                        false),
+                              )
+                              .toList();
+                    return SelectItemList(
+                      children: <Widget>[
+                        for (final item in filtered)
+                          (popupItem ?? _defaultPopupItem)(context, item),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              if (below != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.xxs),
+                AppText(
+                  below,
+                  style: errorText == null
+                      ? theme.textTheme.bodySmall
+                      : theme.textTheme.bodySmall.copyWith(color: scheme.error),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
