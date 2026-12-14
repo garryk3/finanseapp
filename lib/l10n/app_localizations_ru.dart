@@ -683,6 +683,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assetsAddAsset => 'Добавить актив';
 
   @override
+  String get assetsFabLabel => 'Актив';
+
+  @override
+  String get assetsKindsClear => 'Сбросить';
+
+  @override
   String get assetsAddInvestment => 'Добавить инвестицию';
 
   @override

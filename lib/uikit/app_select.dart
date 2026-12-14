@@ -6,6 +6,9 @@ import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_bottom_sheet.dart';
+import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_checkbox.dart';
+import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
@@ -532,6 +535,201 @@ class AppSelect<T> extends StatelessWidget {
           searchLabel: searchLabel,
         ),
       ],
+    );
+  }
+}
+
+/// Мультиселект: триггер в стиле поля select, попап со строкой-чекбоксом
+/// на опцию. Выбор применяется сразу при каждом переключении (панель не
+/// закрывается), пустой набор — placeholder-триггер («все»). Кнопка
+/// сброса в футере очищает выбор.
+///
+/// Экраны: фильтр по видам активов (22.13), Фильтры Операций (22.22).
+class AppMultiSelect<T> extends StatefulWidget {
+  const AppMultiSelect({
+    super.key,
+    required this.items,
+    required this.values,
+    required this.onChanged,
+    required this.placeholder,
+    this.resetLabel = 'Сбросить',
+    this.enabled = true,
+  });
+
+  final List<AppSelectItem<T>> items;
+  final Set<T> values;
+  final ValueChanged<Set<T>> onChanged;
+  final String placeholder;
+  final String resetLabel;
+  final bool enabled;
+
+  @override
+  State<AppMultiSelect<T>> createState() => _AppMultiSelectState<T>();
+}
+
+class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
+  final GlobalKey _anchorKey = GlobalKey();
+
+  String _summary() {
+    if (widget.values.isEmpty) return widget.placeholder;
+    return widget.items
+        .where((item) => widget.values.contains(item.value))
+        .map((item) => item.label)
+        .join(', ');
+  }
+
+  Future<void> _open() async {
+    await showAppAnchoredPopup<void>(
+      context: context,
+      anchorKey: _anchorKey,
+      builder: (routeContext) => _MultiSelectPanel<T>(
+        items: widget.items,
+        values: widget.values,
+        resetLabel: widget.resetLabel,
+        onChanged: widget.onChanged,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AppTheme.of(context);
+    final scheme = theme.colorScheme;
+    final selected = widget.values.isNotEmpty;
+    return AppShadcnLocalTheme(
+      child: Semantics(
+        button: true,
+        enabled: widget.enabled,
+        label: _summary(),
+        child: Clickable(
+          key: _anchorKey,
+          onPressed: widget.enabled ? _open : null,
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.sm,
+            ),
+          ),
+          decoration: WidgetStatePropertyAll<Decoration>(
+            BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              border: Border.all(color: scheme.outline),
+              borderRadius: AppRadii.input,
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: AppText(
+                  _summary(),
+                  style: theme.textTheme.bodyLarge.copyWith(
+                    color: selected
+                        ? scheme.onSurface
+                        : scheme.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(
+                LucideIcons.chevronsUpDown,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Панель мультиселекта: чекбокс-строки + футер со сбросом. Локальное
+/// состояние синхронизируется с родителем при каждом переключении.
+class _MultiSelectPanel<T> extends StatefulWidget {
+  const _MultiSelectPanel({
+    required this.items,
+    required this.values,
+    required this.resetLabel,
+    required this.onChanged,
+  });
+
+  final List<AppSelectItem<T>> items;
+  final Set<T> values;
+  final String resetLabel;
+  final ValueChanged<Set<T>> onChanged;
+
+  @override
+  State<_MultiSelectPanel<T>> createState() => _MultiSelectPanelState<T>();
+}
+
+class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
+  late Set<T> _selected = {...widget.values};
+
+  void _toggle(T value, bool checked) {
+    setState(() {
+      if (checked) {
+        _selected.add(value);
+      } else {
+        _selected.remove(value);
+      }
+    });
+    widget.onChanged(Set<T>.unmodifiable(_selected));
+  }
+
+  void _reset() => _toggleAll(<T>{});
+
+  void _toggleAll(Set<T> next) {
+    setState(() => _selected = {...next});
+    widget.onChanged(Set<T>.unmodifiable(_selected));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = AppTheme.of(context).colorScheme;
+    return AppShadcnLocalTheme(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 220),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final item in widget.items)
+                AppCheckbox(
+                  value: _selected.contains(item.value),
+                  label: item.subtitle == null
+                      ? item.label
+                      : '${item.label} · ${item.subtitle}',
+                  onChanged: item.enabled
+                      ? (checked) => _toggle(item.value, checked ?? false)
+                      : null,
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.xxs,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: widget.resetLabel,
+                    variant: AppButtonVariant.text,
+                    onPressed: _selected.isEmpty ? null : _reset,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

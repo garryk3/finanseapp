@@ -1312,6 +1312,18 @@ abstract class AppLocalizations {
   /// **'Добавить актив'**
   String get assetsAddAsset;
 
+  /// Подпись FAB создания актива на экране Активов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Актив'**
+  String get assetsFabLabel;
+
+  /// Сброс выбора видов активов в мультиселекте фильтра.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get assetsKindsClear;
+
   /// Действие создания инвестиции.
   ///
   /// In ru, this message translates to:

@@ -51,34 +51,16 @@ class _AppPopupMenuState<T> extends State<AppPopupMenu<T>> {
   final GlobalKey _anchorKey = GlobalKey();
 
   Future<void> _open() async {
-    final RenderBox? anchor =
-        _anchorKey.currentContext?.findRenderObject() as RenderBox?;
-    final RenderBox? overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox?;
-    if (anchor == null ||
-        overlay == null ||
-        !anchor.hasSize ||
-        !overlay.hasSize ||
-        widget.items.isEmpty) {
-      return;
-    }
-    final Rect anchorRect =
-        anchor.localToGlobal(Offset.zero, ancestor: overlay) & anchor.size;
-    final String? barrierLabel = Localizations.of<AppLocalizations>(
-      context,
-      AppLocalizations,
-    )?.commonDismiss;
-    final _MenuSelection<T>? selection = await Navigator.of(context)
-        .push<_MenuSelection<T>>(
-          _AppMenuRoute<_MenuSelection<T>>(
-            anchor: anchorRect,
-            barrierLabel: barrierLabel,
-            builder: (routeContext) => _AppMenuPanel<T>(
-              items: widget.items,
-              onSelected: (value) =>
-                  Navigator.of(routeContext).pop(_MenuSelection<T>(value)),
-              onDismissed: () => Navigator.of(routeContext).maybePop(),
-            ),
+    if (widget.items.isEmpty) return;
+    final _MenuSelection<T>? selection =
+        await showAppAnchoredPopup<_MenuSelection<T>>(
+          context: context,
+          anchorKey: _anchorKey,
+          builder: (routeContext) => _AppMenuPanel<T>(
+            items: widget.items,
+            onSelected: (value) =>
+                Navigator.of(routeContext).pop(_MenuSelection<T>(value)),
+            onDismissed: () => Navigator.of(routeContext).maybePop(),
           ),
         );
     if (!mounted || selection == null) return;
@@ -94,6 +76,65 @@ class _AppPopupMenuState<T> extends State<AppPopupMenu<T>> {
       onPressed: widget.enabled ? _open : null,
     );
   }
+}
+
+/// Показывает попап у якоря [anchorKey] (22.13): тот же маршрут и layout,
+/// что у [AppPopupMenu] — под якорем, при нехватке места над ним, с отступом
+/// от краёв экрана; закрывается тапом мимо, BACK и Escape. Возвращает
+/// результат `Navigator.pop` панели (null — закрыли без выбора).
+///
+/// Экраны: FAB-меню «Активы» (выбор типа создаваемого актива),
+/// мультиселекты (`AppMultiSelect`).
+Future<T?> showAppAnchoredPopup<T>({
+  required BuildContext context,
+  required GlobalKey anchorKey,
+  required WidgetBuilder builder,
+}) async {
+  final RenderBox? anchor =
+      anchorKey.currentContext?.findRenderObject() as RenderBox?;
+  final RenderBox? overlay =
+      Overlay.of(context).context.findRenderObject() as RenderBox?;
+  if (anchor == null ||
+      overlay == null ||
+      !anchor.hasSize ||
+      !overlay.hasSize) {
+    return null;
+  }
+  final Rect anchorRect =
+      anchor.localToGlobal(Offset.zero, ancestor: overlay) & anchor.size;
+  final String? barrierLabel = Localizations.of<AppLocalizations>(
+    context,
+    AppLocalizations,
+  )?.commonDismiss;
+  return Navigator.of(context).push<T>(
+    _AppMenuRoute<T>(
+      anchor: anchorRect,
+      barrierLabel: barrierLabel,
+      builder: builder,
+    ),
+  );
+}
+
+/// Показывает popup-меню [items] у якоря [anchorKey] и возвращает выбор
+/// (null — закрыли без выбора). Для FAB-меню и других не-listtile якорей;
+/// у trailing-действий тайлов предпочтителен [AppPopupMenu].
+Future<T?> showAppPopupMenuFrom<T>({
+  required BuildContext context,
+  required GlobalKey anchorKey,
+  required List<AppPopupMenuItem<T>> items,
+}) async {
+  if (items.isEmpty) return null;
+  final selection = await showAppAnchoredPopup<_MenuSelection<T>>(
+    context: context,
+    anchorKey: anchorKey,
+    builder: (routeContext) => _AppMenuPanel<T>(
+      items: items,
+      onSelected: (value) =>
+          Navigator.of(routeContext).pop(_MenuSelection<T>(value)),
+      onDismissed: () => Navigator.of(routeContext).maybePop(),
+    ),
+  );
+  return selection?.value;
 }
 
 /// Выбор пункта: обёртка нужна, чтобы пункт с `null`-значением отличался от

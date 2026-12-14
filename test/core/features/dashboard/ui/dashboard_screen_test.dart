@@ -28,6 +28,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
@@ -1238,6 +1239,20 @@ void main() {
 
     expect(vm.staleRateDate.value, stale);
     expect(find.byType(AppWarningBanner), findsOneWidget);
+  });
+
+  testWidgets('заблокированные: без отметок блок не выводится (22.13)', (
+    tester,
+  ) async {
+    final vm = await pump(
+      tester,
+      width: 427,
+      snapshots: [_snapshot(1, _rubles(3000))],
+    );
+
+    expect(vm.hasLockedAssets.value, isFalse);
+    expect(find.byType(DashboardLockedAssets), findsNothing);
+    expect(find.text(l10n.dashboardLockedTitle), findsNothing);
   });
 
   testWidgets('заблокированные: резервный курс даёт сумму и дату (BR-C-9)', (

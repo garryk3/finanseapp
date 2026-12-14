@@ -928,6 +928,14 @@
   "@assetsAddAsset": {
     "description": "Действие создания любого актива."
   },
+  "assetsFabLabel": "Актив",
+  "@assetsFabLabel": {
+    "description": "Подпись FAB создания актива на экране Активов."
+  },
+  "assetsKindsClear": "Сбросить",
+  "@assetsKindsClear": {
+    "description": "Сброс выбора видов активов в мультиселекте фильтра."
+  },
   "assetsAddInvestment": "Добавить инвестицию",
   "@assetsAddInvestment": {
     "description": "Действие создания инвестиции."
