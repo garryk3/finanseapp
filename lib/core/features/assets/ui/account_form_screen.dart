@@ -6,6 +6,7 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/assets/ui/account_form_view_model.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
+import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
@@ -228,7 +229,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               AppFormSection(
-                title: l10n.accountNameLabel,
+                title: l10n.accountSectionTitle,
                 children: [
                   AppTextField(label: l10n.accountNameLabel, controller: _name),
                   const SizedBox(height: AppSpacing.md),
@@ -290,7 +291,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   const SizedBox(height: AppSpacing.md),
                   AppDatePickerField(
                     label: l10n.accountStartDate,
-                    valueText: _startDate.toIsoString(),
+                    valueText: const DateFormatter().format(_startDate),
                     firstDate: DateTime(2000),
                     lastDate: DateTime(2100),
                     onChanged: (value) => setState(
@@ -301,7 +302,9 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   if (_hasEndDate)
                     AppDatePickerField(
                       label: l10n.accountEndDate,
-                      valueText: (_endDate ?? _startDate).toIsoString(),
+                      valueText: const DateFormatter().format(
+                        _endDate ?? _startDate,
+                      ),
                       firstDate: DateTime(2000),
                       lastDate: DateTime(2100),
                       onChanged: (value) => setState(

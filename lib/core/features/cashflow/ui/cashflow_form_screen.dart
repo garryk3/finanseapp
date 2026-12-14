@@ -289,9 +289,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               AppFormSection(
-                title: vm.isEditing
-                    ? l10n.cashflowFormEdit
-                    : l10n.cashflowFormNew,
+                title: l10n.cashflowSectionTitle,
                 errorText: _formError,
                 children: [
                   if (vm.property.value != null)
