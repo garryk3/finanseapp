@@ -2,6 +2,7 @@
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Top app bar экрана. [large] — развёрнутый заголовок (headline) для
@@ -28,8 +29,8 @@ class AppTopAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     if (large) {
       // M3 large top bar: компактный toolbar + headlineSmall заголовок
       // в bottom-секции (foundations.md §3) — без пустой полосы.

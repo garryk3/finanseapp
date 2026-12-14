@@ -5,6 +5,7 @@ import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/assets/ui/account_form_view_model.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
@@ -302,7 +303,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                         const SizedBox(height: AppSpacing.xxs),
                         AppText(
                           l10n.cashflowPropertyNoAccount,
-                          style: Theme.of(context).textTheme.bodySmall
+                          style: AppTheme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: Theme.of(context)
                                     .colorScheme
@@ -357,8 +358,10 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                       vm.accounts.value.isEmpty) ...[
                     AppText(
                       l10n.cashflowNoAccounts,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppTheme.of(context)
+                            .colorScheme
+                            .onSurfaceVariant,
                       ),
                     ),
                     AppButton(
@@ -500,9 +503,12 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                     if (!isRub)
                       AppText(
                         l10n.recurringRateHint,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        style: AppTheme.of(context).textTheme.bodySmall
+                            ?.copyWith(
+                              color: AppTheme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
                   ],
                   if (!isRub && !_recurring)

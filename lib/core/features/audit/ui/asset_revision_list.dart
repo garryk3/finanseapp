@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/revision.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_revision.dart';
@@ -34,16 +35,19 @@ class AssetRevisionList extends StatelessWidget {
                 AppText(
                   '${l10n.revisionLabel(revisions[i].revisionNo)} · '
                   '${_actionLabel(l10n, revisions[i])}',
-                  style: Theme.of(context).textTheme.titleSmall,
+                  style: AppTheme.of(context).textTheme.titleSmall,
                 ),
                 AppText(
                   _changedAt(revisions[i]),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 for (final line in _diffLines(l10n, i))
-                  AppText(line, style: Theme.of(context).textTheme.bodySmall),
+                  AppText(
+                    line,
+                    style: AppTheme.of(context).textTheme.bodySmall,
+                  ),
               ],
             ),
           ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_dots.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
@@ -108,8 +109,8 @@ class _ApplockScreenState extends State<ApplockScreen> {
                 ? l10n.appLockLockedOut(remaining.inSeconds.clamp(1, 9999))
                 : '',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.error),
+            style: AppTheme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ),
         const Spacer(),
@@ -143,7 +144,7 @@ class _ApplockScreenState extends State<ApplockScreen> {
           child: AppText(
             l10n.appLockBiometricPrompt,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+            style: AppTheme.of(context).textTheme.titleMedium,
           ),
         ),
         const AppBox(height: 24),

@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/onboarding/domain/onboarding_repository.dart';
@@ -125,8 +126,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 liveRegion: true,
                 child: AppText(
                   l10n.onboardingSaveError,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.error),
+                  style: AppTheme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppTheme.of(context).colorScheme.error),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -193,8 +194,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: AppSpacing.xs),
                   AppText(
                     l10n.onboardingBaseCurrency,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

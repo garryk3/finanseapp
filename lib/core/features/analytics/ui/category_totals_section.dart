@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
@@ -105,8 +106,8 @@ class _CategoryTotalsSectionState extends State<CategoryTotalsSection> {
   @override
   Widget build(BuildContext context) {
     if (widget.totals.isEmpty) return const SizedBox.shrink();
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final sorted = [
       for (final total in widget.totals)
         if (widget.categories[total.categoryId]?.kind == _kind) total,

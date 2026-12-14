@@ -1,3 +1,4 @@
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_ink_well.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -20,7 +21,7 @@ class PinKeypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.headlineSmall;
+    final textStyle = AppTheme.of(context).textTheme.headlineSmall;
 
     Widget key(String digit) => AppInkWell(
       onTap: () => onDigit(digit),

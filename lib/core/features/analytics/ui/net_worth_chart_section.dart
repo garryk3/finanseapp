@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart';
@@ -69,7 +70,7 @@ class _NetWorthChartSectionState extends State<NetWorthChartSection> {
     );
     final dates = _rangeText(points);
     final subtitle = '$dates · ${widget.baseCurrency.code} · $trend';
-    final textTheme = Theme.of(context).textTheme;
+    final textTheme = AppTheme.of(context).textTheme;
 
     final summaryCard = Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

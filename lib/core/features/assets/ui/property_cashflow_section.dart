@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
@@ -273,7 +274,7 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
           const SizedBox(height: AppSpacing.md),
           AppText(
             l10n.propertyYieldTitle,
-            style: Theme.of(context).textTheme.titleSmall,
+            style: AppTheme.of(context).textTheme.titleSmall,
           ),
           if (_yieldLoading)
             _metaText(context, l10n.commonLoading)
@@ -333,8 +334,8 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
 
   static Widget _metaText(BuildContext context, String text) => AppText(
     text,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    style: AppTheme.of(context).textTheme.bodySmall
+        ?.copyWith(color: AppTheme.of(context).colorScheme.onSurfaceVariant),
   );
 
   static String _percent(Decimal value) =>

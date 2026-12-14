@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
@@ -84,8 +85,8 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
   @override
   Widget build(BuildContext context) {
     final l10n = widget.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final secondary = textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
     );

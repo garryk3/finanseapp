@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/backup/domain/backup_exception.dart';
 import 'package:finanseapp/core/features/backup/logic/backup_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -26,7 +27,7 @@ class BackupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     return SignalBuilder(
       builder: (context) {
         final state = viewModel.state.value;
@@ -113,7 +114,7 @@ class BackupSection extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 AppText(
                   l10n.backupRestoreFailed,
-                  style: Theme.of(context).textTheme.bodySmall
+                  style: AppTheme.of(context).textTheme.bodySmall
                       ?.copyWith(color: scheme.error),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -185,7 +186,7 @@ class BackupSection extends StatelessWidget {
             AppIcon(
               Icons.error_outline,
               size: 18,
-              color: Theme.of(context).colorScheme.error,
+              color: AppTheme.of(context).colorScheme.error,
             ),
             const SizedBox(width: AppSpacing.xxs),
           ],
@@ -193,8 +194,9 @@ class BackupSection extends StatelessWidget {
             child: AppText(
               text,
               style: isError
-                  ? Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.error)
+                  ? AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppTheme.of(context).colorScheme.error,
+                    )
                   : null,
             ),
           ),

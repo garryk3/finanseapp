@@ -1,3 +1,4 @@
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_box.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,7 @@ class PinDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final filledColor = hasError ? scheme.error : scheme.primary;
     return Semantics(
       label: semanticsLabel,

@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/settings/logic/update_check_view_model.dart';
 import 'package:finanseapp/core/features/settings/domain/update_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -84,7 +85,7 @@ class UpdateSection extends StatelessWidget {
                         AppIcon(
                           Icons.error_outline,
                           size: 18,
-                          color: Theme.of(context).colorScheme.error,
+                          color: AppTheme.of(context).colorScheme.error,
                         ),
                         const SizedBox(width: AppSpacing.xxs),
                       ],
@@ -94,9 +95,12 @@ class UpdateSection extends StatelessWidget {
                           style:
                               status == UpdateStatus.error ||
                                   status == UpdateStatus.openFailed
-                              ? Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                )
+                              ? AppTheme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: AppTheme.of(context)
+                                          .colorScheme
+                                          .error,
+                                    )
                               : null,
                         ),
                       ),

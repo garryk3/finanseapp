@@ -2,6 +2,7 @@
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 
 /// Показывает SnackBar как дополнительное подтверждение действия — не
 /// единственный канал ошибки (DESIGN.md §5).
@@ -17,7 +18,7 @@ Future<void> showAppSnackBar(
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
-  final scheme = Theme.of(context).colorScheme;
+  final scheme = AppTheme.of(context).colorScheme;
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(

@@ -1,6 +1,7 @@
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -163,7 +164,7 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                       AppText(
                         l10n.cashflowDeleteError,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                          color: AppTheme.of(context).colorScheme.error,
                         ),
                       ),
                     const SizedBox(height: AppSpacing.lg),
@@ -203,12 +204,12 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                             AppText(
                               '${l10n.revisionLabel(vm.revisions.value[i].revisionNo)} · '
                               '${_action(l10n, vm.revisions.value[i].action)}',
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: AppTheme.of(context).textTheme.titleSmall,
                             ),
                             AppText(
                               '${const DateFormatter().format(LocalDate.fromDateTime(vm.revisions.value[i].changedAt.toLocal()))} · '
                               '${_money(vm.revisions.value[i].snapshot.amountRub)}',
-                              style: Theme.of(context).textTheme.bodySmall,
+                              style: AppTheme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ],

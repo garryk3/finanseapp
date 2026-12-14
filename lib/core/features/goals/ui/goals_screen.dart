@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/core/features/goals/ui/goals_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
@@ -174,7 +175,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         leading: const AppIcon(Icons.flag_outlined),
         trailing: AppMoneyText(
           vm.formatTarget(goal),
-          style: Theme.of(context).textTheme.titleSmall,
+          style: AppTheme.of(context).textTheme.titleSmall,
         ),
         onTap: () => _open(goal.id),
       );

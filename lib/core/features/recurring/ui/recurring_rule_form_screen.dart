@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
@@ -447,8 +448,8 @@ class _RecurringRuleFormScreenState extends State<RecurringRuleFormScreen> {
               ),
               AppText(
                 l10n.recurringTargetHint,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -503,8 +504,8 @@ class _RecurringRuleFormScreenState extends State<RecurringRuleFormScreen> {
             if (_currencyCode != 'RUB')
               AppText(
                 l10n.recurringRateHint,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             AppTextField(

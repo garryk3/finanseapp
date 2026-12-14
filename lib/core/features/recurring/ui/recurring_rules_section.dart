@@ -28,6 +28,7 @@ import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -291,7 +292,7 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
               Expanded(
                 child: AppText(
                   l10n.recurringAutoInterestTitle,
-                  style: Theme.of(context).textTheme.titleSmall,
+                  style: AppTheme.of(context).textTheme.titleSmall,
                 ),
               ),
               AppChip(label: l10n.recurringAutoChip),
@@ -300,13 +301,13 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
           const SizedBox(height: AppSpacing.xs),
           AppText(
             l10n.recurringAutoInterestMeta(rate),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: AppTheme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             _autoStatus(l10n, account, rule, next, pending),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppTheme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           if (last != null) ...[
@@ -318,16 +319,16 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
               children: [
                 AppText(
                   '${l10n.recurringLastAccrualLabel}:',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: AppTheme.of(context).textTheme.bodySmall,
                 ),
                 AppMoneyText(
                   '+${_money(last.amount)}',
                   tone: AppMoneyTone.income,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: AppTheme.of(context).textTheme.bodyMedium,
                 ),
                 AppText(
                   '· ${const DateFormatter().format(last.date)}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: AppTheme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),

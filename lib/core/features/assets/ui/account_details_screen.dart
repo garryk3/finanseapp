@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
@@ -183,8 +184,8 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 AppText(
                   l10n.accountForecastHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -193,8 +194,8 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                 if (asset.address != null)
                   AppText(
                     asset.address!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 if (asset.address != null && asset.purchasePrice != null)
@@ -203,7 +204,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                   AppText(
                     '${l10n.propertyPurchasePriceLabel}: '
                     '${_money(asset.purchasePrice)}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: AppTheme.of(context).textTheme.bodySmall,
                   ),
               ],
               if (showBase) ...[
@@ -685,8 +686,8 @@ class _LockedAmountDialogState extends State<_LockedAmountDialog> {
           const SizedBox(height: AppSpacing.xs),
           AppText(
             l10n.lockedClearHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppTheme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
