@@ -384,7 +384,7 @@ title, actions при узком экране располагаются без 
 используется только для blocking import/restart. Шторка (`showAppBottomSheet` —
 `PopupRoute` корневого навигатора, поверхность рисует `_AppSheetSurface`): свайп вниз
 за drag-handle, тап по скриму, BACK и кнопки контента закрывают её. Тост
-(`showAppSnackBar` на shadcn `showToast`, `ToastLocation.bottomCenter`, 4 секунды,
+(`showAppSnackBar` на shadcn `showToast`, `ToastLocation.bottomLeft` — тост не перекрывает FAB справа внизу, 22.9; 4 секунды,
 макс. ширина 420): error использует errorContainer/onErrorContainer и дополнительный
 icon (`LucideIcons.circleAlert`)/текст; требует `ToastLayer` в дереве (ставит
 `ShadcnApp`). Skeleton исключён из semantics и не анимируется при disableAnimations.
