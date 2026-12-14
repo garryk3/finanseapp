@@ -373,11 +373,25 @@ class AppChip extends StatelessWidget {
 }
 
 class AppTooltip extends StatelessWidget {
-  const AppTooltip({super.key, required this.message, required this.child});
+  const AppTooltip({
+    super.key,
+    required this.message,
+    required this.child,
+    this.preferBelow = true,
+    this.visual = true,
+  });
   final String message;
   final Widget child;
+  final bool preferBelow;
+  final bool visual;
 }
 ```
+
+Плашка тултипа — нейтральная компактная `inverseSurface`/`onInverseSurface`
+(не shadcn-дефолт `TooltipContainer` в `primary`: seed-зелёный слишком ярок,
+особенно в тёмной теме, 22.11). `visual: false` оставляет только
+семантическую подсказку (кнопка «назад» в `AppTopAppBar`); `preferBelow: false`
+ставит плашку над целью (FAB — `AppFloatingActionButton`).
 
 Dialogs (`showAppDialog` — `RawDialogRoute` корневого навигатора) имеют accessible
 title, actions при узком экране располагаются без overflow, barrierDismissible=false

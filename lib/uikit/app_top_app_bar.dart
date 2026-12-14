@@ -12,7 +12,8 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// (headline) для ключевых summary-экранов.
 ///
 /// Если [leading] не задан и маршрут можно закрыть, автоматически ставится
-/// кнопка «назад» (стрелка влево, tooltip из локализации) — как раньше
+/// кнопка «назад» (стрелка влево; подсказка — только семантическая:
+/// визуальная hover-плашка закрывала саму стрелку, 22.11) — как раньше
 /// добавлял material `AppBar`.
 ///
 /// Экраны: все экраны с заголовком; `large` — Dashboard (net worth в шапке),
@@ -48,6 +49,9 @@ class AppTopAppBar extends StatelessWidget {
                       AppLocalizations,
                     )?.commonBack ??
                     'Назад',
+                // Действие очевидно: плашка на hover не нужна (22.11),
+                // семантика «Назад» для TalkBack сохраняется.
+                showVisualTooltip: false,
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : null);

@@ -62,7 +62,9 @@ class AppFloatingActionButton extends StatelessWidget {
       button: true,
       enabled: callback != null,
       value: pending ? pendingLabel : null,
-      child: AppTooltip(message: tooltip, child: button),
+      // FAB у нижнего края: плашка — над кнопкой, иначе ей не хватает
+      // места снизу и она заезжает на соседние блоки (22.11).
+      child: AppTooltip(message: tooltip, preferBelow: false, child: button),
     );
   }
 }
