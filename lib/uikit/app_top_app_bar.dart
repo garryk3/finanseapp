@@ -4,6 +4,7 @@
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
@@ -16,6 +17,9 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// визуальная hover-плашка закрывала саму стрелку, 22.11) — как раньше
 /// добавлял material `AppBar`.
 ///
+/// [breadcrumbs] (22.14) — хлебные крошки над заголовком (shadcn
+/// `AppBar.header`) для внутренних экранов.
+///
 /// Экраны: все экраны с заголовком; `large` — Dashboard (net worth в шапке),
 /// Аналитика.
 class AppTopAppBar extends StatelessWidget {
@@ -25,12 +29,16 @@ class AppTopAppBar extends StatelessWidget {
     this.leading,
     this.actions = const <Widget>[],
     this.large = false,
+    this.breadcrumbs,
   });
 
   final String title;
   final Widget? leading;
   final List<Widget> actions;
   final bool large;
+
+  /// Хлебные крошки над заголовком; null — не показываются.
+  final List<AppBreadcrumbItem>? breadcrumbs;
 
   @override
   Widget build(BuildContext context) {
@@ -66,14 +74,25 @@ class AppTopAppBar extends StatelessWidget {
               alignment: Alignment.bottomLeft,
               child: Padding(
                 padding: const EdgeInsets.only(right: 16, bottom: 20),
-                child: AppText(
-                  title,
-                  style: tokens.textTheme.headlineSmall.copyWith(
-                    color: tokens.colorScheme.onSurface,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: true,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (breadcrumbs != null &&
+                        breadcrumbs!.isNotEmpty) ...<Widget>[
+                      AppBreadcrumbs(items: breadcrumbs!),
+                      const SizedBox(height: 4),
+                    ],
+                    AppText(
+                      title,
+                      style: tokens.textTheme.headlineSmall.copyWith(
+                        color: tokens.colorScheme.onSurface,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: true,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -84,6 +103,9 @@ class AppTopAppBar extends StatelessWidget {
                 : <Widget>[resolvedLeading],
             trailing: actions,
             alignment: Alignment.centerLeft,
+            header: breadcrumbs == null || breadcrumbs!.isEmpty
+                ? null
+                : AppBreadcrumbs(items: breadcrumbs!),
             title: AppText(
               title,
               style: tokens.textTheme.titleLarge,

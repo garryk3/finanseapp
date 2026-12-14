@@ -281,7 +281,28 @@ Pending сохраняет ширину, показывает spinner и semanti
 extended (leading-иконка + подпись) иначе. Navigation indices валидируются assert;
 в `AppNavigationBar` при font scale > 1.15 подпись остаётся только у выбранного
 раздела, а text scaling дополнительно клампится (1.0 при ширине < 340dp, иначе 1.1),
-чтобы длинные подписи не давали overflow.
+чтобы длинные подписи не давали overflow. Нижний бар — `alignment:
+NavigationBarAlignment.spaceEvenly` (22.14): дефолт shadcn `start` жал пункты
+к левому краю; обёртки равных ширин (`Expanded`/`SizedBox`) вокруг
+`NavigationItem` уводят внутренний animated-size в петлю — не использовать.
+Rail — `NavigationRailAlignment.start` (пункты от верхнего края).
+
+Хлебные крошки внутренних экранов (22.14) — `AppBreadcrumbs` в слоте
+`breadcrumbs` у `AppTopAppBar`/`AppScaffold` (shadcn `AppBar.header`):
+предки кликабельны, последний пункт — текущий экран.
+
+```dart
+class AppBreadcrumbItem {
+  const AppBreadcrumbItem({required this.label, this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+}
+
+class AppBreadcrumbs extends StatelessWidget {
+  const AppBreadcrumbs({super.key, required this.items});
+  final List<AppBreadcrumbItem> items;
+}
+```
 
 ## 3. Dialogs, sheets, feedback
 
