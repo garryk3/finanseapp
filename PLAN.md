@@ -301,6 +301,8 @@
     filled > tonal > outlined: `tonal` — заметная заливка из семантических
     токенов (secondaryContainer-аналог), `outlined` — прозрачный с бордером.
     **Регрессия 22.4 — исправлять в ветке `task/22.4-uikit-controls` до PR.**
+    Подтверждено живым Linux-прогоном 2026-12-13 (release-сборка): в тёмной
+    теме «Доход»/«Расход»/«Перевести» также сливаются в один серый ряд.
   - [ ] **Форма расхода (`CashflowForm`), табы «Расход/Доход»:** в тёмной теме
     невыбранный сегмент `AppSegmentedControl` сливается с фоном страницы
     (transparent `Toggle` на `surface`), не читается как таб. Ожидание: фон,
@@ -308,7 +310,13 @@
     padding) либо заливка неактивного сегмента; выбранный — контрастнее;
     проверить светлую/тёмную темы, контраст текста ≥4.5:1. Касается всех
     сегментов (Операции, Аудит, Категории, Аналитика). **Регрессия 22.4 —
-    исправлять в ветке `task/22.4-uikit-controls` до PR.**
+    исправлять в ветке `task/22.4-uikit-controls` до PR.** Подтверждено
+    скриншотами ручного прогона 2026-12-13 (Linux, устройство): форма записи —
+    выбранный сегмент «Расход»/«Доход» виден тёмной плашкой на полширины,
+    невыбранная подпись висит на фоне страницы без трека; на экране
+    «Операции» невыбранные табы аналогично без фона. В светлой теме та же
+    картина (проверено 2026-12-13): выбранная плашка едва отличима от фона,
+    невыбранные подписи — голый текст.
   - [ ] **Селекты форм (страница расхода и всё приложение):** логические селекты
     сейчас открывают нижний sheet (`showAppSelectSheet` → `AppBottomSheet`)
     вместо выпадающего списка у поля. Заменить на shadcn `Select`
@@ -321,12 +329,129 @@
     (если останется публичным — пометить deprecated и оставить обёрткой).
     Экраны не меняются (K2), тесты — finder'ы sheet → popup-list.
     **Доработка 22.4 — ветка `task/22.4-uikit-controls` до PR.**
+  - [x] **Клик по полю даты → краш приложения (Linux):** тап по
+    `AppDatePickerField` («Дата операции» и любое другое поле даты) в
+    release-сборке Linux валит приложение; в widget-окружении та же ошибка —
+    `Null check operator used on a null value` в
+    `ShadcnLocalizations.of` (`shadcn_localizations.dart:144`) из
+    `_ObjectFormFieldDialogState.build`. Причина: `DatePicker` по умолчанию
+    открывает shadcn-диалог в корневом `Overlay` — выше
+    `AppShadcnLocalTheme`, который ставит локализации только вокруг поля.
+    Исправление 2026-12-14: `ShadcnLocalizations.delegate` добавлен в
+    `localizationsDelegates` корневого `MaterialApp` (`lib/app/app.dart`);
+    точечная обёртка в `AppShadcnLocalTheme` осталась для тестов/legacy.
+    Регрессионный тест — `AppDatePickerField` в `test/uikit/inputs_test.dart`
+    (диалог открывается, ошибок нет, шапка «Декабрь 2026»).
+    **Исправлено в 22.4.** Той же правкой закрыты будущие shadcn-диалоги
+    (селекты с поиском, пункт выше), открывающиеся через корневой Overlay.
+  - [ ] **Hero-дубль при открытии корневых форм после посещения FAB-вкладок:**
+    после посещения минимум двух вкладок с FAB (Операции, Активы, Цели —
+    `AppFloatingActionButton` без `heroTag`) открытие формы на корневом
+    роуте («Перевести» с главной, `AppRoutes.transferNew`) бросает
+    `There are multiple heroes that share the same tag within a subtree`
+    (подтверждено 2026-12-13 дважды: widget-прогон и интеграционный прогон
+    на Linux-устройстве — исключение именно на переходе dashboard →
+    transfer; форма при этом отрисовывается и работает).
+    Причина: material_ui `FloatingActionButton` по умолчанию получает
+    const `_DefaultHeroTag` — общий тег у всех FAB; ветки `StatefulShellRoute`
+    живут в одном `IndexedStack`, и HeroController корневого навигатора при
+    push находит несколько FAB с одним тегом в поддереве под маршрутом.
+    В release assert отключён (визуально незаметно), в debug — красное
+    исключение на переходе. Ожидание: `AppFloatingActionButton` передаёт
+    `heroTag: null` (герой-полёты FAB не нужны) в обоих конструкторах;
+    проверка — widget-тест: посетить Операции+Активы, открыть «Перевести»,
+    нет исключений. **Найдено ручным прогоном 2026-12-13; исправлять в 22.5
+    (uikit) до релиза.**
+  - [ ] **Аналитика, график динамики: подписи оси X вылезают за карточку:**
+    крайние подписи («01.12.26» слева, «13.12.26» справа) выходят за бордер
+    карточки графика и прижаты к её краям (скриншот ручного прогона
+    2026-12-13, Linux). Причина предположительно в выравнивании
+    `bottomTitles` у fl_chart в
+    `lib/core/features/analytics/ui/net_worth_chart_section.dart` (подписи
+    первой/последней точек центрируются на точках у самых краёв plot).
+    Ожидание: внутренние отступы plot или выравнивание крайних подписей
+    внутрь карточки; проверить на периоде «Год»/«Всё время» и в светлой теме.
+    **Найдено ручным прогоном 2026-12-13.**
+  - [ ] **Форма счёта: дубль подписи и ISO-дата:** в форме создания счёта
+    заголовок секции и подпись поля показывают один и тот же текст
+    («Название счёта» дважды подряд; `account_form_screen.dart:231,233` —
+    один ключ `accountNameLabel` на секции и поле); поле «Дата начала»
+    показывает `2026-12-13`, тогда как формы записи/перевода и остальные
+    места — `13.12.2026` (`account_form_screen.dart:293,304` использует
+    `toIsoString()` вместо общего `DateFormatter().format(...)`).
+    Ожидание: заголовок секции убрать или переименовать (напр. «Счёт» —
+    но это заголовок экрана), дату форматировать `DateFormatter`.
+    Тот же паттерн дубля — заголовок секции повторяет заголовок AppBar
+    в форме ежемесячного платежа (`recurring_rule_form_screen.dart:264,358`:
+    «Новый ежемесячный платёж» дважды) — проверить разом.
+    Скриншоты ручного прогона 2026-12-13 (Linux, светлая тема).
+    **Найдено ручным прогоном 2026-12-13.**
+  - [ ] **`AppCheckbox`: нет зазора между боксом и подписью:** подпись
+    прижата вплотную к чекбоксу («✓Основной» на экране «Сравнение активов»,
+    «☐Основной · Счёт» в форме цели, «Повторять ежемесячно» в форме записи).
+    Причина: в `AppCheckbox` (`lib/uikit/app_checkbox.dart`) `Row` без
+    промежутка между `Checkbox` и `Expanded`-подписью. Ожидание: зазор
+    `AppSpacing.sm` между боксом и текстом; проверить все места
+    (Сравнение, Цель, запись, фильтры Аудита/Операций). Скриншоты ручного
+    прогона 2026-12-13 (Linux). **Найдено ручным прогоном 2026-12-13.**
+  - [ ] **SnackBar перекрывает FAB и виден на чужих экранах:** снекбар
+    («Категория удалена.», «Правило сохранено.») занимает всю ширину низа
+    экрана и закрывает кнопку «+» (FAB видна лишь уголком из-под него;
+    тап по FAB в этот момент не срабатывает). Снекбар предыдущего экрана
+    также остаётся виден после перехода на следующий экран. Ожидание:
+    FAB поднимается над снекбаром либо снекбар не перекрывает зону FAB;
+    при навигации снекбар не «переезжает» на чужой экран. Скриншоты
+    ручного прогона 2026-12-13 (Linux). **Найдено ручным прогоном
+    2026-12-13.**
+  - [ ] **Остатки на material_ui → shadcn-аналоги (аудит 2026-12-13):**
+    после 22.4 на material_ui остались 17 обёрток `lib/uikit/` (каркас +
+    оверлеи). Кандидаты по приоритету UX-выигрыша:
+    1) `AppSnackBar` → shadcn `Toast` (`showToast`): позиционирование не
+    во всю ширину, не перекрывает FAB, стек уведомлений — закрывает
+    пункт про SnackBar выше; `AppFloatingActionButton` → shadcn
+    `PrimaryButton` (icon-only; extended нигде не используется) —
+    убирает material FAB и heroTag-баг одним изменением;
+    `AppPopupMenu` → shadcn `DropdownMenu` (hover, клавиатура, вложенные
+    меню; 4 экрана); `AppBottomSheet` → shadcn `Sheet`
+    (`openSheetOverlay`; API сложнее `showModalBottomSheet`, риск средний).
+    2) Тонкие обёртки одной заменой внутри: `AppProgress` → `Progress`,
+    `AppSpinner` → `CircularProgressIndicator`, `AppTooltip` → `Tooltip`,
+    `AppDivider` → `Divider`, `AppInkWell` → `Clickable`, `AppCard` →
+    `Card` (заодно hover-клип из первого пункта), `AppDialog` →
+    `Dialog`/`AlertDialog` (все `_NameDialog`/`_MoveDialog` в фичах
+    подтягиваются автоматически), `AppWarningBanner` → `Alert`,
+    `AppRefreshIndicator` → `RefreshTrigger` (проверить интеграцию со
+    скроллом списков).
+    3) Каркас НЕ трогать в 22.5: `AppScaffold`, `AppTopAppBar`,
+    `AppNavigationBar`, `AppNavigationRail`, `AppListTile` на material_ui —
+    аналоги в shadcn есть (`Scaffold`, `NavigationBar`/`NavigationRail`/
+    `NavigationSidebar`), но это фундамент shell route + `IndexedStack`;
+    отдельный этап при необходимости.
+    Аналогов в `shadcn_flutter 0.0.55` нет, и самописное остаётся:
+    `AppSkeleton`, `AppEmptyState`/`AppErrorState`, графики (fl_chart);
+    bottom-sheet селекты с поиском мобильнее shadcn `Select`/`Combobox`
+    (пункт про селекты выше). **Найдено аудитом 2026-12-13; реализация —
+    в 22.5 (uikit) до релиза, по одному компоненту на коммит/PR.**
 - **Контракт:** K1, K4; вид — DESIGN.md §4 (карточка: radius 16, без теней).
 - **Files:** Modify — `lib/uikit/app_card.dart`, `lib/uikit/app_button.dart`,
   `lib/uikit/app_segmented_control.dart`, `lib/uikit/app_select.dart`,
   `lib/uikit/app_asset_select.dart`, `lib/uikit/app_category_select.dart`,
   `lib/uikit/app_currency_select.dart` (+ `app_summary_card.dart` при
-  необходимости); тест — клип hover/ripple в `test/uikit/` без golden.
+  необходимости), `lib/uikit/app_floating_action_button.dart` (heroTag →
+  PrimaryButton), `lib/uikit/app_checkbox.dart` (зазор подписи),
+  `lib/uikit/app_snack_bar.dart` (→ Toast), `lib/uikit/app_popup_menu.dart`
+  (→ DropdownMenu), `lib/uikit/app_bottom_sheet.dart` (→ Sheet),
+  `lib/uikit/app_progress.dart`, `lib/uikit/app_spinner.dart`,
+  `lib/uikit/app_tooltip.dart`, `lib/uikit/app_divider.dart`,
+  `lib/uikit/app_ink_well.dart`, `lib/uikit/app_dialog.dart`,
+  `lib/uikit/app_warning_banner.dart`, `lib/uikit/app_refresh_indicator.dart`
+  (тонкие обёртки → shadcn-аналоги),
+  `lib/core/features/analytics/ui/net_worth_chart_section.dart` (подписи оси),
+  `lib/core/features/assets/ui/account_form_screen.dart` (подпись секции, дата),
+  `lib/core/features/recurring/ui/recurring_rule_form_screen.dart` (дубль заголовка),
+  `lib/app/app.dart` (корневой `ShadcnLocalizations.delegate`);
+  тест — клип hover/ripple и открытие календаря
+  (`test/uikit/inputs_test.dart`) в `test/uikit/` без golden.
 - **DoD:** общий DoD; визуальная проверка на Linux (hover) и Android (ripple/tap).
 
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
