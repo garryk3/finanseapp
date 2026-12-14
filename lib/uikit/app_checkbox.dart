@@ -61,6 +61,7 @@ class AppCheckbox extends StatelessWidget {
                         _ => null,
                       }),
               ),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppText(
                   label,
