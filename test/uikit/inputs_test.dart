@@ -10,6 +10,13 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
     theme: theme ?? AppTheme.light(),
+    // Как в app.dart: shadcn-локализация в корне, чтобы диалоги/поповеры
+    // shadcn (Overlay выше AppShadcnLocalTheme) её находили.
+    localizationsDelegates: const [
+      ...GlobalMaterialLocalizations.delegates,
+      shadcn.ShadcnLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('ru')],
     home: Scaffold(body: child),
   );
 }
@@ -257,6 +264,36 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Очистить'));
       expect(cleared, 1);
+    });
+  });
+
+  group('AppDatePickerField', () {
+    testWidgets('календарь открывается диалогом без исключений', (
+      tester,
+    ) async {
+      // Регрессия: диалог shadcn открывается в корневом Overlay выше
+      // AppShadcnLocalTheme, поэтому локализация shadcn должна стоять в корне
+      // MaterialApp (иначе ShadcnLocalizations.of → null check).
+      await tester.pumpWidget(
+        testApp(
+          AppDatePickerField(
+            label: 'Дата',
+            valueText: '13.12.2026',
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      final errors = <FlutterErrorDetails>[];
+      final oldOnError = FlutterError.onError;
+      FlutterError.onError = errors.add;
+      await tester.tap(find.byType(AppDatePickerField));
+      await tester.pumpAndSettle();
+      FlutterError.onError = oldOnError;
+
+      expect(errors, isEmpty);
+      expect(find.textContaining('2026'), findsWidgets);
     });
   });
 }

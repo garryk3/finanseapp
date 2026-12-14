@@ -18,6 +18,7 @@ import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.d
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals/signals.dart';
 
 /// Корневой виджет приложения: темы, локализация (ru), маршрутизация.
@@ -131,9 +132,14 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
       // Локали Material/Cupertino/Widgets — из material_ui (Flutter 3.50):
       // делегаты flutter_localizations дают framework-типы, которые виджеты
       // material_ui в контексте не находят.
+      // ShadcnLocalizations ставится в корень, а не только точечно вокруг
+      // полей (`AppShadcnLocalTheme`): диалоги/поповеры shadcn открываются в
+      // корневом Overlay выше локальной обёртки и без делегата падают на
+      // `ShadcnLocalizations.of` (null check). Этап 22, 22.4.
       localizationsDelegates: const [
         ...GlobalMaterialLocalizations.delegates,
         AppLocalizations.delegate,
+        shadcn.ShadcnLocalizations.delegate,
       ],
       supportedLocales: const [Locale('ru')],
     );
