@@ -223,6 +223,53 @@ void main() {
     });
   });
 
+  group('showAppSnackBar', () {
+    testWidgets('тост не перекрывает FAB на узкой ширине (22.9)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              height: 600,
+              child: AppScaffold(
+                body: Builder(
+                  builder: (context) => AppButton(
+                    label: 'Показать',
+                    onPressed: () =>
+                        showAppSnackBar(context, message: 'Готово.'),
+                  ),
+                ),
+                floatingActionButton: AppFloatingActionButton(
+                  icon: shadcn.LucideIcons.plus,
+                  tooltip: 'Добавить',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Показать'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      // Короткое подтверждение: в реальном шрифте оно ещё уже — тестовый
+      // шрифт рисует глифы заметно шире, длинная строка задела бы FAB
+      // даже при bottomLeft (компромисс зафиксирован в PLAN 22.9).
+      final toastRect = tester.getRect(find.text('Готово.'));
+      final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
+      expect(
+        toastRect.overlaps(fabRect),
+        isFalse,
+        reason: 'тост не должен пересекаться с FAB',
+      );
+      // Автоскрытие тоста (4 с) — иначе висящий Timer после теста.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+    });
+  });
+
   group('AppNavigationBar', () {
     testWidgets('отражает selection и вызывает callback', (tester) async {
       var index = -1;

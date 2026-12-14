@@ -28,7 +28,9 @@ Future<void> showAppSnackBar(
       : scheme.onInverseSurface;
   showToast(
     context: context,
-    location: ToastLocation.bottomCenter,
+    // bottomLeft: тост не перекрывает FAB справа внизу (22.9); у shadcn
+    // ToastLocation смещения нет, длинные сообщения зону FAB пересекают.
+    location: ToastLocation.bottomLeft,
     showDuration: const Duration(seconds: 4),
     builder: (context, overlay) => ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
