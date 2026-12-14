@@ -159,6 +159,9 @@ final class _Categories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) => throw UnimplementedError();
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 final class _Settings implements SettingsRepository {

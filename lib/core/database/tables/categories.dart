@@ -29,6 +29,12 @@ class Categories extends Table {
 
   BoolColumn get isPreset => boolean().withDefault(const Constant(false))();
 
+  /// Системная категория процентов по вкладам (миграция v6, задача 22.10):
+  /// стабильная идентичность вместо поиска по имени, которое пользователь
+  /// может переименовать.
+  BoolColumn get isDepositInterest =>
+      boolean().withDefault(const Constant(false))();
+
   TextColumn get archivedAt =>
       text().map(const UtcTimestampConverter()).nullable()();
 }

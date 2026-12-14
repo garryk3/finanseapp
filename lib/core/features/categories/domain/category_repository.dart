@@ -14,6 +14,10 @@ abstract interface class CategoryRepository {
   /// null — категории нет или она архивирована (D21.6/X1).
   Future<int?> findActiveIdByName(String name, CashflowKind kind);
 
+  /// id активной системной категории процентов по вкладам (по флагу, не по
+  /// имени); null — категории нет или она архивирована (22.10).
+  Future<int?> findActiveDepositInterestCategoryId();
+
   Future<void> update(CashflowCategory category);
 
   Future<int> countEntries(int id);

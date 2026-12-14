@@ -431,6 +431,9 @@ final class _Categories implements CategoryRepository {
       kind == CashflowKind.income ? depositInterestId : null;
 
   @override
+  Future<int?> findActiveDepositInterestCategoryId() async => depositInterestId;
+
+  @override
   Stream<List<CashflowCategory>> watchByKind(
     CashflowKind kind, {
     bool includeArchived = false,
@@ -730,30 +733,32 @@ void main() {
   testWidgets('иконка скрывает суммы, затем возвращает их', (tester) async {
     await pump(tester, total: _rubles(1234));
 
-    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
+    // 22.10: иконка = действие. Суммы видны → действие «скрыть» (eyeOff).
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
 
-    await tester.tap(find.byIcon(shadcn.LucideIcons.eye));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
+    // Суммы скрыты → действие «показать» (eye).
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
     expect(find.byType(ImageFiltered), findsWidgets);
 
-    await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eye));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
   });
 
   testWidgets('начальное состояние блюра берётся из настройки', (tester) async {
     await pump(tester, total: _rubles(100), amountsHidden: true);
 
-    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
@@ -2285,7 +2290,9 @@ void main() {
     );
   });
 
-  testWidgets('налог: нет категории — нулевая база', (tester) async {
+  testWidgets('налог: нет категории — блок скрыт (нулевая база)', (
+    tester,
+  ) async {
     final queries = _Queries(_rubles(3000), taxBase: _rubles(10000));
     final vm = await pump(
       tester,
@@ -2295,11 +2302,26 @@ void main() {
       depositInterestId: null,
     );
 
-    expect(
-      vm.taxEstimate.value?.base,
-      const Money(minorUnits: 0, currencyCode: 'RUB'),
-    );
+    // 22.10: при нулевой базе блок не показывает «0 ₽», а скрывается.
+    expect(vm.taxEstimate.value, isNull);
+    expect(find.text(l10n.dashboardTaxTitle), findsNothing);
     expect(queries.taxQueries, 0);
+  });
+
+  testWidgets('налог: нулевая база при активных счетах — блок скрыт', (
+    tester,
+  ) async {
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(0));
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      snapshots: [_snapshot(1, _rubles(3000))],
+    );
+
+    expect(vm.taxEstimate.value, isNull);
+    expect(find.text(l10n.dashboardTaxTitle), findsNothing);
+    expect(find.text(l10n.dashboardTaxBaseLabel), findsNothing);
   });
 
   testWidgets('налог: изменение ставки пересчитывает', (tester) async {

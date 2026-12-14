@@ -83,9 +83,6 @@ class DashboardViewModel {
 
   static const recentLimit = 5;
 
-  /// Категория доходов, проценты по вкладам (D21.6/X1).
-  static const depositInterestCategoryName = 'Проценты по вкладу';
-
   final Signal<ViewState<void>> state = signal(const ViewLoading());
   final Signal<NetWorthSummary?> netWorth = signal(null);
   final Signal<DomainErrorCode?> netWorthError = signal(null);
@@ -111,7 +108,8 @@ class DashboardViewModel {
   final Signal<DomainErrorCode?> safetyCushionError = signal(null);
 
   /// Предполагаемый налог с процентов по вкладам за год (D21.6);
-  /// null — нет счетов/расчёта или ошибка (см. [taxError]).
+  /// null — нет счетов/расчёта, ошибка (см. [taxError]) или нулевая база
+  /// за год (блок скрыт, 22.10).
   final Signal<TaxEstimate?> taxEstimate = signal(null);
 
   /// Ставка налога, % (D21.6/X2); начальное значение — из настройки.
@@ -545,10 +543,10 @@ class DashboardViewModel {
       return;
     }
     try {
-      final categoryId = await categoryRepository.findActiveIdByName(
-        depositInterestCategoryName,
-        CashflowKind.income,
-      );
+      // Системная категория по флагу (22.10): переименование пользователем
+      // базу налога не обнуляет.
+      final categoryId = await categoryRepository
+          .findActiveDepositInterestCategoryId();
       LocalDate? stale;
       final Money base;
       if (categoryId == null) {
@@ -610,9 +608,12 @@ class DashboardViewModel {
   }
 
   /// Пересчитывает налог по текущей базе и ставке без повторного запроса.
+  ///
+  /// Нулевая база (процентов за год не было) скрывает блок целиком (22.10):
+  /// «0 ₽» без вкладов — шум, а не информация.
   void _recomputeTax() {
     final base = _taxBase;
-    if (base == null || taxError.value != null) {
+    if (base == null || base.isZero || taxError.value != null) {
       taxEstimate.value = null;
       return;
     }

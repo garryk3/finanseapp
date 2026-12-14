@@ -14,10 +14,10 @@ import '../../generated_migrations/schema_v3.dart' as v3;
 /// v3 создаётся сгенерированной моделью `DatabaseAtV3`; затем файл открывается
 /// как [AppDatabase], и drift выполняет onUpgrade. Проверяются новая таблица
 /// `investment_locked_amounts` (PK, CHECK, FK), ослабленный CHECK
-/// `goals.category` (`mixed`), `user_version = 5`, целостность старых строк и
+/// `goals.category` (`mixed`), `user_version = 6`, целостность старых строк и
 /// работа отметки через репозиторий.
 void main() {
-  test('v3→текущая: таблица отметок и CHECK goals, user_version=5', () async {
+  test('v3→текущая: таблица отметок и CHECK goals, user_version=6', () async {
     final directory = await Directory.systemTemp.createTemp(
       'finanseapp_migration_',
     );
@@ -33,7 +33,7 @@ void main() {
     await db.customSelect('SELECT 1').get();
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 5);
+    expect(version.read<int>('user_version'), 6);
 
     final goalsSql = await db
         .customSelect(
