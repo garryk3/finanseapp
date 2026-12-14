@@ -1507,6 +1507,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonDone => 'Готово';
 
   @override
+  String get commonDismiss => 'Закрыть';
+
+  @override
   String get cashflowSummaryInRub => 'Итоги в ₽';
 
   @override

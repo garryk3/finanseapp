@@ -2030,6 +2030,10 @@
   "@commonDone": {
     "description": "Закрыть диалог."
   },
+  "commonDismiss": "Закрыть",
+  "@commonDismiss": {
+    "description": "Семантика закрытия модального слоя: диалог, шторка, меню."
+  },
   "cashflowSummaryInRub": "Итоги в ₽",
   "@cashflowSummaryInRub": {
     "description": "Пометка рублёвых итогов."

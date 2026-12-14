@@ -1,8 +1,11 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Модальный bottom sheet с закруглением 24 сверху и опциональным заголовком.
@@ -24,11 +27,12 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final textTheme = AppTheme.of(context).textTheme;
     return SafeArea(
+      top: false,
       child: Padding(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -72,16 +76,110 @@ class AppBottomSheet extends StatelessWidget {
 /// Показывает [AppBottomSheet] (по умолчанию на весь экран по высоте контента
 /// с учётом клавиатуры).
 ///
+/// Маршрут — `PopupRoute` из `flutter/widgets`: системный BACK, тап по скриму
+/// и `Navigator.pop` внутри шторки работают как с прежним material-листом;
+/// поверхность (заливка, скругление сверху, скрим) рисует [_AppSheetSurface].
+/// Свайп вниз для закрытия шторки не поддержан — закрытие тапом по скриму,
+/// BACK и кнопками контента.
+///
 /// Экраны: см. [AppBottomSheet].
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isScrollControlled = true,
 }) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: isScrollControlled,
-    shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
-    builder: builder,
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    _AppSheetRoute<T>(
+      builder: builder,
+      scrollControlled: isScrollControlled,
+      barrierLabel: Localizations.of<AppLocalizations>(
+        context,
+        AppLocalizations,
+      )?.commonDismiss,
+    ),
   );
+}
+
+class _AppSheetRoute<T> extends PopupRoute<T> {
+  _AppSheetRoute({
+    required this.builder,
+    required this.scrollControlled,
+    required String? barrierLabel,
+  }) : _barrierLabel = barrierLabel;
+
+  final WidgetBuilder builder;
+  final bool scrollControlled;
+  final String? _barrierLabel;
+
+  @override
+  bool get barrierDismissible => true;
+
+  /// Прежний material-скрим модального листа: 54% чёрного.
+  @override
+  Color? get barrierColor => const Color(0x8A000000);
+
+  @override
+  String? get barrierLabel => _barrierLabel;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 250);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final double screenHeight = MediaQuery.sizeOf(context).height;
+    // Как у material: не scroll-controlled лист занимает не больше 9/16 экрана.
+    final double maxHeight = scrollControlled
+        ? screenHeight
+        : screenHeight * 9 / 16;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: SizedBox(
+          width: double.infinity,
+          child: _AppSheetSurface(child: Builder(builder: builder)),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return SlideTransition(
+      position: animation.drive(
+        Tween<Offset>(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Поверхность шторки: заливка `surfaceContainerLow` и скругление 24 сверху.
+class _AppSheetSurface extends StatelessWidget {
+  const _AppSheetSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = AppTheme.of(context).colorScheme;
+    return AppShadcnLocalTheme(
+      child: ClipRRect(
+        borderRadius: AppRadii.sheetTop,
+        child: ColoredBox(color: scheme.surfaceContainerLow, child: child),
+      ),
+    );
+  }
 }

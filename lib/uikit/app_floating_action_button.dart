@@ -37,13 +37,18 @@ class AppFloatingActionButton extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : Icon(icon);
+    // `heroTag: null`: у material_ui FAB по умолчанию общий `_DefaultHeroTag`,
+    // и при нескольких FAB в одном IndexedStack (ветки shell) HeroController
+    // падает на push корневой формы (22.9). Герой-полёты FAB не нужны.
     final fab = label == null
         ? FloatingActionButton(
+            heroTag: null,
             tooltip: tooltip,
             onPressed: callback,
             child: effectiveIcon,
           )
         : FloatingActionButton.extended(
+            heroTag: null,
             tooltip: tooltip,
             onPressed: callback,
             icon: effectiveIcon,

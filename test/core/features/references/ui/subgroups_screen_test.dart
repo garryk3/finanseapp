@@ -194,11 +194,7 @@ void main() {
 
     await tester.tap(find.byTooltip(l10n.subgroupActionsTooltip).first);
     await tester.pumpAndSettle();
-    final deleteItem = find.ancestor(
-      of: find.text(l10n.subgroupDeleteTooltip),
-      matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
-    );
-    await tester.tap(deleteItem);
+    await tester.tap(find.text(l10n.subgroupDeleteTooltip));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.subgroupInUseTitle), findsOneWidget);

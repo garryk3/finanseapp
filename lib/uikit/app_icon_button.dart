@@ -5,6 +5,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_tooltip.dart';
 
 /// Icon-only кнопка. [tooltip] обязателен — единственный текстовый канал
 /// для icon-only действия (touch target ≥48dp).
@@ -52,14 +53,14 @@ class AppIconButton extends StatelessWidget {
         AppButtonVariant.text => ButtonVariance.ghost,
       },
     );
-    // shadcn IconButton не умеет `tooltip:` — отдельный Tooltip-виджет.
+    // shadcn IconButton не умеет `tooltip:` — uikit-tooltip с семантикой.
     return AppShadcnLocalTheme(
       child: Semantics(
         label: tooltip,
         button: true,
         enabled: callback != null,
         value: pending ? pendingLabel : null,
-        child: Tooltip(tooltip: (_) => Text(tooltip), child: button),
+        child: AppTooltip(message: tooltip, child: button),
       ),
     );
   }

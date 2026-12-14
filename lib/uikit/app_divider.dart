@@ -1,9 +1,10 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
-/// Тонкий разделитель `outlineVariant` (1dp, из темы).
+/// Тонкий разделитель (1dp) цвета границы темы.
 ///
 /// Экраны: Аудит (хронология ревизий), детали операций/активов, списки
 /// Настроек и Ещё.
@@ -14,6 +15,12 @@ class AppDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Divider(indent: indent, endIndent: endIndent, height: 1);
+    return AppShadcnLocalTheme(
+      child: Divider(
+        indent: indent,
+        endIndent: endIndent,
+        theme: const DividerTheme(height: 1),
+      ),
+    );
   }
 }
