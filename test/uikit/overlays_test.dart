@@ -1,11 +1,11 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:material_ui/material_ui.dart';
 
 Widget testApp(Widget child, {bool dark = false}) {
   return shadcn.ShadcnApp(

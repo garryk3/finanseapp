@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/splash_screen.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Гейт холодного старта: видео-заставка до [duration], затем приложение.
 ///
@@ -155,7 +157,7 @@ class _StartupSplashState extends State<StartupSplash>
     final showApp = child != null && (_revealed || _done);
     return Stack(
       fit: StackFit.expand,
-      // StartupSplash стоит выше MaterialApp: alignment не-directional.
+      // StartupSplash стоит выше ShadcnApp приложения: alignment не-directional.
       alignment: Alignment.topLeft,
       children: [
         // Непрозрачная база: под фейдом не проступает фон окна (light).
@@ -185,15 +187,12 @@ class _StartupSplashState extends State<StartupSplash>
     ),
   );
 
-  Widget _splashApp(Widget home) => MaterialApp(
+  Widget _splashApp(Widget home) => shadcn.ShadcnApp(
     debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
-    themeMode: ThemeMode.system,
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.system,
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
     home: home,
   );
@@ -206,31 +205,27 @@ class StartupLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AppTheme.splashForeground,
-        ),
-      ),
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppTheme.splashOverlayStyle,
-        child: ColoredBox(
-          color: AppTheme.splashBackground,
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppSpinner(semanticLabel: l10n.commonLoading),
-                const SizedBox(height: AppSpacing.md),
-                AppText(
-                  l10n.appTitle,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: AppTheme.splashForeground,
-                  ),
+    final tokens = AppTheme.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.splashOverlayStyle,
+      child: ColoredBox(
+        color: AppTheme.splashBackground,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppSpinner(
+                semanticLabel: l10n.commonLoading,
+                color: AppTheme.splashForeground,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppText(
+                l10n.appTitle,
+                style: tokens.textTheme.headlineMedium.copyWith(
+                  color: AppTheme.splashForeground,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

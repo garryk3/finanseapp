@@ -1,11 +1,11 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Widget testApp(Widget child, {bool dark = false}) {
@@ -95,7 +95,7 @@ void main() {
           const AppButton(label: 'Доход', variant: AppButtonVariant.tonal),
         ),
       );
-      final theme = AppTheme.light();
+      final theme = AppTheme.of(tester.element(find.text('Доход')));
       final button = tester.widget<shadcn.Button>(
         find
             .ancestor(
@@ -119,7 +119,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           AppIconButton(
-            icon: Icons.more_vert,
+            icon: shadcn.LucideIcons.ellipsisVertical,
             tooltip: 'Действия',
             onPressed: () => taps++,
           ),
@@ -222,11 +222,11 @@ void main() {
             destinations: const <AppNavigationDestination>[
               AppNavigationDestination(
                 label: 'Главная',
-                icon: Icons.home_outlined,
+                icon: shadcn.LucideIcons.house,
               ),
               AppNavigationDestination(
                 label: 'Операции',
-                icon: Icons.receipt_long_outlined,
+                icon: shadcn.LucideIcons.receiptText,
               ),
             ],
           ),

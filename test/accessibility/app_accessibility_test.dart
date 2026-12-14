@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
@@ -32,7 +33,6 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dar
 import 'package:finanseapp/core/features/transactions/ui/transfer_form_screen.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/test_app_locator.dart';

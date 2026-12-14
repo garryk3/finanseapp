@@ -1,6 +1,6 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: семантические цветовые роли приложения (см. DESIGN.md §2).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_color_scheme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 
@@ -16,8 +16,8 @@ enum AppStatusTone { neutral, success, warning, error, archived }
 /// transfer → secondary, success → primary, archived → onSurfaceVariant.
 /// Error всегда берётся из `ColorScheme.error` и только для ошибок/destructive.
 ///
-/// Экраны: все экраны приложения (через `Theme.of(context).extension`).
-final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
+/// Экраны: все экраны приложения (через [AppSemanticColors.of]).
+final class AppSemanticColors {
   const AppSemanticColors({
     required this.income,
     required this.onIncome,
@@ -37,9 +37,8 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 
   /// Разрешает семантические цвета из текущего дерева.
   ///
-  /// Порядок: сначала [AppSemanticColorsScope] (shadcn-тема не имеет
-  /// `ThemeExtension`), затем material-расширение (dual-режим этапа 22),
-  /// затем сборка из схемы — последний fallback, если тема не установлена.
+  /// Порядок: сначала [AppSemanticColorsScope], затем сборка из схемы —
+  /// fallback, если scope не установлен.
   static AppSemanticColors of(BuildContext context) =>
       AppSemanticColorsScope.maybeOf(context) ??
       AppSemanticColors.fromScheme(AppTheme.of(context).colorScheme);
@@ -89,7 +88,6 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
         AppStatusTone.neutral => scheme.onSurfaceVariant,
       };
 
-  @override
   AppSemanticColors copyWith({
     Color? income,
     Color? onIncome,
@@ -122,7 +120,6 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     onArchived: onArchived ?? this.onArchived,
   );
 
-  @override
   AppSemanticColors lerp(AppSemanticColors? other, double t) {
     if (other == null) return this;
     return AppSemanticColors(
@@ -177,9 +174,7 @@ Color resolveStatusToneColor(BuildContext context, AppStatusTone tone) {
 /// InheritedWidget-доступ к семантическим цветам.
 ///
 /// Единственный путь к токенам после перехода на `ShadcnApp` (22.6): у shadcn
-/// нет `ThemeExtension`, а material-расширение вместе с material-темой
-/// исчезнет. В dual-режиме (22.2–22.5) значения совпадают с material-
-/// расширением — источник для scope берётся оттуда же.
+/// нет `ThemeExtension`, значения берутся из схемы темы.
 class AppSemanticColorsScope extends InheritedWidget {
   const AppSemanticColorsScope({
     super.key,

@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -9,7 +11,6 @@ import 'package:finanseapp/core/features/applock/domain/applock_snapshot.dart';
 import 'package:finanseapp/core/features/applock/domain/pin_code.dart';
 import 'package:finanseapp/core/features/applock/domain/pin_hasher.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// In-memory хранилище для unit-тестов applock.
 class FakeApplockStorage implements ApplockStorage {

@@ -1,12 +1,12 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Accessibility-матрица (design/README.md): light/dark, 320dp,
 /// font scale 1.3, длинный русский текст — без overflow и с читаемой
@@ -64,7 +64,7 @@ void main() {
                   AppOperationListTile(
                     title: longTitle,
                     typeLabel: 'Расход',
-                    icon: Icons.arrow_downward,
+                    icon: shadcn.LucideIcons.arrowDown,
                     amountText: '−1 250,50 ₽',
                     dateText: '15 ноября 2026',
                     tone: AppMoneyTone.expense,

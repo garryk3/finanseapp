@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
@@ -9,7 +10,6 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'test_app_locator.dart';
 

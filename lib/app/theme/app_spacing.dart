@@ -1,6 +1,6 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: spacing/shape scale приложения (см. DESIGN.md §4).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Единый spacing scale (4/8/12/16/24/32/48) и layout-константы.
 ///

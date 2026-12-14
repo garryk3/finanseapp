@@ -1,13 +1,14 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:material_ui/material_ui.dart';
 
 Widget testApp(Widget child, {bool dark = false}) {
   return shadcn.ShadcnApp(
@@ -23,7 +24,8 @@ Widget testApp(Widget child, {bool dark = false}) {
 void main() {
   group('AppMoneyText', () {
     testWidgets('expense использует tertiary, не error', (tester) async {
-      final scheme = AppTheme.light().colorScheme;
+      final scheme = AppThemeTokens.fromShadcn(AppShadcnTheme.light())
+          .colorScheme;
       await tester.pumpWidget(
         testApp(const AppMoneyText('−1 000,00 ₽', tone: AppMoneyTone.expense)),
       );
@@ -33,7 +35,7 @@ void main() {
     });
 
     testWidgets('смысловой тон сильнее цвета textTheme', (tester) async {
-      final theme = AppTheme.light();
+      final theme = AppThemeTokens.fromShadcn(AppShadcnTheme.light());
       await tester.pumpWidget(
         testApp(
           AppMoneyText(
@@ -105,7 +107,7 @@ void main() {
           const AppOperationListTile(
             title: 'Продукты',
             typeLabel: 'Расход',
-            icon: Icons.arrow_downward,
+            icon: shadcn.LucideIcons.arrowDown,
             amountText: '−1 250,00 ₽',
             dateText: '15 ноября 2026',
             tone: AppMoneyTone.expense,
@@ -128,7 +130,7 @@ void main() {
           const AppOperationListTile(
             title: 'Продукты',
             typeLabel: 'Расход',
-            icon: Icons.arrow_downward,
+            icon: shadcn.LucideIcons.arrowDown,
             amountText: '−1 250,00 ₽',
             dateText: '',
             tone: AppMoneyTone.expense,
@@ -145,7 +147,7 @@ void main() {
         () => AppOperationListTile(
           title: 't',
           typeLabel: 'Расход',
-          icon: Icons.arrow_downward,
+          icon: shadcn.LucideIcons.arrowDown,
           amountText: '1 ₽',
           dateText: 'd',
           tone: AppMoneyTone.expense,
@@ -167,7 +169,7 @@ void main() {
             AppOperationListTile(
               title: 'Операция',
               typeLabel: 'Тип',
-              icon: Icons.swap_horiz,
+              icon: shadcn.LucideIcons.arrowLeftRight,
               amountText: '1 000,00 ₽',
               dateText: '',
               tone: tone,
@@ -194,7 +196,7 @@ void main() {
           const AppOperationListTile(
             title: 'Операция',
             typeLabel: 'Расход',
-            icon: Icons.arrow_downward,
+            icon: shadcn.LucideIcons.arrowDown,
             amountText: '−1 000,00 ₽',
             dateText: '',
             tone: AppMoneyTone.expense,

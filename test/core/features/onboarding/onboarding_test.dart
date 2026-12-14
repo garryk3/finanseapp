@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
@@ -13,7 +14,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:material_ui/material_ui.dart';
 
 import '../../database/database_fixtures.dart';
 import '../../../app/test_app_locator.dart';

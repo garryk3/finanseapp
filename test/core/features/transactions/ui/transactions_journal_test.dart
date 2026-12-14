@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
@@ -32,7 +34,6 @@ import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 final class FakeAssets implements AssetRepository {
   FakeAssets(this.accounts);

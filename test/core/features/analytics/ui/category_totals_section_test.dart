@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
@@ -10,7 +11,6 @@ import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:material_ui/material_ui.dart';
 
 String _format(Money money) => '${money.minorUnits ~/ 100} ₽';
 
@@ -58,19 +58,17 @@ Widget _app({
     themeMode: shadcn.ThemeMode.light,
     localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
-    home: Material(
-      child: SingleChildScrollView(
-        child: CategoryTotalsSection(
-          totals: totals,
-          categories: map,
-          cashflowKind: cashflowKind,
-          selectedKind: selectedKind,
-          onKindChanged: onKindChanged,
-          l10n: l10n,
-          formatMoney: _format,
-          shareOf: _shareByKind(map, 10000000, 10000000),
-          showShare: showShare,
-        ),
+    home: SingleChildScrollView(
+      child: CategoryTotalsSection(
+        totals: totals,
+        categories: map,
+        cashflowKind: cashflowKind,
+        selectedKind: selectedKind,
+        onKindChanged: onKindChanged,
+        l10n: l10n,
+        formatMoney: _format,
+        shareOf: _shareByKind(map, 10000000, 10000000),
+        showShare: showShare,
       ),
     ),
   );

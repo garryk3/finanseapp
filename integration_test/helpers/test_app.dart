@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
@@ -6,7 +7,6 @@ import 'package:finanseapp/core/features/backup/domain/backup_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../test/app/test_app_locator.dart';

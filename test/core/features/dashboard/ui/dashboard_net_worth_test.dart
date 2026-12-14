@@ -1,8 +1,8 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:material_ui/material_ui.dart';
 
 const _parts = [
   DashboardNetWorthPart(label: 'Счета', value: '−1 234,56 ₽'),
