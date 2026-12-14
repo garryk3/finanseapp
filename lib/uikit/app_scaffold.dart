@@ -4,6 +4,7 @@
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -26,6 +27,7 @@ class AppScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.drawer,
     this.resizeToAvoidBottomInset,
+    this.breadcrumbs,
   }) : assert(
          drawer == null,
          'AppScaffold: drawer не поддержан shadcn-каркасом (usages нет)',
@@ -39,10 +41,17 @@ class AppScaffold extends StatelessWidget {
   final Widget? drawer;
   final bool? resizeToAvoidBottomInset;
 
+  /// Хлебные крошки в дефолтной шапке (22.14); при готовом [appBar]
+  /// передаются напрямую в [AppTopAppBar].
+  final List<AppBreadcrumbItem>? breadcrumbs;
+
   @override
   Widget build(BuildContext context) {
     final header =
-        appBar ?? (title == null ? null : AppTopAppBar(title: title!));
+        appBar ??
+        (title == null
+            ? null
+            : AppTopAppBar(title: title!, breadcrumbs: breadcrumbs));
     Widget content = SafeArea(child: body);
     final fab = floatingActionButton;
     if (fab != null) {

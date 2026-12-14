@@ -31,6 +31,8 @@ class AppNavigationRail extends StatelessWidget {
     // локальная обёртка ставит её точечно; под `ShadcnApp` проходит насквозь.
     return AppShadcnLocalTheme(
       child: NavigationRail(
+        // Пункты от верхнего края (22.14), а не по центру высоты.
+        alignment: NavigationRailAlignment.start,
         expanded: extended,
         selectedKey: ValueKey<int>(selectedIndex),
         labelType: extended

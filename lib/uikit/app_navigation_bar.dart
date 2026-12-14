@@ -51,6 +51,9 @@ class AppNavigationBar extends StatelessWidget {
           return MediaQuery.withClampedTextScaling(
             maxScaleFactor: maxScale,
             child: NavigationBar(
+              // Равномерное распределение по ширине (22.14): без alignment
+              // shadcn берёт start — пункты жались к левому краю.
+              alignment: NavigationBarAlignment.spaceEvenly,
               selectedKey: ValueKey<int>(selectedIndex),
               labelType: compact
                   ? NavigationLabelType.selected

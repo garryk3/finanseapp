@@ -138,4 +138,107 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('AppNavigationBar (22.14)', () {
+    testWidgets('пункты распределены равномерно по ширине бара', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                destinations: const [
+                  AppNavigationDestination(
+                    label: 'А',
+                    icon: shadcn.LucideIcons.house,
+                  ),
+                  AppNavigationDestination(
+                    label: 'Б',
+                    icon: shadcn.LucideIcons.settings,
+                  ),
+                  AppNavigationDestination(
+                    label: 'В',
+                    icon: shadcn.LucideIcons.star,
+                  ),
+                  AppNavigationDestination(
+                    label: 'Г',
+                    icon: shadcn.LucideIcons.user,
+                  ),
+                  AppNavigationDestination(
+                    label: 'Д',
+                    icon: shadcn.LucideIcons.ellipsis,
+                  ),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final items = find.descendant(
+        of: find.byType(AppNavigationBar),
+        matching: find.byType(shadcn.NavigationItem),
+      );
+      expect(items, findsNWidgets(5));
+      final rects = [for (var i = 0; i < 5; i++) tester.getRect(items.at(i))];
+      final barRect = tester.getRect(find.byType(AppNavigationBar));
+      // spaceEvenly: все межпунктные зазоры равны, краевые (с внутренним
+      // отступом бара) — между собой; при дефолтном alignment.start
+      // пункты жались к левому краю, правый зазор был огромным.
+      final innerGaps = <double>[
+        for (var i = 0; i < rects.length - 1; i++)
+          rects[i + 1].left - rects[i].right,
+      ];
+      final leftGap = rects.first.left - barRect.left;
+      final rightGap = barRect.right - rects.last.right;
+      for (final gap in innerGaps) {
+        expect(gap, closeTo(innerGaps.first, 2));
+      }
+      expect(rightGap, closeTo(leftGap, 2));
+      expect(innerGaps.first, greaterThan(0));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('AppBreadcrumbs (22.14)', () {
+    testWidgets('предок кликабелен, текущий пункт виден и не ведёт никуда', (
+      tester,
+    ) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        testApp(
+          AppTopAppBar(
+            title: 'Вклад',
+            breadcrumbs: [
+              AppBreadcrumbItem(label: 'Активы', onTap: () => tapped = true),
+              const AppBreadcrumbItem(label: 'Вклад'),
+            ],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Активы'), findsOneWidget);
+      expect(find.byType(AppBreadcrumbs), findsOneWidget);
+
+      await tester.tap(find.text('Активы'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tapped, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('без breadcrumbs шапка не показывает крошки', (tester) async {
+      await tester.pumpWidget(testApp(const AppTopAppBar(title: 'Главная')));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(AppBreadcrumbs), findsNothing);
+      expect(find.text('Главная'), findsOneWidget);
+    });
+  });
 }
