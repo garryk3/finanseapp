@@ -147,7 +147,9 @@ Empty/single/zero range обрабатываются без бесконечны
 ## 8. Accessibility и platform
 
 - WCAG 2.2 AA, Semantics labels/values, keyboard focus и activation, TalkBack порядок совпадает
-  с визуальным. Icon-only actions имеют tooltip; errors связаны с полем.
+  с визуальным. Icon-only actions имеют tooltip; плашка — нейтральная
+  `inverseSurface`, компактная, над целью у FAB и без визуальной плашки у кнопки
+  «назад» (только семантика); errors связаны с полем.
 - Обязательные проверки light/dark, 320dp, font scale 1.3, длинный русский текст, keyboard,
   system insets, Android Back и Remove animations.
 - Charts/import warning/destructive confirmations/form errors дополнительно проходят manual

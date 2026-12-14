@@ -21,6 +21,7 @@ class AppIconButton extends StatelessWidget {
     this.variant = AppButtonVariant.text,
     this.pending = false,
     this.pendingLabel = 'Выполняется',
+    this.showVisualTooltip = true,
   });
 
   final IconData icon;
@@ -31,6 +32,10 @@ class AppIconButton extends StatelessWidget {
 
   /// Семантический статус pending — переопределяется feature (l10n).
   final String pendingLabel;
+
+  /// Визуальная hover-плашка тултипа; семантическая подсказка остаётся
+  /// всегда. false — для очевидных действий (кнопка «назад», 22.11).
+  final bool showVisualTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +65,11 @@ class AppIconButton extends StatelessWidget {
         button: true,
         enabled: callback != null,
         value: pending ? pendingLabel : null,
-        child: AppTooltip(message: tooltip, child: button),
+        child: AppTooltip(
+          message: tooltip,
+          visual: showVisualTooltip,
+          child: button,
+        ),
       ),
     );
   }
