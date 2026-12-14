@@ -730,30 +730,30 @@ void main() {
   testWidgets('иконка скрывает суммы, затем возвращает их', (tester) async {
     await pump(tester, total: _rubles(1234));
 
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.visibility));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eye));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
     expect(find.byType(ImageFiltered), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.visibility_off));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
   });
 
   testWidgets('начальное состояние блюра берётся из настройки', (tester) async {
     await pump(tester, total: _rubles(100), amountsHidden: true);
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
@@ -1471,7 +1471,7 @@ void main() {
       find.bySemanticsLabel(l10n.dashboardLockedInfoLabel),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.info), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel(l10n.dashboardLockedInfoLabel));
     await tester.pumpAndSettle();

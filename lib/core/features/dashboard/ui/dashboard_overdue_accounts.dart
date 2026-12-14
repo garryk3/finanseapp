@@ -8,7 +8,8 @@ import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_section.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Предупреждение о счетах с истёкшим сроком окончания (задача 19.3).
 ///
@@ -54,7 +55,10 @@ class _DashboardOverdueAccountsState extends State<DashboardOverdueAccounts> {
             for (final account in visible)
               if (account.endDate != null)
                 AppListTile(
-                  leading: AppIcon(Icons.warning_amber_rounded, color: warning),
+                  leading: AppIcon(
+                    shadcn.LucideIcons.triangleAlert,
+                    color: warning,
+                  ),
                   title: account.name,
                   subtitle: widget.l10n.dashboardOverdueEnded(
                     const DateFormatter().format(account.endDate!),

@@ -30,7 +30,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Секция ежемесячных платежей на экране недвижимости или счёта (15.2).
 class RecurringRulesSection extends StatefulWidget {
@@ -287,7 +288,7 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
         children: [
           Row(
             children: [
-              const AppIcon(Icons.percent, semanticLabel: null),
+              const AppIcon(shadcn.LucideIcons.percent, semanticLabel: null),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppText(
@@ -411,8 +412,8 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
               AppListTile(
                 leading: AppIcon(
                   rule.kind == CashflowKind.income
-                      ? Icons.trending_up
-                      : Icons.trending_down,
+                      ? shadcn.LucideIcons.trendingUp
+                      : shadcn.LucideIcons.trendingDown,
                   semanticLabel: null,
                 ),
                 title: _categoryNames[rule.categoryId] ?? '—',

@@ -1,6 +1,6 @@
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_box.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Индикатор ввода PIN: [length] точек, [filled] заполнено.
 /// Состояние ошибки дублируется цветом (не только цветом — рядом текст).

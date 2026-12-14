@@ -9,7 +9,8 @@ import 'package:finanseapp/uikit/app_box.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Экран блокировки (BR-Sec-6): PIN-клавиатура, ошибки, lockout-таймер
@@ -152,7 +153,7 @@ class _ApplockScreenState extends State<ApplockScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: AppButton(
             label: l10n.appLockBiometricUnlock,
-            icon: Icons.fingerprint,
+            icon: shadcn.LucideIcons.fingerprint,
             expanded: true,
             onPressed: () => unawaited(_authenticateBiometric()),
           ),

@@ -30,7 +30,8 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Форма дохода/расхода без влияния на баланс (7.1).
@@ -252,7 +253,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
             return AppListView(
               children: [
                 AppEmptyState(
-                  icon: Icons.search_off,
+                  icon: shadcn.LucideIcons.searchX,
                   title: l10n.notFoundTitle,
                   message: l10n.notFoundMessage,
                   actionLabel: l10n.notFoundHome,
@@ -305,7 +306,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                           l10n.cashflowPropertyNoAccount,
                           style: AppTheme.of(context).textTheme.bodySmall
                               .copyWith(
-                                color: Theme.of(context)
+                                color: AppTheme.of(context)
                                     .colorScheme
                                     .onSurfaceVariant,
                               ),

@@ -12,7 +12,7 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Управление защитой (BR-Sec-3…6): включение/смена/отключение PIN,

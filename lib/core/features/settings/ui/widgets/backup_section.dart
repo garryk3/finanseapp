@@ -10,7 +10,8 @@ import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Резервная копия: share/save/import и restart-диалог (10.4).
@@ -36,7 +37,7 @@ class BackupSection extends StatelessWidget {
           _action(
             context,
             label: l10n.backupShare,
-            icon: Icons.ios_share,
+            icon: shadcn.LucideIcons.share,
             action: BackupAction.share,
             state: state,
             enabled: !blocked,
@@ -45,7 +46,7 @@ class BackupSection extends StatelessWidget {
           _action(
             context,
             label: l10n.backupSave,
-            icon: Icons.save_alt,
+            icon: shadcn.LucideIcons.download,
             action: BackupAction.save,
             state: state,
             enabled: !blocked,
@@ -55,7 +56,7 @@ class BackupSection extends StatelessWidget {
           _action(
             context,
             label: l10n.backupImport,
-            icon: Icons.file_download_outlined,
+            icon: shadcn.LucideIcons.fileDown,
             action: BackupAction.import,
             state: state,
             enabled: !blocked,
@@ -72,7 +73,7 @@ class BackupSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppIcon(
-                    Icons.lock_open_outlined,
+                    shadcn.LucideIcons.lockOpen,
                     size: 20,
                     color: resolveStatusToneColor(
                       context,
@@ -184,7 +185,7 @@ class BackupSection extends StatelessWidget {
         children: [
           if (isError) ...[
             AppIcon(
-              Icons.error_outline,
+              shadcn.LucideIcons.circleAlert,
               size: 18,
               color: AppTheme.of(context).colorScheme.error,
             ),

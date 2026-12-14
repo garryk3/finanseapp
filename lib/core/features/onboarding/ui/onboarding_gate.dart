@@ -4,7 +4,8 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/onboarding/domain/onboarding_repository.dart';
 import 'package:finanseapp/core/features/onboarding/ui/onboarding_screen.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Показывает онбординг только при первом запуске (12.4).
 class OnboardingGate extends StatefulWidget {
@@ -76,7 +77,7 @@ class _OnboardingGateState extends State<OnboardingGate>
     if (completed) return widget.child;
     return Navigator(
       key: _navigatorKey,
-      onGenerateRoute: (_) => MaterialPageRoute<void>(
+      onGenerateRoute: (_) => shadcn.ShadcnPageRoute<void>(
         builder: (_) => OnboardingScreen(
           repository: widget.repository,
           settingsRepository: widget.settingsRepository,

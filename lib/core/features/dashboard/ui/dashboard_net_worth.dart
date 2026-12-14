@@ -4,7 +4,7 @@ import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Одна строка разбивки чистого капитала (label + уже отформатированная сумма).
 final class DashboardNetWorthPart {

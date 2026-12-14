@@ -22,7 +22,8 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Вкладка «Регулярные»: единый список ежемесячных платежей (15.2).
@@ -88,7 +89,7 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
     return AppScaffold(
       title: l10n.navOperations,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.recurringAdd,
         onPressed: _add,
       ),
@@ -135,7 +136,7 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
                 final rules = state.value;
                 if (rules.isEmpty) {
                   return AppEmptyState(
-                    icon: Icons.event_repeat,
+                    icon: shadcn.LucideIcons.calendarSync,
                     title: l10n.recurringEmpty,
                     message: l10n.recurringEmptyHint,
                     actionLabel: l10n.recurringAdd,
@@ -180,7 +181,9 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
                     );
                     return AppListTile(
                       leading: AppIcon(
-                        income ? Icons.trending_up : Icons.trending_down,
+                        income
+                            ? shadcn.LucideIcons.trendingUp
+                            : shadcn.LucideIcons.trendingDown,
                         semanticLabel: null,
                       ),
                       title: title,

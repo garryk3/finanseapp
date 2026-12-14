@@ -23,7 +23,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Журнал операций по активам: фильтры, группы по дате, детали (6.3).
@@ -92,7 +93,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return AppScaffold(
       title: l10n.navOperations,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.transactionsAdd,
         onPressed: _add,
       ),
@@ -198,7 +199,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 AppFilterChip(
                                   label: l10n.transactionsFilterMonth,
                                   selected: vm.monthOnly.value,
-                                  icon: Icons.calendar_month_outlined,
+                                  icon: shadcn.LucideIcons.calendarDays,
                                   onSelected: vm.setMonthOnly,
                                 ),
                               ],
@@ -233,7 +234,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           value.isEmpty
                               ? (vm.filtersActive
                                     ? AppEmptyState(
-                                        icon: Icons.search_off,
+                                        icon: shadcn.LucideIcons.searchX,
                                         title:
                                             l10n.transactionsFilteredEmptyTitle,
                                         message: l10n
@@ -243,7 +244,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         onAction: _resetFilters,
                                       )
                                     : AppEmptyState(
-                                        icon: Icons.receipt_long_outlined,
+                                        icon: shadcn.LucideIcons.receiptText,
                                         title: l10n.transactionsEmptyTitle,
                                         message: l10n.transactionsEmptyMessage,
                                         actionLabel: l10n.transactionsAdd,
@@ -322,10 +323,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   static IconData _kindIcon(AssetTransactionKind kind) => switch (kind) {
-    AssetTransactionKind.deposit => Icons.add_circle_outline,
-    AssetTransactionKind.withdrawal => Icons.remove_circle_outline,
-    AssetTransactionKind.transferOut => Icons.north_east,
-    AssetTransactionKind.transferIn => Icons.south_west,
+    AssetTransactionKind.deposit => shadcn.LucideIcons.circlePlus,
+    AssetTransactionKind.withdrawal => shadcn.LucideIcons.circleMinus,
+    AssetTransactionKind.transferOut => shadcn.LucideIcons.arrowUpRight,
+    AssetTransactionKind.transferIn => shadcn.LucideIcons.arrowDownLeft,
   };
 
   static String _kindLabel(AppLocalizations l10n, AssetTransactionKind kind) =>

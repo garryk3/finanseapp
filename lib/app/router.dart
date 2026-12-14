@@ -99,7 +99,8 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_view_model
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Единая точка маршрутизации приложения (go_router).
 ///
@@ -863,18 +864,24 @@ List<AppNavigationDestination> _destinations(BuildContext context) {
   return [
     AppNavigationDestination(
       label: l10n.navDashboard,
-      icon: Icons.dashboard_outlined,
+      icon: shadcn.LucideIcons.layoutDashboard,
     ),
     AppNavigationDestination(
       label: l10n.navOperations,
-      icon: Icons.receipt_long_outlined,
+      icon: shadcn.LucideIcons.receiptText,
     ),
     AppNavigationDestination(
       label: l10n.navAssets,
-      icon: Icons.account_balance_wallet_outlined,
+      icon: shadcn.LucideIcons.wallet,
     ),
-    AppNavigationDestination(label: l10n.navGoals, icon: Icons.flag_outlined),
-    AppNavigationDestination(label: l10n.navMore, icon: Icons.more_horiz),
+    AppNavigationDestination(
+      label: l10n.navGoals,
+      icon: shadcn.LucideIcons.flag,
+    ),
+    AppNavigationDestination(
+      label: l10n.navMore,
+      icon: shadcn.LucideIcons.ellipsis,
+    ),
   ];
 }
 

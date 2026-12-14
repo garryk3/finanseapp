@@ -8,7 +8,8 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// «Ещё»: точка входа в справочники/настройки/аудит. Секции добавляются
@@ -55,17 +56,17 @@ class _MoreScreenState extends State<MoreScreen> {
                 children: [
                   AppListTile(
                     title: l10n.analyticsTitle,
-                    leading: const AppIcon(Icons.show_chart),
+                    leading: const AppIcon(shadcn.LucideIcons.chartLine),
                     onTap: () => context.push(AppRoutes.analytics),
                   ),
                   AppListTile(
                     title: l10n.comparisonTitle,
-                    leading: const AppIcon(Icons.compare_arrows),
+                    leading: const AppIcon(shadcn.LucideIcons.gitCompare),
                     onTap: () => context.push(AppRoutes.comparison),
                   ),
                   AppListTile(
                     title: l10n.auditTitle,
-                    leading: const AppIcon(Icons.history),
+                    leading: const AppIcon(shadcn.LucideIcons.history),
                     onTap: () => context.push(AppRoutes.audit),
                   ),
                 ],
@@ -77,18 +78,18 @@ class _MoreScreenState extends State<MoreScreen> {
                 children: [
                   AppListTile(
                     title: l10n.categoriesTitle,
-                    leading: const AppIcon(Icons.category_outlined),
+                    leading: const AppIcon(shadcn.LucideIcons.shapes),
                     onTap: () =>
                         context.push(AppRoutes.categoriesPath('expense')),
                   ),
                   AppListTile(
                     title: l10n.subgroupsTitle,
-                    leading: const AppIcon(Icons.account_balance_outlined),
+                    leading: const AppIcon(shadcn.LucideIcons.landmark),
                     onTap: () => context.push(AppRoutes.subgroupsPath('bank')),
                   ),
                   AppListTile(
                     title: l10n.currenciesTitle,
-                    leading: const AppIcon(Icons.currency_exchange),
+                    leading: const AppIcon(shadcn.LucideIcons.circleDollarSign),
                     onTap: () => context.push(AppRoutes.currencies),
                   ),
                 ],
@@ -100,12 +101,12 @@ class _MoreScreenState extends State<MoreScreen> {
                 children: [
                   AppListTile(
                     title: l10n.settingsTitle,
-                    leading: const AppIcon(Icons.settings_outlined),
+                    leading: const AppIcon(shadcn.LucideIcons.settings),
                     onTap: () => context.push(AppRoutes.settings),
                   ),
                   AppListTile(
                     title: l10n.aboutTitle,
-                    leading: const AppIcon(Icons.info_outline),
+                    leading: const AppIcon(shadcn.LucideIcons.info),
                     onTap: () => context.push(AppRoutes.about),
                   ),
                 ],
@@ -115,7 +116,7 @@ class _MoreScreenState extends State<MoreScreen> {
               header: l10n.moreSecuritySection,
               child: AppListTile(
                 title: l10n.appLockTitle,
-                leading: const AppIcon(Icons.lock_outline),
+                leading: const AppIcon(shadcn.LucideIcons.lock),
                 onTap: () => context.push(AppRoutes.applockManage),
               ),
             ),

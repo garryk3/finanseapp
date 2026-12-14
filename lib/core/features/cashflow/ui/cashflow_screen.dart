@@ -32,7 +32,8 @@ import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_cashflow_summary.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Журнал доходов и расходов (7.1).
@@ -176,7 +177,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
     return AppScaffold(
       title: l10n.navOperations,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.cashflowAdd,
         onPressed: _add,
       ),
@@ -324,7 +325,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                             children: [
                               if (vm.filtersActive)
                                 AppEmptyState(
-                                  icon: Icons.search_off,
+                                  icon: shadcn.LucideIcons.searchX,
                                   title: l10n.cashflowFilteredEmptyTitle,
                                   message: l10n.cashflowFilteredEmptyMessage,
                                   actionLabel: l10n.cashflowResetFilters,
@@ -332,7 +333,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                 )
                               else
                                 AppEmptyState(
-                                  icon: Icons.receipt_long_outlined,
+                                  icon: shadcn.LucideIcons.receiptText,
                                   title: l10n.cashflowEmptyTitle,
                                   message: l10n.cashflowEmptyMessage,
                                   actionLabel: l10n.cashflowAdd,
@@ -400,7 +401,9 @@ class _CashflowScreenState extends State<CashflowScreen> {
           key: ValueKey(entry.id),
           title: vm.categoryName(entry.categoryId),
           typeLabel: income ? l10n.cashflowIncome : l10n.cashflowExpense,
-          icon: income ? Icons.south_west : Icons.north_east,
+          icon: income
+              ? shadcn.LucideIcons.arrowDownLeft
+              : shadcn.LucideIcons.arrowUpRight,
           amountText: '${income ? '+' : '−'}${vm.formatAmount(entry)}',
           dateText: '',
           tone: income ? AppMoneyTone.income : AppMoneyTone.expense,

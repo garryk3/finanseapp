@@ -24,7 +24,8 @@ import 'package:finanseapp/uikit/app_metric.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 /// Денежный поток квартиры за период + создание дохода/расхода (5.4).
@@ -260,10 +261,9 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
               expenseText: _rub(totals.expense),
               netText: _rub(totals.net),
               periodLabel: switch (_period) {
-                _Period.month =>
-                  MaterialLocalizations.of(context).formatMonthYear(
-                    DateTime(widget.today.year, widget.today.month),
-                  ),
+                _Period.month => DateFormat.yMMMM(
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).format(DateTime(widget.today.year, widget.today.month)),
                 _Period.year => '${widget.today.year}',
                 _Period.all => l10n.cashflowPeriodAll,
               },

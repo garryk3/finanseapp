@@ -20,7 +20,8 @@ import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Сравнение 2–5 активов за общий период (12.2).
@@ -135,7 +136,7 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                 AppEmptyState(
                   title: l10n.comparisonNoAssets,
                   message: l10n.comparisonSelectHint,
-                  icon: Icons.compare_arrows,
+                  icon: shadcn.LucideIcons.gitCompare,
                   actionLabel: l10n.comparisonGoAssets,
                   onAction: () => context.push(AppRoutes.assets),
                 ),

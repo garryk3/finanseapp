@@ -12,7 +12,8 @@ import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Блок заблокированных активов на главной (задача 18.4).
 ///
@@ -96,7 +97,7 @@ class DashboardLockedAssets extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             AppIconButton(
-              icon: Icons.info_outline,
+              icon: shadcn.LucideIcons.info,
               tooltip: l10n.dashboardLockedInfoLabel,
               onPressed: () => _showInfo(context),
             ),

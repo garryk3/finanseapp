@@ -106,7 +106,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.info));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.dashboardTaxInfoTitle), findsOneWidget);

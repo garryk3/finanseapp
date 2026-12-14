@@ -33,7 +33,8 @@ import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -258,7 +259,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
               if (!isArchived && isAccount)
                 AppButton(
                   label: l10n.transferAction,
-                  icon: Icons.swap_horiz,
+                  icon: shadcn.LucideIcons.arrowLeftRight,
                   variant: AppButtonVariant.text,
                   onPressed: vm.busy.value ? null : () => _transfer(asset.id),
                 ),
@@ -344,12 +345,12 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
         AppPopupMenuItem(
           value: 'archive',
           label: l10n.accountArchive,
-          icon: Icons.archive_outlined,
+          icon: shadcn.LucideIcons.archive,
         ),
       AppPopupMenuItem(
         value: 'delete',
         label: l10n.accountDelete,
-        icon: Icons.delete_outline,
+        icon: shadcn.LucideIcons.trash2,
       ),
     ],
     onSelected: (value) {
@@ -514,7 +515,9 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
       trailing: readOnly
           ? null
           : AppIconButton(
-              icon: locked == null ? Icons.lock_open : Icons.lock,
+              icon: locked == null
+                  ? shadcn.LucideIcons.lockOpen
+                  : shadcn.LucideIcons.lock,
               tooltip: l10n.lockedEditActionFor(currency),
               onPressed: vm.busy.value ? null : () => _editLocked(vm, balance),
             ),

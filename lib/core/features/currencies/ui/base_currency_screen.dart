@@ -12,7 +12,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Выбор базовой валюты (BR-C-5); storage-снапшоты в RUB не меняются.
@@ -75,7 +76,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
             onRetry: _viewModel.init,
           ),
           ViewData(:final value) when value.isEmpty => AppEmptyState(
-            icon: Icons.payments_outlined,
+            icon: shadcn.LucideIcons.banknote,
             title: l10n.baseCurrencyTitle,
             message: l10n.baseCurrencyEmpty,
           ),

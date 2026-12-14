@@ -12,7 +12,8 @@ import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Карточка «Подушка безопасности»: runway по расходам, цель 6 месяцев и
 /// срок достижения цели при текущем профиците (задача 19.2, формула C).
@@ -118,7 +119,7 @@ class DashboardSafetyCushion extends StatelessWidget {
       status = Row(
         children: [
           AppIcon(
-            Icons.check_circle_outline,
+            shadcn.LucideIcons.circleCheck,
             color: success,
             size: MediaQuery.textScalerOf(context).scale(18),
           ),

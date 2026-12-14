@@ -23,7 +23,8 @@ import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детали операции: суммы, ревизии и удаление (6.3).
@@ -77,7 +78,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
               return AppListView(
                 children: [
                   AppEmptyState(
-                    icon: Icons.search_off,
+                    icon: shadcn.LucideIcons.searchX,
                     title: l10n.notFoundTitle,
                     message: l10n.notFoundMessage,
                     actionLabel: l10n.notFoundHome,

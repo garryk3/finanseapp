@@ -6,6 +6,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class _Updates implements UpdateService {
   @override
@@ -89,7 +90,7 @@ void main() {
 
     expect(find.text(l10n.updateOpen), findsOneWidget);
     expect(find.text(l10n.updateOpenFailed), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.circleAlert), findsOneWidget);
   });
 
   testWidgets('error: сеть и invalid различаются', (tester) async {
@@ -98,7 +99,7 @@ void main() {
       ..errorKind.value = UpdateErrorKind.network;
     await pump(tester, network);
     expect(find.text(l10n.updateNetworkError), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.circleAlert), findsOneWidget);
 
     final invalid = _viewModel()
       ..status.value = UpdateStatus.error

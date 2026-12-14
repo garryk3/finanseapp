@@ -16,7 +16,8 @@ import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детализация денежного потока по периодам отдельной страницей (18.5).
@@ -115,12 +116,12 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                         label: kind == CashflowKind.income
                             ? l10n.analyticsCashflowIncome
                             : l10n.analyticsCashflowExpense,
-                        icon: Icons.filter_alt_outlined,
+                        icon: shadcn.LucideIcons.listFilter,
                       ),
                     if (vm.categoryId.value != null)
                       AppChip(
                         label: l10n.analyticsDetailsCategoryFilter,
-                        icon: Icons.category_outlined,
+                        icon: shadcn.LucideIcons.shapes,
                       ),
                   ],
                 ),
@@ -145,7 +146,7 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
               _errorState(context, l10n, vm, errorCode)
             else if (vm.points.value.isEmpty)
               AppEmptyState(
-                icon: Icons.bar_chart,
+                icon: shadcn.LucideIcons.chartColumn,
                 title: vm.period.value == AnalyticsPeriod.month
                     ? l10n.analyticsCashflowEmptyMonthTitle
                     : l10n.analyticsCashflowEmptyTitle,

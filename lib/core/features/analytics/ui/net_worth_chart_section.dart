@@ -15,7 +15,8 @@ import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Сводка, график чистого капитала и доступный список точек (charts.md §2).
 class NetWorthChartSection extends StatefulWidget {
@@ -88,7 +89,7 @@ class _NetWorthChartSectionState extends State<NetWorthChartSection> {
           summaryCard,
           const SizedBox(height: AppSpacing.sm),
           AppEmptyState(
-            icon: Icons.show_chart,
+            icon: shadcn.LucideIcons.chartLine,
             title: l10n.analyticsNoChangesTitle,
             message: l10n.analyticsNoChangesMessage,
             actionLabel: widget.onShowAllTime == null

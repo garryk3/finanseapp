@@ -23,7 +23,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:rational/rational.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -242,7 +243,7 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
           }
           if (vm.assets.value.length < 2) {
             return AppEmptyState(
-              icon: Icons.account_balance_wallet_outlined,
+              icon: shadcn.LucideIcons.wallet,
               title: l10n.transferNoAccounts,
               message: l10n.transferNeedAccountsMessage,
               actionLabel: l10n.assetsAddAccount,

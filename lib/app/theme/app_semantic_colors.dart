@@ -74,8 +74,9 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     AppMoneyTone.income => income,
     AppMoneyTone.expense => expense,
     AppMoneyTone.transfer => transfer,
-    AppMoneyTone.neutral =>
-      Colors.transparent, // вызывающий код подставляет onSurface
+    AppMoneyTone.neutral => const Color(
+      0x00000000,
+    ), // вызывающий код подставляет onSurface
   };
 
   /// Контентный цвет для [AppStatusTone].

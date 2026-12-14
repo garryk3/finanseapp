@@ -1096,8 +1096,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.lockedNotMarked), findsOneWidget);
-    expect(find.byIcon(Icons.lock), findsNWidgets(2));
-    expect(find.byIcon(Icons.lock_open), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.lock), findsNWidgets(2));
+    expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsOneWidget);
     expect(
       tester.getTopLeft(find.text(l10n.lockedAssetsTitle)).dy,
       greaterThan(
@@ -1330,8 +1330,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.lock), findsNothing);
-    expect(find.byIcon(Icons.lock_open), findsNothing);
+    expect(find.byIcon(shadcn.LucideIcons.lock), findsNothing);
+    expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsNothing);
   });
 }
 
