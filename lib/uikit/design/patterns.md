@@ -6,7 +6,7 @@
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key, required this.title, required this.message,
-    this.icon = Icons.inbox_outlined, this.actionLabel, this.onAction,
+    this.icon = LucideIcons.inbox, this.actionLabel, this.onAction,
   });
   final String title, message;
   final IconData icon;
@@ -68,7 +68,8 @@ offline banner.
 ### Удаление/архив
 
 Delete confirm называет объект и последствия. Использованный asset/category получает
-архив/move choices вместо disabled delete без объяснения. После commit SnackBar и обновлённый
+архив/move choices вместо disabled delete без объяснения. После commit тост
+(`showAppSnackBar`) и обновлённый
 stream; ошибка оставляет dialog/form открытыми.
 
 ### Backup
@@ -105,5 +106,5 @@ AppFormSection → fields → inline errors → bottom Save. Save остаётс
 - Нельзя использовать raw Text/Container/InkWell/GestureDetector «временно» в feature UI.
 - Нельзя передавать repository/domain entity в AppCard или делать AppButton async owner.
 - Нельзя вводить одноразовый компонент с hex/gradient/shadow вне UIKit.
-- Нельзя скрывать ошибку только SnackBar или показывать raw exception.
+- Нельзя скрывать ошибку только тостом (`showAppSnackBar`) или показывать raw exception.
 - Нельзя применять error color для расхода, отрицательного денежного потока или noReleases.

@@ -2,16 +2,21 @@
 
 ## 1. Цвет
 
-`AppTheme.light()` и `AppTheme.dark()` строятся через Material 3
-`ColorScheme.fromSeed(seedColor: Color(0xFF2E7D32), brightness: ...)`. Seed является
-**provisional**, не утверждённым бренд-цветом. Полные hex/OKLCH палитры не копировать из
-другого приложения и не записывать вручную: фактические роли вычисляет Flutter.
+Темы ставит `ShadcnApp`: пресеты Zinc пакета shadcn (`AppShadcnTheme.light()` /
+`dark()` — `lightZinc`/`darkZinc`) с `primary` = `AppTheme.seedColor`
+(`Color(0xFF2E7D32)`). Seed является **provisional**, не утверждённым бренд-цветом.
+Полные hex/OKLCH палитры не копировать из другого приложения и не записывать вручную.
+Единая точка чтения темы — `AppTheme.of(context)` → `AppThemeTokens`:
+`AppColorScheme` (нейтрали — из shadcn `ColorScheme`, акценты — палитра приложения
+в `app_color_scheme.dart`) и `AppTextTheme` (роли прежних M3-имён поверх shadcn
+`Typography`). Имена ролей (`.colorScheme.*`, `.textTheme.*`) сохранены со времён
+Material-темы, поэтому call-site'ы не менялись при переходе ядра на `ShadcnApp` (22.6).
 
 ```dart
 enum AppMoneyTone { neutral, income, expense, transfer }
 enum AppStatusTone { neutral, success, warning, error, archived }
 
-final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
+final class AppSemanticColors {
   const AppSemanticColors({
     required this.income,
     required this.onIncome,
@@ -34,21 +39,24 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color success, onSuccess;
   final Color archived, onArchived;
 
-  @override
   AppSemanticColors copyWith(/* те же nullable поля */);
-  @override
   AppSemanticColors lerp(AppSemanticColors? other, double t);
 }
 ```
 
-Semantic colors выбираются из существующих M3 roles в `app_semantic_colors.dart`:
-income — primary, expense — tertiary (не error), transfer — secondary, success — primary,
-archived — onSurfaceVariant/surfaceContainerHighest. Error всегда `ColorScheme.error` и
-только для ошибки/destructive action. Это сопоставление — контракт, новые hex не нужны.
+`copyWith`/`lerp` — обычные методы (класс больше не `ThemeExtension`). Доступ —
+`AppSemanticColors.of(context)`: сначала `AppSemanticColorsScope` (InheritedWidget),
+иначе сборка из схемы темы (`fromScheme`).
+
+Semantic colors выбираются из существующих ролей `AppColorScheme` в
+`app_semantic_colors.dart`: income — primary, expense — tertiary (не error),
+transfer — secondary, success — primary, archived —
+onSurfaceVariant/surfaceContainerHighest. Error всегда `colorScheme.error` и только
+для ошибки/destructive action. Это сопоставление — контракт, новые hex не нужны.
 
 Проверка WCAG вычисляется тестом для фактических pairs light/dark: обычный текст ≥4.5:1,
-large text/icons/boundaries ≥3:1. Если generated seed pair не проходит, меняется mapping
-на M3 role, а не добавляется произвольный оттенок.
+large text/icons/boundaries ≥3:1. Если фактическая пара ролей не проходит, меняется
+mapping на роль `AppColorScheme`, а не добавляется произвольный оттенок.
 
 ## 2. Spacing, sizing, shapes
 
@@ -76,13 +84,17 @@ abstract final class AppRadii {
 ```
 
 - Screen padding compact 16dp, expanded 24dp; section gap 24dp; item gap 8/12dp.
-- Card radius 16, inputs/buttons 12 или M3 full shape по их theme, sheets 24 top corners.
+- Card radius 16, inputs/buttons 12 (радиусы shadcn-компонентов — дефолты пакета,
+  триггерный хром селектов задаётся `SelectTheme`), sheets 24 top corners.
 - Elevation преимущественно 0; иерархия через surfaceContainer roles и 1dp outlineVariant.
-- Только реальный primary FAB может иметь M3 elevation/shadow; декоративные shadows нет.
+- FAB — композиция shadcn `PrimaryButton` внутри тела `AppScaffold`
+  (`Positioned` справа внизу, отступ 16); декоративных теней нет, тени определяет
+  только тема пакета.
 
 ## 3. Типографика
 
-Используется Material type scale без самостоятельного font family:
+Роли — в именах прежнего Material type scale, значения собираются из примитивов
+shadcn `Typography` (`AppTextTheme.fromShadcn`) без самостоятельного font family:
 
 | Назначение | Theme style |
 |---|---|
@@ -105,8 +117,9 @@ abstract final class AppRadii {
 - Forms centered max 640; dashboards max 1200, columns 1/2 по constraints, не по platform.
 - List uses lazy builder для неограниченных journals; grids имеют bounded aspect/main extent,
   не зависящий от одной строки текста.
-- Motion standard M3 150–300ms, без parallax/confetti/glass. Progress pending использует
-  `CircularProgressIndicator` внутри AppButton/AppSpinner, а не layout shift.
+- Motion 150–300ms (длительности shadcn-компонентов), без parallax/confetti/glass.
+  Progress pending использует shadcn `CircularProgressIndicator` внутри
+  AppButton/AppSpinner, а не layout shift.
 
 ## 5. Chart tokens
 
@@ -124,7 +137,9 @@ Grid/axis — outlineVariant/onSurfaceVariant. Конкретные raw chart co
 
 ## 6. Foundation tests
 
-- Light/dark extensions доступны на всех themes и lerp не возвращает null.
-- Contrast test проверяет вычисленные pairs, не hardcoded ожидание hex.
+- Light/dark токены доступны на обеих темах (`AppTheme.of`, `AppSemanticColors.of`)
+  и lerp семантики не возвращает null.
+- Contrast test проверяет вычисленные pairs ролей, не hardcoded ожидание hex.
 - 48dp constraints для button/icon/switch/list actions; font scale 1.3 не меняет tokens.
-- Seed остаётся единственным literal app brand color вне chart/test fixtures.
+- Seed (в `AppTheme.seedColor`) остаётся единственным literal app brand color вне
+  chart/test fixtures и палитры `app_color_scheme.dart`.

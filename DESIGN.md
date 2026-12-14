@@ -1,6 +1,7 @@
 # DESIGN.md — FinanseApp
 
-Единый визуальный контракт Android/Linux Flutter-приложения, Material 3, русская локаль.
+Единый визуальный контракт Android/Linux Flutter-приложения на дизайн-системе
+shadcn_flutter (ядро `ShadcnApp`), русская локаль.
 Исполнимые API и тесты компонентов находятся в `lib/uikit/design/`. Продуктовый контекст —
 `PRODUCT.md`.
 
@@ -12,16 +13,22 @@
    accent; никаких градиентных CTA, glassmorphism, glow, confetti и декоративных shadows.
 3. **Смысл не только цветом.** Доход/расход/перевод имеют знак, подпись и/или icon;
    статусы имеют текст; графики — legend, markers и text alternative.
-4. **Один источник токенов.** Feature UI использует ColorScheme/AppSemanticColors,
-   AppSpacing/AppRadii и Material type scale. Новые hex и одноразовые размеры запрещены.
+4. **Один источник токенов.** Feature UI читает тему только через `AppTheme.of`
+   (роли `AppColorScheme`/`AppTextTheme` поверх shadcn-темы), семантику — через
+   `AppSemanticColors.of`, пространство — `AppSpacing`/`AppRadii`. Новые hex и
+   одноразовые размеры запрещены.
 5. **Постепенное раскрытие.** Частые действия доступны сразу, курс/аудит/связи раскрываются
    в details и advanced sections без перегрузки списка.
 
 ## 2. Цветовая система
 
-Provisional seed `#2E7D32` сохраняется до отдельного решения владельца. Light/dark
-ColorScheme генерируются `ColorScheme.fromSeed`; полную палитру не угадывать и не
-копировать вручную. Единственный brand literal находится в `lib/app/theme/app_theme.dart`.
+Provisional seed `#2E7D32` сохраняется до отдельного решения владельца; единственный
+brand literal — `AppTheme.seedColor` в `lib/app/theme/app_theme.dart`. Light/dark темы —
+пресеты Zinc пакета shadcn (`lightZinc`/`darkZinc` в `AppShadcnTheme`) с
+`primary` = seed. Роли приложения (`AppColorScheme`, M3-имена): нейтрали берутся из
+shadcn `ColorScheme`, акценты (primary/secondary/tertiary/error и контейнеры) —
+утверждённая палитра приложения в `lib/app/theme/app_color_scheme.dart`; полную палитру
+не угадывать и не копировать вручную.
 
 Semantic mapping:
 
@@ -40,7 +47,10 @@ destructive и не окрашиваются error. Контраст текст 
 
 ## 3. Типографика и числа
 
-Системный Material font, никакого обязательного custom font. Заголовок страницы —
+Типографика shadcn (дефолты пакета, без обязательного custom font); роли
+собираются в `AppTextTheme` из примитивов shadcn `Typography` под прежними
+M3-именами (`headlineSmall`, `bodyMedium`, … — см. `foundations.md` §3).
+Заголовок страницы —
 headlineSmall/large top bar, секции — titleMedium, основной текст — bodyMedium, meta —
 bodySmall. Главная сумма headlineSmall с tabular figures, сумма списка titleSmall.
 
@@ -78,7 +88,8 @@ bodySmall. Главная сумма headlineSmall с tabular figures, сумм�
 - **Dialogs/sheets:** конкретный title, последствие и named action. Import/destructive delete
   нельзя подтвердить случайным tap по barrier. Blocking restore не закрывается.
 - **Feedback:** первичный loading skeleton, локальный error+retry, пустое состояние с одним
-  CTA. SnackBar только как дополнительное подтверждение, не единственная ошибка.
+  CTA. Тост (`showAppSnackBar` на shadcn `showToast`) — только дополнительное
+  подтверждение, не единственная ошибка.
 
 Полные сигнатуры — `primitives.md`, `inputs.md`, `finance.md`, `patterns.md`.
 
@@ -139,6 +150,8 @@ Empty/single/zero range обрабатываются без бесконечны
 
 - Использованы существующие UIKit contracts; новый primitive добавлен через отдельный
   контракт и тест, а не скопирован локально.
-- Нет raw Material/hex/gradient/glass в feature UI, нет error-color для обычного расхода.
+- Нет сырых виджетов дизайн-систем (`package:flutter/`, `package:shadcn_flutter/`)
+  вне `lib/uikit` и theme-зон, нет hex/gradient/glass в feature UI, нет
+  error-color для обычного расхода.
 - Все states и accessibility matrix из `patterns.md` проверены; design-reviewer получил
   только diff UI/docs и не выдал REDESIGN REQUIRED.

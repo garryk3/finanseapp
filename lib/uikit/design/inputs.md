@@ -94,7 +94,7 @@ class AppSelect<T> extends StatelessWidget {
   const AppSelect({
     super.key, required this.label, required this.items,
     required this.onChanged, this.value, this.hint, this.errorText,
-    this.enabled = true, this.searchable = false,
+    this.enabled = true, this.searchable = false, this.searchLabel = 'Поиск',
   });
   final String label;
   final List<AppSelectItem<T>> items;
@@ -102,12 +102,20 @@ class AppSelect<T> extends StatelessWidget {
   final T? value;
   final String? hint, errorText;
   final bool enabled, searchable;
+  final String searchLabel;
 }
 ```
 
-Date picker возвращает DateTime без бизнес-конвертации; ViewModel преобразует LocalDate.
-Используются Material localizations RU. Generic value сравнивается по equality; отсутствие
-value среди items — assert в debug и безопасный hint, не crash в production.
+Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвращает DateTime без
+бизнес-конвертации; ViewModel преобразует LocalDate. Диапазон `firstDate..lastDate`
+кладётся в `stateBuilder` календаря: вне диапазона даты disabled. Поле read-only,
+отображаемое значение — готовый `valueText` из feature (placeholder-подпись).
+
+Generic select — композиция поверх shadcn `Select` (`AppSelectControl`: триггер,
+попап `SelectItemButton` без `follow` — трекинг якоря ломает `pumpAndSettle` в тестах;
+`showAppSelectSheet` помечен `@Deprecated`, шторка — только совместимость).
+Generic value сравнивается по equality; отсутствие value среди items — assert в debug
+и безопасный hint, не crash в production.
 
 ## 3. Финансовые selects — только presentation options
 
