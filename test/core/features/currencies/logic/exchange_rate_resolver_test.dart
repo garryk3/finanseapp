@@ -6,6 +6,13 @@ import 'package:finanseapp/core/features/currencies/logic/exchange_rate_resolver
 import 'package:flutter_test/flutter_test.dart';
 
 final class _FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   _FakeRates({this.exact, this.latest});
 
   final ExchangeRate? exact;

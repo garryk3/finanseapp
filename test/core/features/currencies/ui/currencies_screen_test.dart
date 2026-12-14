@@ -114,6 +114,13 @@ final class FakeSettingsRepository implements SettingsRepository {
 /// Курсы для ручного обновления: `cached` уже в кэше, `failures` — сетевые
 /// сбои по коду, `gate` удерживает ответ для проверки pending-индикатора.
 final class _FakeRateRepository implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   final Set<String> cached = <String>{};
   final Map<String, Object> failures = <String, Object>{};
   final List<String> fetched = <String>[];
@@ -371,5 +378,25 @@ void main() {
     expect(find.text('USD · Доллар США'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('ссылка на историю курсов рядом с базовой валютой (22.27)', (
+    tester,
+  ) async {
+    final currencies = FakeCurrencyRepository();
+    final viewModel = CurrenciesViewModel(
+      repository: currencies,
+      settingsRepository: FakeSettingsRepository('RUB'),
+      rateRefreshService: _refreshService(currencies: currencies),
+    );
+    addTearDown(viewModel.dispose);
+
+    await pumpScreen(tester, CurrenciesScreen(viewModel: viewModel));
+    currencies.emit(const [_rub, _usd, _eur]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.currenciesBaseAction), findsOneWidget);
+    expect(find.text(l10n.ratesHistoryTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

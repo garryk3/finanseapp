@@ -141,6 +141,13 @@ final class _StreamSettings implements SettingsRepository {
 
 final class _NoRates implements ExchangeRateRepository {
   @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
   @override
@@ -162,6 +169,13 @@ final class _NoRates implements ExchangeRateRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   _Rates(this.rates);
 
   final Map<String, Decimal> rates;

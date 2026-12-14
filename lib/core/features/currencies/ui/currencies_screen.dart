@@ -96,11 +96,26 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: AppButton(
-              label: l10n.currenciesBaseAction,
-              icon: shadcn.LucideIcons.banknote,
-              variant: AppButtonVariant.tonal,
-              onPressed: () => context.push(AppRoutes.baseCurrency),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppButton(
+                  label: l10n.currenciesBaseAction,
+                  icon: shadcn.LucideIcons.banknote,
+                  variant: AppButtonVariant.tonal,
+                  expanded: true,
+                  onPressed: () => context.push(AppRoutes.baseCurrency),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // История загруженных курсов (22.27).
+                AppButton(
+                  label: l10n.ratesHistoryTitle,
+                  icon: shadcn.LucideIcons.history,
+                  variant: AppButtonVariant.tonal,
+                  expanded: true,
+                  onPressed: () => context.push(AppRoutes.ratesHistory),
+                ),
+              ],
             ),
           ),
           Expanded(

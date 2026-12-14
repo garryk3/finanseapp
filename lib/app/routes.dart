@@ -47,6 +47,7 @@ abstract final class AppRoutes {
   static const currencies = '/more/currencies';
   static const currencyNew = '/more/currencies/new';
   static const baseCurrency = '/more/currencies/base';
+  static const ratesHistory = '/more/currencies/rates-history';
   static const audit = '/more/audit';
   static const auditAssetTransaction = '/more/audit/asset-transactions/:id';
   static const auditCashflow = '/more/audit/cashflow/:id';

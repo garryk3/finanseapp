@@ -203,6 +203,13 @@ final class _Settings implements SettingsRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   _Rates([this.rates = const {}]);
 
   final Map<String, Decimal> rates;
