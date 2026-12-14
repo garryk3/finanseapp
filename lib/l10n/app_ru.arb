@@ -758,6 +758,10 @@
   "@accountNameLabel": {
     "description": "Поле названия счёта."
   },
+  "accountSectionTitle": "Параметры счёта",
+  "@accountSectionTitle": {
+    "description": "Заголовок секции формы счёта."
+  },
   "accountBankLabel": "Банк",
   "@accountBankLabel": {
     "description": "Поле выбора банка."
@@ -1578,6 +1582,10 @@
   "@cashflowFormEdit": {
     "description": "Заголовок редактирования записи."
   },
+  "cashflowSectionTitle": "Параметры записи",
+  "@cashflowSectionTitle": {
+    "description": "Заголовок секции формы записи денежного потока."
+  },
   "cashflowCategoryLabel": "Категория",
   "@cashflowCategoryLabel": {
     "description": "Поле категории."
@@ -1757,6 +1765,10 @@
   "recurringEdit": "Ежемесячный платёж",
   "@recurringEdit": {
     "description": "Заголовок формы редактирования правила."
+  },
+  "recurringSectionTitle": "Параметры платежа",
+  "@recurringSectionTitle": {
+    "description": "Заголовок секции формы ежемесячного платежа."
   },
   "recurringMonthly": "Повторять ежемесячно",
   "@recurringMonthly": {
