@@ -46,8 +46,10 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(_host(hidden: true));
 
-    expect(find.text('+1 000,00 ₽'), findsOneWidget);
-    expect(find.byType(ImageFiltered), findsOneWidget);
+    // 22.25: вместо суммы — точки; в дереве суммы нет.
+    expect(find.text('+1 000,00 ₽'), findsNothing);
+    expect(find.text('••••••'), findsOneWidget);
+    expect(find.byType(ImageFiltered), findsNothing);
     // Остаётся только направление — без денежной суммы.
     expect(tester.getSemantics(find.byType(AppMoneyDelta)).label, 'увеличение');
     handle.dispose();
