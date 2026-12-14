@@ -9,6 +9,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_overdue_accounts
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operations.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
@@ -20,6 +21,7 @@ import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -62,6 +64,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void dispose() {
     _viewModel.dispose();
     super.dispose();
+  }
+
+  /// Ручное обновление курсов с плашки (22.26): паттерн валютного
+  /// экрана — результат тостом; при успехе плашка уходит сама
+  /// (пересчёт по `exchangeRateRevision` в VM), при ошибке остаётся.
+  Future<void> _refreshRates(
+    AppLocalizations l10n,
+    DashboardViewModel vm,
+  ) async {
+    final RateRefreshReport? report;
+    try {
+      report = await vm.refreshRates();
+    } on Exception {
+      if (!mounted) return;
+      showAppSnackBar(context, message: l10n.errorStateMessage, isError: true);
+      return;
+    }
+    if (!mounted || report == null) return;
+    if (report.hasFailures) {
+      showAppSnackBar(
+        context,
+        message: l10n.currenciesRefreshFailed(report.failures.length),
+        isError: true,
+      );
+      return;
+    }
+    showAppSnackBar(
+      context,
+      message: report.refreshed == 0
+          ? l10n.currenciesRefreshUpToDate
+          : l10n.currenciesRefreshDone(report.refreshed),
+    );
   }
 
   @override
@@ -157,6 +191,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             AppWarningBanner(
               message: l10n.dashboardStaleRateBanner(
                 const DateFormatter().format(staleDate),
+              ),
+              // Иконка обновления курсов на плашке (22.26): pending
+              // показывает спиннер и блокирует повторный запуск.
+              trailing: AppIconButton(
+                icon: shadcn.LucideIcons.refreshCw,
+                tooltip: l10n.currenciesRefreshTooltip,
+                pending: vm.refreshingRates.value,
+                pendingLabel: l10n.currenciesRefreshPending,
+                onPressed: vm.rateRefreshService == null
+                    ? null
+                    : () => _refreshRates(l10n, vm),
               ),
             ),
           AppSection(

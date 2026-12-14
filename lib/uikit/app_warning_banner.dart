@@ -23,10 +23,15 @@ class AppWarningBanner extends StatelessWidget {
     this.icon = LucideIcons.info,
     this.actionLabel,
     this.onAction,
+    this.trailing,
     this.semanticLabel,
   }) : assert(
          (actionLabel == null) == (onAction == null),
          'actionLabel и onAction задаются вместе',
+       ),
+       assert(
+         trailing == null || actionLabel == null,
+         'trailing и текстовое действие взаимоисключающи',
        );
 
   /// Текст предупреждения; переносится, не обрезается.
@@ -38,6 +43,10 @@ class AppWarningBanner extends StatelessWidget {
   /// Подпись опционального текстового действия (например, «Повторить»).
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Произвольное действие справа (например, иконка-кнопка обновления,
+  /// 22.26); взаимоисключающе с [actionLabel]/[onAction].
+  final Widget? trailing;
 
   /// Ярлык для screen reader; по умолчанию (null) читается [message].
   final String? semanticLabel;
@@ -74,7 +83,10 @@ class AppWarningBanner extends StatelessWidget {
                   style: textTheme.bodyMedium.copyWith(color: scheme.onSurface),
                 ),
               ),
-              if (actionLabel != null) ...<Widget>[
+              if (trailing != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                trailing!,
+              ] else if (actionLabel != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.sm),
                 AppButton(
                   label: actionLabel!,
