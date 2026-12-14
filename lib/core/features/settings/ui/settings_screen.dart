@@ -9,6 +9,7 @@ import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/widgets/backup_section.dart';
 import 'package:finanseapp/core/features/settings/ui/widgets/update_section.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -80,11 +81,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               AppSection(
                 header: l10n.settingsReportsSection,
-                child: AppListTile(
-                  title: l10n.baseCurrencyTitle,
-                  subtitle: base == null ? null : '${base.code} · ${base.name}',
-                  leading: const AppIcon(shadcn.LucideIcons.star),
-                  onTap: () => context.push(AppRoutes.baseCurrency),
+                // Тот же паттерн, что в «Ещё» (22.12): карточка отделяет
+                // пункт от фона в тёмной теме.
+                child: AppCard(
+                  padding: EdgeInsets.zero,
+                  child: AppListTile(
+                    title: l10n.baseCurrencyTitle,
+                    subtitle: base == null
+                        ? null
+                        : '${base.code} · ${base.name}',
+                    leading: const AppIcon(shadcn.LucideIcons.star),
+                    onTap: () => context.push(AppRoutes.baseCurrency),
+                  ),
                 ),
               ),
               AppSection(

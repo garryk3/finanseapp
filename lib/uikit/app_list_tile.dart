@@ -77,6 +77,11 @@ class AppListTile extends StatelessWidget {
           ),
           contentSpacing: AppSpacing.md,
           titleSpacing: AppSpacing.xxs,
+          // Дефолт Basic — topCenter/topLeft: иконка прибита к верху строки,
+          // а заголовок центрируется колонкой (22.12). Центрируем края
+          // по вертикали на одну ось с текстом.
+          leadingAlignment: Alignment.centerLeft,
+          trailingAlignment: Alignment.centerRight,
         ),
       ),
     );

@@ -13,6 +13,9 @@ import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +91,7 @@ void main() {
     WidgetTester tester, {
     required Widget home,
     List<GoRoute> routes = const [],
+    bool dark = false,
   }) async {
     tester.view.physicalSize = const Size(1000, 2000);
     tester.view.devicePixelRatio = 1;
@@ -103,7 +107,7 @@ void main() {
       shadcn.ShadcnApp.router(
         theme: AppShadcnTheme.light(),
         darkTheme: AppShadcnTheme.dark(),
-        themeMode: shadcn.ThemeMode.light,
+        themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
         localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
@@ -245,5 +249,70 @@ void main() {
 
     expect(find.text(l10n.aboutTitle), findsOneWidget);
     expect(find.text(l10n.aboutDescription), findsOneWidget);
+  });
+
+  group('22.12: экран «Ещё» — карточки и выравнивание', () {
+    for (final dark in [false, true]) {
+      testWidgets(
+        'пункты в карточках, иконки на одной оси (${dark ? 'dark' : 'light'})',
+        (tester) async {
+          await pump(
+            tester,
+            home: MoreScreen(viewModel: MoreViewModel()),
+            dark: dark,
+          );
+
+          final tiles = find.byType(AppListTile);
+          expect(tester.widgetList(tiles), hasLength(9));
+          // Каждый пункт — внутри карточки секции (видимое отделение
+          // от фона, в тёмной теме особенно).
+          expect(
+            find.ancestor(of: tiles, matching: find.byType(AppCard)),
+            findsNWidgets(9),
+          );
+
+          // Иконки всех строк на одной вертикальной оси.
+          final iconLefts = <double>[];
+          for (var i = 0; i < 9; i++) {
+            final tile = tiles.at(i);
+            final icon = find.descendant(
+              of: tile,
+              matching: find.byType(AppIcon),
+            );
+            iconLefts.add(tester.getTopLeft(icon).dx);
+          }
+          for (final left in iconLefts) {
+            expect(left, closeTo(iconLefts.first, 1));
+          }
+
+          // Заголовок секции выровнен по левому краю карточки.
+          final headerLeft = tester
+              .getTopLeft(find.text(l10n.moreOverviewSection))
+              .dx;
+          final cardLeft = tester.getTopLeft(find.byType(AppCard).first).dx;
+          expect(headerLeft, closeTo(cardLeft, 1));
+        },
+      );
+    }
+
+    testWidgets('иконка «Настроек» центрирована по строке с текстом', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        home: MoreScreen(viewModel: MoreViewModel()),
+        dark: true,
+      );
+
+      final tile = find.ancestor(
+        of: find.text(l10n.settingsTitle),
+        matching: find.byType(AppListTile),
+      );
+      final iconCenter = tester.getCenter(
+        find.descendant(of: tile, matching: find.byType(AppIcon)),
+      );
+      final titleCenter = tester.getCenter(find.text(l10n.settingsTitle));
+      expect(iconCenter.dy, closeTo(titleCenter.dy, 6));
+    });
   });
 }
