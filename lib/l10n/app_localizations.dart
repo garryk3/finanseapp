@@ -2368,11 +2368,23 @@ abstract class AppLocalizations {
   /// **'Цена покупки'**
   String get propertyPurchasePriceLabel;
 
-  /// Начальная стоимость недвижимости.
+  /// Подсказка: цена покупки не участвует в расчётах (22.24).
   ///
   /// In ru, this message translates to:
-  /// **'Начальная стоимость'**
+  /// **'Необязательно: только справка на странице актива, на расчёты не влияет.'**
+  String get propertyPurchasePriceHint;
+
+  /// Стартовая оценка при создании недвижимости (22.24).
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость при добавлении'**
   String get propertyValueLabel;
+
+  /// Подсказка: начальная оценка — стартовая точка стоимости (22.24).
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.'**
+  String get propertyValueHint;
 
   /// Валюта стоимости недвижимости.
   ///

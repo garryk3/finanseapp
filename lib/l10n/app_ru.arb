@@ -1686,9 +1686,17 @@
   "@propertyPurchasePriceLabel": {
     "description": "Необязательная цена покупки."
   },
-  "propertyValueLabel": "Начальная стоимость",
+  "propertyPurchasePriceHint": "Необязательно: только справка на странице актива, на расчёты не влияет.",
+  "@propertyPurchasePriceHint": {
+    "description": "Подсказка: цена покупки не участвует в расчётах (22.24)."
+  },
+  "propertyValueLabel": "Стоимость при добавлении",
   "@propertyValueLabel": {
-    "description": "Начальная стоимость недвижимости."
+    "description": "Стартовая оценка при создании недвижимости (22.24)."
+  },
+  "propertyValueHint": "Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.",
+  "@propertyValueHint": {
+    "description": "Подсказка: начальная оценка — стартовая точка стоимости (22.24)."
   },
   "propertyCurrencyLabel": "Валюта недвижимости",
   "@propertyCurrencyLabel": {
