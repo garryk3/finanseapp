@@ -16,6 +16,7 @@ import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_filter_bar.dart';
 import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -150,7 +151,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               activeCount:
                                   (vm.query.value.trim().isEmpty ? 0 : 1) +
                                   (vm.kind.value == null ? 0 : 1) +
-                                  (vm.monthOnly.value ? 1 : 0),
+                                  (vm.monthOnly.value ? 1 : 0) +
+                                  (vm.assetId.value == null ? 0 : 1),
                               onReset: vm.filtersActive && hasRows
                                   ? _resetFilters
                                   : null,
@@ -204,6 +206,27 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 ),
                               ],
                             ),
+                            // Фильтр по активу со страницы актива (22.21):
+                            // имя и явный сброс.
+                            if (vm.assetId.value != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: AppText(
+                                      l10n.assetOperationsFilter(
+                                        vm.assetFilterName ?? '—',
+                                      ),
+                                    ),
+                                  ),
+                                  AppButton(
+                                    label: l10n.assetOperationsClearFilter,
+                                    variant: AppButtonVariant.text,
+                                    onPressed: () => vm.setAssetFilter(null),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ),

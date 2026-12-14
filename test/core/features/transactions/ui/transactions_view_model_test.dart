@@ -97,4 +97,51 @@ void main() {
     expect(second.value, hasLength(250));
     expect(vm.hasMore.value, isFalse);
   });
+
+  test('фильтр по активу до init и сброс после (22.21)', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final firstId = await createAccount(db, name: 'Первый');
+    final secondId = await createAccount(db, name: 'Второй');
+    for (final assetId in [firstId, secondId]) {
+      await db.transactionsDao.create(
+        AssetTransactionInput(
+          assetId: assetId,
+          kind: AssetTransactionKind.deposit,
+          amountMinor: 100,
+          occurredOn: LocalDate(2026, 11, 17),
+          rateToRub: Decimal.one,
+          amountRubMinor: 100,
+        ),
+      );
+    }
+    final vm = TransactionsViewModel(
+      repository: AssetTransactionRepositoryImpl(db),
+      assetRepository: AssetRepositoryImpl(
+        db.assetsDao,
+        db.transactionsDao,
+        db.valuationsDao,
+        db.currenciesDao,
+      ),
+      today: LocalDate(2026, 11, 17),
+    );
+    addTearDown(vm.dispose);
+
+    // Роутер ставит фильтр до init() — как ссылка со страницы актива.
+    vm.setAssetFilter(firstId);
+    vm.init();
+    await pumpEventQueue();
+
+    var state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value, hasLength(1));
+    expect(state.value.single.assetId, firstId);
+    expect(vm.filtersActive, isTrue);
+    expect(vm.assetFilterName, 'Первый');
+
+    vm.setAssetFilter(null);
+    await pumpEventQueue();
+    state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value, hasLength(2));
+    expect(vm.assetFilterName, isNull);
+  });
 }

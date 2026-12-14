@@ -61,6 +61,11 @@ abstract final class AppRoutes {
 
   static String operationsTab({required String tab}) => '$operations?tab=$tab';
 
+  /// Журнал операций сразу с фильтром по активу (22.21): страница актива
+  /// ведёт в операции по этому активу.
+  static String operationsForAssetPath(int assetId) =>
+      '$operations?tab=transactions&assetId=$assetId';
+
   static String subgroupsPath(String kind) => '$subgroups?kind=$kind';
 
   static String categoriesPath(String kind) => '$categories?kind=$kind';

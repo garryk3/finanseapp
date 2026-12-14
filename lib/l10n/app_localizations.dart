@@ -2038,6 +2038,41 @@ abstract class AppLocalizations {
   /// **'Сбросить фильтры'**
   String get transactionsResetFilters;
 
+  /// Кнопка на странице актива: журнал операций по этому активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции по активу'**
+  String get assetOperationsLink;
+
+  /// Активный фильтр журнала по одному активу (22.21).
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтр по активу: {name}'**
+  String assetOperationsFilter(String name);
+
+  /// Сброс фильтра журнала по активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр по активу'**
+  String get assetOperationsClearFilter;
+
+  /// Заголовок графика истории актива на странице актива (22.21).
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика стоимости'**
+  String get assetHistoryChartTitle;
+
+  /// Доступная сводка графика истории актива: границы и крайние значения.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {firstDate} по {lastDate}: {first} → {last}'**
+  String assetHistoryChartSummary(
+    String firstDate,
+    String lastDate,
+    String first,
+    String last,
+  );
+
   /// Создание операции из журнала.
   ///
   /// In ru, this message translates to:

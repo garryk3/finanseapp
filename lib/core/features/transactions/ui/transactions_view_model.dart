@@ -32,6 +32,9 @@ class TransactionsViewModel {
   );
   final Signal<String> query = signal('');
   final Signal<AssetTransactionKind?> kind = signal(null);
+
+  /// Фильтр по одному активу (22.21): ставится ссылкой со страницы актива.
+  final Signal<int?> assetId = signal(null);
   final Signal<bool> monthOnly = signal(false);
   final Signal<bool> hasMore = signal(false);
   final Signal<bool> loadingMore = signal(false);
@@ -73,6 +76,7 @@ class TransactionsViewModel {
           TransactionFilter(
             period: monthOnly.value ? _currentMonth() : null,
             kind: kind.value,
+            assetId: assetId.value,
             query: query.value,
             limit: _limit + 1,
           ),
@@ -114,6 +118,15 @@ class TransactionsViewModel {
     _subscribe();
   }
 
+  /// Фильтр по активу; null — все активы. Ставится роутером до init()
+  /// (без подписки) и с экрана журнала (с переподпиской).
+  void setAssetFilter(int? value) {
+    assetId.value = value;
+    _limit = pageSize;
+    hasMore.value = false;
+    if (_subscription != null) _subscribe();
+  }
+
   void setMonthOnly(bool value) {
     monthOnly.value = value;
     _limit = pageSize;
@@ -129,12 +142,22 @@ class TransactionsViewModel {
   }
 
   bool get filtersActive =>
-      query.value.trim().isNotEmpty || kind.value != null || monthOnly.value;
+      query.value.trim().isNotEmpty ||
+      kind.value != null ||
+      monthOnly.value ||
+      assetId.value != null;
+
+  /// Имя отфильтрованного актива; null — фильтр не стоит или актив не загружен.
+  String? get assetFilterName {
+    final id = assetId.value;
+    return id == null ? null : _assets[id]?.name;
+  }
 
   void resetFilters() {
     query.value = '';
     kind.value = null;
     monthOnly.value = false;
+    assetId.value = null;
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();
