@@ -16,7 +16,7 @@ const presetCurrencies = <({String code, String name, int fractionDigits})>[
 const presetIncomeCategories = <String>[
   'Зарплата',
   'Аренда',
-  'Проценты по вкладу',
+  depositInterestCategoryName,
   'Дивиденды',
   'Подарки',
   'Прочие доходы',
@@ -78,7 +78,12 @@ abstract final class ReferenceSeeder {
     final categoriesExist = (await db.select(db.categories).get()).isNotEmpty;
     if (!categoriesExist) {
       for (final name in presetIncomeCategories) {
-        await _insertCategory(db, CashflowKind.income, name);
+        await _insertCategory(
+          db,
+          CashflowKind.income,
+          name,
+          isDepositInterest: name == depositInterestCategoryName,
+        );
       }
       for (final name in presetExpenseCategories) {
         await _insertCategory(db, CashflowKind.expense, name);
@@ -100,8 +105,9 @@ abstract final class ReferenceSeeder {
   static Future<void> _insertCategory(
     AppDatabase db,
     CashflowKind kind,
-    String name,
-  ) => db
+    String name, {
+    bool isDepositInterest = false,
+  }) => db
       .into(db.categories)
       .insert(
         CategoriesCompanion.insert(
@@ -109,6 +115,7 @@ abstract final class ReferenceSeeder {
           name: name,
           normalizedName: normalizeEntityName(name),
           isPreset: const Value(true),
+          isDepositInterest: Value(isDepositInterest),
         ),
       );
 }

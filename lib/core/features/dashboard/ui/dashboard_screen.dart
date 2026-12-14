@@ -76,10 +76,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             appBar: AppTopAppBar(
               title: l10n.navDashboard,
               actions: [
+                // Иконка = действие, как у остальных тумблеров (22.10):
+                // видимые суммы → eyeOff («скрыть»), скрытые → eye («показать»).
                 AppIconButton(
                   icon: hidden
-                      ? shadcn.LucideIcons.eyeOff
-                      : shadcn.LucideIcons.eye,
+                      ? shadcn.LucideIcons.eye
+                      : shadcn.LucideIcons.eyeOff,
                   tooltip: hidden
                       ? l10n.dashboardShowAmounts
                       : l10n.dashboardHideAmounts,

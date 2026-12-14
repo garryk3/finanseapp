@@ -240,7 +240,8 @@ NOT NULL `0..8`; `isPreset` boolean; `isEnabled` boolean. Unique `normalizedName
 ### `categories`
 
 `id` PK; `kind` `income|expense`; `name`; `normalizedName`; `colorKey` NULL;
-`iconKey` NULL; `isPreset` boolean; `archivedAt` UTC NULL.
+`iconKey` NULL; `isPreset` boolean; `isDepositInterest` boolean (schema v6,
+системная категория процентов по вкладам); `archivedAt` UTC NULL.
 Unique partial index `(kind, normalizedName) WHERE archivedAt IS NULL`;
 индексы `(kind, archivedAt, name)`, `(archivedAt)`.
 
@@ -270,7 +271,7 @@ Unique partial index `(kind, normalizedName) WHERE archivedAt IS NULL`;
 
 - `AppDatabase` принимает `QueryExecutor`; production path —
   `<applicationDocuments>/finanseapp.sqlite` из `app_database_path.dart`.
-- `schemaVersion = 5`, `onCreate`: все таблицы/индексы v1–v5, затем
+- `schemaVersion = 6`, `onCreate`: все таблицы/индексы v1–v6, затем
   `ReferenceSeeder.seed` внутри одной транзакции. `onUpgrade` из v1: создать
   `recurring_cashflow_rules`, добавить `cashflow_entries.recurring_rule_id`, применить
   runtime-DDL `schemaObjectsV2` (частичные unique-индексы), затем добавить
@@ -295,6 +296,10 @@ Unique partial index `(kind, normalizedName) WHERE archivedAt IS NULL`;
   целостность старых строк и установку отметки через репозиторий после апгрейда.
   Тест v4→v5 проверяет `user_version = 5`, CHECK `goals.category` с `mixed`, все три
   индекса `goals`, целостность старых цели/связи и запись смешанной цели через DAO.
+  Тест v5→v6 проверяет `user_version = 6`, бэкфилл `is_deposit_interest`
+  (по нормализованному имени seed-категории и по `category_id` автоправил
+  `deposit_interest` для уже переименованных категорий), целостность строк
+  и поиск системной категории по флагу после апгрейда.
 - При будущем импорте более старой схемы она открывается только через новый AppDatabase,
   который выполняет последовательный upgrade **до** открытия приложения.
 
@@ -435,3 +440,16 @@ PK `(assetId, currencyCode)` — одна отметка на валюту ин�
 пересоздаётся по текущей схеме, строки копируются, а индексы `goals_status_deleted`,
 `goals_target_date`, `goals_currency` и FK из `goal_assets` сохраняются. `GoalDraft`
 категорию не содержит.
+
+## 13. Системная категория процентов по вкладам (schema v6)
+
+`categories.is_deposit_interest` помечает единственную системную категорию доходов,
+по которой считаются налог с процентов по вкладам и автоначисления
+(`RecurringGenerator`). Поиск идёт по флагу (`findActiveDepositInterestCategoryId`),
+а не по нормализованному имени, поэтому переименование категории пользователем
+ничего не ломает; архивация по-прежнему приостанавливает начисления (pending
+`categoryUnavailable`) и скрывает базу налога. Schema v6 только добавляет колонку
+с дефолтом `0`; бэкфилл в `onUpgrade` ставит `1` категории с нормализованным именем
+seed-категории и категориям из существующих автоправил `deposit_interest` (случай
+переименования до миграции). Seed ставит флаг той же категории; имя остаётся в
+единственной доменной константе `depositInterestCategoryName`.

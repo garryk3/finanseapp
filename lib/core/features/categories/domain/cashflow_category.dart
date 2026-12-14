@@ -10,12 +10,17 @@ final class CashflowCategory {
     this.colorKey,
     this.iconKey,
     this.archivedAt,
+    this.isDepositInterest = false,
   });
 
   final int id;
   final CashflowKind kind;
   final String name;
   final bool isPreset;
+
+  /// Системная категория процентов по вкладам (22.10): налог и
+  /// автоначисления находят её по этому флагу, а не по имени.
+  final bool isDepositInterest;
 
   /// Закрытые семантические ключи UIKit, не hex и не code points.
   final String? colorKey;

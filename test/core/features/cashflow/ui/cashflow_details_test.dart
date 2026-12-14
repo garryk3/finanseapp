@@ -101,6 +101,9 @@ final class FakeCategories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) async {}
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 final class FakeAudit implements AuditRepository {

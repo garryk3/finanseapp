@@ -5,6 +5,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Дельта суммы: знак + иконка направления + обязательный [directionLabel]
@@ -13,6 +14,11 @@ import 'package:finanseapp/uikit/app_text.dart';
 ///
 /// Экраны: Dashboard (изменение net worth за период), Аналитика
 /// (динамика по периодам), GoalDetails (surplus/deficit).
+///
+/// Семантика сосредоточена в одном узле (`excludeSemantics`): под активным
+/// [AppMoneyVisibility] сумма из подписи убирается (22.10) — иначе внешний
+/// `Semantics(label:)` с суммой оставался читаемым TalkBack'ом поверх
+/// скрытого блюром значения.
 class AppMoneyDelta extends StatelessWidget {
   const AppMoneyDelta({
     super.key,
@@ -37,8 +43,10 @@ class AppMoneyDelta extends StatelessWidget {
       AppMoneyTone.neutral => LucideIcons.minus,
     };
     final color = resolveMoneyToneColor(context, tone);
+    final hidden = AppMoneyVisibility.of(context);
     return Semantics(
-      label: '$formattedDelta, $directionLabel',
+      label: hidden ? directionLabel : '$formattedDelta, $directionLabel',
+      excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[

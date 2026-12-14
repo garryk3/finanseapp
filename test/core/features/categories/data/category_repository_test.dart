@@ -216,6 +216,33 @@ void main() {
     );
   });
 
+  test(
+    'поиск по флагу процентов переживает переименование, но не архив',
+    () async {
+      final interest = await (db.select(
+        db.categories,
+      )..where((c) => c.name.equals(depositInterestCategoryName))).getSingle();
+      expect(interest.isDepositInterest, isTrue);
+
+      // 22.10: поиск по флагу, а не по имени.
+      await db.referencesDao.renameCategory(interest.id, 'Проценты');
+      expect(
+        await repository.findActiveDepositInterestCategoryId(),
+        interest.id,
+      );
+      expect(
+        await repository.findActiveIdByName(
+          depositInterestCategoryName,
+          CashflowKind.income,
+        ),
+        isNull,
+      );
+
+      await repository.archive(interest.id);
+      expect(await repository.findActiveDepositInterestCategoryId(), isNull);
+    },
+  );
+
   test('findActiveIdByName нормализует имя и различает вид', () async {
     expect(
       await repository.findActiveIdByName('  зарплата ', CashflowKind.income),

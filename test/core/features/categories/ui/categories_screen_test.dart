@@ -120,6 +120,9 @@ final class FakeCategoryRepository implements CategoryRepository {
 
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 void main() {

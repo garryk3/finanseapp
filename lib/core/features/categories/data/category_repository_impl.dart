@@ -31,6 +31,10 @@ final class CategoryRepositoryImpl implements CategoryRepository {
       _dao.findActiveIdByName(name, kind);
 
   @override
+  Future<int?> findActiveDepositInterestCategoryId() =>
+      _dao.findActiveDepositInterestCategoryId();
+
+  @override
   Future<void> update(CashflowCategory category) async {
     await _dao.renameCategory(category.id, category.name);
     await _dao.updateCategoryAppearance(
@@ -58,6 +62,7 @@ final class CategoryRepositoryImpl implements CategoryRepository {
     kind: row.kind,
     name: row.name,
     isPreset: row.isPreset,
+    isDepositInterest: row.isDepositInterest,
     colorKey: row.colorKey,
     iconKey: row.iconKey,
     archivedAt: row.archivedAt,

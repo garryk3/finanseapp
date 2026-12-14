@@ -4263,6 +4263,21 @@ class $CategoriesTable extends Categories
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isDepositInterestMeta = const VerificationMeta(
+    'isDepositInterest',
+  );
+  @override
+  late final GeneratedColumn<bool> isDepositInterest = GeneratedColumn<bool>(
+    'is_deposit_interest',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deposit_interest" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime?, String> archivedAt =
       GeneratedColumn<String>(
@@ -4281,6 +4296,7 @@ class $CategoriesTable extends Categories
     colorKey,
     iconKey,
     isPreset,
+    isDepositInterest,
     archivedAt,
   ];
   @override
@@ -4335,6 +4351,15 @@ class $CategoriesTable extends Categories
         isPreset.isAcceptableOrUnknown(data['is_preset']!, _isPresetMeta),
       );
     }
+    if (data.containsKey('is_deposit_interest')) {
+      context.handle(
+        _isDepositInterestMeta,
+        isDepositInterest.isAcceptableOrUnknown(
+          data['is_deposit_interest']!,
+          _isDepositInterestMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4374,6 +4399,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.bool,
         data['${effectivePrefix}is_preset'],
       )!,
+      isDepositInterest: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deposit_interest'],
+      )!,
       archivedAt: $CategoriesTable.$converterarchivedAtn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -4404,6 +4433,11 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   final String? colorKey;
   final String? iconKey;
   final bool isPreset;
+
+  /// Системная категория процентов по вкладам (миграция v6, задача 22.10):
+  /// стабильная идентичность вместо поиска по имени, которое пользователь
+  /// может переименовать.
+  final bool isDepositInterest;
   final DateTime? archivedAt;
   const CategoryRow({
     required this.id,
@@ -4413,6 +4447,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     this.colorKey,
     this.iconKey,
     required this.isPreset,
+    required this.isDepositInterest,
     this.archivedAt,
   });
   @override
@@ -4433,6 +4468,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       map['icon_key'] = Variable<String>(iconKey);
     }
     map['is_preset'] = Variable<bool>(isPreset);
+    map['is_deposit_interest'] = Variable<bool>(isDepositInterest);
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<String>(
         $CategoriesTable.$converterarchivedAtn.toSql(archivedAt),
@@ -4454,6 +4490,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ? const Value.absent()
           : Value(iconKey),
       isPreset: Value(isPreset),
+      isDepositInterest: Value(isDepositInterest),
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
@@ -4473,6 +4510,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       colorKey: serializer.fromJson<String?>(json['colorKey']),
       iconKey: serializer.fromJson<String?>(json['iconKey']),
       isPreset: serializer.fromJson<bool>(json['isPreset']),
+      isDepositInterest: serializer.fromJson<bool>(json['isDepositInterest']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
     );
   }
@@ -4487,6 +4525,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       'colorKey': serializer.toJson<String?>(colorKey),
       'iconKey': serializer.toJson<String?>(iconKey),
       'isPreset': serializer.toJson<bool>(isPreset),
+      'isDepositInterest': serializer.toJson<bool>(isDepositInterest),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
     };
   }
@@ -4499,6 +4538,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     Value<String?> colorKey = const Value.absent(),
     Value<String?> iconKey = const Value.absent(),
     bool? isPreset,
+    bool? isDepositInterest,
     Value<DateTime?> archivedAt = const Value.absent(),
   }) => CategoryRow(
     id: id ?? this.id,
@@ -4508,6 +4548,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     colorKey: colorKey.present ? colorKey.value : this.colorKey,
     iconKey: iconKey.present ? iconKey.value : this.iconKey,
     isPreset: isPreset ?? this.isPreset,
+    isDepositInterest: isDepositInterest ?? this.isDepositInterest,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
   );
   CategoryRow copyWithCompanion(CategoriesCompanion data) {
@@ -4521,6 +4562,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       isPreset: data.isPreset.present ? data.isPreset.value : this.isPreset,
+      isDepositInterest: data.isDepositInterest.present
+          ? data.isDepositInterest.value
+          : this.isDepositInterest,
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
@@ -4537,6 +4581,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ..write('colorKey: $colorKey, ')
           ..write('iconKey: $iconKey, ')
           ..write('isPreset: $isPreset, ')
+          ..write('isDepositInterest: $isDepositInterest, ')
           ..write('archivedAt: $archivedAt')
           ..write(')'))
         .toString();
@@ -4551,6 +4596,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     colorKey,
     iconKey,
     isPreset,
+    isDepositInterest,
     archivedAt,
   );
   @override
@@ -4564,6 +4610,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           other.colorKey == this.colorKey &&
           other.iconKey == this.iconKey &&
           other.isPreset == this.isPreset &&
+          other.isDepositInterest == this.isDepositInterest &&
           other.archivedAt == this.archivedAt);
 }
 
@@ -4575,6 +4622,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   final Value<String?> colorKey;
   final Value<String?> iconKey;
   final Value<bool> isPreset;
+  final Value<bool> isDepositInterest;
   final Value<DateTime?> archivedAt;
   const CategoriesCompanion({
     this.id = const Value.absent(),
@@ -4584,6 +4632,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.colorKey = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.isPreset = const Value.absent(),
+    this.isDepositInterest = const Value.absent(),
     this.archivedAt = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -4594,6 +4643,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.colorKey = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.isPreset = const Value.absent(),
+    this.isDepositInterest = const Value.absent(),
     this.archivedAt = const Value.absent(),
   }) : kind = Value(kind),
        name = Value(name),
@@ -4606,6 +4656,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Expression<String>? colorKey,
     Expression<String>? iconKey,
     Expression<bool>? isPreset,
+    Expression<bool>? isDepositInterest,
     Expression<String>? archivedAt,
   }) {
     return RawValuesInsertable({
@@ -4616,6 +4667,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       if (colorKey != null) 'color_key': colorKey,
       if (iconKey != null) 'icon_key': iconKey,
       if (isPreset != null) 'is_preset': isPreset,
+      if (isDepositInterest != null) 'is_deposit_interest': isDepositInterest,
       if (archivedAt != null) 'archived_at': archivedAt,
     });
   }
@@ -4628,6 +4680,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Value<String?>? colorKey,
     Value<String?>? iconKey,
     Value<bool>? isPreset,
+    Value<bool>? isDepositInterest,
     Value<DateTime?>? archivedAt,
   }) {
     return CategoriesCompanion(
@@ -4638,6 +4691,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       colorKey: colorKey ?? this.colorKey,
       iconKey: iconKey ?? this.iconKey,
       isPreset: isPreset ?? this.isPreset,
+      isDepositInterest: isDepositInterest ?? this.isDepositInterest,
       archivedAt: archivedAt ?? this.archivedAt,
     );
   }
@@ -4668,6 +4722,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     if (isPreset.present) {
       map['is_preset'] = Variable<bool>(isPreset.value);
     }
+    if (isDepositInterest.present) {
+      map['is_deposit_interest'] = Variable<bool>(isDepositInterest.value);
+    }
     if (archivedAt.present) {
       map['archived_at'] = Variable<String>(
         $CategoriesTable.$converterarchivedAtn.toSql(archivedAt.value),
@@ -4686,6 +4743,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
           ..write('colorKey: $colorKey, ')
           ..write('iconKey: $iconKey, ')
           ..write('isPreset: $isPreset, ')
+          ..write('isDepositInterest: $isDepositInterest, ')
           ..write('archivedAt: $archivedAt')
           ..write(')'))
         .toString();
@@ -15195,6 +15253,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<String?> colorKey,
   Value<String?> iconKey,
   Value<bool> isPreset,
+  Value<bool> isDepositInterest,
   Value<DateTime?> archivedAt,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
@@ -15205,6 +15264,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String?> colorKey,
   Value<String?> iconKey,
   Value<bool> isPreset,
+  Value<bool> isDepositInterest,
   Value<DateTime?> archivedAt,
 });
 
@@ -15300,6 +15360,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<bool> get isPreset => $composableBuilder(
     column: $table.isPreset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDepositInterest => $composableBuilder(
+    column: $table.isDepositInterest,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15405,6 +15470,11 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isDepositInterest => $composableBuilder(
+    column: $table.isDepositInterest,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
@@ -15442,6 +15512,11 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get isPreset =>
       $composableBuilder(column: $table.isPreset, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDepositInterest => $composableBuilder(
+    column: $table.isDepositInterest,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<DateTime?, String> get archivedAt =>
       $composableBuilder(
@@ -15539,6 +15614,7 @@ class $$CategoriesTableTableManager
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
                 Value<bool> isPreset = const Value.absent(),
+                Value<bool> isDepositInterest = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
@@ -15548,6 +15624,7 @@ class $$CategoriesTableTableManager
                 colorKey: colorKey,
                 iconKey: iconKey,
                 isPreset: isPreset,
+                isDepositInterest: isDepositInterest,
                 archivedAt: archivedAt,
               ),
           createCompanionCallback:
@@ -15559,6 +15636,7 @@ class $$CategoriesTableTableManager
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
                 Value<bool> isPreset = const Value.absent(),
+                Value<bool> isDepositInterest = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
@@ -15568,6 +15646,7 @@ class $$CategoriesTableTableManager
                 colorKey: colorKey,
                 iconKey: iconKey,
                 isPreset: isPreset,
+                isDepositInterest: isDepositInterest,
                 archivedAt: archivedAt,
               ),
           withReferenceMapper: (p0) => p0

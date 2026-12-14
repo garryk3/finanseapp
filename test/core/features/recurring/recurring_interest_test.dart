@@ -277,17 +277,35 @@ void main() {
     );
   });
 
-  test('переименование категории останавливает правило и не начисляет после endDate', () async {
+  test('переименование категории не останавливает правило; после endDate начислений нет', () async {
     now = DateTime.utc(2026, 4, 20, 12);
     final account = await deposit();
     await generator.run();
     final ruleId = await activeAutoRuleId(account);
     expect(await entriesOf(ruleId), hasLength(3));
 
+    // 22.10: категория находится по системному флагу, а не по имени —
+    // переименование пользователем начисления не приостанавливает.
     final category = await (db.select(
       db.categories,
-    )..where((c) => c.name.equals('Проценты по вкладу'))).getSingle();
+    )..where((c) => c.name.equals(depositInterestCategoryName))).getSingle();
     await db.referencesDao.renameCategory(category.id, 'Проценты');
+
+    now = DateTime.utc(2026, 5, 20, 12);
+    final continued = await generator.run();
+
+    expect(continued.generated, 1);
+    expect(continued.pending, isEmpty);
+    final entries = await entriesOf(ruleId);
+    expect(entries, hasLength(4));
+    expect(entries.last.occurredOn.toIsoString(), '2026-05-15');
+    expect(entries.last.categoryId, category.id);
+    final rule = await db.recurringDao.findDepositInterestRule(account);
+    expect(rule?.id, ruleId);
+    expect(rule?.deletedAt, isNull);
+
+    // После endDate ничего не начисляется, а правило остаётся активным
+    // с новым endDate и сохранённым маркером.
     await db.assetsDao.updateAccount(
       assetId: account,
       name: 'Вклад',
@@ -303,28 +321,13 @@ void main() {
     final stopped = await generator.run();
 
     expect(stopped.generated, 0);
-    expect(stopped.pending.map((item) => item.reason), [
-      RecurringPendingReason.categoryUnavailable,
-    ]);
-    expect(await entriesOf(ruleId), hasLength(3));
-    final paused = await db.recurringDao.findDepositInterestRule(
-      account,
-      includeDeleted: true,
-    );
-    expect(paused?.id, ruleId);
-    expect(paused?.deletedAt, isNotNull);
-
-    // Возврат категории восстанавливает ту же строку с новым endDate и
-    // сохранённым маркером; после endDate ничего не начисляется.
-    await db.referencesDao.renameCategory(category.id, 'Проценты по вкладу');
-    final resumed = await generator.run();
-
-    expect(resumed.generated, 0);
-    final restored = await db.recurringDao.findDepositInterestRule(account);
-    expect(restored?.id, ruleId);
-    expect(restored?.endDate, LocalDate(2026, 3, 15));
-    expect(restored?.lastGeneratedPeriod, '2026-04');
-    expect(await entriesOf(ruleId), hasLength(3));
+    expect(stopped.pending, isEmpty);
+    expect(await entriesOf(ruleId), hasLength(4));
+    final afterEnd = await db.recurringDao.findDepositInterestRule(account);
+    expect(afterEnd?.id, ruleId);
+    expect(afterEnd?.deletedAt, isNull);
+    expect(afterEnd?.endDate, LocalDate(2026, 3, 15));
+    expect(afterEnd?.lastGeneratedPeriod, '2026-05');
   });
 
   test('USD без курса откладывается, после курса капитализируется', () async {

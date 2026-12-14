@@ -40,6 +40,11 @@ void main() {
     expect(income, hasLength(6));
     expect(expense, hasLength(10));
     expect(income.every((c) => c.isPreset), isTrue);
+    // Системный флаг процентов (22.10) — только у одной seed-категории.
+    expect(income.where((c) => c.isDepositInterest).map((c) => c.name), [
+      depositInterestCategoryName,
+    ]);
+    expect(expense.every((c) => !c.isDepositInterest), isTrue);
     expect(base.code, 'RUB');
   });
 
