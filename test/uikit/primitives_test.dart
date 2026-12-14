@@ -79,6 +79,32 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('tonal залит secondaryContainer и отличим от фона', (
+      tester,
+    ) async {
+      // 22.9: после перехода на shadcn `tonal` совпадал с фоном карточки.
+      await tester.pumpWidget(
+        testApp(
+          const AppButton(label: 'Доход', variant: AppButtonVariant.tonal),
+        ),
+      );
+      final theme = AppTheme.light();
+      final button = tester.widget<shadcn.Button>(
+        find
+            .ancestor(
+              of: find.text('Доход'),
+              matching: find.byType(shadcn.Button),
+            )
+            .first,
+      );
+      final decoration = button.style.decoration(
+        tester.element(find.text('Доход')),
+        <WidgetState>{},
+      ) as BoxDecoration;
+      expect(decoration.color, theme.colorScheme.secondaryContainer);
+      expect(decoration.color, isNot(theme.colorScheme.surface));
+    });
   });
 
   group('AppIconButton', () {

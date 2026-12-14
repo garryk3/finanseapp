@@ -125,6 +125,47 @@ void main() {
       await tester.pump();
       expect(selected, <String>{'transactions'});
     });
+
+    testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
+      tester,
+    ) async {
+      // 22.9: в тёмной теме невыбранные сегменты сливались с фоном.
+      await tester.pumpWidget(
+        testApp(
+          AppSegmentedControl<String>(
+            segments: const <AppSegment<String>>[
+              AppSegment<String>(value: 'expense', label: 'Расход'),
+              AppSegment<String>(value: 'income', label: 'Доход'),
+            ],
+            selected: const <String>{'expense'},
+            onSelectionChanged: (_) {},
+          ),
+        ),
+      );
+      final scheme = AppTheme.light().colorScheme;
+      final track = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.byType(shadcn.ButtonGroup),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        (track.decoration as BoxDecoration).color,
+        scheme.surfaceContainerHigh,
+      );
+      expect(scheme.surfaceContainerHigh, isNot(scheme.surface));
+
+      final selectedButton = tester.widget<shadcn.SelectedButton>(
+        find.byType(shadcn.SelectedButton).first,
+      );
+      final pill = selectedButton.selectedStyle.decoration(
+        tester.element(find.text('Расход')),
+        const <WidgetState>{},
+      ) as BoxDecoration;
+      expect(pill.color, scheme.surface);
+    });
   });
 
   group('AppFilterBar', () {

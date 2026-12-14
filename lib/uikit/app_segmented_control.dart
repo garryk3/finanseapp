@@ -7,6 +7,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart' as material;
 
 /// Сегмент single-select переключателя.
 class AppSegment<T> {
@@ -114,6 +115,7 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected.single;
+    final scheme = AppTheme.of(context).colorScheme;
     // `expands` в shadcn растягивает группу по поперечной оси (высоте для
     // горизонтальной группы) и снимает IntrinsicHeight. Внутри вертикального
     // скролла высота не ограничена, поэтому это даёт infinite height. Ширину
@@ -123,17 +125,27 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
       children: <Widget>[
         for (final segment in widget.segments)
           if (widget.expanded)
-            Expanded(child: _segment(segment, selected))
+            Expanded(child: _segment(segment, selected, scheme))
           else
-            _segment(segment, selected),
+            _segment(segment, selected, scheme),
       ],
+    );
+    // Трек группы: невыбранные сегменты не должны сливаться с фоном страницы
+    // (22.9). Заливка `surfaceContainerHigh` + граница читаются и в тёмной,
+    // и в светлой теме; выбранный сегмент — «пилюля» цвета surface.
+    control = DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: AppRadii.input,
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Padding(padding: const EdgeInsets.all(3), child: control),
     );
     if (widget.expanded) {
       return AppShadcnLocalTheme(
         child: SizedBox(width: double.infinity, child: control),
       );
     }
-    final scheme = AppTheme.of(context).colorScheme;
     return AppShadcnLocalTheme(
       child: Stack(
         children: [
@@ -168,10 +180,30 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     );
   }
 
-  Widget _segment(AppSegment<T> segment, T selected) {
-    return Toggle(
+  Widget _segment(
+    AppSegment<T> segment,
+    T selected,
+    material.ColorScheme scheme,
+  ) {
+    return SelectedButton(
       value: segment.value == selected,
       onChanged: (_) => widget.onSelectionChanged({segment.value}),
+      // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
+      // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
+      style: ButtonStyle.ghost().withForegroundColor(
+        color: scheme.onSurfaceVariant,
+        hoverColor: scheme.onSurface,
+      ),
+      selectedStyle: ButtonStyle.secondary()
+          .withBackgroundColor(
+            color: scheme.surface,
+            hoverColor: scheme.surface,
+            focusColor: scheme.surface,
+          )
+          .withForegroundColor(
+            color: scheme.onSurface,
+            disabledColor: scheme.onSurfaceVariant,
+          ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,

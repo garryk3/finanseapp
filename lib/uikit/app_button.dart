@@ -77,8 +77,29 @@ class AppButton extends StatelessWidget {
         onPressed: callback,
         child: content,
       ),
-      AppButtonVariant.tonal => SecondaryButton(
+      AppButtonVariant.tonal => Button.secondary(
         onPressed: callback,
+        // В 22.4 tonal ушёл на shadcn `SecondaryButton` (нейтральный
+        // `secondary` ≈ фон карточки) и перестал отличаться от `outlined`
+        // (22.9). Возвращаем заливку тональной кнопки из семантических
+        // токенов M3: secondaryContainer/onSecondaryContainer.
+        style: ButtonStyle.secondary()
+            .withBackgroundColor(
+              color: scheme.secondaryContainer,
+              hoverColor: Color.alphaBlend(
+                scheme.onSecondaryContainer.withValues(alpha: 0.08),
+                scheme.secondaryContainer,
+              ),
+              focusColor: Color.alphaBlend(
+                scheme.onSecondaryContainer.withValues(alpha: 0.12),
+                scheme.secondaryContainer,
+              ),
+              disabledColor: scheme.surfaceContainerHighest,
+            )
+            .withForegroundColor(
+              color: scheme.onSecondaryContainer,
+              disabledColor: scheme.onSurfaceVariant,
+            ),
         child: content,
       ),
       AppButtonVariant.outlined => OutlineButton(
