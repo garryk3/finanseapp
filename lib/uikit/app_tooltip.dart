@@ -6,6 +6,10 @@ import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
 /// Tooltip для элементов, чей смысл иначе неочевиден (icon-only действия).
 ///
+/// Поверхность — shadcn [TooltipContainer], показ/скрытие — на
+/// `RawTooltip` из `flutter/widgets`: он же отдаёт семантический tooltip
+/// (TalkBack) и остаётся находкой `find.byTooltip` в тестах.
+///
 /// Экраны: все экраны — trailing-действия тайлов, маркеры графиков,
 /// пояснения курсоров/иконок в деталях операций.
 class AppTooltip extends StatelessWidget {
@@ -16,8 +20,15 @@ class AppTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppShadcnLocalTheme(
-      child: Tooltip(tooltip: (context) => Text(message), child: child),
+    return RawTooltip(
+      semanticsTooltip: message,
+      tooltipBuilder: (context, animation) => FadeTransition(
+        opacity: animation,
+        child: AppShadcnLocalTheme(
+          child: TooltipContainer(child: Text(message)),
+        ),
+      ),
+      child: child,
     );
   }
 }
