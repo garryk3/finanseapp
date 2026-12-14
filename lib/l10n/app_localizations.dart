@@ -1084,6 +1084,12 @@ abstract class AppLocalizations {
   /// **'Название счёта'**
   String get accountNameLabel;
 
+  /// Заголовок секции формы счёта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры счёта'**
+  String get accountSectionTitle;
+
   /// Поле выбора банка.
   ///
   /// In ru, this message translates to:
@@ -2206,6 +2212,12 @@ abstract class AppLocalizations {
   /// **'Изменить запись'**
   String get cashflowFormEdit;
 
+  /// Заголовок секции формы записи денежного потока.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры записи'**
+  String get cashflowSectionTitle;
+
   /// Поле категории.
   ///
   /// In ru, this message translates to:
@@ -2475,6 +2487,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ежемесячный платёж'**
   String get recurringEdit;
+
+  /// Заголовок секции формы ежемесячного платежа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры платежа'**
+  String get recurringSectionTitle;
 
   /// Чекбокс создания правила из формы дохода/расхода.
   ///

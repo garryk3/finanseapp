@@ -559,6 +559,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountNameLabel => 'Название счёта';
 
   @override
+  String get accountSectionTitle => 'Параметры счёта';
+
+  @override
   String get accountBankLabel => 'Банк';
 
   @override
@@ -1167,6 +1170,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFormEdit => 'Изменить запись';
 
   @override
+  String get cashflowSectionTitle => 'Параметры записи';
+
+  @override
   String get cashflowCategoryLabel => 'Категория';
 
   @override
@@ -1305,6 +1311,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recurringEdit => 'Ежемесячный платёж';
+
+  @override
+  String get recurringSectionTitle => 'Параметры платежа';
 
   @override
   String get recurringMonthly => 'Повторять ежемесячно';

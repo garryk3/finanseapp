@@ -357,7 +357,7 @@ class _RecurringRuleFormScreenState extends State<RecurringRuleFormScreen> {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         AppFormSection(
-          title: vm.isEditing ? l10n.recurringEdit : l10n.recurringNew,
+          title: l10n.recurringSectionTitle,
           errorText: _formError,
           children: [
             AppSegmentedControl<CashflowKind>(
