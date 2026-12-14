@@ -387,6 +387,18 @@ final class _DisplaySettings implements DisplaySettingsRepository {
     hidden = value;
     controller?.add(value);
   }
+
+  AppThemePreference theme = AppThemePreference.system;
+
+  @override
+  Stream<AppThemePreference> watchThemePreference() => Stream.value(theme);
+
+  @override
+  Future<AppThemePreference> getThemePreference() async => theme;
+
+  @override
+  Future<void> setThemePreference(AppThemePreference preference) async =>
+      theme = preference;
 }
 
 final class _Currencies implements CurrencyRepository {

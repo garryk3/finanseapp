@@ -2059,6 +2059,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsHideAmountsLabel => 'Скрывать суммы при входе';
 
   @override
+  String get settingsThemeLabel => 'Тема';
+
+  @override
+  String get settingsThemeSystem => 'Системная';
+
+  @override
+  String get settingsThemeLight => 'Светлая';
+
+  @override
+  String get settingsThemeDark => 'Тёмная';
+
+  @override
+  String get settingsTaxSection => 'Налог';
+
+  @override
+  String get settingsTaxRateLabel => 'Ставка налога с процентов по вкладам, %';
+
+  @override
+  String get settingsTaxRateInvalid => 'Введите число от 0 до 100';
+
+  @override
   String get aboutTitle => 'О приложении';
 
   @override

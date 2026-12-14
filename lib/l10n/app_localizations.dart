@@ -3795,6 +3795,48 @@ abstract class AppLocalizations {
   /// **'Скрывать суммы при входе'**
   String get settingsHideAmountsLabel;
 
+  /// Подпись селекта темы оформления.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsThemeLabel;
+
+  /// Пункт селекта темы: тема следует системе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системная'**
+  String get settingsThemeSystem;
+
+  /// Пункт селекта темы: светлое оформление.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get settingsThemeLight;
+
+  /// Пункт селекта темы: тёмное оформление.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get settingsThemeDark;
+
+  /// Секция ставки налога в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Налог'**
+  String get settingsTaxSection;
+
+  /// Поле ставки налога с процентов по вкладам в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка налога с процентов по вкладам, %'**
+  String get settingsTaxRateLabel;
+
+  /// Ошибка нечисловой/вне диапазона ставки налога в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите число от 0 до 100'**
+  String get settingsTaxRateInvalid;
+
   /// Заголовок экрана о приложении.
   ///
   /// In ru, this message translates to:
