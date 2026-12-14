@@ -49,6 +49,7 @@ export 'package:finanseapp/uikit/app_list_view.dart';
 export 'package:finanseapp/uikit/app_metric.dart';
 export 'package:finanseapp/uikit/app_money_delta.dart';
 export 'package:finanseapp/uikit/app_money_text.dart';
+export 'package:finanseapp/uikit/app_breadcrumbs.dart';
 export 'package:finanseapp/uikit/app_navigation_bar.dart';
 export 'package:finanseapp/uikit/app_navigation_rail.dart';
 export 'package:finanseapp/uikit/app_operation_list_tile.dart';
