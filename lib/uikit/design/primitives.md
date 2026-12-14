@@ -480,6 +480,10 @@ lazy list и не используется как замена первично�
 - Dialog/sheet/тост открываются/закрываются, title/action Semantics доступны.
 - NavigationBar/Rail отражают selection, long five labels при 320dp и 1.3 не overflow.
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.
+- AppListTile центрирует leading/trailing по вертикали на ось текста
+  (не дефолтный topCenter shadcn Basic, 22.12); группы пунктов меню
+  («Ещё», Настройки) оборачиваются в `AppCard(padding: zero)` —
+  в тёмной теме голые строки сливались с фоном.
 - Light/dark screenshots для filled/tonal/destructive, Card, Dialog, Switch/Checkbox/Radio;
   расходный AppButton destructive в тестах специально запрещён по semantics variant.
 - Radio selection по label и клавиатуре, disabled state, target ≥48dp и Semantics selected value
