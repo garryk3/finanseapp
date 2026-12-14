@@ -1,5 +1,5 @@
 ---
-description: Дизайн-ревьюер UI — оценивает экраны и редизайн по протоколу impeccable (critique + audit) и конвенциям репо (DESIGN.md, lib/uikit, токены темы, restrict_raw_flutter), выносит вердикт APPROVE / APPROVE WITH FIXES / REDESIGN REQUIRED. Запускать один раз на релиз, в релизной ветке release/<NN> (при UI-изменениях), до слияния в main.
+description: Дизайн-ревьюер UI — оценивает экраны и редизайн по протоколу impeccable (critique + audit) и конвенциям репо (DESIGN.md, lib/uikit, токены темы, restrict_raw_flutter), выносит вердикт APPROVE / APPROVE WITH FIXES / REDESIGN REQUIRED. Запускать один раз на релиз, в релизной ветке release/<version> (при UI-изменениях), до слияния в main.
 mode: subagent
 temperature: 0.2
 permission:
@@ -57,7 +57,7 @@ permission:
 
 ## Метод (жёсткие инварианты протокола critique)
 
-1. **Разрешите цель** в конкретный экран/набор: релизный дифф (`git diff --name-status origin/main...release/<NN>`; родитель обычно передаёт список файлов в промпте), пути `lib/features/<feature>/ui/*.dart` из этого диффа, при наличии — скриншоты. Один стабильный таргет на прогон. Generated-файлы вне области ревью (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**`). Не перечитывайте `docs/REPO_CONTEXT.md`/`DESIGN.md` целиком, если контекст передан в промпте; полный `flutter test`/`flutter analyze` не запускайте (это CI).
+1. **Разрешите цель** в конкретный экран/набор: релизный дифф (`git diff --name-status origin/main...release/<version>`; родитель обычно передаёт список файлов в промпте), пути `lib/features/<feature>/ui/*.dart` из этого диффа, при наличии — скриншоты. Один стабильный таргет на прогон. Generated-файлы вне области ревью (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**`). Не перечитывайте `docs/REPO_CONTEXT.md`/`DESIGN.md` целиком, если контекст передан в промпте; полный `flutter test`/`flutter analyze` не запускайте (это CI).
 2. **Две независимые оценки — обязательно, строго в порядке:**
    - **Фаза A (дизайн):** оцените ось A по коду и скриншотам против `DESIGN.md` и **зафиксируйте выводы текстом до первого детерминированного чека** оси B. Вернуться и переписать A после увиденного B нельзя.
    - **Фаза B (доказательства):** детерминированные проверки оси B — grep хардкода, проверка путей, `dart analyze`, логи скриншотов.
@@ -90,13 +90,13 @@ permission:
 - <скриншоты/экраны, тёмная тема, text scaling, пустые состояния — или «только код, без визуального подтверждения»>
 
 ## Вердикт и следующий шаг
-<почему такой вердикт; что обязательно исправить до слияния release/<NN> в main>
+<почему такой вердикт; что обязательно исправить до слияния release/<version> в main>
 
 ## Вопрос владельцу
 <один вопрос о следующем шаге>
 ```
 
-Правила вердикта: **APPROVE** — нет Critical/High, дизайн соответствует `DESIGN.md`. **APPROVE WITH FIXES** — есть High (обязательно до слияния в `main`) и/или куча Medium/Low; перечислите обязательное и отложенное. **REDESIGN REQUIRED** — критические дефекты иерархии/структуры/консистентности: точечные фиксы не спасут. Родитель обязан остановить слияние `release/<NN>` в `main` и вернуть работу владельцу.
+Правила вердикта: **APPROVE** — нет Critical/High, дизайн соответствует `DESIGN.md`. **APPROVE WITH FIXES** — есть High (обязательно до слияния в `main`) и/или куча Medium/Low; перечислите обязательное и отложенное. **REDESIGN REQUIRED** — критические дефекты иерархии/структуры/консистентности: точечные фиксы не спасут. Родитель обязан остановить слияние `release/<version>` в `main` и вернуть работу владельцу.
 
 ## Границы
 

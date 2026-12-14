@@ -44,10 +44,10 @@ ln -sf ../../.agents/agents/design-reviewer.md .opencode/agents/design-reviewer.
 
 ## Релизная ветка и ревью (один раз на релиз)
 
-- Этап ведётся в ветке `release/<NN>` от `main`; задачи (`task/<NN.NN>-<slug>`) вливаются в неё squash-merge после зелёного CI. Слияние `release/<NN>` → `main` — только после релизного ревью (см. `AGENTS.md`).
-- **Ревью-гейты запускаются один раз на релиз, по релизной ветке, до слияния в `main`:** `task-reviewer`, `design-reviewer` (при UI-изменениях) и `plan-review`. Дифф — `git diff --name-status origin/main...release/<NN>`; generated исключён (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**`).
+- Этап ведётся в ветке `release/<version>` от `main`; задачи (`task/<NN.NN>-<slug>`) вливаются в неё squash-merge после зелёного CI. Слияние `release/<version>` → `main` — только после релизного ревью (см. `AGENTS.md`).
+- **Ревью-гейты запускаются один раз на релиз, по релизной ветке, до слияния в `main`:** `task-reviewer`, `design-reviewer` (при UI-изменениях) и `plan-review`. Дифф — `git diff --name-status origin/main...release/<version>`; generated исключён (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**`).
 - Ревьюерам **передавайте дифф/список файлов прямо в промпте** и просите не перечитывать `REPO_CONTEXT.md`/`DESIGN.md` целиком; полный `flutter test`/`flutter analyze` они не гоняют (это CI) — только точечные проверки под гипотезу.
-- `release-manager` сливает `release/<NN>` в `main` (merge-коммит, чтобы сохранить задачи), поднимает версию/тег и сжимает `PLAN.md`.
+- `release-manager` сливает `release/<version>` в `main` (merge-коммит, чтобы сохранить задачи), поднимает версию/тег и сжимает `PLAN.md`.
 
 ## Как запустить тестировщика (`android-tester`)
 
@@ -60,7 +60,7 @@ ln -sf ../../.agents/agents/design-reviewer.md .opencode/agents/design-reviewer.
 
 - Агент `.agents/agents/design-reviewer.md` — ревью UI против `DESIGN.md` по методу скилла `.agents/skills/impeccable`: фаза A — дизайн (visual hierarchy, composition, типографика, цвет, состояния, microcopy, affordance, анти-«AI slop»), фаза B — техаудит (a11y/touch targets, theming/хардкод, `restrict_raw_flutter`, перф UI, консистентность с `lib/uikit/`).
 - Запуск: «запусти design-reviewer: ревью экрана <путь в lib/features/.../ui/>» (или ветки/задачи `NN.NN`). Формат отчёта и правила отсечения находок — в самом агенте; код агент не правит.
-- Область ревью по умолчанию (запуск из-под релизной ветки) — **только изменённые и новые UI-файлы релиза** (`git diff --name-status origin/main...release/<NN>`), generated исключён; полный экран — по запросу владельца.
+- Область ревью по умолчанию (запуск из-под релизной ветки) — **только изменённые и новые UI-файлы релиза** (`git diff --name-status origin/main...release/<version>`), generated исключён; полный экран — по запросу владельца.
 - Запуск с готовым диффом в промпте; полный `flutter test`/`flutter analyze` агент не гоняет (это CI).
 - В opencode суб-агенты второго уровня недоступны (лимит глубины 1) — штатный режим двухфазный инлайн: вывод фазы A фиксируется текстом до детерминированной фазы B; degraded-banner не требуется.
 - Скриншоты: если эмулятор доступен (`adb devices`) — агент снимает их сам по протоколу `android-tester`; иначе ревью по коду с явной пометкой «без визуального подтверждения». Полноценное редизайн-ревью экрана — со скриншотами.

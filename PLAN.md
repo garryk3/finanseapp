@@ -16,11 +16,11 @@
 5. Общий DoD: format; `flutter analyze --fatal-infos`; `dart analyze lib --fatal-infos`;
    `flutter test`; `flutter build apk --release`; generated файлы проверены; `git diff --check`;
    статус задачи `[x]` + дата до PR. Ревью — **один раз на релиз** по диффу
-   `origin/main...release/<NN>` (перед слиянием в `main`): `task-reviewer`, при UI — также
+   `origin/main...release/<version>` (перед слиянием в `main`): `task-reviewer`, при UI — также
    `design-reviewer`; DO NOT SHIP/REDESIGN REQUIRED блокирует. Короткий `android-tester`
    (append-only `TEST_PLAN.md`) — пачкой на этап перед релизным ревью.
-6. Каждая задача — ветка `task/<NN.NN>-<slug>` **из `release/<NN>`** (PR в `release/<NN>`),
-   sync только `git merge origin/release/<NN>`. Слияние `release/<NN>` → `main` — после
+6. Каждая задача — ветка `task/<NN.NN>-<slug>` **из `release/<version>`** (PR в `release/<version>`),
+   sync только `git merge origin/release/<version>`. Слияние `release/<version>` → `main` — после
    релизного ревью и `plan-review`. Commit message ниже — предложение, не разрешение на commit.
    **Перед PR исполнитель обязан отдельно спросить владельца, запускать ли
    `flutter test integration_test -d linux`.**

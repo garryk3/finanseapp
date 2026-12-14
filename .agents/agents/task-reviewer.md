@@ -1,5 +1,5 @@
 ---
-description: Ревьюер релиза — сверяет релизный diff (release/<NN> против main) с требованиями рабочих планов в PLAN.md, проверяет архитектуру по .agents/rules/FLUTTER.md и ищет ошибки (tier-система WILL BREAK / WILL COST / WILL ROT), выносит вердикт SHIP / SHIP WITH FIXES / DO NOT SHIP. Запускать один раз на релиз, в релизной ветке, до слияния в main.
+description: Ревьюер релиза — сверяет релизный diff (release/<version> против main) с требованиями рабочих планов в PLAN.md, проверяет архитектуру по .agents/rules/FLUTTER.md и ищет ошибки (tier-система WILL BREAK / WILL COST / WILL ROT), выносит вердикт SHIP / SHIP WITH FIXES / DO NOT SHIP. Запускать один раз на релиз, в релизной ветке, до слияния в main.
 mode: subagent
 temperature: 0.1
 permission:
@@ -68,7 +68,7 @@ permission:
 
 ## Как работать
 
-1. Область ревью — релизная ветка `release/<NN>`: `git diff --name-status origin/main...release/<NN>` и `git diff origin/main...release/<NN>` (родитель обычно передаёт дифф/список файлов прямо в промпте — тогда git не перезапускайте). **Generated-файлы вне области ревью:** `*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**` — не читайте и не комментируйте.
+1. Область ревью — релизная ветка `release/<version>`: `git diff --name-status origin/main...release/<version>` и `git diff origin/main...release/<version>` (родитель обычно передаёт дифф/список файлов прямо в промпте — тогда git не перезапускайте). **Generated-файлы вне области ревью:** `*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**` — не читайте и не комментируйте.
 2. Прочитайте секции затронутых задач в `PLAN.md` (`grep -n -E '^### NN\.'` → `sed -n 'A,Bp'`), не весь файл.
 3. Прочитайте изменённые файлы и при необходимости их callers/callees — ровно настолько, чтобы подтвердить/отбросить каждую гипотезу. Не обходите весь код. Не перечитывайте `docs/REPO_CONTEXT.md`/`DESIGN.md` целиком, если контекст передан в промпте.
 4. Полный `flutter analyze`/`flutter test` **не запускайте** (это CI) — только точечную проверку под конкретную гипотезу.
@@ -97,10 +97,10 @@ permission:
 - <тесты, edge-пути, миграции и т.п.>
 
 ## Вердикт и следующий шаг
-<почему такой вердикт; что обязательно исправить до слияния release/<NN> в main>
+<почему такой вердикт; что обязательно исправить до слияния release/<version> в main>
 ```
 
-Правила вердикта: **SHIP** — нет WILL BREAK, требования выполнены, архитектура в порядке. **SHIP WITH FIXES** — только WILL COST/ROT или единичные замечания; перечислите обязательное до слияния в `main` и отложенное. **DO NOT SHIP** — хотя бы одна WILL BREAK или невыполнены требования; перечислите блокеры — родитель обязан остановить слияние `release/<NN>` в `main`.
+Правила вердикта: **SHIP** — нет WILL BREAK, требования выполнены, архитектура в порядке. **SHIP WITH FIXES** — только WILL COST/ROT или единичные замечания; перечислите обязательное до слияния в `main` и отложенное. **DO NOT SHIP** — хотя бы одна WILL BREAK или невыполнены требования; перечислите блокеры — родитель обязан остановить слияние `release/<version>` в `main`.
 
 ## Источники
 
