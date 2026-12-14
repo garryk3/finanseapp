@@ -142,7 +142,8 @@ void main() {
           ),
         ),
       );
-      final scheme = AppTheme.light().colorScheme;
+      final scheme = AppTheme.of(tester.element(find.text('Расход')))
+          .colorScheme;
       final track = tester.widget<DecoratedBox>(
         find
             .ancestor(
@@ -153,9 +154,9 @@ void main() {
       );
       expect(
         (track.decoration as BoxDecoration).color,
-        scheme.surfaceContainerHigh,
+        scheme.surfaceContainerHighest,
       );
-      expect(scheme.surfaceContainerHigh, isNot(scheme.surface));
+      expect(scheme.surfaceContainerHighest, isNot(scheme.surface));
 
       final selectedButton = tester.widget<shadcn.SelectedButton>(
         find.byType(shadcn.SelectedButton).first,

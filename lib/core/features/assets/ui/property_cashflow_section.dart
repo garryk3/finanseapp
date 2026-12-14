@@ -335,7 +335,7 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
   static Widget _metaText(BuildContext context, String text) => AppText(
     text,
     style: AppTheme.of(context).textTheme.bodySmall
-        ?.copyWith(color: AppTheme.of(context).colorScheme.onSurfaceVariant),
+        .copyWith(color: AppTheme.of(context).colorScheme.onSurfaceVariant),
   );
 
   static String _percent(Decimal value) =>

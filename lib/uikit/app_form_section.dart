@@ -39,16 +39,14 @@ class AppFormSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             subtitle!,
-            style: textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
         if (errorText != null) ...<Widget>[
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             errorText!,
-            style: textTheme.bodySmall?.copyWith(color: scheme.error),
+            style: textTheme.bodySmall.copyWith(color: scheme.error),
           ),
         ],
         SizedBox(height: children.isEmpty ? 0 : AppSpacing.md),

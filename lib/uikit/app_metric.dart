@@ -46,7 +46,7 @@ class AppMetric extends StatelessWidget {
             Flexible(
               child: AppText(
                 label,
-                style: textTheme.bodySmall?.copyWith(color: captionColor),
+                style: textTheme.bodySmall.copyWith(color: captionColor),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 softWrap: true,
@@ -66,7 +66,7 @@ class AppMetric extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             caption!,
-            style: textTheme.bodySmall?.copyWith(color: captionColor),
+            style: textTheme.bodySmall.copyWith(color: captionColor),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             softWrap: true,

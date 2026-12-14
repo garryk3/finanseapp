@@ -115,7 +115,7 @@ class BackupSection extends StatelessWidget {
                 AppText(
                   l10n.backupRestoreFailed,
                   style: AppTheme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: scheme.error),
+                      .copyWith(color: scheme.error),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
@@ -194,9 +194,8 @@ class BackupSection extends StatelessWidget {
             child: AppText(
               text,
               style: isError
-                  ? AppTheme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.of(context).colorScheme.error,
-                    )
+                  ? AppTheme.of(context).textTheme.bodySmall
+                        .copyWith(color: AppTheme.of(context).colorScheme.error)
                   : null,
             ),
           ),

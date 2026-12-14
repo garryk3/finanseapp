@@ -241,7 +241,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       child: AppText(
                         _assetsError!,
                         style: AppTheme.of(context).textTheme.bodySmall
-                            ?.copyWith(
+                            .copyWith(
                               color: AppTheme.of(context).colorScheme.error,
                             ),
                       ),

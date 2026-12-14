@@ -58,7 +58,7 @@ class DashboardSafetyCushion extends StatelessWidget {
                 error == DomainErrorCode.rateUnavailable
                     ? l10n.assetBaseUnavailable
                     : l10n.dashboardNetWorthUnavailable,
-                style: textTheme.titleMedium?.copyWith(
+                style: textTheme.titleMedium.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -75,7 +75,7 @@ class DashboardSafetyCushion extends StatelessWidget {
         ),
       );
     }
-    final secondary = textTheme.bodySmall?.copyWith(
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final success = resolveStatusToneColor(context, AppStatusTone.success);
@@ -123,7 +123,7 @@ class DashboardSafetyCushion extends StatelessWidget {
             size: MediaQuery.textScalerOf(context).scale(18),
           ),
           const SizedBox(width: AppSpacing.xs),
-          AppText(statusText, style: secondary?.copyWith(color: success)),
+          AppText(statusText, style: secondary.copyWith(color: success)),
         ],
       );
     } else if (monthsToTarget != null) {

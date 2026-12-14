@@ -59,7 +59,7 @@ class AppEmptyState extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               AppText(
                 message,
-                style: textTheme.bodyMedium?.copyWith(
+                style: textTheme.bodyMedium.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,

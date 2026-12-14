@@ -35,9 +35,7 @@ class AppChartLegend extends StatelessWidget {
                 TextSpan(text: ' ${item.label}'),
               ],
             ),
-            style: textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall.copyWith(color: scheme.onSurfaceVariant),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),

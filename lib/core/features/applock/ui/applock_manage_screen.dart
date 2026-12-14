@@ -166,7 +166,7 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
             _errorText(l10n, error),
             textAlign: TextAlign.center,
             style: AppTheme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppTheme.of(context).colorScheme.error),
+                .copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ],
       ],
@@ -211,7 +211,7 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
             _inputErrorText(l10n),
             textAlign: TextAlign.center,
             style: AppTheme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppTheme.of(context).colorScheme.error),
+                .copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ),
         const Spacer(),

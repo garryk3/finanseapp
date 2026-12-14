@@ -96,7 +96,7 @@ class UpdateSection extends StatelessWidget {
                               status == UpdateStatus.error ||
                                   status == UpdateStatus.openFailed
                               ? AppTheme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
+                                    .copyWith(
                                       color: AppTheme.of(context)
                                           .colorScheme
                                           .error,

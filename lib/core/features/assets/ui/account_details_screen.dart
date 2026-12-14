@@ -184,7 +184,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 AppText(
                   l10n.accountForecastHint,
-                  style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                  style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                     color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -194,7 +194,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                 if (asset.address != null)
                   AppText(
                     asset.address!,
-                    style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                    style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                       color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -686,7 +686,7 @@ class _LockedAmountDialogState extends State<_LockedAmountDialog> {
           const SizedBox(height: AppSpacing.xs),
           AppText(
             l10n.lockedClearHint,
-            style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+            style: AppTheme.of(context).textTheme.bodySmall.copyWith(
               color: AppTheme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),

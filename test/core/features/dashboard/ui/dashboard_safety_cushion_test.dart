@@ -130,7 +130,9 @@ void main() {
     expect(find.text(l10n.dashboardSafetyReached), findsOneWidget);
     expect(find.byType(AppIcon), findsOneWidget);
     final text = tester.widget<Text>(find.text(l10n.dashboardSafetyReached));
-    final colors = AppTheme.light().extension<AppSemanticColors>()!;
+    final colors = AppSemanticColors.of(
+      tester.element(find.text(l10n.dashboardSafetyReached)),
+    );
     expect(text.style?.color, colors.success);
   });
 

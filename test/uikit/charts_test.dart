@@ -2,11 +2,14 @@
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:fl_chart/fl_chart.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/chart_series_colors.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/app_theme_tokens.dart';
+import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as sc;
 
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -338,28 +341,38 @@ void main() {
   });
 
   group('theme foundations', () {
-    test('semantic colors доступны на light/dark и lerp не null', () {
-      for (final theme in <ThemeData>[AppTheme.light(), AppTheme.dark()]) {
-        final semantic = theme.extension<AppSemanticColors>();
-        expect(semantic, isNotNull);
-        expect(semantic!.expense, theme.colorScheme.tertiary);
-        expect(semantic.income, theme.colorScheme.primary);
-        expect(semantic.transfer, theme.colorScheme.secondary);
+    testWidgets('semantic colors доступны на light/dark и lerp не null', (
+      tester,
+    ) async {
+      for (final shadcnTheme in <sc.ThemeData>[
+        AppShadcnTheme.light(),
+        AppShadcnTheme.dark(),
+      ]) {
+        await tester.pumpWidget(
+          sc.Theme(data: shadcnTheme, child: const SizedBox.shrink()),
+        );
+        final context = tester.element(find.byType(SizedBox));
+        final tokens = AppThemeTokens.of(context);
+        final semantic = AppSemanticColors.of(context);
+        expect(semantic.expense, tokens.colorScheme.tertiary);
+        expect(semantic.income, tokens.colorScheme.primary);
+        expect(semantic.transfer, tokens.colorScheme.secondary);
         expect(semantic.lerp(semantic, 0.5), isNotNull);
       }
     });
 
     testWidgets('ChartSeriesColors.resolve маппит ключи серий', (tester) async {
-      final theme = AppTheme.light();
-      final semantic = theme.extension<AppSemanticColors>()!;
+      final theme = AppShadcnTheme.light();
+      final tokens = AppThemeTokens.fromShadcn(theme);
+      final semantic = AppSemanticColors.fromScheme(tokens.colorScheme);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Builder(
+        sc.Theme(
+          data: theme,
+          child: Builder(
             builder: (context) {
               expect(
                 ChartSeriesColors.resolve(context, AppChartSeriesKey.netWorth),
-                theme.colorScheme.primary,
+                tokens.colorScheme.primary,
               );
               expect(
                 ChartSeriesColors.resolve(context, AppChartSeriesKey.income),
@@ -371,11 +384,11 @@ void main() {
               );
               expect(
                 ChartSeriesColors.resolve(context, AppChartSeriesKey.assets),
-                theme.colorScheme.secondary,
+                tokens.colorScheme.secondary,
               );
               expect(
                 ChartSeriesColors.resolve(context, AppChartSeriesKey.goals),
-                theme.colorScheme.tertiary,
+                tokens.colorScheme.tertiary,
               );
               return const SizedBox.shrink();
             },

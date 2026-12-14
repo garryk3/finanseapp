@@ -87,7 +87,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
     final l10n = widget.l10n;
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
-    final secondary = textTheme.bodySmall?.copyWith(
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final estimate = widget.estimate;
@@ -104,7 +104,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
         widget.error == DomainErrorCode.rateUnavailable
             ? l10n.dashboardTaxRateUnavailable
             : l10n.dashboardNetWorthUnavailable,
-        style: textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+        style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
       );
     }
 

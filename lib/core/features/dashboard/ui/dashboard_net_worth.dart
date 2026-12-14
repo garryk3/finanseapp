@@ -34,7 +34,7 @@ class DashboardNetWorth extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
-    final secondaryStyle = textTheme.bodySmall?.copyWith(
+    final secondaryStyle = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     // D21.4: при скрытых суммах разбивка читается только подписями.

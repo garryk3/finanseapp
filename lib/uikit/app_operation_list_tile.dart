@@ -97,7 +97,7 @@ class AppOperationListTile extends StatelessWidget {
                         Flexible(
                           child: AppText(
                             title,
-                            style: textTheme.titleSmall?.copyWith(
+                            style: textTheme.titleSmall.copyWith(
                               color: primaryText,
                             ),
                             maxLines: 1,
@@ -119,7 +119,7 @@ class AppOperationListTile extends StatelessWidget {
                           .map((part) => part.trim())
                           .where((part) => part.isNotEmpty)
                           .join(' · '),
-                      style: textTheme.bodySmall?.copyWith(color: secondary),
+                      style: textTheme.bodySmall.copyWith(color: secondary),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       softWrap: true,
@@ -128,7 +128,7 @@ class AppOperationListTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       AppText(
                         comment!,
-                        style: textTheme.bodySmall?.copyWith(color: secondary),
+                        style: textTheme.bodySmall.copyWith(color: secondary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -146,7 +146,7 @@ class AppOperationListTile extends StatelessWidget {
                   // onSurface, и любой style.color перебил бы тон
                   // (finance.md §2).
                   style: deleted
-                      ? textTheme.titleSmall?.copyWith(color: primaryText)
+                      ? textTheme.titleSmall.copyWith(color: primaryText)
                       : null,
                   maxLines: 1,
                   semanticsLabel: amountText,
@@ -180,7 +180,7 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: AppText(
         label,
-        style: AppTheme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+        style: AppTheme.of(context).textTheme.labelSmall.copyWith(color: fg),
       ),
     );
   }

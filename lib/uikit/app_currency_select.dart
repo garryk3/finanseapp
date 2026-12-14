@@ -87,7 +87,7 @@ class AppCurrencySelect extends StatelessWidget {
             label: disabledReason,
             child: AppText(
               disabledReason!,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),

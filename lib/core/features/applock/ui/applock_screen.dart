@@ -110,7 +110,7 @@ class _ApplockScreenState extends State<ApplockScreen> {
                 : '',
             textAlign: TextAlign.center,
             style: AppTheme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppTheme.of(context).colorScheme.error),
+                .copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ),
         const Spacer(),

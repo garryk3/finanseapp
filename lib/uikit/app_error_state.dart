@@ -58,7 +58,7 @@ class AppErrorState extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         AppText(
           message,
-          style: textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          style: textTheme.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
         if (onRetry != null && retryLabel != null) ...<Widget>[

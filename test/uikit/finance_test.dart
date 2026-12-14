@@ -199,7 +199,10 @@ void main() {
       );
       final context = tester.element(find.byType(AppOperationListTile));
       final text = tester.widget<Text>(find.text('−1 000,00 ₽'));
-      expect(text.style?.color, Theme.of(context).colorScheme.onSurfaceVariant);
+      expect(
+        text.style?.color,
+        AppTheme.of(context).colorScheme.onSurfaceVariant,
+      );
       expect(
         text.style?.color,
         isNot(resolveMoneyToneColor(context, AppMoneyTone.expense)),

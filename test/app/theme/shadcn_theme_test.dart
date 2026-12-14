@@ -1,6 +1,7 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,23 +68,6 @@ void main() {
     expect(shadcn.colorScheme.primary, AppTheme.seedColor);
   });
 
-  testWidgets('dual-режим: material-тема и её расширение работают рядом', (
-    tester,
-  ) async {
-    final ctx = await _pumpScopedApp(
-      tester,
-      platformBrightness: Brightness.light,
-    );
-
-    final ThemeData material = Theme.of(ctx);
-    expect(material.brightness, Brightness.light);
-    expect(material.extension<AppSemanticColors>(), isNotNull);
-    expect(
-      AppSemanticColors.of(ctx).income,
-      material.extension<AppSemanticColors>()!.income,
-    );
-  });
-
   testWidgets('AppSemanticColors.of отдаёт instance из scope', (tester) async {
     final ctx = await _pumpScopedApp(
       tester,
@@ -92,16 +76,13 @@ void main() {
 
     final AppSemanticColors? scope = AppSemanticColorsScope.maybeOf(ctx);
     expect(scope, isNotNull);
-    // Scope наполняется из material-расширения — instance совпадает,
+    // Scope наполняется из тех же токенов — instance совпадает,
     // лишних перестроений из-за нового объекта нет.
     expect(identical(AppSemanticColors.of(ctx), scope), isTrue);
-    expect(
-      identical(scope, Theme.of(ctx).extension<AppSemanticColors>()),
-      isTrue,
-    );
+    expect(identical(scope, AppSemanticColorsScope.maybeOf(ctx)), isTrue);
   });
 
-  testWidgets('без scope: fallback на material-расширение', (tester) async {
+  testWidgets('без scope: семантика строится из токенов темы', (tester) async {
     final ctx = await _pumpScopedApp(
       tester,
       platformBrightness: Brightness.light,
@@ -109,13 +90,10 @@ void main() {
     );
 
     expect(AppSemanticColorsScope.maybeOf(ctx), isNull);
-    expect(
-      identical(
-        AppSemanticColors.of(ctx),
-        Theme.of(ctx).extension<AppSemanticColors>(),
-      ),
-      isTrue,
-    );
+    final tokens = AppThemeTokens.of(ctx);
+    expect(tokens.colorScheme.brightness, Brightness.light);
+    expect(AppSemanticColors.of(ctx).income, tokens.colorScheme.primary);
+    expect(AppSemanticColors.of(ctx).expense, tokens.colorScheme.tertiary);
   });
 
   testWidgets('shadcn-компонент рендерится внутри скоупа', (tester) async {

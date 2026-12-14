@@ -127,7 +127,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: AppText(
                   l10n.onboardingSaveError,
                   style: AppTheme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppTheme.of(context).colorScheme.error),
+                      .copyWith(color: AppTheme.of(context).colorScheme.error),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -194,7 +194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: AppSpacing.xs),
                   AppText(
                     l10n.onboardingBaseCurrency,
-                    style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                    style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                       color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),

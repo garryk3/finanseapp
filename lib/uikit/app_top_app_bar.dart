@@ -46,7 +46,7 @@ class AppTopAppBar extends StatelessWidget implements PreferredSizeWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
               child: AppText(
                 title,
-                style: textTheme.headlineSmall?.copyWith(
+                style: textTheme.headlineSmall.copyWith(
                   color: scheme.onSurface,
                 ),
                 maxLines: 2,

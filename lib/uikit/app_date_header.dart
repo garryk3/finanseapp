@@ -32,7 +32,7 @@ class AppDateHeader extends StatelessWidget {
           Expanded(
             child: AppText(
               text,
-              style: textTheme.titleSmall?.copyWith(
+              style: textTheme.titleSmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
               maxLines: 1,
@@ -42,7 +42,7 @@ class AppDateHeader extends StatelessWidget {
           if (totalText != null)
             AppText(
               totalText!,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
               maxLines: 1,

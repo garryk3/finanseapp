@@ -448,7 +448,7 @@ class _RecurringRuleFormScreenState extends State<RecurringRuleFormScreen> {
               ),
               AppText(
                 l10n.recurringTargetHint,
-                style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                   color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -504,7 +504,7 @@ class _RecurringRuleFormScreenState extends State<RecurringRuleFormScreen> {
             if (_currencyCode != 'RUB')
               AppText(
                 l10n.recurringRateHint,
-                style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                   color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),

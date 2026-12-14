@@ -90,7 +90,7 @@ class AppSelectField extends StatelessWidget {
               below,
               style: errorText == null
                   ? theme.textTheme.bodySmall
-                  : theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+                  : theme.textTheme.bodySmall.copyWith(color: scheme.error),
             ),
           ],
         ],

@@ -304,7 +304,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                         AppText(
                           l10n.cashflowPropertyNoAccount,
                           style: AppTheme.of(context).textTheme.bodySmall
-                              ?.copyWith(
+                              .copyWith(
                                 color: Theme.of(context)
                                     .colorScheme
                                     .onSurfaceVariant,
@@ -358,7 +358,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                       vm.accounts.value.isEmpty) ...[
                     AppText(
                       l10n.cashflowNoAccounts,
-                      style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                      style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                         color: AppTheme.of(context)
                             .colorScheme
                             .onSurfaceVariant,
@@ -504,7 +504,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                       AppText(
                         l10n.recurringRateHint,
                         style: AppTheme.of(context).textTheme.bodySmall
-                            ?.copyWith(
+                            .copyWith(
                               color: AppTheme.of(context)
                                   .colorScheme
                                   .onSurfaceVariant,

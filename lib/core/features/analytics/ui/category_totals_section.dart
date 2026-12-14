@@ -127,7 +127,7 @@ class _CategoryTotalsSectionState extends State<CategoryTotalsSection> {
                 _kind == CashflowKind.income
                     ? widget.l10n.analyticsCashflowIncome
                     : widget.l10n.analyticsCashflowExpense,
-                style: textTheme.bodySmall?.copyWith(
+                style: textTheme.bodySmall.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),

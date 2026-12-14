@@ -59,7 +59,7 @@ class AppCashflowChart extends StatelessWidget {
             // fl_chart для BarChart рисует подпись на каждую группу и interval
             // не фильтрует, поэтому пропуск делается в getTitlesWidget.
             final labelStyle = AppTheme.of(context).textTheme.labelSmall
-                ?.copyWith(color: scheme.onSurfaceVariant);
+                .copyWith(color: scheme.onSurfaceVariant);
             final textScaler = MediaQuery.textScalerOf(context);
             var labelWidth = 0.0;
             for (final group in groups) {

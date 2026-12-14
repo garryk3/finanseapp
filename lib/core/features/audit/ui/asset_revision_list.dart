@@ -39,7 +39,7 @@ class AssetRevisionList extends StatelessWidget {
                 ),
                 AppText(
                   _changedAt(revisions[i]),
-                  style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+                  style: AppTheme.of(context).textTheme.bodySmall.copyWith(
                     color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),

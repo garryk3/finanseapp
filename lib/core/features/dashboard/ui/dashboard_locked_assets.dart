@@ -47,7 +47,7 @@ class DashboardLockedAssets extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
-    final secondary = textTheme.bodySmall?.copyWith(
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final lockedShare = share;
@@ -70,7 +70,7 @@ class DashboardLockedAssets extends StatelessWidget {
       };
       value = AppText(
         text,
-        style: textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+        style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
       );
     }
     return AppSection(

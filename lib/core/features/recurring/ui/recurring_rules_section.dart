@@ -306,7 +306,7 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             _autoStatus(l10n, account, rule, next, pending),
-            style: AppTheme.of(context).textTheme.bodySmall?.copyWith(
+            style: AppTheme.of(context).textTheme.bodySmall.copyWith(
               color: AppTheme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),

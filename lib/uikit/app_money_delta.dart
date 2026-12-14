@@ -56,7 +56,7 @@ class AppMoneyDelta extends StatelessWidget {
             AppText(
               directionLabel,
               style: AppTheme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
+                  .copyWith(color: scheme.onSurfaceVariant),
             ),
           ],
         ],
