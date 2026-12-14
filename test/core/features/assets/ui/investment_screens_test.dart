@@ -1,5 +1,4 @@
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -24,6 +23,7 @@ import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -322,13 +322,12 @@ Widget _investmentFormApp(
       ),
     ],
   );
-  return MaterialApp.router(
-    theme: AppTheme.light(),
+  return shadcn.ShadcnApp.router(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
     routerConfig: _router,
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
   );
 }
@@ -338,12 +337,11 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -1092,8 +1090,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.lockedNotMarked), findsOneWidget);
-    expect(find.byIcon(Icons.lock), findsNWidgets(2));
-    expect(find.byIcon(Icons.lock_open), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.lock), findsNWidgets(2));
+    expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsOneWidget);
     expect(
       tester.getTopLeft(find.text(l10n.lockedAssetsTitle)).dy,
       greaterThan(
@@ -1142,6 +1140,8 @@ void main() {
       const Money(minorUnits: 9900, currencyCode: 'USD'),
     );
     expect(find.text(l10n.lockedSaved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('превышение баланса показывается под полем диалога', (
@@ -1212,6 +1212,8 @@ void main() {
 
     expect(repository.savedLocked.single.isZero, isTrue);
     expect(find.text(l10n.lockedRemoved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('отметка валюты вне breakdown видна и открывается', (
@@ -1269,12 +1271,11 @@ void main() {
       rateRepository: FakeRates(rate: Decimal.fromInt(92)),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.dark,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -1322,8 +1323,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.lock), findsNothing);
-    expect(find.byIcon(Icons.lock_open), findsNothing);
+    expect(find.byIcon(shadcn.LucideIcons.lock), findsNothing);
+    expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsNothing);
   });
 }
 

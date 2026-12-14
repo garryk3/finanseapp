@@ -1,5 +1,4 @@
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -22,6 +21,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,12 +210,11 @@ AccountAsset _account({
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -304,13 +303,12 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
         routerConfig: router,
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
       ),
     );
@@ -607,12 +605,11 @@ void main() {
     expect(find.textContaining('100\u00A0000'), findsWidgets);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: AccountDetailsScreen(viewModel: vm2),
       ),

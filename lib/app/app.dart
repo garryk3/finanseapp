@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:finanseapp/app/router.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
@@ -16,8 +15,8 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals/signals.dart';
 
@@ -101,11 +100,16 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final ServiceLocator locator = widget.locator;
-    return MaterialApp.router(
+    // Ядро на shadcn (22.6): `ShadcnApp` ставит тему, локализации
+    // (`ShadcnLocalizations` — автоматически) и корневой `ToastLayer`
+    // поверх Navigator — поэтому тосты видны и из контента
+    // диалогов/шторок. Material-делегаты сняты: feature-код мигрирован
+    // на shadcn/uikit (шаг 3), а intl-данные дат ru инициализируются в main().
+    return shadcn.ShadcnApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.system,
       routeInformationProvider: _router.routeInformationProvider,
       routeInformationParser: _router.routeInformationParser,
       routerDelegate: _router.routerDelegate,
@@ -114,33 +118,19 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
         locator.get<ApplockController>(),
       ),
       // Гейт защиты поверх навигатора: лок-скрин перекрывает любой маршрут
-      // и при этом имеет тему и локализацию (BR-Sec-6). AppShadcnThemeScope —
-      // dual-режим этапа 22: shadcn-тема и семантические токены поверх
-      // material-темы, пока весь код не перейдёт на shadcn (22.6).
-      builder: (context, child) => AppShadcnThemeScope(
-        child: AppLockGate(
-          controller: locator.get<ApplockController>(),
-          lockViewModel: locator.get<ApplockViewModel>(),
-          child: OnboardingGate(
-            repository: locator.get<OnboardingRepository>(),
-            settingsRepository: locator.get<SettingsRepository>(),
-            currencyRepository: locator.get<CurrencyRepository>(),
-            child: child ?? const SizedBox.shrink(),
-          ),
+      // и при этом имеет тему и локализацию (BR-Sec-6).
+      builder: (context, child) => AppLockGate(
+        controller: locator.get<ApplockController>(),
+        lockViewModel: locator.get<ApplockViewModel>(),
+        child: OnboardingGate(
+          repository: locator.get<OnboardingRepository>(),
+          settingsRepository: locator.get<SettingsRepository>(),
+          currencyRepository: locator.get<CurrencyRepository>(),
+          child: child ?? const SizedBox.shrink(),
         ),
       ),
-      // Локали Material/Cupertino/Widgets — из material_ui (Flutter 3.50):
-      // делегаты flutter_localizations дают framework-типы, которые виджеты
-      // material_ui в контексте не находят.
-      // ShadcnLocalizations ставится в корень, а не только точечно вокруг
-      // полей (`AppShadcnLocalTheme`): диалоги/поповеры shadcn открываются в
-      // корневом Overlay выше локальной обёртки и без делегата падают на
-      // `ShadcnLocalizations.of` (null check). Этап 22, 22.4.
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-        shadcn.ShadcnLocalizations.delegate,
-      ],
+      localizationsDelegates: const [AppLocalizations.delegate],
+      locale: const Locale('ru'),
       supportedLocales: const [Locale('ru')],
     );
   }

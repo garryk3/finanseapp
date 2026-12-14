@@ -55,38 +55,30 @@ class AppAssetSelect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
-    final selected = items.where((item) => item.id == valueId).firstOrNull;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.xxs),
-        AppSelectField(
-          valueText: selected?.name ?? '—',
+        AppSelectControl<int>(
+          items: <AppSelectItem<int>>[
+            for (final item in items)
+              AppSelectItem<int>(
+                value: item.id,
+                label: item.name,
+                subtitle: item.archived
+                    ? archivedLabel
+                    : '${item.kindLabel} · ${item.currencyCode}',
+                enabled: !item.archived,
+              ),
+          ],
+          value: valueId,
+          enabled: enabled,
+          onChanged: onChanged,
+          placeholder: '—',
           errorText: errorText,
-          onTap: enabled
-              ? () async {
-                  final result = await showAppSelectSheet<int>(
-                    context: context,
-                    items: <AppSelectItem<int>>[
-                      for (final item in items)
-                        AppSelectItem<int>(
-                          value: item.id,
-                          label: item.name,
-                          subtitle: item.archived
-                              ? archivedLabel
-                              : '${item.kindLabel} · ${item.currencyCode}',
-                          enabled: !item.archived,
-                        ),
-                    ],
-                    selectedValue: valueId,
-                    title: label,
-                    searchable: searchable,
-                  );
-                  if (result != null) onChanged(result);
-                }
-              : null,
+          searchable: searchable,
         ),
       ],
     );

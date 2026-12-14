@@ -4,7 +4,8 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Not Found: безопасное сообщение без stack trace и сырых route-деталей.
@@ -41,7 +42,7 @@ class _NotFoundScreenState extends State<NotFoundScreen> {
     return AppScaffold(
       body: SignalBuilder(
         builder: (context) => AppEmptyState(
-          icon: Icons.search_off,
+          icon: shadcn.LucideIcons.searchX,
           title: l10n.notFoundTitle,
           message: l10n.notFoundMessage,
           actionLabel: l10n.notFoundHome,
@@ -64,7 +65,7 @@ class ComingSoonScreen extends StatelessWidget {
     return AppScaffold(
       title: title,
       body: AppEmptyState(
-        icon: Icons.construction_outlined,
+        icon: shadcn.LucideIcons.hardHat,
         title: l10n.comingSoonTitle,
         message: l10n.comingSoonMessage,
         actionLabel: l10n.notFoundHome,

@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/settings/logic/update_check_view_model.dart';
 import 'package:finanseapp/core/features/settings/domain/update_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -7,7 +8,8 @@ import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Версия, ручная проверка обновлений и вход в About (10.5).
@@ -82,9 +84,9 @@ class UpdateSection extends StatelessWidget {
                       if (status == UpdateStatus.error ||
                           status == UpdateStatus.openFailed) ...[
                         AppIcon(
-                          Icons.error_outline,
+                          shadcn.LucideIcons.circleAlert,
                           size: 18,
-                          color: Theme.of(context).colorScheme.error,
+                          color: AppTheme.of(context).colorScheme.error,
                         ),
                         const SizedBox(width: AppSpacing.xxs),
                       ],
@@ -94,9 +96,12 @@ class UpdateSection extends StatelessWidget {
                           style:
                               status == UpdateStatus.error ||
                                   status == UpdateStatus.openFailed
-                              ? Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                )
+                              ? AppTheme.of(context).textTheme.bodySmall
+                                    .copyWith(
+                                      color: AppTheme.of(context)
+                                          .colorScheme
+                                          .error,
+                                    )
                               : null,
                         ),
                       ),
@@ -107,7 +112,7 @@ class UpdateSection extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               AppListTile(
                 title: l10n.settingsAboutDetails,
-                leading: const AppIcon(Icons.info_outline),
+                leading: const AppIcon(shadcn.LucideIcons.info),
                 onTap: onOpenAbout,
               ),
             ],

@@ -71,7 +71,7 @@ class AppGoalCard extends StatelessWidget {
                   ),
                   child: AppText(
                     statusLabel!,
-                    style: textTheme.labelSmall?.copyWith(
+                    style: textTheme.labelSmall.copyWith(
                       color: scheme.onSecondaryContainer,
                     ),
                     maxLines: 1,
@@ -105,7 +105,7 @@ class AppGoalCard extends StatelessWidget {
                 child: AppAmountBlur(
                   child: AppText(
                     targetText,
-                    style: textTheme.bodySmall?.copyWith(color: secondary),
+                    style: textTheme.bodySmall.copyWith(color: secondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     semanticsLabel: 'Цель: $targetText',
@@ -121,7 +121,7 @@ class AppGoalCard extends StatelessWidget {
                 if (deadlineText != null) deadlineText!,
                 if (deficitText != null) deficitText!,
               ].join(' · '),
-              style: textTheme.bodySmall?.copyWith(color: secondary),
+              style: textTheme.bodySmall.copyWith(color: secondary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               softWrap: true,

@@ -39,11 +39,16 @@ import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart' as intl_date_data;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // `ShadcnApp` (22.6) не ставит material-делегаты локализации, а intl-локали
+  // дат («LLLL yyyy» в аналитике и property-секции) без инициализации бросают
+  // LocaleDataException. Локаль приложения одна — ru.
+  await intl_date_data.initializeDateFormatting('ru');
   runApp(AppRestartHost(build: buildAppLocator));
 }
 

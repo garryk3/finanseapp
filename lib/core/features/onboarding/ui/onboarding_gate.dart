@@ -4,7 +4,8 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/onboarding/domain/onboarding_repository.dart';
 import 'package:finanseapp/core/features/onboarding/ui/onboarding_screen.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Показывает онбординг только при первом запуске (12.4).
 class OnboardingGate extends StatefulWidget {
@@ -43,14 +44,17 @@ class _OnboardingGateState extends State<OnboardingGate>
     super.dispose();
   }
 
-  /// Системный BACK закрывает открытый sheet/диалог онбординга, а не приложение.
+  /// Системный BACK закрывает открытый sheet/диалог/попап селекта
+  /// онбординга, а не приложение. `maybePop` (а не `canPop`+`pop`):
+  /// попап shadcn `Select` — не роут, а drawer-overlay с `PopScope`;
+  /// `maybePop` вызывает его `onPopInvoked` и возвращает true, а пара
+  /// `canPop`/`pop` попап не видела и BACK уходил в приложение.
   @override
   Future<bool> didPopRoute() async {
     if (_completed != false) return false;
     final navigator = _navigatorKey.currentState;
-    if (navigator == null || !navigator.canPop()) return false;
-    navigator.pop();
-    return true;
+    if (navigator == null) return false;
+    return navigator.maybePop();
   }
 
   Future<void> _check() async {
@@ -76,7 +80,7 @@ class _OnboardingGateState extends State<OnboardingGate>
     if (completed) return widget.child;
     return Navigator(
       key: _navigatorKey,
-      onGenerateRoute: (_) => MaterialPageRoute<void>(
+      onGenerateRoute: (_) => shadcn.ShadcnPageRoute<void>(
         builder: (_) => OnboardingScreen(
           repository: widget.repository,
           settingsRepository: widget.settingsRepository,

@@ -526,6 +526,12 @@ abstract class AppLocalizations {
   /// **'Отмена'**
   String get commonCancel;
 
+  /// Подсказка кнопки «назад» в app bar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get commonBack;
+
   /// Кнопка сохранения.
   ///
   /// In ru, this message translates to:

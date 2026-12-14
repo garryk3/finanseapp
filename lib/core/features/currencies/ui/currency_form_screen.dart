@@ -7,7 +7,6 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Создание пользовательской валюты (BR-C-8).
 class CurrencyFormScreen extends StatefulWidget {

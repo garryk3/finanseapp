@@ -7,7 +7,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_goal_card.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Блок целей на главной: до трёх карточек и переходы (10.1).
 class DashboardGoals extends StatelessWidget {

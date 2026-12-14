@@ -13,9 +13,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 /// радиус [AppRadii.input]), отображаемое значение, опциональные leading/
 /// trailing, inline error/helper снизу. Touch target ≥48dp.
 ///
-/// Общий для `AppSelect`/`AppAssetSelect`/`AppCategorySelect`/
-/// `AppCurrencySelect`/`AppDatePickerField` — цвета берутся из material-токенов
-/// (dual-режим), shadcn-часть (`Clickable`) заключена в локальный скоуп.
+/// Хром поля даты (`AppDatePickerField`); селекты с 22.6 — shadcn `Select`
+/// (см. `AppSelectControl`).
 class AppSelectField extends StatelessWidget {
   const AppSelectField({
     super.key,
@@ -90,7 +89,7 @@ class AppSelectField extends StatelessWidget {
               below,
               style: errorText == null
                   ? theme.textTheme.bodySmall
-                  : theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+                  : theme.textTheme.bodySmall.copyWith(color: scheme.error),
             ),
           ],
         ],
@@ -120,8 +119,9 @@ class AppSelectItem<T> {
 /// Показывает bottom sheet с поиском (опционально) и списком опций.
 /// Возвращает выбранное значение через `Navigator.pop`.
 ///
-/// Экраны: все select-поля форм — выбор валюты, категории, актива, базовой
-/// валюты, видов из справочников.
+/// С 22.6 селекты переведены на shadcn `Select` (попап вместо шторки);
+/// функция оставлена как обёртка совместимости для редких прямых вызовов.
+@Deprecated('Селекты на shadcn Select (22.6); шторка — только совместимость')
 Future<T?> showAppSelectSheet<T>({
   required BuildContext context,
   required List<AppSelectItem<T>> items,
@@ -267,9 +267,225 @@ class _AppSelectSheetState<T> extends State<_AppSelectSheet<T>> {
   }
 }
 
+/// Оболочка селекта на shadcn `Select` (22.6): триггер с прежним хромом
+/// поля (`AppSelectField`: заливка, бордер, радиус, padding), попап с
+/// опциональным поиском; disabled-опции видны, но не выбираются.
+/// Сигнатуры специализированных селектов при этом не меняются.
+class AppSelectControl<T> extends StatelessWidget {
+  const AppSelectControl({
+    required this.items,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+    required this.placeholder,
+    this.errorText,
+    this.helperText,
+    this.searchable = false,
+    this.searchLabel = 'Поиск',
+    this.triggerLabel,
+    this.triggerIcon,
+    this.popupItem,
+  });
+
+  final List<AppSelectItem<T>> items;
+  final T? value;
+  final bool enabled, searchable;
+  final ValueChanged<T> onChanged;
+  final String placeholder, searchLabel;
+  final String? errorText, helperText;
+
+  /// Подпись в триггере по выбранной опции (по умолчанию — label).
+  final String Function(AppSelectItem<T> item)? triggerLabel;
+
+  /// Leading-иконка триггера по выбранной опции.
+  final Widget? Function(AppSelectItem<T> item)? triggerIcon;
+
+  /// Кастомная строка попапа; по умолчанию — label/subtitle/icon опции.
+  final Widget Function(BuildContext context, AppSelectItem<T> item)? popupItem;
+
+  AppSelectItem<T>? _itemFor(T itemValue) =>
+      items.where((item) => item.value == itemValue).firstOrNull;
+
+  Widget _defaultPopupItem(BuildContext context, AppSelectItem<T> item) {
+    final theme = AppTheme.of(context);
+    final scheme = theme.colorScheme;
+    return SelectItemButton<T>(
+      value: item.value,
+      enabled: item.enabled,
+      child: Row(
+        children: <Widget>[
+          if (item.icon != null) ...<Widget>[
+            Icon(
+              item.icon,
+              size: 20,
+              color: item.enabled ? scheme.onSurfaceVariant : scheme.outline,
+            ),
+            const SizedBox(width: AppSpacing.md),
+          ],
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppText(
+                  item.label,
+                  style: theme.textTheme.bodyLarge,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
+                ),
+                if (item.subtitle != null)
+                  AppText(
+                    item.subtitle!,
+                    style: theme.textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = AppTheme.of(context);
+    final scheme = theme.colorScheme;
+    final below = errorText ?? helperText;
+    return AppShadcnLocalTheme(
+      // Builder: densityGap нужен из shadcn-темы внутри локального скоупа.
+      child: Builder(
+        builder: (context) {
+          final shadcnTheme = Theme.of(context);
+          final densityGap = shadcnTheme.density.baseGap * shadcnTheme.scaling;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Select<T>(
+                value: value,
+                enabled: enabled,
+                onChanged: enabled
+                    ? (selected) {
+                        if (selected != null) onChanged(selected);
+                      }
+                    : null,
+                placeholder: AppText(
+                  placeholder,
+                  style: theme.textTheme.bodyLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                expandIcon: const Icon(LucideIcons.chevronsUpDown),
+                theme: SelectTheme(
+                  // Дефолтная конфигурация попапа Select, но без follow:
+                  // follow тикает каждый кадр за якорем, и на desktop
+                  // `pumpAndSettle` с открытым списком не завершается.
+                  // На мобильной платформе конверсия в drawer не страдает.
+                  overlayConfiguration: PopoverConfiguration(
+                    follow: false,
+                    offset: Offset(0, densityGap),
+                    alignment: Alignment.topCenter,
+                    widthConstraint: PopoverConstraint.anchorFixedSize,
+                    overlayBarrier: OverlayBarrier(
+                      padding: EdgeInsets.symmetric(vertical: densityGap),
+                      borderRadius: BorderRadius.circular(shadcnTheme.radiusLg),
+                    ),
+                  ),
+                  borderRadius: AppRadii.input,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: (context, states, decoration) {
+                    final base = decoration is BoxDecoration
+                        ? decoration
+                        : const BoxDecoration();
+                    return base.copyWith(
+                      color: scheme.surfaceContainerHighest.withValues(
+                        alpha: 0.4,
+                      ),
+                      border: Border.all(
+                        color: errorText == null
+                            ? scheme.outline
+                            : scheme.error,
+                      ),
+                      borderRadius: AppRadii.input,
+                    );
+                  },
+                ),
+                itemBuilder: (context, itemValue) {
+                  final item = _itemFor(itemValue);
+                  final icon = item == null ? null : triggerIcon?.call(item);
+                  return Row(
+                    children: <Widget>[
+                      if (icon != null) ...<Widget>[
+                        icon,
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
+                      Expanded(
+                        child: AppText(
+                          item == null
+                              ? '—'
+                              : (triggerLabel?.call(item) ?? item.label),
+                          style: theme.textTheme.bodyLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+                popup: SelectPopup<T>.builder(
+                  enableSearch: searchable,
+                  searchPlaceholder: AppText(searchLabel, maxLines: 1),
+                  builder: (context, query) {
+                    final normalized = (query ?? '').trim().toLowerCase();
+                    final filtered = normalized.isEmpty
+                        ? items
+                        : items
+                              .where(
+                                (item) =>
+                                    item.label.toLowerCase().contains(
+                                      normalized,
+                                    ) ||
+                                    (item.subtitle?.toLowerCase().contains(
+                                          normalized,
+                                        ) ??
+                                        false),
+                              )
+                              .toList();
+                    return SelectItemList(
+                      children: <Widget>[
+                        for (final item in filtered)
+                          (popupItem ?? _defaultPopupItem)(context, item),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              if (below != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.xxs),
+                AppText(
+                  below,
+                  style: errorText == null
+                      ? theme.textTheme.bodySmall
+                      : theme.textTheme.bodySmall.copyWith(color: scheme.error),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// Generic select: поле с выбранным значением, открывает список опций в
-/// bottom sheet. Отсутствие value среди items — assert в debug и безопасный
-/// hint в production (inputs.md §2).
+/// попапе shadcn `Select`. Отсутствие value среди items — assert в debug и
+/// безопасный hint в production (inputs.md §2).
 ///
 /// Экраны: редко напрямую — формы предпочитают специализированные selects;
 /// BaseCurrencyScreen (выбор из enabled-валют), справочники.
@@ -299,30 +515,21 @@ class AppSelect<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(value == null || items.any((item) => item.value == value));
     final textTheme = AppTheme.of(context).textTheme;
-    final selectedItem = items.where((item) => item.value == value).firstOrNull;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.xxs),
-        AppSelectField(
-          valueText: selectedItem?.label ?? hint ?? '—',
+        AppSelectControl<T>(
+          items: items,
+          value: value,
+          enabled: enabled,
+          onChanged: onChanged,
+          placeholder: hint ?? '—',
           errorText: errorText,
-          trailing: const Icon(LucideIcons.chevronsUpDown),
-          onTap: enabled
-              ? () async {
-                  final result = await showAppSelectSheet<T>(
-                    context: context,
-                    items: items,
-                    selectedValue: value,
-                    title: label,
-                    searchable: searchable,
-                    searchLabel: searchLabel,
-                  );
-                  if (result != null) onChanged(result);
-                }
-              : null,
+          searchable: searchable,
+          searchLabel: searchLabel,
         ),
       ],
     );

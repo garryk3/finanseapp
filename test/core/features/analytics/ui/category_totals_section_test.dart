@@ -1,5 +1,4 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
@@ -9,6 +8,8 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:material_ui/material_ui.dart';
 
 String _format(Money money) => '${money.minorUnits ~/ 100} ₽';
@@ -51,12 +52,11 @@ Widget _app({
   bool showShare = true,
 }) {
   final map = _map(categories);
-  return MaterialApp(
-    theme: AppTheme.light(),
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
     home: Material(
       child: SingleChildScrollView(

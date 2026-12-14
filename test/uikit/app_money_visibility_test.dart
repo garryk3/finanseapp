@@ -4,13 +4,14 @@ import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:material_ui/material_ui.dart';
 
 /// Скоуп видимости сумм и блюр (D21.4).
-Widget _host({required bool hidden, required Widget child}) => MaterialApp(
+Widget _host({required bool hidden, required Widget child}) => shadcn.ShadcnApp(
   home: AppMoneyVisibility(
     hidden: hidden,
-    child: Scaffold(body: Center(child: child)),
+    child: shadcn.Scaffold(child: Center(child: child)),
   ),
 );
 
@@ -20,7 +21,7 @@ void main() {
   ) async {
     late bool value;
     await tester.pumpWidget(
-      MaterialApp(
+      shadcn.ShadcnApp(
         home: Builder(
           builder: (context) {
             value = AppMoneyVisibility.of(context);

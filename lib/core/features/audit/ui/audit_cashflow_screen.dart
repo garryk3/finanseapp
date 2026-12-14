@@ -6,6 +6,7 @@ import 'package:finanseapp/core/features/audit/ui/audit_cashflow_view_model.dart
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
@@ -15,7 +16,7 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Аудит записи денежного потока (7.3).
@@ -89,12 +90,12 @@ class _AuditCashflowScreenState extends State<AuditCashflowScreen> {
                             AppText(
                               '${l10n.revisionLabel(vm.revisions.value[i].revisionNo)} · '
                               '${_action(l10n, vm.revisions.value[i].action)}',
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: AppTheme.of(context).textTheme.titleSmall,
                             ),
                             AppText(
                               '${const DateFormatter().format(LocalDate.fromDateTime(vm.revisions.value[i].changedAt.toLocal()))} · '
                               '${_money(vm.revisions.value[i].snapshot.amountRub)}',
-                              style: Theme.of(context).textTheme.bodySmall,
+                              style: AppTheme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ],

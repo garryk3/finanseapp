@@ -1,9 +1,14 @@
-// ignore_for_file: type=lint
-// uikit: единственное место, где разрешены сырые Material-виджеты
-// (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:finanseapp/uikit/app_tooltip.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
-/// FAB. С [label] становится extended. [pending] блокирует повторный tap.
+/// Кнопка главного действия экрана (shadcn `PrimaryButton` вместо material
+/// FAB: у shadcn FAB нет, а material-вариант давал общий heroTag и падал
+/// на push корневых форм при нескольких FAB в IndexedStack shell — 22.9).
+/// Позиционирует `AppScaffold`. С [label] — с подписью. [pending]
+/// блокирует повторный tap.
 ///
 /// Экраны: главное добавление — Операции (доход/расход), Активы
 /// (счёт/инвестиция/квартира), Цели (цель).
@@ -30,36 +35,34 @@ class AppFloatingActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final callback = (onPressed == null || pending) ? null : onPressed;
+    final scheme = AppTheme.of(context).colorScheme;
     final effectiveIcon = pending
-        ? const SizedBox(
+        ? SizedBox(
             height: 20,
             width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: scheme.onPrimary,
+            ),
           )
-        : Icon(icon);
-    // `heroTag: null`: у material_ui FAB по умолчанию общий `_DefaultHeroTag`,
-    // и при нескольких FAB в одном IndexedStack (ветки shell) HeroController
-    // падает на push корневой формы (22.9). Герой-полёты FAB не нужны.
-    final fab = label == null
-        ? FloatingActionButton(
-            heroTag: null,
-            tooltip: tooltip,
+        : AppIcon(icon);
+    final button = label == null
+        ? PrimaryButton(
             onPressed: callback,
+            density: ButtonDensity.icon,
             child: effectiveIcon,
           )
-        : FloatingActionButton.extended(
-            heroTag: null,
-            tooltip: tooltip,
+        : PrimaryButton(
             onPressed: callback,
-            icon: effectiveIcon,
-            label: Text(label!),
+            leading: effectiveIcon,
+            child: AppText(label!),
           );
     return Semantics(
       label: tooltip,
       button: true,
       enabled: callback != null,
       value: pending ? pendingLabel : null,
-      child: fab,
+      child: AppTooltip(message: tooltip, child: button),
     );
   }
 }

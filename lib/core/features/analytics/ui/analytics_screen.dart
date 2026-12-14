@@ -23,7 +23,8 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Аналитика: net worth за период и вид активов (9.2).
@@ -126,7 +127,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               _errorState(context, l10n, vm, errorCode)
             else if (!vm.hasAnyAssets.value && !vm.hasAnyCashflow.value)
               AppEmptyState(
-                icon: Icons.account_balance_wallet_outlined,
+                icon: shadcn.LucideIcons.wallet,
                 title: l10n.analyticsNoAssetsTitle,
                 message: l10n.analyticsNoAssetsMessage,
                 actionLabel: l10n.navAssets,
@@ -146,7 +147,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 )
               else if (vm.hasAnyAssets.value)
                 AppEmptyState(
-                  icon: Icons.show_chart,
+                  icon: shadcn.LucideIcons.chartLine,
                   title: l10n.analyticsEmptyTitle,
                   message: l10n.analyticsEmptyMessage,
                   actionLabel: vm.filtersActive
@@ -172,7 +173,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 AppListTile(
                   title: l10n.analyticsDetailsTitle,
                   trailing: const AppIcon(
-                    Icons.chevron_right,
+                    shadcn.LucideIcons.chevronRight,
                     semanticLabel: null,
                   ),
                   onTap: () => context.push(

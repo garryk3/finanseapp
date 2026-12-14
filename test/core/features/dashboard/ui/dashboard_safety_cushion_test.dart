@@ -1,5 +1,4 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
@@ -8,6 +7,8 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:material_ui/material_ui.dart';
 
 SafetyCushion _cushion({
@@ -34,8 +35,10 @@ Widget _app(
   SafetyCushion cushion, {
   double textScale = 1.3,
   bool dark = false,
-}) => MaterialApp(
-  theme: dark ? AppTheme.dark() : AppTheme.light(),
+}) => shadcn.ShadcnApp(
+  theme: AppShadcnTheme.light(),
+  darkTheme: AppShadcnTheme.dark(),
+  themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
     child: SizedBox(
@@ -130,7 +133,9 @@ void main() {
     expect(find.text(l10n.dashboardSafetyReached), findsOneWidget);
     expect(find.byType(AppIcon), findsOneWidget);
     final text = tester.widget<Text>(find.text(l10n.dashboardSafetyReached));
-    final colors = AppTheme.light().extension<AppSemanticColors>()!;
+    final colors = AppSemanticColors.of(
+      tester.element(find.text(l10n.dashboardSafetyReached)),
+    );
     expect(text.style?.color, colors.success);
   });
 
@@ -189,8 +194,10 @@ void main() {
   ) async {
     var retried = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
         home: SizedBox(
           width: 288,
           child: DashboardSafetyCushion(
@@ -213,8 +220,10 @@ void main() {
 
   testWidgets('ошибка хранилища — без повтора', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
         home: SizedBox(
           width: 288,
           child: DashboardSafetyCushion(

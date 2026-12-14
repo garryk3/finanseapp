@@ -16,7 +16,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Настройки: базовая валюта и вход в «О приложении» (10.3).
@@ -82,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: AppListTile(
                   title: l10n.baseCurrencyTitle,
                   subtitle: base == null ? null : '${base.code} · ${base.name}',
-                  leading: const AppIcon(Icons.star_outline),
+                  leading: const AppIcon(shadcn.LucideIcons.star),
                   onTap: () => context.push(AppRoutes.baseCurrency),
                 ),
               ),

@@ -26,7 +26,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
 import 'package:finanseapp/uikit/app_warning_banner.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Главная: net worth, quick actions, цели и последние операции (10.1).
@@ -76,7 +77,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               title: l10n.navDashboard,
               actions: [
                 AppIconButton(
-                  icon: hidden ? Icons.visibility_off : Icons.visibility,
+                  icon: hidden
+                      ? shadcn.LucideIcons.eyeOff
+                      : shadcn.LucideIcons.eye,
                   tooltip: hidden
                       ? l10n.dashboardShowAmounts
                       : l10n.dashboardHideAmounts,
@@ -287,21 +290,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             AppButton(
               label: l10n.cashflowIncome,
-              icon: Icons.add,
+              icon: shadcn.LucideIcons.plus,
               variant: AppButtonVariant.tonal,
               onPressed: () =>
                   context.push('${AppRoutes.cashflowNew}?kind=income'),
             ),
             AppButton(
               label: l10n.cashflowExpense,
-              icon: Icons.remove,
+              icon: shadcn.LucideIcons.minus,
               variant: AppButtonVariant.tonal,
               onPressed: () =>
                   context.push('${AppRoutes.cashflowNew}?kind=expense'),
             ),
             AppButton(
               label: l10n.transferAction,
-              icon: Icons.swap_horiz,
+              icon: shadcn.LucideIcons.arrowLeftRight,
               variant: AppButtonVariant.outlined,
               onPressed: () => context.push(AppRoutes.transferNew),
             ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/core/features/goals/ui/goals_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
@@ -19,7 +20,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Список финансовых целей с прогрессом по статусам (8.2).
@@ -74,7 +76,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     return AppScaffold(
       title: l10n.navGoals,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.goalsAdd,
         onPressed: _add,
       ),
@@ -103,7 +105,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
             ViewData(:final value) =>
               value.isEmpty
                   ? AppEmptyState(
-                      icon: Icons.flag_outlined,
+                      icon: shadcn.LucideIcons.flag,
                       title: l10n.goalsEmptyTitle,
                       message: l10n.goalsEmptyMessage,
                       actionLabel: l10n.goalsAdd,
@@ -171,10 +173,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
         title: goal.name,
         subtitle:
             '${l10n.assetBaseUnavailable} · ${_status(l10n, goal.status)}',
-        leading: const AppIcon(Icons.flag_outlined),
+        leading: const AppIcon(shadcn.LucideIcons.flag),
         trailing: AppMoneyText(
           vm.formatTarget(goal),
-          style: Theme.of(context).textTheme.titleSmall,
+          style: AppTheme.of(context).textTheme.titleSmall,
         ),
         onTap: () => _open(goal.id),
       );

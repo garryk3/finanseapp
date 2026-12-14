@@ -45,7 +45,7 @@ class AppExchangeRateText extends StatelessWidget {
           Flexible(
             child: AppText(
               '$formattedRate · $sourceLabel · $dateText',
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
               maxLines: 2,

@@ -5,6 +5,7 @@ import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/assets/ui/account_form_view_model.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
@@ -29,7 +30,8 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Форма дохода/расхода без влияния на баланс (7.1).
@@ -251,7 +253,7 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
             return AppListView(
               children: [
                 AppEmptyState(
-                  icon: Icons.search_off,
+                  icon: shadcn.LucideIcons.searchX,
                   title: l10n.notFoundTitle,
                   message: l10n.notFoundMessage,
                   actionLabel: l10n.notFoundHome,
@@ -302,9 +304,9 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                         const SizedBox(height: AppSpacing.xxs),
                         AppText(
                           l10n.cashflowPropertyNoAccount,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context)
+                          style: AppTheme.of(context).textTheme.bodySmall
+                              .copyWith(
+                                color: AppTheme.of(context)
                                     .colorScheme
                                     .onSurfaceVariant,
                               ),
@@ -357,8 +359,10 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                       vm.accounts.value.isEmpty) ...[
                     AppText(
                       l10n.cashflowNoAccounts,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: AppTheme.of(context).textTheme.bodySmall.copyWith(
+                        color: AppTheme.of(context)
+                            .colorScheme
+                            .onSurfaceVariant,
                       ),
                     ),
                     AppButton(
@@ -500,9 +504,12 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
                     if (!isRub)
                       AppText(
                         l10n.recurringRateHint,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        style: AppTheme.of(context).textTheme.bodySmall
+                            .copyWith(
+                              color: AppTheme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
                   ],
                   if (!isRub && !_recurring)

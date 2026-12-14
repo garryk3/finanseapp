@@ -35,14 +35,14 @@ class AppChartTooltip extends StatelessWidget {
         children: <Widget>[
           AppText(
             title,
-            style: textTheme.labelMedium?.copyWith(
+            style: textTheme.labelMedium.copyWith(
               color: scheme.onInverseSurface,
             ),
           ),
           for (final row in rows)
             AppText(
               row,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onInverseSurface,
               ),
             ),

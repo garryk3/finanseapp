@@ -1,6 +1,8 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: семантические цветовые роли приложения (см. DESIGN.md §2).
 import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_color_scheme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 
 /// Тон денежного значения. Расход всегда [expense] (tertiary), не error.
 enum AppMoneyTone { neutral, income, expense, transfer }
@@ -40,26 +42,26 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   /// затем сборка из схемы — последний fallback, если тема не установлена.
   static AppSemanticColors of(BuildContext context) =>
       AppSemanticColorsScope.maybeOf(context) ??
-      Theme.of(context).extension<AppSemanticColors>() ??
-      AppSemanticColors.fromScheme(Theme.of(context).colorScheme);
+      AppSemanticColors.fromScheme(AppTheme.of(context).colorScheme);
 
   /// Строит семантические роли из сгенерированной M3-схемы (без новых hex).
-  factory AppSemanticColors.fromScheme(ColorScheme scheme) => AppSemanticColors(
-    income: scheme.primary,
-    onIncome: scheme.onPrimary,
-    incomeContainer: scheme.primaryContainer,
-    onIncomeContainer: scheme.onPrimaryContainer,
-    expense: scheme.tertiary,
-    onExpense: scheme.onTertiary,
-    expenseContainer: scheme.tertiaryContainer,
-    onExpenseContainer: scheme.onTertiaryContainer,
-    transfer: scheme.secondary,
-    onTransfer: scheme.onSecondary,
-    success: scheme.primary,
-    onSuccess: scheme.onPrimary,
-    archived: scheme.onSurfaceVariant,
-    onArchived: scheme.surfaceContainerHighest,
-  );
+  factory AppSemanticColors.fromScheme(AppColorScheme scheme) =>
+      AppSemanticColors(
+        income: scheme.primary,
+        onIncome: scheme.onPrimary,
+        incomeContainer: scheme.primaryContainer,
+        onIncomeContainer: scheme.onPrimaryContainer,
+        expense: scheme.tertiary,
+        onExpense: scheme.onTertiary,
+        expenseContainer: scheme.tertiaryContainer,
+        onExpenseContainer: scheme.onTertiaryContainer,
+        transfer: scheme.secondary,
+        onTransfer: scheme.onSecondary,
+        success: scheme.primary,
+        onSuccess: scheme.onPrimary,
+        archived: scheme.onSurfaceVariant,
+        onArchived: scheme.surfaceContainerHighest,
+      );
 
   final Color income, onIncome, incomeContainer, onIncomeContainer;
   final Color expense, onExpense, expenseContainer, onExpenseContainer;
@@ -72,18 +74,20 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     AppMoneyTone.income => income,
     AppMoneyTone.expense => expense,
     AppMoneyTone.transfer => transfer,
-    AppMoneyTone.neutral =>
-      Colors.transparent, // вызывающий код подставляет onSurface
+    AppMoneyTone.neutral => const Color(
+      0x00000000,
+    ), // вызывающий код подставляет onSurface
   };
 
   /// Контентный цвет для [AppStatusTone].
-  Color statusColor(AppStatusTone tone, ColorScheme scheme) => switch (tone) {
-    AppStatusTone.success => success,
-    AppStatusTone.warning => scheme.tertiary,
-    AppStatusTone.error => scheme.error,
-    AppStatusTone.archived => archived,
-    AppStatusTone.neutral => scheme.onSurfaceVariant,
-  };
+  Color statusColor(AppStatusTone tone, AppColorScheme scheme) =>
+      switch (tone) {
+        AppStatusTone.success => success,
+        AppStatusTone.warning => scheme.tertiary,
+        AppStatusTone.error => scheme.error,
+        AppStatusTone.archived => archived,
+        AppStatusTone.neutral => scheme.onSurfaceVariant,
+      };
 
   @override
   AppSemanticColors copyWith({
@@ -157,7 +161,7 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 /// Экраны: Dashboard, Операции, Активы (детали), Аналитика — все суммы приложения.
 Color resolveMoneyToneColor(BuildContext context, AppMoneyTone tone) {
   if (tone == AppMoneyTone.neutral) {
-    return Theme.of(context).colorScheme.onSurface;
+    return AppTheme.of(context).colorScheme.onSurface;
   }
   return AppSemanticColors.of(context).moneyColor(tone);
 }
@@ -166,7 +170,7 @@ Color resolveMoneyToneColor(BuildContext context, AppMoneyTone tone) {
 ///
 /// Экраны: Цели, Аудит, Настройки (статусы проверки обновления), подтверждения.
 Color resolveStatusToneColor(BuildContext context, AppStatusTone tone) {
-  final scheme = Theme.of(context).colorScheme;
+  final scheme = AppTheme.of(context).colorScheme;
   return AppSemanticColors.of(context).statusColor(tone, scheme);
 }
 

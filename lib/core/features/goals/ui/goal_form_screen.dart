@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -23,7 +24,7 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Форма финансовой цели с multi-select активов (8.1).
@@ -239,9 +240,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       liveRegion: true,
                       child: AppText(
                         _assetsError!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        style: AppTheme.of(context).textTheme.bodySmall
+                            .copyWith(
+                              color: AppTheme.of(context).colorScheme.error,
+                            ),
                       ),
                     ),
                   AppButton(

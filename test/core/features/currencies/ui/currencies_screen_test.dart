@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -18,6 +17,7 @@ import 'package:finanseapp/core/features/settings/domain/settings_repository.dar
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -166,12 +166,11 @@ RateRefreshService _refreshService({
 
 Future<void> pumpScreen(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -255,6 +254,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(settings.code, 'EUR');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ручной курс: невалидный ввод не закрывает диалог', (
@@ -313,6 +314,8 @@ void main() {
     rates.gate!.complete();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.currenciesRefreshDone(1)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ручное обновление: сетевая ошибка не скрывает данные', (
@@ -340,6 +343,8 @@ void main() {
 
     expect(find.text(l10n.currenciesRefreshFailed(1)), findsOneWidget);
     expect(find.text('USD · Доллар США'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ручное обновление: ошибка хранилища показывает snackbar', (
@@ -363,5 +368,7 @@ void main() {
 
     expect(find.text(l10n.errorStateMessage), findsOneWidget);
     expect(find.text('USD · Доллар США'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 }

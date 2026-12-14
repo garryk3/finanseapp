@@ -1,10 +1,10 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
@@ -20,8 +20,10 @@ Widget _app(
   ValueChanged<int>? onRateChanged,
   double textScale = 1.3,
   double width = 320,
-}) => MaterialApp(
-  theme: AppTheme.light(),
+}) => shadcn.ShadcnApp(
+  theme: AppShadcnTheme.light(),
+  darkTheme: AppShadcnTheme.dark(),
+  themeMode: shadcn.ThemeMode.light,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
     child: SizedBox(
@@ -106,7 +108,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.info));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.dashboardTaxInfoTitle), findsOneWidget);

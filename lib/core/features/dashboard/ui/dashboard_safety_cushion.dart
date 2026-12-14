@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
@@ -11,7 +12,8 @@ import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Карточка «Подушка безопасности»: runway по расходам, цель 6 месяцев и
 /// срок достижения цели при текущем профиците (задача 19.2, формула C).
@@ -42,8 +44,8 @@ class DashboardSafetyCushion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final cushion = this.cushion;
     if (cushion == null) {
       return AppSection(
@@ -57,7 +59,7 @@ class DashboardSafetyCushion extends StatelessWidget {
                 error == DomainErrorCode.rateUnavailable
                     ? l10n.assetBaseUnavailable
                     : l10n.dashboardNetWorthUnavailable,
-                style: textTheme.titleMedium?.copyWith(
+                style: textTheme.titleMedium.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -74,7 +76,7 @@ class DashboardSafetyCushion extends StatelessWidget {
         ),
       );
     }
-    final secondary = textTheme.bodySmall?.copyWith(
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final success = resolveStatusToneColor(context, AppStatusTone.success);
@@ -117,12 +119,12 @@ class DashboardSafetyCushion extends StatelessWidget {
       status = Row(
         children: [
           AppIcon(
-            Icons.check_circle_outline,
+            shadcn.LucideIcons.circleCheck,
             color: success,
             size: MediaQuery.textScalerOf(context).scale(18),
           ),
           const SizedBox(width: AppSpacing.xs),
-          AppText(statusText, style: secondary?.copyWith(color: success)),
+          AppText(statusText, style: secondary.copyWith(color: success)),
         ],
       );
     } else if (monthsToTarget != null) {

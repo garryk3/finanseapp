@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
@@ -12,7 +13,8 @@ import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Блок «Предполагаемый налог» на Главной (D21.6).
 ///
@@ -84,9 +86,9 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
   @override
   Widget build(BuildContext context) {
     final l10n = widget.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final secondary = textTheme.bodySmall?.copyWith(
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final estimate = widget.estimate;
@@ -103,7 +105,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
         widget.error == DomainErrorCode.rateUnavailable
             ? l10n.dashboardTaxRateUnavailable
             : l10n.dashboardNetWorthUnavailable,
-        style: textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+        style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
       );
     }
 
@@ -149,7 +151,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 AppIconButton(
-                  icon: Icons.info_outline,
+                  icon: shadcn.LucideIcons.info,
                   tooltip: l10n.dashboardTaxInfoTitle,
                   onPressed: () => _showInfo(context),
                 ),

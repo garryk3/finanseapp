@@ -69,7 +69,7 @@ class AppAssetListTile extends StatelessWidget {
                       Flexible(
                         child: AppText(
                           name,
-                          style: textTheme.titleSmall?.copyWith(
+                          style: textTheme.titleSmall.copyWith(
                             color: primaryText,
                           ),
                           maxLines: 1,
@@ -85,7 +85,7 @@ class AppAssetListTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   AppText(
                     subtitle ?? kindLabel,
-                    style: textTheme.bodySmall?.copyWith(color: secondary),
+                    style: textTheme.bodySmall.copyWith(color: secondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -100,7 +100,7 @@ class AppAssetListTile extends StatelessWidget {
                 children: <Widget>[
                   AppMoneyText(
                     amountText,
-                    style: textTheme.titleSmall?.copyWith(color: primaryText),
+                    style: textTheme.titleSmall.copyWith(color: primaryText),
                     maxLines: 1,
                     semanticsLabel: '$name, $amountText',
                   ),
@@ -108,7 +108,7 @@ class AppAssetListTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     AppText(
                       baseAmountText!,
-                      style: textTheme.bodySmall?.copyWith(color: secondary),
+                      style: textTheme.bodySmall.copyWith(color: secondary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       semanticsLabel: baseAmountText,
@@ -145,7 +145,7 @@ class _Badge extends StatelessWidget {
       ),
       child: AppText(
         label,
-        style: AppTheme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+        style: AppTheme.of(context).textTheme.labelSmall.copyWith(color: fg),
       ),
     );
   }

@@ -105,7 +105,7 @@ class AppLineChart extends StatelessWidget {
                       child: Text(
                         label,
                         style: AppTheme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: scheme.onSurfaceVariant),
+                            .copyWith(color: scheme.onSurfaceVariant),
                       ),
                     );
                   },

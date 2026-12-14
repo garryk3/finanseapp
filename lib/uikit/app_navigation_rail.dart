@@ -1,8 +1,9 @@
-// ignore_for_file: type=lint
-// uikit: единственное место, где разрешены сырые Material-виджеты
-// (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Боковая навигация для средних/широких экранов (>=600dp, fold/планшет).
 ///
@@ -25,21 +26,37 @@ class AppNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(selectedIndex < destinations.length);
-    return NavigationRail(
-      extended: extended,
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onDestinationSelected,
-      labelType: extended
-          ? NavigationRailLabelType.none
-          : NavigationRailLabelType.all,
-      destinations: <NavigationRailDestination>[
-        for (final destination in destinations)
-          NavigationRailDestination(
-            icon: Icon(destination.icon),
-            selectedIcon: Icon(destination.selectedIcon ?? destination.icon),
-            label: Text(destination.label),
-          ),
-      ],
+    final textTheme = AppTheme.of(context).textTheme;
+    // Под material-`MaterialApp` в тестах shadcn-темы может не быть —
+    // локальная обёртка ставит её точечно; под `ShadcnApp` проходит насквозь.
+    return AppShadcnLocalTheme(
+      child: NavigationRail(
+        expanded: extended,
+        selectedKey: ValueKey<int>(selectedIndex),
+        labelType: extended
+            ? NavigationLabelType.none
+            : NavigationLabelType.all,
+        onSelected: (key) {
+          if (key is ValueKey<int>) onDestinationSelected(key.value);
+        },
+        children: <Widget>[
+          for (var i = 0; i < destinations.length; i++)
+            NavigationItem(
+              key: ValueKey<int>(i),
+              label: AppText(
+                destinations[i].label,
+                style: textTheme.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              child: AppIcon(
+                i == selectedIndex
+                    ? (destinations[i].selectedIcon ?? destinations[i].icon)
+                    : destinations[i].icon,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

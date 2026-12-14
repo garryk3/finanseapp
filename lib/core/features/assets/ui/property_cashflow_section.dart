@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
@@ -23,7 +24,8 @@ import 'package:finanseapp/uikit/app_metric.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 /// Денежный поток квартиры за период + создание дохода/расхода (5.4).
@@ -259,10 +261,9 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
               expenseText: _rub(totals.expense),
               netText: _rub(totals.net),
               periodLabel: switch (_period) {
-                _Period.month =>
-                  MaterialLocalizations.of(context).formatMonthYear(
-                    DateTime(widget.today.year, widget.today.month),
-                  ),
+                _Period.month => DateFormat.yMMMM(
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).format(DateTime(widget.today.year, widget.today.month)),
                 _Period.year => '${widget.today.year}',
                 _Period.all => l10n.cashflowPeriodAll,
               },
@@ -273,7 +274,7 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
           const SizedBox(height: AppSpacing.md),
           AppText(
             l10n.propertyYieldTitle,
-            style: Theme.of(context).textTheme.titleSmall,
+            style: AppTheme.of(context).textTheme.titleSmall,
           ),
           if (_yieldLoading)
             _metaText(context, l10n.commonLoading)
@@ -333,8 +334,8 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
 
   static Widget _metaText(BuildContext context, String text) => AppText(
     text,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    style: AppTheme.of(context).textTheme.bodySmall
+        .copyWith(color: AppTheme.of(context).colorScheme.onSurfaceVariant),
   );
 
   static String _percent(Decimal value) =>

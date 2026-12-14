@@ -48,7 +48,6 @@ class AppCurrencySelect extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
-    final selected = items.where((item) => item.code == valueCode).firstOrNull;
     final locked = !enabled && disabledReason != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -56,30 +55,22 @@ class AppCurrencySelect extends StatelessWidget {
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.xxs),
-        AppSelectField(
-          valueText: selected == null
-              ? '—'
-              : '${selected.name} (${selected.code})',
+        AppSelectControl<String>(
+          items: <AppSelectItem<String>>[
+            for (final item in items)
+              AppSelectItem<String>(
+                value: item.code,
+                label: item.name,
+                subtitle: item.code,
+                enabled: item.enabled,
+              ),
+          ],
+          value: valueCode,
+          enabled: enabled,
+          onChanged: onChanged,
+          placeholder: '—',
           errorText: errorText,
-          onTap: enabled
-              ? () async {
-                  final result = await showAppSelectSheet<String>(
-                    context: context,
-                    items: <AppSelectItem<String>>[
-                      for (final item in items)
-                        AppSelectItem<String>(
-                          value: item.code,
-                          label: item.name,
-                          subtitle: item.code,
-                          enabled: item.enabled,
-                        ),
-                    ],
-                    selectedValue: valueCode,
-                    title: label,
-                  );
-                  if (result != null) onChanged(result);
-                }
-              : null,
+          triggerLabel: (item) => '${item.label} (${item.value})',
         ),
         if (locked) ...<Widget>[
           const SizedBox(height: AppSpacing.xxs),
@@ -87,7 +78,7 @@ class AppCurrencySelect extends StatelessWidget {
             label: disabledReason,
             child: AppText(
               disabledReason!,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),

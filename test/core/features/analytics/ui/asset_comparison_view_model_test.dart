@@ -7,7 +7,6 @@ import 'package:finanseapp/core/features/analytics/domain/analytics_queries.dart
 import 'package:finanseapp/core/features/analytics/domain/cashflow_period_point.dart';
 import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart';
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/analytics/ui/asset_comparison_screen.dart';
 import 'package:finanseapp/core/features/analytics/ui/asset_comparison_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -21,6 +20,8 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:material_ui/material_ui.dart';
 
 const _rub = Currency(
@@ -290,12 +291,11 @@ void main() {
     );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: AssetComparisonScreen(viewModel: vm),
       ),
@@ -313,7 +313,7 @@ void main() {
     );
     expect(find.byType(AppChartLegend), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('01.11.26').last,
+      find.textContaining('1\u00A0000'),
       300,
       scrollable: find.byType(Scrollable).first,
     );

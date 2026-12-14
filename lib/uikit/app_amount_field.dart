@@ -121,7 +121,7 @@ class AppAmountField extends StatelessWidget {
                     below,
                     style: errorText == null
                         ? textTheme.bodySmall
-                        : textTheme.bodySmall?.copyWith(
+                        : textTheme.bodySmall.copyWith(
                             color: theme.colorScheme.error,
                           ),
                   ),

@@ -3,7 +3,7 @@
 // (см. DESIGN.md, AGENTS.md «Сырые Material-виджеты»).
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 
 /// Централизованные темы приложения (Material 3, светлая + тёмная).
 abstract final class AppTheme {
@@ -33,13 +33,13 @@ abstract final class AppTheme {
 
   static ThemeData dark() => _base(Brightness.dark);
 
-  /// Шим доступа к теме для uikit/feature-кода (этап 22, контракт K2).
+  /// Единая точка чтения темы для uikit/feature-кода (контракт K2).
   ///
-  /// В dual-режиме делегирует material-теме из `MaterialApp` — цепочки
-  /// `.colorScheme.*` / `.textTheme.*` на call-site'ах не меняются.
-  /// После перехода ядра на `ShadcnApp` (22.6) тело переключается на
-  /// shadcn-тему, signature остаётся.
-  static ThemeData of(BuildContext context) => Theme.of(context);
+  /// С 22.6 источник — shadcn-тема из `ShadcnApp` ([AppThemeTokens]); имена
+  /// ролей (`.colorScheme.*`, `.textTheme.*`) сохранены, поэтому call-site'ы
+  /// не менялись. `light()`/`dark()` остаются для тестовых фикстур на
+  /// `MaterialApp`, пока те не переведены на `ShadcnApp`.
+  static AppThemeTokens of(BuildContext context) => AppThemeTokens.of(context);
 
   static ThemeData _base(Brightness brightness) {
     final ColorScheme scheme = ColorScheme.fromSeed(
@@ -49,10 +49,6 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      // Единственный источник семантических ролей (income/expense/transfer/...).
-      extensions: <ThemeExtension<dynamic>>[
-        AppSemanticColors.fromScheme(scheme),
-      ],
       // Спокойный инструмент: иерархия через surface-роли, не через тени.
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant,

@@ -72,7 +72,7 @@ class AppChartFrame extends StatelessWidget {
                       if (subtitle != null)
                         AppText(
                           subtitle!,
-                          style: textTheme.bodySmall?.copyWith(
+                          style: textTheme.bodySmall.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
                           maxLines: 1,

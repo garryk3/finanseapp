@@ -57,7 +57,7 @@ class AppSummaryCard extends StatelessWidget {
               Expanded(
                 child: AppText(
                   title,
-                  style: textTheme.titleSmall?.copyWith(
+                  style: textTheme.titleSmall.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                   maxLines: 2,
@@ -83,7 +83,7 @@ class AppSummaryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xxs),
             AppText(
               subtitle!,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
               maxLines: 2,

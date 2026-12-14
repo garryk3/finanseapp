@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 
@@ -46,6 +45,7 @@ import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_warning_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
@@ -691,12 +691,11 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: dark ? AppTheme.dark() : AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: largeText
             ? (context, child) => MediaQuery(
@@ -730,30 +729,30 @@ void main() {
   testWidgets('иконка скрывает суммы, затем возвращает их', (tester) async {
     await pump(tester, total: _rubles(1234));
 
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.visibility));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eye));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
     expect(find.byType(ImageFiltered), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.visibility_off));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
   });
 
   testWidgets('начальное состояние блюра берётся из настройки', (tester) async {
     await pump(tester, total: _rubles(100), amountsHidden: true);
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
@@ -969,12 +968,11 @@ void main() {
     final vm = viewModel(total: _rubles(100), assetController: controller);
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),
@@ -1023,12 +1021,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -1471,7 +1468,7 @@ void main() {
       find.bySemanticsLabel(l10n.dashboardLockedInfoLabel),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.info), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel(l10n.dashboardLockedInfoLabel));
     await tester.pumpAndSettle();
@@ -1577,12 +1574,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -1985,12 +1981,11 @@ void main() {
     );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),
@@ -2039,12 +2034,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -2102,12 +2096,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -2145,12 +2138,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -2213,12 +2205,11 @@ void main() {
     );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),

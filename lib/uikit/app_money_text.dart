@@ -41,7 +41,7 @@ class AppMoneyText extends StatelessWidget {
     final resolvedColor = tone == AppMoneyTone.neutral
         ? style?.color
         : resolveMoneyToneColor(context, tone);
-    final effectiveStyle = base?.copyWith(
+    final effectiveStyle = base.copyWith(
       color: resolvedColor,
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );

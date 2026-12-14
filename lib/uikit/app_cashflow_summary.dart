@@ -63,7 +63,7 @@ class AppCashflowSummary extends StatelessWidget {
             children: <Widget>[
               AppText(
                 periodLabel,
-                style: textTheme.titleSmall?.copyWith(
+                style: textTheme.titleSmall.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
                 maxLines: 2,

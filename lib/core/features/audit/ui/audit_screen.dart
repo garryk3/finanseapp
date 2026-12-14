@@ -16,7 +16,8 @@ import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Тип записи в аудите удалённых.
@@ -94,7 +95,7 @@ class _AuditScreenState extends State<AuditScreen> {
               }
               if (items.isEmpty) {
                 return AppEmptyState(
-                  icon: Icons.delete_outline,
+                  icon: shadcn.LucideIcons.trash2,
                   title: l10n.auditEmptyTitle,
                   message: l10n.auditEmptyMessage,
                 );
@@ -142,10 +143,10 @@ class _AuditScreenState extends State<AuditScreen> {
           : _transactionKind(l10n, item.kind),
       typeLabel: _transactionKind(l10n, item.kind),
       icon: switch (item.kind) {
-        AssetTransactionKind.deposit => Icons.add_circle_outline,
-        AssetTransactionKind.withdrawal => Icons.remove_circle_outline,
-        AssetTransactionKind.transferOut => Icons.north_east,
-        AssetTransactionKind.transferIn => Icons.south_west,
+        AssetTransactionKind.deposit => shadcn.LucideIcons.circlePlus,
+        AssetTransactionKind.withdrawal => shadcn.LucideIcons.circleMinus,
+        AssetTransactionKind.transferOut => shadcn.LucideIcons.arrowUpRight,
+        AssetTransactionKind.transferIn => shadcn.LucideIcons.arrowDownLeft,
       },
       amountText: '${incoming ? '+' : '−'}${vm.formatAmount(item.amount)}',
       dateText: _dateText(l10n, item.occurredOn, item.deletedAt),
@@ -170,7 +171,9 @@ class _AuditScreenState extends State<AuditScreen> {
           ? entry.comment!
           : _cashflowKind(l10n, entry.kind),
       typeLabel: _cashflowKind(l10n, entry.kind),
-      icon: income ? Icons.south_west : Icons.north_east,
+      icon: income
+          ? shadcn.LucideIcons.arrowDownLeft
+          : shadcn.LucideIcons.arrowUpRight,
       amountText: '${income ? '+' : '−'}${vm.formatAmount(entry.amount)}',
       dateText: _dateText(l10n, entry.occurredOn, entry.deletedAt),
       tone: income ? AppMoneyTone.income : AppMoneyTone.expense,

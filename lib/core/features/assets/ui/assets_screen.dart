@@ -21,7 +21,8 @@ import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Активы: единый каталог с поиском, видом, архивом и созданием (5.3).
@@ -67,7 +68,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
     return AppScaffold(
       title: l10n.navAssets,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.assetsAddAsset,
         onPressed: _addAsset,
       ),
@@ -124,14 +125,14 @@ class _AssetsScreenState extends State<AssetsScreen> {
                             AppFilterChip(
                               label: l10n.assetKindAccount,
                               selected: vm.kind.value == AssetKind.account,
-                              icon: Icons.account_balance_wallet_outlined,
+                              icon: shadcn.LucideIcons.wallet,
                               count: vm.kindCounts.value[AssetKind.account],
                               onSelected: (_) => vm.setKind(AssetKind.account),
                             ),
                             AppFilterChip(
                               label: l10n.assetKindInvestment,
                               selected: vm.kind.value == AssetKind.investment,
-                              icon: Icons.trending_up,
+                              icon: shadcn.LucideIcons.trendingUp,
                               count: vm.kindCounts.value[AssetKind.investment],
                               onSelected: (_) =>
                                   vm.setKind(AssetKind.investment),
@@ -139,7 +140,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                             AppFilterChip(
                               label: l10n.assetKindProperty,
                               selected: vm.kind.value == AssetKind.property,
-                              icon: Icons.home_outlined,
+                              icon: shadcn.LucideIcons.house,
                               count: vm.kindCounts.value[AssetKind.property],
                               onSelected: (_) => vm.setKind(AssetKind.property),
                             ),
@@ -178,7 +179,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     value.isEmpty
                         ? (vm.filtersActive
                               ? AppEmptyState(
-                                  icon: Icons.search_off,
+                                  icon: shadcn.LucideIcons.searchX,
                                   title: l10n.assetsFilteredEmptyTitle,
                                   message: l10n.assetsFilteredEmptyMessage,
                                   actionLabel: l10n.assetsResetFilters,
@@ -186,14 +187,14 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                 )
                               : archivedOnly
                               ? AppEmptyState(
-                                  icon: Icons.archive_outlined,
+                                  icon: shadcn.LucideIcons.archive,
                                   title: l10n.assetsAllArchivedTitle,
                                   message: l10n.assetsAllArchivedMessage,
                                   actionLabel: l10n.assetsShowArchivedAction,
                                   onAction: () => vm.setShowArchived(true),
                                 )
                               : AppEmptyState(
-                                  icon: Icons.account_balance_wallet_outlined,
+                                  icon: shadcn.LucideIcons.wallet,
                                   title: l10n.assetsEmptyTitle,
                                   message: l10n.assetsEmptyMessage,
                                   actionLabel: l10n.assetsAddAsset,
@@ -285,8 +286,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
       };
 
   static IconData _kindIcon(AssetKind kind) => switch (kind) {
-    AssetKind.account => Icons.account_balance_wallet_outlined,
-    AssetKind.investment => Icons.trending_up,
-    AssetKind.property => Icons.home_outlined,
+    AssetKind.account => shadcn.LucideIcons.wallet,
+    AssetKind.investment => shadcn.LucideIcons.trendingUp,
+    AssetKind.property => shadcn.LucideIcons.house,
   };
 }

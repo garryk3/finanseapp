@@ -71,9 +71,7 @@ class AppWarningBanner extends StatelessWidget {
               Expanded(
                 child: AppText(
                   message,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurface,
-                  ),
+                  style: textTheme.bodyMedium.copyWith(color: scheme.onSurface),
                 ),
               ),
               if (actionLabel != null) ...<Widget>[

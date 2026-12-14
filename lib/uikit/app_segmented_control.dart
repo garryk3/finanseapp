@@ -4,10 +4,10 @@
 import 'dart:async';
 
 import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_color_scheme.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
-import 'package:material_ui/material_ui.dart' as material;
 
 /// Сегмент single-select переключателя.
 class AppSegment<T> {
@@ -131,11 +131,12 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
       ],
     );
     // Трек группы: невыбранные сегменты не должны сливаться с фоном страницы
-    // (22.9). Заливка `surfaceContainerHigh` + граница читаются и в тёмной,
-    // и в светлой теме; выбранный сегмент — «пилюля» цвета surface.
+    // (22.9). Заливка `surfaceContainerHighest` (muted shadcn) + граница
+    // читаются и в тёмной, и в светлой теме; выбранный сегмент — «пилюля»
+    // цвета surface.
     control = DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
+        color: scheme.surfaceContainerHighest,
         borderRadius: AppRadii.input,
         border: Border.all(color: scheme.outlineVariant),
       ),
@@ -180,11 +181,7 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     );
   }
 
-  Widget _segment(
-    AppSegment<T> segment,
-    T selected,
-    material.ColorScheme scheme,
-  ) {
+  Widget _segment(AppSegment<T> segment, T selected, AppColorScheme scheme) {
     return SelectedButton(
       value: segment.value == selected,
       onChanged: (_) => widget.onSelectionChanged({segment.value}),

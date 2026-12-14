@@ -79,8 +79,9 @@ class AppBottomSheet extends StatelessWidget {
 /// Маршрут — `PopupRoute` из `flutter/widgets`: системный BACK, тап по скриму
 /// и `Navigator.pop` внутри шторки работают как с прежним material-листом;
 /// поверхность (заливка, скругление сверху, скрим) рисует [_AppSheetSurface].
-/// Свайп вниз для закрытия шторки не поддержан — закрытие тапом по скриму,
-/// BACK и кнопками контента.
+/// Свайп вниз за drag-handle сверху шторки закрывает её (жест ведёт
+/// контроллер маршрута); дополнительно — тап по скриму, BACK и кнопки
+/// контента.
 ///
 /// Экраны: см. [AppBottomSheet].
 Future<T?> showAppBottomSheet<T>({
@@ -166,7 +167,8 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
   }
 }
 
-/// Поверхность шторки: заливка `surfaceContainerLow` и скругление 24 сверху.
+/// Поверхность шторки: заливка `surfaceContainerLow`, скругление 24 сверху
+/// и drag-handle «пилюля» сверху — свайп вниз за него закрывает шторку.
 class _AppSheetSurface extends StatelessWidget {
   const _AppSheetSurface({required this.child});
 
@@ -178,7 +180,74 @@ class _AppSheetSurface extends StatelessWidget {
     return AppShadcnLocalTheme(
       child: ClipRRect(
         borderRadius: AppRadii.sheetTop,
-        child: ColoredBox(color: scheme.surfaceContainerLow, child: child),
+        child: ColoredBox(
+          color: scheme.surfaceContainerLow,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _SheetDragHandle(color: scheme.outline),
+              Flexible(child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ручка перетаскивания шторки: вертикальный жест ведёт контроллер
+/// маршрута — при отпускании с достаточной скоростью или сдвиге больше
+/// трети высоты шторка закрывается, иначе анимация возвращается.
+class _SheetDragHandle extends StatelessWidget {
+  const _SheetDragHandle({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: (details) {
+        final controller =
+            ModalRoute.of(context)?.animation as AnimationController?;
+        if (controller == null ||
+            controller.status == AnimationStatus.reverse) {
+          return;
+        }
+        final height = MediaQuery.sizeOf(context).height;
+        controller.value = (controller.value - details.delta.dy / height).clamp(
+          0.0,
+          1.0,
+        );
+      },
+      onVerticalDragEnd: (details) {
+        final controller =
+            ModalRoute.of(context)?.animation as AnimationController?;
+        if (controller == null) return;
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity > 700 || controller.value < 2 / 3) {
+          Navigator.of(context).pop();
+        } else {
+          controller.animateTo(
+            1,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      },
+      child: SizedBox(
+        height: 24,
+        width: double.infinity,
+        child: Center(
+          child: Container(
+            width: 32,
+            height: 4,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+            ),
+          ),
+        ),
       ),
     );
   }
