@@ -240,5 +240,29 @@ void main() {
       expect(find.byType(AppBreadcrumbs), findsNothing);
       expect(find.text('Главная'), findsOneWidget);
     });
+
+    testWidgets('без Navigator выше по дереву шапка не падает (лок-скрин)', (
+      tester,
+    ) async {
+      // Репродукция реальной топологии: лок-скрин живёт в `builder` у
+      // ShadcnApp — выше Navigator. `Navigator.of` здесь бросал null-check.
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          builder: (context, child) =>
+              const AppTopAppBar(title: 'Защищённый экран'),
+          home: const SizedBox.shrink(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Защищённый экран'), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
