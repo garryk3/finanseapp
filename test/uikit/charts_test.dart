@@ -118,6 +118,54 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('крайние подписи оси внутри границ графика (22.9)', (
+      tester,
+    ) async {
+      final labels = <String>[
+        '01.12.26',
+        for (var i = 1; i <= 11; i++) '${i.toString().padLeft(2, '0')}.12',
+        '13.12.26',
+      ];
+      await tester.pumpWidget(
+        testApp(
+          SizedBox(
+            width: 320,
+            height: 240,
+            child: AppLineChart(
+              series: <AppLineChartSeries>[
+                AppLineChartSeries(
+                  id: 'netWorth',
+                  label: 'Net worth',
+                  colorKey: AppChartSeriesKey.netWorth,
+                  points: <AppChartPoint>[
+                    for (var i = 0; i < labels.length; i++)
+                      point(100 + i.toDouble(), label: labels[i]),
+                  ],
+                ),
+              ],
+              accessibleSummary: 'Динамика за период.',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      // fitInside замеряет ширину подписей пост-кадром и сдвигает их внутрь.
+      await tester.pump();
+      final chartRect = tester.getRect(find.byType(AppLineChart));
+      final firstRect = tester.getRect(find.text(labels.first));
+      final lastRect = tester.getRect(find.text(labels.last));
+      expect(
+        firstRect.left,
+        greaterThanOrEqualTo(chartRect.left - 0.5),
+        reason: 'первая подпись не должна выходить за левый край графика',
+      );
+      expect(
+        lastRect.right,
+        lessThanOrEqualTo(chartRect.right + 0.5),
+        reason: 'последняя подпись не должна выходить за правый край графика',
+      );
+    });
   });
 
   group('AppCashflowChart', () {

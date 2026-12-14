@@ -13,7 +13,10 @@ import 'package:finanseapp/uikit/app_chart_data.dart';
 /// индексам точек; подписи оси — [AppChartPoint.label] с прореживанием по
 /// ширине (все labels доступны в text alternative). Tooltip содержит
 /// exact formatted values. Одна точка — видимый marker и finite range.
-/// Remove animations отключает анимацию.
+/// Remove animations отключает анимацию. Подписи оси держатся внутри
+/// графика через `SideTitleFitInsideData`: без него `SideTitleWidget`
+/// центрирует подпись на точке, и крайние (`x=0`, `x=maxX`) наполовину
+/// выходят за график и карточку (22.9).
 ///
 /// Экраны: Аналитика (история net worth/стоимости актива), Dashboard
 /// (chart teaser).
@@ -102,6 +105,7 @@ class AppLineChart extends StatelessWidget {
                         : '';
                     return SideTitleWidget(
                       meta: meta,
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                       child: Text(
                         label,
                         style: AppTheme.of(context).textTheme.labelSmall
