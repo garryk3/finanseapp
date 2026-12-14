@@ -353,6 +353,47 @@
 - **Контракт:** K2 — больше ничего в feature не меняем; K5.
 - **Files:** Modify — `lib/app/**`, 50 файлов `lib/core/**`, `test/**`;
   Create — шим-расширения `lib/app/theme/`.
+- **Рабочий план (2026-12-14, заготовка к ветке `task/22.6-core-shadcn`):**
+  1. **Каркас + ядро одним коммитом** (не дробить): `ShadcnApp.router`
+     (`theme`/`darkTheme`/`themeMode`, `routerConfig`, `localizationsDelegates`
+     + `ShadcnLocalizations.delegate`), `AppTheme.light()/dark()` → shadcn
+     `ThemeData` (пресет Zinc + primary из `AppShadcnTheme`, см. 22.2),
+     `AppScaffold`/`AppTopAppBar`/`AppNavigationBar`/`AppNavigationRail`/
+     `AppFloatingActionButton`/`AppSnackBar` → shadcn `Scaffold(child, headers:,
+     footers:)`/`AppBar`/`showToast`; шторка — drag-handle и свайп-вниз.
+     Проверка после шага: `showToast` из контента диалога/шторки (в `ShadcnApp`
+     `ToastLayer` — предок `Router`, поэтому маршруты его видят; в тестах —
+     фикстура с `ShadcnApp`/`ToastLayer`), снекбары над FAB/навигацией,
+     BACK на каждом экране.
+  2. **Шим темы без material-типов** (22.7 удалит `material_ui` из pubspec,
+     поэтому шим не может отдавать `TextTheme`/`ColorScheme` material):
+     uikit-owned `AppTextTheme`/`AppColorTokens` с прежними именами ролей
+     (`bodyLarge`, `titleMedium`, `onSurfaceVariant`, `error`, …) поверх
+     shadcn `typography`/`colorScheme`; `AppTheme.of(context)` остаётся
+     единственной точкой входа. 83 прямых `Theme.of(context)` в
+     `lib/core`/`lib/app` переводим на `AppTheme.of` (не на extension-
+     импорты в 83 файла). 22.9-правки цветов (`tonal`, сегменты, трек)
+     перепроверить после смены схемы.
+  3. **Feature-код:** 63 файла — импорты `material_ui` →
+     `shadcn_flutter`/uikit, `Icons.*` → `LucideIcons.*` (115 мест),
+     `MaterialPageRoute` (1), `Colors.` (1). Только механические замены
+     (K2): поведение, строки, тесты-сценарии не меняются.
+  4. **Тесты:** фикстуры `test/uikit/**` и feature-тестов на `ShadcnApp`
+     (локализации ru, `surface`-фон), finder'ы, где material-типы уходят;
+     `test/generated_migrations/**` не трогаем. Ориентир — 1007 тестов
+     зелёные до и после, изменения тестов только там, где меняется тип/имя
+     виджета.
+  5. **Селекты на shadcn `Select`** (22.9, перенесено из 22.5): поиск,
+     клавиатура, BACK у попапа — теперь безопасно, т.к. ядро на `ShadcnApp`.
+     `AppSelect`/`AppAssetSelect`/`AppCategorySelect`/`AppCurrencySelect`
+     сохраняют сигнатуры; `showAppSelectSheet` — обёртка/deprecated.
+  6. Гейты (analyze/`dart analyze lib`/format/`flutter test`/apk), вопрос
+     владельцу про e2e, PR в `release/22`; `plan-review`/`task-reviewer`/
+     `design-reviewer` — на релиз, не на задачу.
+- **Риски:** самый широкий дифф этапа (63 файла feature + ядро). Дробить
+  нельзя: каркас+тосты+тема+`ShadcnApp` взаимозависимы, промежуточное
+  состояние не собирается. Поэтому — одна ветка, коммиты по шагам, PR только
+  при зелёных гейтах.
 - **DoD:** общий DoD; e2e — по отдельному вопросу владельцу перед PR.
 
 ### 22.7 Уборка: material_ui и cupertino_icons из pubspec
