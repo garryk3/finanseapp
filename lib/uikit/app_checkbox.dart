@@ -1,8 +1,10 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Checkbox с кликабельной подписью — одна target ≥48dp. Disabled сохраняет
@@ -26,25 +28,43 @@ class AppCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: label,
-      checked: value ?? false,
-      enabled: onChanged != null,
-      child: InkWell(
-        onTap: onChanged == null ? null : () => onChanged!(value != true),
-        borderRadius: AppRadii.input,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
+    return AppShadcnLocalTheme(
+      child: Semantics(
+        label: label,
+        checked: value ?? false,
+        enabled: onChanged != null,
+        child: Clickable(
+          onPressed: onChanged == null ? null : () => onChanged!(value != true),
+          decoration: WidgetStatePropertyAll<Decoration>(
+            BoxDecoration(borderRadius: AppRadii.input),
+          ),
+          padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
           ),
           child: Row(
             children: <Widget>[
-              Checkbox(value: value, onChanged: onChanged, tristate: tristate),
+              Checkbox(
+                state: switch (value) {
+                  null => CheckboxState.indeterminate,
+                  true => CheckboxState.checked,
+                  false => CheckboxState.unchecked,
+                },
+                tristate: tristate,
+                onChanged: onChanged == null
+                    ? null
+                    : (CheckboxState? state) => onChanged!(switch (state) {
+                        CheckboxState.checked => true,
+                        CheckboxState.unchecked => false,
+                        _ => null,
+                      }),
+              ),
               Expanded(
                 child: AppText(
                   label,
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: AppTheme.of(context).textTheme.bodyLarge,
                 ),
               ),
             ],

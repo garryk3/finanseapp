@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
 /// Chip фильтра с опциональной иконкой и счётчиком совпадений.
 ///
@@ -26,11 +27,13 @@ class AppFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = count == null ? label : '$label ($count)';
-    return FilterChip(
-      selected: selected,
-      onSelected: onSelected,
-      avatar: icon == null ? null : Icon(icon, size: 18),
-      label: Text(text),
+    return AppShadcnLocalTheme(
+      child: Chip(
+        onPressed: () => onSelected(!selected),
+        style: selected ? ButtonStyle.primary() : ButtonStyle.outline(),
+        leading: icon == null ? null : Icon(icon, size: 18),
+        child: Text(text),
+      ),
     );
   }
 }

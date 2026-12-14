@@ -20,6 +20,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -275,14 +276,14 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(find.byType(TextField), '0');
+    await tester.enterText(find.byType(shadcn.TextField), '0');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.manualRateInvalid), findsOneWidget);
     expect(result, isNull);
 
-    await tester.enterText(find.byType(TextField), '93,4567');
+    await tester.enterText(find.byType(shadcn.TextField), '93,4567');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -305,9 +306,9 @@ void main() {
     currencies.emit(const [_rub, _usd, _eur]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip(l10n.currenciesRefreshTooltip));
+    await tester.tap(find.bySemanticsLabel(l10n.currenciesRefreshTooltip));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(shadcn.CircularProgressIndicator), findsOneWidget);
 
     rates.gate!.complete();
     await tester.pump(const Duration(milliseconds: 300));
@@ -334,7 +335,7 @@ void main() {
     currencies.emit(const [_rub, _usd, _eur]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip(l10n.currenciesRefreshTooltip));
+    await tester.tap(find.bySemanticsLabel(l10n.currenciesRefreshTooltip));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.currenciesRefreshFailed(1)), findsOneWidget);
@@ -357,7 +358,7 @@ void main() {
     currencies.emit(const [_rub, _usd, _eur]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip(l10n.currenciesRefreshTooltip));
+    await tester.tap(find.bySemanticsLabel(l10n.currenciesRefreshTooltip));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.errorStateMessage), findsOneWidget);

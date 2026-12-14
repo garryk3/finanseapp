@@ -4,6 +4,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -47,7 +48,7 @@ void main() {
       expect(semantics.value, 'Выполняется');
     });
 
-    testWidgets('destructive использует error-роль, expense — нет', (
+    testWidgets('destructive использует destructive-роль, filled — primary', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -63,17 +64,46 @@ void main() {
           ),
         ),
       );
-      final scheme = AppTheme.light().colorScheme;
-      final errorButton = tester.widget<FilledButton>(
+      expect(
         find.ancestor(
           of: find.text('Удалить'),
-          matching: find.byType(FilledButton),
+          matching: find.byType(shadcn.DestructiveButton),
         ),
+        findsOneWidget,
       );
       expect(
-        errorButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-        scheme.error,
+        find.ancestor(
+          of: find.text('Расход'),
+          matching: find.byType(shadcn.PrimaryButton),
+        ),
+        findsOneWidget,
       );
+    });
+
+    testWidgets('tonal залит secondaryContainer и отличим от фона', (
+      tester,
+    ) async {
+      // 22.9: после перехода на shadcn `tonal` совпадал с фоном карточки.
+      await tester.pumpWidget(
+        testApp(
+          const AppButton(label: 'Доход', variant: AppButtonVariant.tonal),
+        ),
+      );
+      final theme = AppTheme.light();
+      final button = tester.widget<shadcn.Button>(
+        find
+            .ancestor(
+              of: find.text('Доход'),
+              matching: find.byType(shadcn.Button),
+            )
+            .first,
+      );
+      final decoration = button.style.decoration(
+        tester.element(find.text('Доход')),
+        <WidgetState>{},
+      ) as BoxDecoration;
+      expect(decoration.color, theme.colorScheme.secondaryContainer);
+      expect(decoration.color, isNot(theme.colorScheme.surface));
     });
   });
 
@@ -89,8 +119,8 @@ void main() {
           ),
         ),
       );
-      expect(find.byTooltip('Действия'), findsOneWidget);
-      await tester.tap(find.byTooltip('Действия'));
+      expect(find.bySemanticsLabel('Действия'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Действия'));
       await tester.pump();
       expect(taps, 1);
     });

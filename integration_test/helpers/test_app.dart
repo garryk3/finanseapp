@@ -7,6 +7,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../test/app/test_app_locator.dart';
 
@@ -86,7 +87,7 @@ Future<void> createAccountThroughUi(
   await tester.tap(find.text(l10n.assetsAddAccount));
   await tester.pumpAndSettle();
 
-  final fields = find.byType(TextField);
+  final fields = find.byType(shadcn.TextField);
   await tester.enterText(fields.at(0), name);
   await tester.enterText(fields.at(1), opening);
   await tester.ensureVisible(find.text(l10n.commonSave));

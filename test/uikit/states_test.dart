@@ -4,6 +4,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -118,10 +119,9 @@ void main() {
   });
 
   group('AppConfirmDialog', () {
-    testWidgets('destructive: confirm в error-роли, cancel текстовая', (
+    testWidgets('destructive: confirm в destructive-роли, cancel текстовая', (
       tester,
     ) async {
-      final scheme = AppTheme.light().colorScheme;
       await tester.pumpWidget(
         testApp(
           Builder(
@@ -145,15 +145,12 @@ void main() {
       );
       await tester.tap(find.text('Открыть'));
       await tester.pumpAndSettle();
-      final confirm = tester.widget<FilledButton>(
+      expect(
         find.ancestor(
           of: find.text('Удалить'),
-          matching: find.byType(FilledButton),
+          matching: find.byType(shadcn.DestructiveButton),
         ),
-      );
-      expect(
-        confirm.style?.backgroundColor?.resolve(<WidgetState>{}),
-        scheme.error,
+        findsOneWidget,
       );
       expect(find.text('Отмена'), findsOneWidget);
     });

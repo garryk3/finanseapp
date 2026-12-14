@@ -1,7 +1,9 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 
 /// Варианты кнопки: filled — только главный Save/Create; tonal — вторичные
 /// (backup/update); text — навигационные; destructive — только delete/replace.
@@ -37,7 +39,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final callback = (onPressed == null || pending) ? null : onPressed;
     final labelContent = icon == null
         ? Text(label)
@@ -71,24 +73,41 @@ class AppButton extends StatelessWidget {
       ],
     );
     final button = switch (variant) {
-      AppButtonVariant.filled => FilledButton(
+      AppButtonVariant.filled => PrimaryButton(
         onPressed: callback,
         child: content,
       ),
-      AppButtonVariant.tonal => FilledButton.tonal(
+      AppButtonVariant.tonal => Button.secondary(
         onPressed: callback,
+        // В 22.4 tonal ушёл на shadcn `SecondaryButton` (нейтральный
+        // `secondary` ≈ фон карточки) и перестал отличаться от `outlined`
+        // (22.9). Возвращаем заливку тональной кнопки из семантических
+        // токенов M3: secondaryContainer/onSecondaryContainer.
+        style: ButtonStyle.secondary()
+            .withBackgroundColor(
+              color: scheme.secondaryContainer,
+              hoverColor: Color.alphaBlend(
+                scheme.onSecondaryContainer.withValues(alpha: 0.08),
+                scheme.secondaryContainer,
+              ),
+              focusColor: Color.alphaBlend(
+                scheme.onSecondaryContainer.withValues(alpha: 0.12),
+                scheme.secondaryContainer,
+              ),
+              disabledColor: scheme.surfaceContainerHighest,
+            )
+            .withForegroundColor(
+              color: scheme.onSecondaryContainer,
+              disabledColor: scheme.onSurfaceVariant,
+            ),
         child: content,
       ),
-      AppButtonVariant.outlined => OutlinedButton(
+      AppButtonVariant.outlined => OutlineButton(
         onPressed: callback,
         child: content,
       ),
       AppButtonVariant.text => TextButton(onPressed: callback, child: content),
-      AppButtonVariant.destructive => FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.error,
-          foregroundColor: scheme.onError,
-        ),
+      AppButtonVariant.destructive => DestructiveButton(
         onPressed: callback,
         child: content,
       ),
@@ -96,12 +115,14 @@ class AppButton extends StatelessWidget {
     final wrapped = expanded
         ? SizedBox(width: double.infinity, child: button)
         : button;
-    return Semantics(
-      label: semanticLabel ?? label,
-      button: true,
-      enabled: callback != null,
-      value: pending ? pendingLabel : null,
-      child: wrapped,
+    return AppShadcnLocalTheme(
+      child: Semantics(
+        label: semanticLabel ?? label,
+        button: true,
+        enabled: callback != null,
+        value: pending ? pendingLabel : null,
+        child: wrapped,
+      ),
     );
   }
 }

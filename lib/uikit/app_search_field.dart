@@ -1,8 +1,11 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Поле поиска с иконкой поиска и кнопкой очистки (target ≥48dp).
@@ -63,35 +66,49 @@ class _AppSearchFieldState extends State<AppSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppText(widget.label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        TextField(
-          controller: widget.controller,
-          onChanged: widget.onChanged,
-          enabled: widget.enabled,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
+    final textTheme = AppTheme.of(context).textTheme;
+    return AppShadcnLocalTheme(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppText(widget.label, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.xxs),
+          TextField(
+            // См. AppTextField: ключ по контроллеру защищает от
+            // `onChanged` из shadcn-`didUpdateWidget` во время build.
+            key: ObjectKey(widget.controller),
+            controller: widget.controller,
+            onChanged: widget.onChanged,
+            enabled: widget.enabled,
+            textInputAction: TextInputAction.search,
             hintText: widget.hint,
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: widget.controller.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: widget.clearTooltip,
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      widget.controller.clear();
-                      widget.onChanged?.call('');
-                      widget.onClear?.call();
-                    },
+            features: <InputFeature>[
+              InputLeadingFeature(const Icon(LucideIcons.search)),
+              if (widget.controller.text.isNotEmpty)
+                InputTrailingFeature(
+                  Semantics(
+                    label: widget.clearTooltip,
+                    button: true,
+                    child: Tooltip(
+                      tooltip: (_) => Text(widget.clearTooltip),
+                      child: IconButton(
+                        icon: const Icon(LucideIcons.x),
+                        variance: ButtonVariance.ghost,
+                        density: ButtonDensity.compact,
+                        onPressed: () {
+                          widget.controller.clear();
+                          widget.onChanged?.call('');
+                          widget.onClear?.call();
+                        },
+                      ),
+                    ),
                   ),
+                ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

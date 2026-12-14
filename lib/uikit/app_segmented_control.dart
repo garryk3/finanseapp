@@ -3,7 +3,11 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart' as material;
 
 /// Сегмент single-select переключателя.
 class AppSegment<T> {
@@ -14,13 +18,14 @@ class AppSegment<T> {
   final IconData? icon;
 }
 
-/// M3 segmented control (single-select; пустой selected запрещён — assert).
+/// Сегментированный контрол (single-select; пустой selected запрещён — assert).
 ///
-/// [expanded] растягивает сегменты по ширине. Не-expanded вариант нужен для
-/// узких экранов и длинных подписей: содержимое прокручивается горизонтально,
-/// показывает контрастный scrollbar, edge-fade и автоматически подводит
-/// выбранный сегмент в видимую область (inputs.md §4). Прокручивается только
-/// сама полоса, родительский вертикальный список не двигается.
+/// [expanded] растягивает сегменты по ширине (равномерно через `Expanded`).
+/// Не-expanded вариант нужен для узких экранов и длинных подписей: содержимое
+/// прокручивается горизонтально, показывает контрастный scrollbar, edge-fade и
+/// автоматически подводит выбранный сегмент в видимую область (inputs.md §4).
+/// Прокручивается только сама полоса, родительский вертикальный список не
+/// двигается.
 ///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
 /// CategoriesScreen (доходы/расходы), AuditScreen (asset tx / cashflow),
@@ -110,41 +115,47 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected.single;
-    final control = SegmentedButton<T>(
-      segments: <ButtonSegment<T>>[
+    final scheme = AppTheme.of(context).colorScheme;
+    // `expands` в shadcn растягивает группу по поперечной оси (высоте для
+    // горизонтальной группы) и снимает IntrinsicHeight. Внутри вертикального
+    // скролла высота не ограничена, поэтому это даёт infinite height. Ширину
+    // растягивают сами `Expanded`-сегменты, а высоту оставляем интринсивной.
+    Widget control = ButtonGroup.horizontal(
+      expands: false,
+      children: <Widget>[
         for (final segment in widget.segments)
-          ButtonSegment<T>(
-            value: segment.value,
-            label: KeyedSubtree(
-              key: !widget.expanded && segment.value == selected
-                  ? _selectedKey
-                  : null,
-              child: Text(segment.label),
-            ),
-            icon: segment.icon == null ? null : Icon(segment.icon, size: 18),
-          ),
+          if (widget.expanded)
+            Expanded(child: _segment(segment, selected, scheme))
+          else
+            _segment(segment, selected, scheme),
       ],
-      selected: widget.selected,
-      onSelectionChanged: widget.onSelectionChanged,
-      showSelectedIcon: false,
+    );
+    // Трек группы: невыбранные сегменты не должны сливаться с фоном страницы
+    // (22.9). Заливка `surfaceContainerHigh` + граница читаются и в тёмной,
+    // и в светлой теме; выбранный сегмент — «пилюля» цвета surface.
+    control = DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: AppRadii.input,
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Padding(padding: const EdgeInsets.all(3), child: control),
     );
     if (widget.expanded) {
-      return SizedBox(width: double.infinity, child: control);
+      return AppShadcnLocalTheme(
+        child: SizedBox(width: double.infinity, child: control),
+      );
     }
-    final scheme = Theme.of(context).colorScheme;
-    return Stack(
-      children: [
-        ScrollbarTheme(
-          data: Theme.of(context).scrollbarTheme.copyWith(
-            thumbColor: WidgetStatePropertyAll(scheme.primary),
-            trackColor: WidgetStatePropertyAll(scheme.surfaceContainerHighest),
-          ),
-          child: Scrollbar(
+    return AppShadcnLocalTheme(
+      child: Stack(
+        children: [
+          Scrollbar(
             controller: _controller,
             thumbVisibility: true,
             trackVisibility: true,
             thickness: 3,
             radius: const Radius.circular(3),
+            color: scheme.primary,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: SingleChildScrollView(
@@ -154,18 +165,58 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
               ),
             ),
           ),
-        ),
-        if (_canScrollLeft)
-          _EdgeFade(
-            alignment: AlignmentDirectional.centerStart,
+          if (_canScrollLeft)
+            _EdgeFade(
+              alignment: AlignmentDirectional.centerStart,
+              color: scheme.surface,
+            ),
+          if (_canScrollRight)
+            _EdgeFade(
+              alignment: AlignmentDirectional.centerEnd,
+              color: scheme.surface,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _segment(
+    AppSegment<T> segment,
+    T selected,
+    material.ColorScheme scheme,
+  ) {
+    return SelectedButton(
+      value: segment.value == selected,
+      onChanged: (_) => widget.onSelectionChanged({segment.value}),
+      // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
+      // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
+      style: ButtonStyle.ghost().withForegroundColor(
+        color: scheme.onSurfaceVariant,
+        hoverColor: scheme.onSurface,
+      ),
+      selectedStyle: ButtonStyle.secondary()
+          .withBackgroundColor(
             color: scheme.surface,
+            hoverColor: scheme.surface,
+            focusColor: scheme.surface,
+          )
+          .withForegroundColor(
+            color: scheme.onSurface,
+            disabledColor: scheme.onSurfaceVariant,
           ),
-        if (_canScrollRight)
-          _EdgeFade(
-            alignment: AlignmentDirectional.centerEnd,
-            color: scheme.surface,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.xs,
+        children: <Widget>[
+          if (segment.icon != null) Icon(segment.icon, size: 18),
+          KeyedSubtree(
+            key: !widget.expanded && segment.value == selected
+                ? _selectedKey
+                : null,
+            child: Text(segment.label),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

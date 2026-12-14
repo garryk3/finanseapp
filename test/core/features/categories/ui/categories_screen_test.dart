@@ -12,6 +12,7 @@ import 'package:finanseapp/core/features/categories/ui/category_form_view_model.
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class FakeCategoryRepository implements CategoryRepository {
   final StreamController<List<CashflowCategory>> _controller =
@@ -174,7 +175,7 @@ void main() {
     );
 
     await pump(tester, CategoryFormScreen(viewModel: vm));
-    await tester.enterText(find.byType(TextField), 'питание');
+    await tester.enterText(find.byType(shadcn.TextField), 'питание');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));

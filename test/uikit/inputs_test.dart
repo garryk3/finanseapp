@@ -10,6 +10,13 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 Widget testApp(Widget child, {ThemeData? theme}) {
   return MaterialApp(
     theme: theme ?? AppTheme.light(),
+    // Как в app.dart: shadcn-локализация в корне, чтобы диалоги/поповеры
+    // shadcn (Overlay выше AppShadcnLocalTheme) её находили.
+    localizationsDelegates: const [
+      ...GlobalMaterialLocalizations.delegates,
+      shadcn.ShadcnLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('ru')],
     home: Scaffold(body: child),
   );
 }
@@ -71,8 +78,13 @@ void main() {
           ),
         ),
       );
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.decoration?.errorMaxLines, 4);
+      final error = tester.widget<AppText>(
+        find.ancestor(
+          of: find.textContaining('Курс на эту дату уже используется'),
+          matching: find.byType(AppText),
+        ),
+      );
+      expect(error.maxLines, isNull);
     });
 
     testWidgets('onChanged приходит с введённым текстом', (tester) async {
@@ -85,7 +97,7 @@ void main() {
           ),
         ),
       );
-      await tester.enterText(find.byType(TextField), 'Счёт в банке');
+      await tester.enterText(find.byType(shadcn.TextField), 'Счёт в банке');
       expect(captured, 'Счёт в банке');
     });
   });
@@ -112,6 +124,47 @@ void main() {
       await tester.tap(find.text('Транзакции'));
       await tester.pump();
       expect(selected, <String>{'transactions'});
+    });
+
+    testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
+      tester,
+    ) async {
+      // 22.9: в тёмной теме невыбранные сегменты сливались с фоном.
+      await tester.pumpWidget(
+        testApp(
+          AppSegmentedControl<String>(
+            segments: const <AppSegment<String>>[
+              AppSegment<String>(value: 'expense', label: 'Расход'),
+              AppSegment<String>(value: 'income', label: 'Доход'),
+            ],
+            selected: const <String>{'expense'},
+            onSelectionChanged: (_) {},
+          ),
+        ),
+      );
+      final scheme = AppTheme.light().colorScheme;
+      final track = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.byType(shadcn.ButtonGroup),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        (track.decoration as BoxDecoration).color,
+        scheme.surfaceContainerHigh,
+      );
+      expect(scheme.surfaceContainerHigh, isNot(scheme.surface));
+
+      final selectedButton = tester.widget<shadcn.SelectedButton>(
+        find.byType(shadcn.SelectedButton).first,
+      );
+      final pill = selectedButton.selectedStyle.decoration(
+        tester.element(find.text('Расход')),
+        const <WidgetState>{},
+      ) as BoxDecoration;
+      expect(pill.color, scheme.surface);
     });
   });
 
@@ -250,8 +303,38 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byTooltip('Очистить'));
+      await tester.tap(find.bySemanticsLabel('Очистить'));
       expect(cleared, 1);
+    });
+  });
+
+  group('AppDatePickerField', () {
+    testWidgets('календарь открывается диалогом без исключений', (
+      tester,
+    ) async {
+      // Регрессия: диалог shadcn открывается в корневом Overlay выше
+      // AppShadcnLocalTheme, поэтому локализация shadcn должна стоять в корне
+      // MaterialApp (иначе ShadcnLocalizations.of → null check).
+      await tester.pumpWidget(
+        testApp(
+          AppDatePickerField(
+            label: 'Дата',
+            valueText: '13.12.2026',
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      final errors = <FlutterErrorDetails>[];
+      final oldOnError = FlutterError.onError;
+      FlutterError.onError = errors.add;
+      await tester.tap(find.byType(AppDatePickerField));
+      await tester.pumpAndSettle();
+      FlutterError.onError = oldOnError;
+
+      expect(errors, isEmpty);
+      expect(find.textContaining('2026'), findsWidgets);
     });
   });
 }

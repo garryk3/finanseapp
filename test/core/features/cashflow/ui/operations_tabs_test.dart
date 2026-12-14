@@ -4,6 +4,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 void main() {
   late AppLocalizations l10n;
@@ -62,7 +63,9 @@ void main() {
     expect(selected, 'cashflow');
     expect(tester.takeException(), isNull);
 
-    final scrollbar = tester.widget<Scrollbar>(find.byType(Scrollbar));
+    final scrollbar = tester.widget<shadcn.Scrollbar>(
+      find.byType(shadcn.Scrollbar),
+    );
     expect(scrollbar.thumbVisibility, isTrue);
     expect(scrollbar.trackVisibility, isTrue);
   });

@@ -1,7 +1,9 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 
 /// Icon-only кнопка. [tooltip] обязателен — единственный текстовый канал
@@ -32,47 +34,33 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final callback = (onPressed == null || pending) ? null : onPressed;
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final spinner = SizedBox(
       height: 18,
       width: 18,
       child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary),
     );
     final effectiveIcon = pending ? spinner : Icon(icon);
-    final button = switch (variant) {
-      AppButtonVariant.filled => IconButton.filled(
-        tooltip: tooltip,
-        onPressed: callback,
-        icon: effectiveIcon,
+    final button = IconButton(
+      icon: effectiveIcon,
+      onPressed: callback,
+      variance: switch (variant) {
+        AppButtonVariant.filled => ButtonVariance.primary,
+        AppButtonVariant.tonal => ButtonVariance.secondary,
+        AppButtonVariant.outlined => ButtonVariance.outline,
+        AppButtonVariant.destructive => ButtonVariance.destructive,
+        AppButtonVariant.text => ButtonVariance.ghost,
+      },
+    );
+    // shadcn IconButton не умеет `tooltip:` — отдельный Tooltip-виджет.
+    return AppShadcnLocalTheme(
+      child: Semantics(
+        label: tooltip,
+        button: true,
+        enabled: callback != null,
+        value: pending ? pendingLabel : null,
+        child: Tooltip(tooltip: (_) => Text(tooltip), child: button),
       ),
-      AppButtonVariant.tonal => IconButton.filledTonal(
-        tooltip: tooltip,
-        onPressed: callback,
-        icon: effectiveIcon,
-      ),
-      AppButtonVariant.outlined => IconButton.outlined(
-        tooltip: tooltip,
-        onPressed: callback,
-        icon: effectiveIcon,
-      ),
-      AppButtonVariant.destructive => IconButton(
-        tooltip: tooltip,
-        onPressed: callback,
-        icon: effectiveIcon,
-        style: IconButton.styleFrom(foregroundColor: scheme.error),
-      ),
-      AppButtonVariant.text => IconButton(
-        tooltip: tooltip,
-        onPressed: callback,
-        icon: effectiveIcon,
-      ),
-    };
-    return Semantics(
-      label: tooltip,
-      button: true,
-      enabled: callback != null,
-      value: pending ? pendingLabel : null,
-      child: button,
     );
   }
 }

@@ -47,6 +47,7 @@ import 'package:finanseapp/uikit/app_warning_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -1466,10 +1467,13 @@ void main() {
     expect(find.text(l10n.dashboardLockedTitle), findsOneWidget);
     expect(find.text(vm.formatMoney(_rubles(9108))), findsOneWidget);
     expect(find.text(l10n.dashboardLockedShare('8,2')), findsOneWidget);
-    expect(find.byTooltip(l10n.dashboardLockedInfoLabel), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.dashboardLockedInfoLabel),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.info_outline), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.tap(find.bySemanticsLabel(l10n.dashboardLockedInfoLabel));
     await tester.pumpAndSettle();
     expect(find.text(l10n.dashboardLockedTooltip), findsOneWidget);
     await tester.tap(find.text(l10n.commonDone));
@@ -1497,7 +1501,10 @@ void main() {
 
     expect(find.text(l10n.dashboardLockedTitle), findsOneWidget);
     expect(find.text(l10n.assetBaseUnavailable), findsOneWidget);
-    expect(find.byTooltip(l10n.dashboardLockedInfoLabel), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.dashboardLockedInfoLabel),
+      findsOneWidget,
+    );
     expect(find.textContaining('от инвестиций'), findsNothing);
   });
 
@@ -2313,7 +2320,7 @@ void main() {
     );
     expect(vm.taxEstimate.value?.tax, _rubles(1300));
 
-    await tester.enterText(find.byType(TextField), '20');
+    await tester.enterText(find.byType(shadcn.TextField), '20');
     await tester.pump();
 
     expect(vm.taxRatePercent.value, 20);

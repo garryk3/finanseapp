@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -242,7 +243,9 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    final fields = tester.widgetList<shadcn.TextField>(
+      find.byType(shadcn.TextField),
+    );
     expect(fields.any((field) => field.controller?.text == '100000'), isTrue);
   });
 
@@ -345,12 +348,14 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final rateField = tester.widget<TextField>(find.byType(TextField).at(2));
+    final rateField = tester.widget<shadcn.TextField>(
+      find.byType(shadcn.TextField).at(2),
+    );
     expect(rateField.controller!.text, isEmpty);
-    expect(rateField.decoration?.hintText, l10n.accountRateHint);
+    expect(rateField.hintText, l10n.accountRateHint);
 
-    await tester.enterText(find.byType(TextField).first, 'Наличные');
-    await tester.enterText(find.byType(TextField).at(2), '12');
+    await tester.enterText(find.byType(shadcn.TextField).first, 'Наличные');
+    await tester.enterText(find.byType(shadcn.TextField).at(2), '12');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -381,9 +386,15 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(1)).controller!.text, isEmpty);
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, isEmpty);
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(1)).controller!.text,
+      isEmpty,
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      isEmpty,
+    );
 
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
@@ -412,9 +423,15 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(1)).controller!.text, '100000');
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, '12.5');
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(1)).controller!.text,
+      '100000',
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      '12.5',
+    );
   });
 
   testWidgets('пустые баланс и ставка сохраняются как нули', (tester) async {
@@ -433,8 +450,8 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    await tester.enterText(find.byType(TextField).first, 'Наличные');
-    await tester.enterText(find.byType(TextField).at(2), '');
+    await tester.enterText(find.byType(shadcn.TextField).first, 'Наличные');
+    await tester.enterText(find.byType(shadcn.TextField).at(2), '');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -464,8 +481,8 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    await tester.enterText(find.byType(TextField).first, 'Наличные');
-    await tester.enterText(find.byType(TextField).at(2), 'abc');
+    await tester.enterText(find.byType(shadcn.TextField).first, 'Наличные');
+    await tester.enterText(find.byType(shadcn.TextField).at(2), 'abc');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -535,7 +552,7 @@ void main() {
     await _pump(tester, AccountFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 500));
 
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(0), 'Счёт');
     await tester.enterText(fields.at(1), '100');
 
@@ -658,7 +675,7 @@ void main() {
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
     expect(find.text(l10n.accountRateAutoHint), findsNothing);
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(2), '12');
     await tester.pump();
 

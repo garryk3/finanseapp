@@ -24,6 +24,7 @@ import 'package:finanseapp/core/features/transactions/ui/transaction_form_view_m
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -333,7 +334,7 @@ void main() {
     final transactions = FakeTransactions();
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -371,7 +372,7 @@ void main() {
     final transactions = FakeTransactions(gate: gate);
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -388,7 +389,7 @@ void main() {
     );
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -425,8 +426,13 @@ void main() {
 
     expect(find.text('Доллар (USD)'), findsOneWidget);
     expect(find.text(l10n.valuationRateLabel), findsOneWidget);
-    final amount = tester.widget<TextField>(find.byType(TextField).first);
-    expect(amount.decoration!.suffixText, 'USD');
+    expect(
+      find.descendant(
+        of: find.byType(shadcn.TextField).first,
+        matching: find.text('USD'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -436,8 +442,8 @@ void main() {
       await _pump(tester, _viewModel(transactions, kind: AssetKind.investment));
 
       await _selectCurrency(tester, from: 'Рубль (RUB)', to: 'Доллар');
-      await tester.enterText(find.byType(TextField).first, '1000');
-      await tester.enterText(find.byType(TextField).at(1), '90');
+      await tester.enterText(find.byType(shadcn.TextField).first, '1000');
+      await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
       await tester.ensureVisible(find.text(l10n.commonSave));
       await tester.tap(find.text(l10n.commonSave));
       await tester.pump(const Duration(milliseconds: 300));
@@ -461,8 +467,8 @@ void main() {
     await _pump(tester, _viewModel(transactions, kind: AssetKind.investment));
 
     await _selectCurrency(tester, from: 'Рубль (RUB)', to: 'Доллар');
-    await tester.enterText(find.byType(TextField).first, '1000');
-    await tester.enterText(find.byType(TextField).at(1), '90');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -497,14 +503,17 @@ void main() {
     );
 
     await _selectCurrency(tester, from: 'Рубль (RUB)', to: 'Доллар');
-    await tester.enterText(find.byType(TextField).at(1), '90');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
 
     // Повторный выбор текущего актива не должен сбрасывать выбранную валюту.
     await tester.tap(find.text('Инвестиция RUB').last);
     await tester.pumpAndSettle();
     expect(find.text('Доллар (USD)'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       '90',
     );
 
@@ -514,7 +523,10 @@ void main() {
 
     expect(find.text('Рубль (RUB)'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       isEmpty,
     );
   });

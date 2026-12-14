@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
 /// Chip: подпись + опциональная иконка, selectable, опциональный delete.
 /// Delete-кнопка имеет собственный target с обязательным [deleteTooltip].
@@ -32,42 +33,29 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget chip = icon == null
-        ? Chip(
-            label: Text(label),
-            onDeleted: onDeleted,
-            deleteIcon: onDeleted == null
-                ? null
-                : Tooltip(
-                    message: deleteTooltip!,
-                    child: const Icon(Icons.close, size: 18),
-                  ),
-          )
-        : Chip(
-            avatar: Icon(icon, size: 18, color: color),
-            label: Text(label),
-            onDeleted: onDeleted,
-            deleteIcon: onDeleted == null
-                ? null
-                : Tooltip(
-                    message: deleteTooltip!,
-                    child: const Icon(Icons.close, size: 18),
-                  ),
-          );
-    if (onSelected == null) return chip;
-    final selectedChip = FilterChip(
-      selected: selected,
-      onSelected: onSelected,
-      avatar: icon == null ? null : Icon(icon, size: 18, color: color),
-      label: Text(label),
-      onDeleted: onDeleted,
-      deleteIcon: onDeleted == null
-          ? null
-          : Tooltip(
-              message: deleteTooltip!,
-              child: const Icon(Icons.close, size: 18),
+    final Widget? leading = icon == null
+        ? null
+        : Icon(icon, size: 18, color: color);
+    final Widget? trailing = onDeleted == null
+        ? null
+        : Tooltip(
+            tooltip: (_) => Text(deleteTooltip!),
+            child: IconButton(
+              icon: const Icon(LucideIcons.x, size: 18),
+              onPressed: onDeleted,
+              variance: ButtonVariance.ghost,
+              density: ButtonDensity.compact,
             ),
-    );
-    return selectedChip;
+          );
+    final Widget chip = onSelected == null
+        ? Chip(child: Text(label), leading: leading, trailing: trailing)
+        : Chip(
+            onPressed: () => onSelected!(!selected),
+            style: selected ? ButtonStyle.primary() : ButtonStyle.outline(),
+            child: Text(label),
+            leading: leading,
+            trailing: trailing,
+          );
+    return AppShadcnLocalTheme(child: chip);
   }
 }

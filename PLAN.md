@@ -192,7 +192,7 @@
   т.к. material-классы больше не совпадают с виджетами uikit.
 - **DoD:** общий DoD.
 
-### 22.4 uikit: контроль и ввод
+### 22.4 uikit: контроль и ввод — [x] (2026-12-13)
 
 - **Приоритет/зависимости:** P1; после 22.3. Меняет 16 файлов.
 - **Суть:** заменить material-контролы на shadcn (конструкторы сняты, см.
@@ -209,9 +209,63 @@
   `Checkbox/Switch/RadioListTile` → `Checkbox(state:)/Switch/RadioGroup+RadioCard`;
   `showDatePicker` → `DatePicker`/`ItemPicker`; `PopupMenuButton` →
   `DropdownMenu`/`MenuButton`.
+- **Рабочий план (решения до кода, 2026-12-12):**
+  - **Шим темы:** во всех 16 файлах `Theme.of(context)` → `AppTheme.of(context)`
+    (цепочки `.colorScheme.*`/`.textTheme.*` не меняются — K1); импорт
+    `shadcn_flutter` вместо `material_ui`.
+  - **Локальный shadcn-скоуп:** shadcn-виджеты читают свою тему и бросают
+    assert без `Theme`-скоупа, а тесты пампят только `MaterialApp` → каждый
+    мигрированный контрол оборачивается в новый `AppShadcnLocalTheme`
+    (`lib/app/theme/app_shadcn_theme.dart`): если shadcn-скоуп выше уже есть —
+    pass-through, иначе локальная `Theme(data: AppShadcnTheme.of(context))`.
+    Снимается в 22.6 при `ShadcnApp`.
+  - **Кнопки:** `app_button` → `PrimaryButton/SecondaryButton/OutlineButton/
+    TextButton/DestructiveButton` по `AppButtonVariant`, pending-спиннер —
+    shadcn `CircularProgressIndicator`; `app_icon_button` → shadcn
+    `IconButton(icon:, variance: ButtonVariance.*)` + shadcn `Tooltip(child,
+    tooltip:)` (у shadcn-IconButton нет `tooltip`).
+  - **Поля:** `app_text_field`/`app_amount_field`/`app_search_field` → shadcn
+    `TextField` + `features`: `InputLeadingFeature` (prefixIcon),
+    `InputTrailingFeature` (suffix/clear), `InputBelowFeature`
+    (`InputAboveBelowFeature.below` — helper/error); счётчик `maxLength`
+    у shadcn нет — отображение отпадает (вид — как есть). shadcn вызывает
+    `onChanged` из `didUpdateWidget` при смене контроллера (условные поля
+    формы) — это `setState` во время build; поле получает
+    `key: ObjectKey(controller)`, чтобы состояние пересоздавалось.
+  - **Select-триггер (`app_select`/`asset`/`category`/`currency`):** поток
+    `showAppSelectSheet` сохраняем (AppBottomSheet мигрирует в 22.5);
+    `InkWell+InputDecorator+InputDecoration` → shadcn `Clickable` + контейнер
+    в стиле shadcn-поля (border `scheme.outline`, радиус `AppRadii.input`);
+    общий хром выносится в новый `AppSelectField` (`app_select.dart`,
+    K1 — добавление, не изменение). Иконки: `unfold_more`→`chevronsUpDown`.
+  - **`app_date_picker_field`:** `showDatePicker` → shadcn
+    `DatePicker(value: null, placeholder: AppText(valueText), stateBuilder:
+    disabled вне firstDate..lastDate, onChanged:)` — valueText остаётся
+    отображаемым значением (K1: сигнатура без DateTime value).
+  - **Checkbox/Switch/Radio:** shadcn `Checkbox(state: CheckboxState из
+    bool?+tristate, onChanged:)`, `Switch(value:, onChanged:)`; радио — shadcn
+    `Radio(value: value == groupValue)` + `Clickable` (явный `groupValue` в
+    API — shadcn `RadioGroup` с `RadioCard` не подходит); `InkWell` →
+    `Clickable`.
+  - **Сегменты:** `SegmentedButton/ButtonSegment` → `ButtonGroup.horizontal`
+    (`expands: false` — при `true` группа снимает intrinsic-высоту и внутри
+    скролла падает с infinite height; ширину растягивают `Expanded`-сегменты)
+    + `Toggle` (selected получает `ButtonStyle.secondary` — дефолт Toggle);
+    material `ScrollbarTheme` → shadcn `Scrollbar` с локальным скоупом
+    `AppShadcnTheme.of` (паттерн из `app_filter_bar`, 22.3).
+  - **Чипы:** `Chip/FilterChip` → shadcn `Chip(child:, leading:, trailing:,
+    onPressed:, style:)` — selected → `ButtonStyle.primary`, иначе
+    `ButtonStyle.outline`; delete → `trailing:` shadcn `Tooltip` +
+    `IconButton`; иконки `close`→`x`, `search`→`search`, `check`→`check`.
+  - **Тесты:** правка только finder'ов на shadcn-типы (импорт
+    `shadcn_flutter` с префиксом `shadcn`): `test/uikit/{inputs,primitives,
+    states}_test` (`TextField`, `FilledButton`) + feature-тесты с
+    `find.byType(TextField)` (~10 файлов). Feature-код не трогаем (K2).
 - **Контракт:** K1 — публичные параметры `App*` сохраняем; расхождения
-  шадcn-API компенсируем внутри обёртки.
-- **Files:** Modify — 16 файлов `lib/uikit/` + их тесты в `test/uikit/`.
+  шадcn-API компенсируем внутри обёртки; K4, K5 (новых строк нет).
+- **Files:** Modify — 16 файлов `lib/uikit/`,
+  `lib/app/theme/app_shadcn_theme.dart` (+`AppShadcnLocalTheme`); тесты
+  `test/uikit/` и feature-тесты — только замена типов в finder'ах.
 - **DoD:** общий DoD.
 
 ### 22.5 uikit: контейнеры, навигация и оверлеи
