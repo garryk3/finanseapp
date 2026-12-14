@@ -1,13 +1,17 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 
-/// Ink-реакция на tap. Disabled не даёт splash/callback.
+/// Hover/focus-подсветка на tap-области без собственной заливки:
+/// shadcn `Clickable` рисует состояние в своей decoration, поэтому подсветка
+/// не выходит за скругления. Disabled не даёт callback и подсветки.
 ///
 /// Экраны: кликабельные области карточек без собственного onTap — quick
-/// actions Dashboard, backup tiles Настройки, детали операций.
+/// actions Dashboard, backup tiles Настроек, детали операций.
 class AppInkWell extends StatelessWidget {
   const AppInkWell({
     super.key,
@@ -26,12 +30,30 @@ class AppInkWell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = AppTheme.of(context).colorScheme;
+    final BorderRadius radius = borderRadius ?? AppRadii.card;
     final callback = (onTap == null || !enabled) ? null : onTap;
-    final ink = InkWell(
-      onTap: callback,
-      borderRadius: borderRadius ?? AppRadii.card,
-      child: child,
-    );
+    final Widget ink = callback == null
+        ? child
+        : AppShadcnLocalTheme(
+            child: Clickable(
+              onPressed: callback,
+              decoration: WidgetStateProperty.resolveWith<Decoration?>((
+                states,
+              ) {
+                final bool hovered = states.contains(WidgetState.hovered);
+                final bool focused = states.contains(WidgetState.focused);
+                if (!hovered && !focused) return null;
+                return BoxDecoration(
+                  color: scheme.onSurface.withValues(
+                    alpha: hovered ? 0.04 : 0.08,
+                  ),
+                  borderRadius: radius,
+                );
+              }),
+              child: child,
+            ),
+          );
     return semanticLabel == null
         ? ink
         : Semantics(

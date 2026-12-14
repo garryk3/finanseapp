@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
 /// Tooltip для элементов, чей смысл иначе неочевиден (icon-only действия).
 ///
@@ -15,6 +16,8 @@ class AppTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(message: message, child: child);
+    return AppShadcnLocalTheme(
+      child: Tooltip(tooltip: (context) => Text(message), child: child),
+    );
   }
 }

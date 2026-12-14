@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
 /// Pull-to-refresh поверх ленивого списка. Не заменяет первичный
 /// AppSkeleton (patterns.md §2).
@@ -16,10 +17,12 @@ class AppRefreshIndicator extends StatelessWidget {
   });
 
   final Widget child;
-  final RefreshCallback onRefresh;
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(onRefresh: onRefresh, child: child);
+    return AppShadcnLocalTheme(
+      child: RefreshTrigger(onRefresh: onRefresh, child: child),
+    );
   }
 }
