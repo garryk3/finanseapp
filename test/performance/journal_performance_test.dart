@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -12,7 +13,6 @@ import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:material_ui/material_ui.dart';
 
 import '../core/database/database_fixtures.dart';
 

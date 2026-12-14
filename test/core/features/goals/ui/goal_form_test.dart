@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/features/assets/data/asset_repository_impl.dart';
 import 'package:finanseapp/core/features/currencies/data/currency_repository_impl.dart';
@@ -9,7 +10,6 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../../database/database_fixtures.dart';

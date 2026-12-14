@@ -2,12 +2,10 @@
 /// outside of designated directories.
 ///
 /// Extends the original `package:flutter/` check with the standalone design
-/// packages used by the app (Flutter 3.50 migration): raw widgets are imported
-/// from `material_ui` (until the shadcn_flutter migration of stage 22 is
-/// complete) and from `shadcn_flutter`, and the rules must keep matching them.
+/// package used by the app (`shadcn_flutter`, stage 22): raw widgets are
+/// imported from `shadcn_flutter`, and the rules must keep matching it.
 const List<String> restrictedLibraryUriPrefixes = <String>[
   'package:flutter/',
-  'package:material_ui/',
   'package:shadcn_flutter/',
 ];
 

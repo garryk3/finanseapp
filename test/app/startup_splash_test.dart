@@ -1,9 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/startup_splash.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget splashBuilder(BuildContext context) => const AppText('splash');

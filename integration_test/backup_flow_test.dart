@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -10,7 +12,6 @@ import 'package:finanseapp/core/features/backup/domain/backup_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../test/app/test_app_locator.dart';

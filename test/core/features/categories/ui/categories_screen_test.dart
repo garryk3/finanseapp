@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -11,7 +13,6 @@ import 'package:finanseapp/core/features/categories/ui/category_form_view_model.
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class FakeCategoryRepository implements CategoryRepository {

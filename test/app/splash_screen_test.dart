@@ -1,10 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/splash_screen.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('без доступного видео остаётся постер и семантика названия', (

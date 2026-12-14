@@ -1,6 +1,6 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: M3-формы поверхностей (см. DESIGN.md §4).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 
 /// M3-формы поверхностей приложения: карточки 16, инпуты 12, sheets 24 сверху.

@@ -396,7 +396,7 @@
   при зелёных гейтах.
 - **DoD:** общий DoD; e2e — по отдельному вопросу владельцу перед PR.
 
-### 22.7 Уборка: material_ui и cupertino_icons из pubspec
+### 22.7 Уборка: material_ui и cupertino_icons из pubspec — [x] (2026-12-14)
 
 - **Приоритет/зависимости:** P2; после 22.6, когда `material_ui` никто не импортирует.
 - **Суть:** убрать `material_ui` и `cupertino_icons` из `dependencies`
@@ -404,7 +404,27 @@
   это нормально, наш код их не импортирует); проверить `restrictedLibraryUriPrefixes`
   (снять `package:material_ui/`, оставить `package:flutter/` и `package:shadcn_flutter/`).
 - **Files:** Modify — `pubspec.yaml`, `pubspec.lock`,
-  `vendor/restrict_raw_flutter/lib/src/utils/restricted_uris.dart`.
+  `vendor/restrict_raw_flutter/lib/src/utils/restricted_uris.dart` (+комментарий
+  в `ban_color_rule.dart`), `lib/app/**` (8 файлов: restart/splash/тема),
+  `lib/uikit/app_spinner.dart` (цвет дуги), `test/**`, `integration_test/**`.
+- **Рабочий план (2026-12-14, ветка `task/22.7-cleanup-material-ui`, стек от
+  22.6):**
+  1. **Lib без material-типов:** `app_restart`/`splash_screen` — импорты на
+     `flutter/widgets`; `app_spacing`/`app_shapes`/`chart_series_colors` —
+     виджеты/painting. `AppSemanticColors` перестаёт быть `ThemeExtension`
+     (источник — `AppSemanticColorsScope`, `copyWith`/`lerp` остаются обычными
+     методами). `AppTheme.light()/dark()` (material `ThemeData`) удаляются:
+     `startup_splash` оборачивает заставку в `ShadcnApp`
+     (`AppShadcnTheme`), loader читает текст через `AppTheme.of`.
+  2. **Тесты/e2e без `material_ui`:** снять импорты; `Icons.*` в фикстурах →
+     `shadcn.LucideIcons.*`; ожидания цветов — через `AppThemeTokens`/
+     `AppColorScheme.fromShadcn`, не material-схему; `Material` в
+     `category_totals_section_test` — на shadcn-обёртку/`ColoredBox`.
+  3. **Pubspec/линтер:** убрать `material_ui` и `cupertino_icons`;
+     `restrictedLibraryUriPrefixes` — только `package:flutter/` и
+     `package:shadcn_flutter/`; `flutter pub get` обновляет lock.
+  4. Гейты: analyze/`dart analyze lib`/format/`flutter test`/apk; вопрос
+     владельцу про e2e; PR в `release/22`.
 - **DoD:** общий DoD; `grep -r "material_ui" lib test` пуст (кроме комментариев).
 
 ### 22.8 Документация дизайн-системы

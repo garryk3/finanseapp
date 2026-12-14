@@ -1,6 +1,6 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: chart tokens (см. DESIGN.md §7, uikit/design/charts.md).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 

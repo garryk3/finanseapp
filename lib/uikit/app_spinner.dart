@@ -14,6 +14,7 @@ class AppSpinner extends StatelessWidget {
     super.key,
     this.size = 24,
     this.semanticLabel = 'Загрузка',
+    this.color,
   });
 
   final double size;
@@ -21,16 +22,23 @@ class AppSpinner extends StatelessWidget {
   /// Семантический ярлык — переопределяется feature (l10n).
   final String semanticLabel;
 
+  /// Цвет дуги; null — primary темы. Нужен экранам на нетиповом фоне
+  /// (заставка холодного старта).
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
+    Widget indicator = const CircularProgressIndicator();
+    if (color != null) {
+      indicator = ComponentTheme<CircularProgressIndicatorTheme>(
+        data: CircularProgressIndicatorTheme(color: color),
+        child: indicator,
+      );
+    }
     return AppShadcnLocalTheme(
       child: Semantics(
         label: semanticLabel,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: const CircularProgressIndicator(),
-        ),
+        child: SizedBox(width: size, height: size, child: indicator),
       ),
     );
   }

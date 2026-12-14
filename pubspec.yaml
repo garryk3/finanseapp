@@ -12,8 +12,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  cupertino_icons: ^2.0.0
-  material_ui: ^1.11.0
   # Пакет 0.0.x: ломающие релизы выходят в патчах, поэтому пиним минор
   # (^0.0.55 не уйдёт в 0.0.56+) и обновляем осознанно в рамках этапа 22.
   shadcn_flutter: ^0.0.55

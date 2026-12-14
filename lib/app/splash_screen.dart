@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
 /// Полноэкранная видео-заставка холодного старта (S1/S2).

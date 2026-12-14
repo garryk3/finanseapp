@@ -2,10 +2,10 @@
 // Зона дизайн-токенов: seed-цвет и прямые Color(...) разрешены только здесь
 // (см. DESIGN.md, AGENTS.md «Сырые Material-виджеты»).
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 
-/// Централизованные темы приложения (Material 3, светлая + тёмная).
+/// Токены приложения: бренд-сид, заставка и точка чтения темы.
 abstract final class AppTheme {
   /// Сид-цвет схемы. Черновик из DESIGN.md — заменить решением владельца.
   static const Color seedColor = Color(0xFF2E7D32);
@@ -29,39 +29,10 @@ abstract final class AppTheme {
     systemNavigationBarIconBrightness: Brightness.light,
   );
 
-  static ThemeData light() => _base(Brightness.light);
-
-  static ThemeData dark() => _base(Brightness.dark);
-
   /// Единая точка чтения темы для uikit/feature-кода (контракт K2).
   ///
-  /// С 22.6 источник — shadcn-тема из `ShadcnApp` ([AppThemeTokens]); имена
+  /// Источник — shadcn-тема из `ShadcnApp` ([AppThemeTokens]); имена
   /// ролей (`.colorScheme.*`, `.textTheme.*`) сохранены, поэтому call-site'ы
-  /// не менялись. `light()`/`dark()` остаются для тестовых фикстур на
-  /// `MaterialApp`, пока те не переведены на `ShadcnApp`.
+  /// не менялись.
   static AppThemeTokens of(BuildContext context) => AppThemeTokens.of(context);
-
-  static ThemeData _base(Brightness brightness) {
-    final ColorScheme scheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: brightness,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      // Спокойный инструмент: иерархия через surface-роли, не через тени.
-      dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant,
-        thickness: 1,
-        space: 1,
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      ),
-    );
-  }
 }
