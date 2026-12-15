@@ -64,7 +64,7 @@ class AppTextField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           AppText(label, style: textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.xxs),
+          const SizedBox(height: AppSpacing.labelGap),
           TextField(
             // Контроллер может смениться на той же позиции в списке полей
             // (например, при условных полях формы). shadcn вызывает

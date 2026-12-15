@@ -43,9 +43,13 @@ class AppTopAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppTheme.of(context);
+    // `maybeOf`, а не `of`: шапка может строиться выше Navigator — например,
+    // лок-скрин в `builder` у `ShadcnApp` (ApplockScreen). Без Navigator
+    // кнопки «назад» нет, но и падать нельзя.
+    final navigator = Navigator.maybeOf(context);
     final Widget? resolvedLeading =
         leading ??
-        (Navigator.of(context).canPop()
+        (navigator != null && navigator.canPop()
             ? AppIconButton(
                 icon: LucideIcons.arrowLeft,
                 // Fallback — только для дерева без делегата локализации
@@ -60,7 +64,7 @@ class AppTopAppBar extends StatelessWidget {
                 // Действие очевидно: плашка на hover не нужна (22.11),
                 // семантика «Назад» для TalkBack сохраняется.
                 showVisualTooltip: false,
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: () => navigator.maybePop(),
               )
             : null);
     final bar = large
