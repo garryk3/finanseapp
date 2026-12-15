@@ -914,6 +914,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assetsFilterAll => 'Все';
 
   @override
+  String get assetsFilterKindLabel => 'Тип актива';
+
+  @override
   String get assetsFilterArchived => 'Показывать архивные';
 
   @override
