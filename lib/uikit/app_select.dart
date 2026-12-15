@@ -377,7 +377,14 @@ class AppSelectControl<T> extends StatelessWidget {
                 enabled: enabled,
                 onChanged: enabled
                     ? (selected) {
-                        if (selected != null) onChanged(selected);
+                        // null — легитимный выбор пункта со значением
+                        // null («Все») у nullable-селектов (22.62);
+                        // у не-nullable T (такого пункта нет) null
+                        // означает отмену и не пробрасывается.
+                        if (selected != null ||
+                            items.any((item) => item.value == null)) {
+                          onChanged(selected as T);
+                        }
                       }
                     : null,
                 placeholder: AppText(
