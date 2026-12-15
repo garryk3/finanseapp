@@ -6,6 +6,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
+import 'package:finanseapp/core/presentation/exchange_rate_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
@@ -158,7 +159,14 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
             ExchangeRateSource.cbr => l10n.ratesHistorySourceCbr,
             ExchangeRateSource.manual => l10n.ratesHistorySourceManual,
           };
-          final title = '${rate.currencyCode} · ${rate.rateToRub} ₽';
+          // Курс — через presentation-форматтер, не сырой Decimal (22.34):
+          // разделитель локали и ограниченная точность; семантика тайла
+          // ниже собирается из тех же строк и совпадает с видимым текстом.
+          final formattedRate = const ExchangeRateFormatter().format(
+            rate.rateToRub,
+            locale: Localizations.localeOf(context).toLanguageTag(),
+          );
+          final title = '${rate.currencyCode} · $formattedRate ₽';
           final subtitle =
               '${const DateFormatter().format(rate.date)} · $source';
           return AppListTile(

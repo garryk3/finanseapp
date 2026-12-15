@@ -114,6 +114,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('дробный курс: разделитель локали, семантика совпадает (22.34)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final rates = [
+      ExchangeRate(
+        id: 1,
+        currencyCode: 'USD',
+        date: LocalDate(2026, 11, 25),
+        rateToRub: Decimal.parse('90.1234'),
+        source: ExchangeRateSource.cbr,
+        fetchedAt: DateTime.utc(2026, 1, 1),
+      ),
+    ];
+    final vm = ExchangeRateHistoryViewModel(
+      repository: _FakeHistoryRepository(rates),
+    );
+    await _pump(tester, ExchangeRateHistoryScreen(viewModel: vm));
+
+    expect(find.text('USD · 90,1234 ₽'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'USD · 90,1234 ₽, 25.11.2026 · ${l10n.ratesHistorySourceCbr}',
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('пустая история: empty-state без кнопки догрузки (22.27)', (
     tester,
   ) async {
