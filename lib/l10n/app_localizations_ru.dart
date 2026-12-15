@@ -1281,7 +1281,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get propertyPurchasePriceLabel => 'Цена покупки';
 
   @override
-  String get propertyValueLabel => 'Начальная стоимость';
+  String get propertyPurchasePriceHint =>
+      'Необязательно: только справка на странице актива, на расчёты не влияет.';
+
+  @override
+  String get propertyValueLabel => 'Стоимость при добавлении';
+
+  @override
+  String get propertyValueHint =>
+      'Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.';
 
   @override
   String get propertyCurrencyLabel => 'Валюта недвижимости';

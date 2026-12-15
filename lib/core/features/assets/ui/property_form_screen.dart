@@ -177,6 +177,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                   AppAmountField(
                     controller: _opening,
                     label: l10n.propertyValueLabel,
+                    helperText: l10n.propertyValueHint,
                     currencySuffix: _currencyCode,
                     maxFractionDigits: _currencyOf(_currencyCode)
                         .fractionDigits,
@@ -187,6 +188,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                   AppAmountField(
                     controller: _purchase,
                     label: l10n.propertyPurchasePriceLabel,
+                    helperText: l10n.propertyPurchasePriceHint,
                     currencySuffix: _currencyCode,
                     maxFractionDigits: _currencyOf(_currencyCode)
                         .fractionDigits,
