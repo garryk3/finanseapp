@@ -659,8 +659,18 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           final id = AppRoutes.parseId(state.pathParameters['id']);
           return id == null
               ? _notFound(locator)
-              : ComingSoonScreen(
-                  title: l10nOf(context).operationsTransactionsTab,
+              : TransactionFormScreen(
+                  viewModel: TransactionFormViewModel(
+                    assetRepository: locator.get<AssetRepository>(),
+                    transactionRepository: locator
+                        .get<AssetTransactionRepository>(),
+                    categoryRepository: locator.get<CategoryRepository>(),
+                    currencyRepository: locator.get<CurrencyRepository>(),
+                    rateRepository: locator.get<ExchangeRateRepository>(),
+                    today: LocalDate.fromDateTime(DateTime.now()),
+                    editingId: id,
+                    cashflowRepository: locator.get<CashflowRepository>(),
+                  ),
                 );
         },
       ),
@@ -671,8 +681,16 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           final id = AppRoutes.parseId(state.pathParameters['transferId']);
           return id == null
               ? _notFound(locator)
-              : ComingSoonScreen(
-                  title: l10nOf(context).operationsTransactionsTab,
+              : TransferFormScreen(
+                  viewModel: TransferFormViewModel(
+                    assetRepository: locator.get<AssetRepository>(),
+                    transactionRepository: locator
+                        .get<AssetTransactionRepository>(),
+                    currencyRepository: locator.get<CurrencyRepository>(),
+                    rateRepository: locator.get<ExchangeRateRepository>(),
+                    today: LocalDate.fromDateTime(DateTime.now()),
+                    editingTransferId: id,
+                  ),
                 );
         },
       ),

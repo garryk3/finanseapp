@@ -1783,6 +1783,12 @@ abstract class AppLocalizations {
   /// **'Новая операция'**
   String get transactionFormNew;
 
+  /// Заголовок формы редактирования операции по активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить операцию'**
+  String get transactionFormEdit;
+
   /// Поле выбора актива.
   ///
   /// In ru, this message translates to:
@@ -1908,6 +1914,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Перевод между активами'**
   String get transferFormTitle;
+
+  /// Заголовок формы редактирования перевода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить перевод'**
+  String get transferFormEdit;
 
   /// Актив-источник перевода.
   ///
