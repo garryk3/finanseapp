@@ -39,6 +39,7 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/currencies/ui/base_currency_view_model.dart';
 import 'package:finanseapp/core/features/currencies/ui/currencies_view_model.dart';
+import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
 import 'package:finanseapp/core/features/currencies/ui/currency_form_view_model.dart';
 import 'package:finanseapp/core/features/references/ui/subgroups_view_model.dart';
 import 'package:finanseapp/core/features/recurring/data/recurring_repository_impl.dart';
@@ -164,6 +165,11 @@ Future<ServiceLocator> registerCoreServices(
       repository: locator.get<CurrencyRepository>(),
       settingsRepository: locator.get<SettingsRepository>(),
       rateRefreshService: locator.get<RateRefreshService>(),
+    ),
+  );
+  locator.registerFactory<ExchangeRateHistoryViewModel>(
+    () => ExchangeRateHistoryViewModel(
+      repository: locator.get<ExchangeRateRepository>(),
     ),
   );
   locator.registerFactory<CurrencyFormViewModel>(

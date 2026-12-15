@@ -184,6 +184,13 @@ final class FakeCurrencies implements CurrencyRepository {
 
 final class FakeRates implements ExchangeRateRepository {
   @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async {
     if (currencyCode != 'USD') return null;
     return ExchangeRate(

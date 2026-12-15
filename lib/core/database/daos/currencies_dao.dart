@@ -190,6 +190,31 @@ class CurrenciesDao extends DatabaseAccessor<AppDatabase>
     return query.getSingleOrNull();
   }
 
+  /// Страница истории курсов (22.27): дата и id по убыванию, курсор
+  /// (дата, id) эксклюзивно — вставки новых курсов страницу не сдвигают.
+  Future<List<ExchangeRateRow>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) {
+    final query = select(exchangeRates);
+    if (beforeDate != null && beforeId != null) {
+      query.where(
+        (r) =>
+            r.date.isSmallerThanValue(beforeDate.toIsoString()) |
+            (r.date.equalsValue(beforeDate) &
+                r.id.isSmallerThanValue(beforeId)),
+      );
+    }
+    query
+      ..orderBy([
+        (r) => OrderingTerm.desc(r.date),
+        (r) => OrderingTerm.desc(r.id),
+      ])
+      ..limit(limit);
+    return query.get();
+  }
+
   /// Сохранённый/ручной курс, связанный с операцией или оценкой, неизменяем
   /// (BR-C-3); ручной курс не перезаписывается ответом ЦБ.
   Future<ExchangeRateRow> saveRate({

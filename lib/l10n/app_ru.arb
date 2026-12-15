@@ -412,6 +412,34 @@
   "@currenciesBaseAction": {
     "description": "Кнопка перехода к выбору базовой валюты."
   },
+  "ratesHistoryTitle": "История курсов",
+  "@ratesHistoryTitle": {
+    "description": "Заголовок страницы истории загруженных курсов валют (22.27)."
+  },
+  "ratesHistoryExplanation": "Курсы автоматически загружаются из Банка России: XML-дайджест XML_daily.asp на дату операции. Курсы, введённые вручную, отмечены в списке подписью «Вручную».",
+  "@ratesHistoryExplanation": {
+    "description": "Объяснение источника курсов на странице истории (22.27)."
+  },
+  "ratesHistorySourceCbr": "ЦБ РФ",
+  "@ratesHistorySourceCbr": {
+    "description": "Источник курса: автоматическая загрузка из ЦБ РФ."
+  },
+  "ratesHistorySourceManual": "Вручную",
+  "@ratesHistorySourceManual": {
+    "description": "Источник курса: ручной ввод пользователем."
+  },
+  "ratesHistoryLoadMore": "Загрузить ещё",
+  "@ratesHistoryLoadMore": {
+    "description": "Кнопка догрузки следующей страницы истории курсов."
+  },
+  "ratesHistoryEmptyTitle": "Курсов пока нет",
+  "@ratesHistoryEmptyTitle": {
+    "description": "Заголовок пустого состояния истории курсов."
+  },
+  "ratesHistoryEmptyMessage": "Нажмите кнопку обновления на странице валют, чтобы загрузить курсы.",
+  "@ratesHistoryEmptyMessage": {
+    "description": "Подсказка пустого состояния истории курсов."
+  },
   "currencyAdd": "Новая валюта",
   "@currencyAdd": {
     "description": "Действие создания валюты."

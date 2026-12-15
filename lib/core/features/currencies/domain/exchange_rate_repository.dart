@@ -22,4 +22,13 @@ abstract interface class ExchangeRateRepository {
     LocalDate date,
     Decimal rateToRub,
   );
+
+  /// Страница истории загруженных курсов (22.27): не позже курсора
+  /// ([beforeDate], [beforeId]) эксклюзивно, порядок — дата и id по
+  /// убыванию; курсор стабилен при вставках новых курсов.
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  });
 }

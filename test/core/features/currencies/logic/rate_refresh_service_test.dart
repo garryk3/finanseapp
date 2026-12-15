@@ -84,6 +84,13 @@ final class _FakeCurrencyRepository implements CurrencyRepository {
 }
 
 final class _FakeRateRepository implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   final Set<String> cached = <String>{};
   final Map<String, Object> failures = <String, Object>{};
   final List<String> fetched = <String>[];

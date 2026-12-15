@@ -141,6 +141,13 @@ final class FakeSettings implements SettingsRepository {
 }
 
 final class FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   FakeRates({this.usdRate = true});
 
   final bool usdRate;

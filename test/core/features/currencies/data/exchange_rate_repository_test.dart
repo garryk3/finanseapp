@@ -242,4 +242,55 @@ void main() {
       ),
     );
   });
+
+  test('historyPage: страницы по 20, курсор по дате и id (22.27)', () async {
+    // 25 ручных курсов с убывающими датами (ids растут с вставкой).
+    for (var i = 0; i < 25; i++) {
+      await repository.saveManual(
+        'USD',
+        LocalDate(2026, 11, 25 - i),
+        Decimal.parse('${90 + i}'),
+      );
+    }
+
+    final first = await repository.historyPage(limit: 20);
+    expect(first, hasLength(20));
+    expect(first.first.date, LocalDate(2026, 11, 25));
+    expect(first.last.date, LocalDate(2026, 11, 6));
+
+    final second = await repository.historyPage(
+      limit: 20,
+      beforeDate: first.last.date,
+      beforeId: first.last.id,
+    );
+    expect(second, hasLength(5));
+    expect(second.first.date, LocalDate(2026, 11, 5));
+    expect(second.last.date, LocalDate(2026, 11, 1));
+
+    final third = await repository.historyPage(
+      limit: 20,
+      beforeDate: second.last.date,
+      beforeId: second.last.id,
+    );
+    expect(third, isEmpty);
+  });
+
+  test('historyPage: одна дата сортируется по id убыванию (22.27)', () async {
+    final sameDay = LocalDate(2026, 12, 1);
+    await repository.saveManual('USD', sameDay, Decimal.one);
+    await repository.saveManual('EUR', sameDay, Decimal.fromInt(2));
+    await repository.saveManual('USD', LocalDate(2026, 11, 30), Decimal.one);
+
+    final page = await repository.historyPage(limit: 2);
+    expect(page.map((rate) => rate.currencyCode), ['EUR', 'USD']);
+    expect(page.first.date, sameDay);
+
+    final rest = await repository.historyPage(
+      limit: 2,
+      beforeDate: page.last.date,
+      beforeId: page.last.id,
+    );
+    expect(rest.map((rate) => rate.currencyCode), ['USD']);
+    expect(rest.single.date, LocalDate(2026, 11, 30));
+  });
 }

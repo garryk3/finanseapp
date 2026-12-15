@@ -67,6 +67,8 @@ import 'package:finanseapp/core/features/currencies/ui/currencies_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/currencies_view_model.dart';
 import 'package:finanseapp/core/features/currencies/ui/currency_form_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/currency_form_view_model.dart';
+import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_screen.dart';
+import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
 import 'package:finanseapp/core/features/assets/ui/assets_view_model.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/cashflow/logic/cashflow_commands.dart';
@@ -470,6 +472,13 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                     name: 'base-currency',
                     builder: (context, state) => BaseCurrencyScreen(
                       viewModel: locator.get<BaseCurrencyViewModel>(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'currencies/rates-history',
+                    name: 'rates-history',
+                    builder: (context, state) => ExchangeRateHistoryScreen(
+                      viewModel: locator.get<ExchangeRateHistoryViewModel>(),
                     ),
                   ),
                   GoRoute(

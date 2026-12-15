@@ -311,6 +311,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get currenciesBaseAction => 'Базовая валюта';
 
   @override
+  String get ratesHistoryTitle => 'История курсов';
+
+  @override
+  String get ratesHistoryExplanation =>
+      'Курсы автоматически загружаются из Банка России: XML-дайджест XML_daily.asp на дату операции. Курсы, введённые вручную, отмечены в списке подписью «Вручную».';
+
+  @override
+  String get ratesHistorySourceCbr => 'ЦБ РФ';
+
+  @override
+  String get ratesHistorySourceManual => 'Вручную';
+
+  @override
+  String get ratesHistoryLoadMore => 'Загрузить ещё';
+
+  @override
+  String get ratesHistoryEmptyTitle => 'Курсов пока нет';
+
+  @override
+  String get ratesHistoryEmptyMessage =>
+      'Нажмите кнопку обновления на странице валют, чтобы загрузить курсы.';
+
+  @override
   String get currencyAdd => 'Новая валюта';
 
   @override

@@ -640,6 +640,48 @@ abstract class AppLocalizations {
   /// **'Базовая валюта'**
   String get currenciesBaseAction;
 
+  /// Заголовок страницы истории загруженных курсов валют (22.27).
+  ///
+  /// In ru, this message translates to:
+  /// **'История курсов'**
+  String get ratesHistoryTitle;
+
+  /// Объяснение источника курсов на странице истории (22.27).
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсы автоматически загружаются из Банка России: XML-дайджест XML_daily.asp на дату операции. Курсы, введённые вручную, отмечены в списке подписью «Вручную».'**
+  String get ratesHistoryExplanation;
+
+  /// Источник курса: автоматическая загрузка из ЦБ РФ.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЦБ РФ'**
+  String get ratesHistorySourceCbr;
+
+  /// Источник курса: ручной ввод пользователем.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вручную'**
+  String get ratesHistorySourceManual;
+
+  /// Кнопка догрузки следующей страницы истории курсов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё'**
+  String get ratesHistoryLoadMore;
+
+  /// Заголовок пустого состояния истории курсов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсов пока нет'**
+  String get ratesHistoryEmptyTitle;
+
+  /// Подсказка пустого состояния истории курсов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите кнопку обновления на странице валют, чтобы загрузить курсы.'**
+  String get ratesHistoryEmptyMessage;
+
   /// Действие создания валюты.
   ///
   /// In ru, this message translates to:

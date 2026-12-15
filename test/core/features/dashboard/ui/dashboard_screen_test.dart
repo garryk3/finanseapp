@@ -474,6 +474,13 @@ final class _Categories implements CategoryRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   _Rates([this.rates = const {}, this.latest = const {}]);
 
   Map<String, Decimal> rates;
