@@ -845,7 +845,7 @@ Widget _operationsScreen(
     // Фильтр по активу из ссылки со страницы актива (22.21) ставится до
     // init() экрана; мусорный assetId игнорируется.
     final assetId = AppRoutes.parseId(state.uri.queryParameters['assetId']);
-    if (assetId != null) viewModel.setAssetFilter(assetId);
+    if (assetId != null) viewModel.setAssetIds({assetId});
     return TransactionsScreen(viewModel: viewModel, onTabChanged: changeTab);
   }
   if (tab == 'recurring') {

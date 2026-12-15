@@ -1414,6 +1414,14 @@
   "@transactionsSearchClear": {
     "description": "Очистка поиска операций."
   },
+  "transactionsFilterAssets": "Активы",
+  "@transactionsFilterAssets": {
+    "description": "Подпись мультиселекта фильтра по активам в операциях (22.22)."
+  },
+  "transactionsFilterAssetsPlaceholder": "Все активы",
+  "@transactionsFilterAssetsPlaceholder": {
+    "description": "Плейсхолдер мультиселекта активов при пустом выборе."
+  },
   "transactionsFilterAll": "Все",
   "@transactionsFilterAll": {
     "description": "Все виды операций."

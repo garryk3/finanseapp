@@ -1049,6 +1049,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsSearchClear => 'Очистить поиск';
 
   @override
+  String get transactionsFilterAssets => 'Активы';
+
+  @override
+  String get transactionsFilterAssetsPlaceholder => 'Все активы';
+
+  @override
   String get transactionsFilterAll => 'Все';
 
   @override

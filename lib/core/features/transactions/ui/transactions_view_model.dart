@@ -33,8 +33,12 @@ class TransactionsViewModel {
   final Signal<String> query = signal('');
   final Signal<AssetTransactionKind?> kind = signal(null);
 
-  /// Фильтр по одному активу (22.21): ставится ссылкой со страницы актива.
-  final Signal<int?> assetId = signal(null);
+  /// Фильтр по активам (22.21/22.22): пустой набор — все активы; один
+  /// актив ставится ссылкой со страницы актива, несколько — мультиселектом.
+  final Signal<Set<int>> assetIds = signal(const {});
+
+  /// Все активы для мультиселекта (22.22), включая архивные.
+  final Signal<List<Asset>> assets = signal(const []);
   final Signal<bool> monthOnly = signal(false);
   final Signal<bool> hasMore = signal(false);
   final Signal<bool> loadingMore = signal(false);
@@ -60,6 +64,7 @@ class TransactionsViewModel {
               (snapshot) => MapEntry(snapshot.asset.id, snapshot.asset),
             ),
           );
+        assets.value = [for (final snapshot in snapshots) snapshot.asset];
       },
       onError: (Object _) {},
     );
@@ -76,7 +81,7 @@ class TransactionsViewModel {
           TransactionFilter(
             period: monthOnly.value ? _currentMonth() : null,
             kind: kind.value,
-            assetId: assetId.value,
+            assetIds: assetIds.value.isEmpty ? null : assetIds.value.toList(),
             query: query.value,
             limit: _limit + 1,
           ),
@@ -118,10 +123,10 @@ class TransactionsViewModel {
     _subscribe();
   }
 
-  /// Фильтр по активу; null — все активы. Ставится роутером до init()
-  /// (без подписки) и с экрана журнала (с переподпиской).
-  void setAssetFilter(int? value) {
-    assetId.value = value;
+  /// Фильтр по активам; пустой набор — все активы. Ставится роутером до
+  /// init() (без подписки) и с экрана журнала (с переподпиской).
+  void setAssetIds(Set<int> value) {
+    assetIds.value = Set<int>.unmodifiable(value);
     _limit = pageSize;
     hasMore.value = false;
     if (_subscription != null) _subscribe();
@@ -145,19 +150,13 @@ class TransactionsViewModel {
       query.value.trim().isNotEmpty ||
       kind.value != null ||
       monthOnly.value ||
-      assetId.value != null;
-
-  /// Имя отфильтрованного актива; null — фильтр не стоит или актив не загружен.
-  String? get assetFilterName {
-    final id = assetId.value;
-    return id == null ? null : _assets[id]?.name;
-  }
+      assetIds.value.isNotEmpty;
 
   void resetFilters() {
     query.value = '';
     kind.value = null;
     monthOnly.value = false;
-    assetId.value = null;
+    assetIds.value = const {};
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();

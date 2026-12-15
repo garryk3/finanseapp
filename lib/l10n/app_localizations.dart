@@ -1984,6 +1984,18 @@ abstract class AppLocalizations {
   /// **'Очистить поиск'**
   String get transactionsSearchClear;
 
+  /// Подпись мультиселекта фильтра по активам в операциях (22.22).
+  ///
+  /// In ru, this message translates to:
+  /// **'Активы'**
+  String get transactionsFilterAssets;
+
+  /// Плейсхолдер мультиселекта активов при пустом выборе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все активы'**
+  String get transactionsFilterAssetsPlaceholder;
+
   /// Все виды операций.
   ///
   /// In ru, this message translates to:

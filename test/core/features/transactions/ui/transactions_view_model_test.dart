@@ -128,7 +128,7 @@ void main() {
     addTearDown(vm.dispose);
 
     // Роутер ставит фильтр до init() — как ссылка со страницы актива.
-    vm.setAssetFilter(firstId);
+    vm.setAssetIds({firstId});
     vm.init();
     await pumpEventQueue();
 
@@ -136,12 +136,21 @@ void main() {
     expect(state.value, hasLength(1));
     expect(state.value.single.assetId, firstId);
     expect(vm.filtersActive, isTrue);
-    expect(vm.assetFilterName, 'Первый');
+    expect(
+      vm.assets.value.map((asset) => asset.name),
+      containsAll(['Первый', 'Второй']),
+    );
 
-    vm.setAssetFilter(null);
+    // Мультиселект (22.22): оба актива — обе операции; пустой — все.
+    vm.setAssetIds({firstId, secondId});
     await pumpEventQueue();
     state = vm.state.value as ViewData<List<AssetTransaction>>;
     expect(state.value, hasLength(2));
-    expect(vm.assetFilterName, isNull);
+
+    vm.setAssetIds(const {});
+    await pumpEventQueue();
+    state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value, hasLength(2));
+    expect(vm.filtersActive, isFalse);
   });
 }
