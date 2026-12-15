@@ -17,8 +17,7 @@ import 'package:finanseapp/uikit/app_category_select.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -238,18 +237,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        AppFilterBar(
-          children: [
-            AppFilterChip(
-              label: l10n.analyticsKindAll,
-              selected: vm.kind.value == null,
-              onSelected: (_) => vm.selectKind(null),
-            ),
+        // Вид активов — сегмент-селект (22.36); подписи длиннее ряда —
+        // полоса прокручивается.
+        AppSegmentedControl<AssetKind?>(
+          expanded: false,
+          selected: {vm.kind.value},
+          onSelectionChanged: (values) => vm.selectKind(values.single),
+          segments: [
+            AppSegment<AssetKind?>(value: null, label: l10n.analyticsKindAll),
             for (final kind in AssetKind.values)
-              AppFilterChip(
+              AppSegment<AssetKind?>(
+                value: kind,
                 label: _kindLabel(l10n, kind),
-                selected: vm.kind.value == kind,
-                onSelected: (_) => vm.selectKind(kind),
               ),
           ],
         ),
@@ -269,26 +268,40 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppFilterBar(
-            activeCount: vm.cashflowFiltersActive ? 1 : 0,
-            onReset: vm.cashflowFiltersActive ? vm.resetCashflowFilters : null,
-            resetLabel: l10n.assetsResetFilters,
+          // Вид денежного потока — сегмент-селект (22.36), сброс — как у
+          // поля периода выше.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              AppFilterChip(
-                label: l10n.analyticsCashflowKindAll,
-                selected: vm.cashflowKind.value == null,
-                onSelected: (_) => vm.selectCashflowKind(null),
+              Expanded(
+                child: AppSegmentedControl<CashflowKind?>(
+                  selected: {vm.cashflowKind.value},
+                  onSelectionChanged: (values) =>
+                      vm.selectCashflowKind(values.single),
+                  segments: [
+                    AppSegment<CashflowKind?>(
+                      value: null,
+                      label: l10n.analyticsCashflowKindAll,
+                    ),
+                    AppSegment<CashflowKind?>(
+                      value: CashflowKind.income,
+                      label: l10n.analyticsCashflowIncome,
+                    ),
+                    AppSegment<CashflowKind?>(
+                      value: CashflowKind.expense,
+                      label: l10n.analyticsCashflowExpense,
+                    ),
+                  ],
+                ),
               ),
-              AppFilterChip(
-                label: l10n.analyticsCashflowIncome,
-                selected: vm.cashflowKind.value == CashflowKind.income,
-                onSelected: (_) => vm.selectCashflowKind(CashflowKind.income),
-              ),
-              AppFilterChip(
-                label: l10n.analyticsCashflowExpense,
-                selected: vm.cashflowKind.value == CashflowKind.expense,
-                onSelected: (_) => vm.selectCashflowKind(CashflowKind.expense),
-              ),
+              if (vm.cashflowFiltersActive) ...[
+                const SizedBox(width: AppSpacing.xs),
+                AppButton(
+                  label: l10n.assetsResetFilters,
+                  variant: AppButtonVariant.text,
+                  onPressed: vm.resetCashflowFilters,
+                ),
+              ],
             ],
           ),
           if (vm.cashflowKind.value != null)
