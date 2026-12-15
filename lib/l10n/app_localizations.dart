@@ -667,6 +667,18 @@ abstract class AppLocalizations {
   /// **'Загрузить ещё'**
   String get ratesHistoryLoadMore;
 
+  /// Тултип кнопки редактирования курса в истории курсов (22.53).
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать курс'**
+  String get ratesHistoryEdit;
+
+  /// Ошибка редактирования курса истории: курс привязан к операциям и неизменяем (22.53).
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот курс уже используется операциями и не может быть изменён.'**
+  String get ratesHistoryEditImmutable;
+
   /// Заголовок пустого состояния истории курсов.
   ///
   /// In ru, this message translates to:

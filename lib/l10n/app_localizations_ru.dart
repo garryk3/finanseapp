@@ -327,6 +327,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ratesHistoryLoadMore => 'Загрузить ещё';
 
   @override
+  String get ratesHistoryEdit => 'Редактировать курс';
+
+  @override
+  String get ratesHistoryEditImmutable =>
+      'Этот курс уже используется операциями и не может быть изменён.';
+
+  @override
   String get ratesHistoryEmptyTitle => 'Курсов пока нет';
 
   @override
