@@ -1530,6 +1530,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowResetFilters => 'Сбросить фильтры';
 
   @override
+  String get cashflowPeriodCustom => 'Произвольный период';
+
+  @override
+  String get cashflowPeriodStart => 'Начало периода';
+
+  @override
+  String get cashflowPeriodEnd => 'Конец периода';
+
+  @override
+  String get cashflowPeriodInvalid => 'Начало не позже конца';
+
+  @override
+  String get cashflowFilterKindLabel => 'Вид операций';
+
+  @override
+  String get cashflowFilterPeriodLabel => 'Период';
+
+  @override
+  String get assetsArchivedHide => 'Только активные';
+
+  @override
   String get cashflowFilters => 'Фильтры';
 
   @override

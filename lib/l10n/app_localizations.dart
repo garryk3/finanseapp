@@ -2866,6 +2866,48 @@ abstract class AppLocalizations {
   /// **'Сбросить фильтры'**
   String get cashflowResetFilters;
 
+  /// Пункт выбора периода: диапазон дат из календаря.
+  ///
+  /// In ru, this message translates to:
+  /// **'Произвольный период'**
+  String get cashflowPeriodCustom;
+
+  /// Поле начала произвольного периода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало периода'**
+  String get cashflowPeriodStart;
+
+  /// Поле конца произвольного периода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец периода'**
+  String get cashflowPeriodEnd;
+
+  /// Ошибка диапазона произвольного периода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало не позже конца'**
+  String get cashflowPeriodInvalid;
+
+  /// Подпись селекта вида операций.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид операций'**
+  String get cashflowFilterKindLabel;
+
+  /// Подпись селекта периода операций.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get cashflowFilterPeriodLabel;
+
+  /// Пункт селекта архивных: скрывать архивные активы.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только активные'**
+  String get assetsArchivedHide;
+
   /// Открыть дополнительные фильтры.
   ///
   /// In ru, this message translates to:
