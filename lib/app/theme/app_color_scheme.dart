@@ -91,6 +91,8 @@ class AppColorScheme {
           : const Color(0xFFFFDAD6),
       surface: scheme.background,
       onSurface: scheme.foreground,
+      // Светлое значение затемнено в AppShadcnTheme._base (22.32):
+      // сырой Zinc-500 не проходил 4.5:1 на surfaceContainerHighest.
       onSurfaceVariant: scheme.mutedForeground,
       surfaceContainerLowest: scheme.background,
       surfaceContainerLow: scheme.card,

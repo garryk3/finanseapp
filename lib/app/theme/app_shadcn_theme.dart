@@ -38,6 +38,15 @@ abstract final class AppShadcnTheme {
     colorScheme: scheme.copyWith(
       primary: () => AppTheme.seedColor,
       primaryForeground: () => const Color(0xFFFFFFFF),
+      // Светлый mutedForeground пакета (Zinc-500 #71717A) на треке
+      // сегментов (muted #F4F4F5) даёт 4.40:1 — ниже нормы WCAG AA
+      // 4.5:1 (DESIGN.md §2, задача 22.32). Zinc-600 на той же паре —
+      // 7.0:1, иерархия вторичного текста при этом сохраняется; тёмная
+      // тема проходит (5.8:1) и не меняется. `AppColorScheme` читает
+      // это значение как onSurfaceVariant — единый источник.
+      mutedForeground: scheme.brightness == Brightness.light
+          ? () => const Color(0xFF52525B)
+          : null,
     ),
     // radius/scaling/typography — дефолты пакета: вид shadcn как есть.
   );
