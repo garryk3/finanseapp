@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
@@ -36,6 +37,8 @@ import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:finanseapp/uikit/app_text.dart';
 
 final class FakeAssets implements AssetRepository {
   FakeAssets(this.accounts, {this.delay = Duration.zero});
@@ -276,6 +279,7 @@ AssetTransaction _transaction({
   LocalDate? date,
   String? comment,
   DateTime? deletedAt,
+  int? transferId,
 }) => AssetTransaction(
   id: id,
   assetId: assetId,
@@ -289,7 +293,62 @@ AssetTransaction _transaction({
   updatedAt: DateTime.utc(2026),
   comment: comment,
   deletedAt: deletedAt,
+  transferId: transferId,
 );
+
+TransactionDetailsViewModel _detailsVm(AssetTransaction transaction) =>
+    TransactionDetailsViewModel(
+      repository: FakeTransactions([transaction]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      auditRepository: FakeAudit([]),
+      settingsRepository: FakeSettings(),
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      today: LocalDate(2026, 1, 3),
+      transactionId: transaction.id,
+    );
+
+/// Детали под мини-роутером: edit-формы заменены маркерами, чтобы
+/// проверить, куда ведёт кнопка «Изменить» (22.47).
+Future<void> _pumpDetailsWithRouter(
+  WidgetTester tester,
+  TransactionDetailsViewModel vm,
+) async {
+  tester.view.physicalSize = const Size(1000, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    initialLocation: '/details',
+    routes: [
+      GoRoute(
+        path: '/details',
+        builder: (context, state) => TransactionDetailsScreen(viewModel: vm),
+      ),
+      GoRoute(
+        path: AppRoutes.transactionEdit,
+        builder: (context, state) =>
+            AppText('EDIT-TX-${state.pathParameters['id']}'),
+      ),
+      GoRoute(
+        path: AppRoutes.transferEdit,
+        builder: (context, state) =>
+            AppText('EDIT-TRANSFER-${state.pathParameters['transferId']}'),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    shadcn.ShadcnApp.router(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      routerConfig: router,
+      localizationsDelegates: const [AppLocalizations.delegate],
+      supportedLocales: const [Locale('ru')],
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
+}
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(1000, 1800);
@@ -628,5 +687,32 @@ void main() {
     expect(repository.deletes, 1);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('«Изменить» обычной операции ведёт в форму операции (22.47)', (
+    tester,
+  ) async {
+    await _pumpDetailsWithRouter(tester, _detailsVm(_transaction(id: 3)));
+
+    await tester.tap(find.text(l10n.accountEdit));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT-TX-3'), findsOneWidget);
+  });
+
+  testWidgets('«Изменить» ноги перевода ведёт в форму перевода (22.47)', (
+    tester,
+  ) async {
+    final leg = _transaction(
+      id: 11,
+      kind: AssetTransactionKind.transferOut,
+      transferId: 5,
+    );
+    await _pumpDetailsWithRouter(tester, _detailsVm(leg));
+
+    await tester.tap(find.text(l10n.accountEdit));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT-TRANSFER-5'), findsOneWidget);
   });
 }
