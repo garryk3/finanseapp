@@ -16,7 +16,7 @@ import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:signals/signals.dart';
 
-/// Список активов: реактивные снапшоты, поиск/вид/архив, base equivalent.
+/// Список активов: реактивные снапшоты, поиск/архив, base equivalent.
 class AssetsViewModel {
   AssetsViewModel({
     required this.repository,
@@ -37,13 +37,10 @@ class AssetsViewModel {
   );
   final Signal<String> query = signal('');
 
-  /// Выбранные виды активов (22.13); пустой набор — все виды.
-  final Signal<Set<AssetKind>> kinds = signal(const {});
   final Signal<bool> showArchived = signal(false);
   final Signal<Currency?> baseCurrency = signal(null);
   final Signal<Map<String, Currency>> currencies = signal(const {});
   final Signal<int> total = signal(0);
-  final Signal<Map<AssetKind, int>> kindCounts = signal(const {});
 
   final Map<String, Decimal> _rateCache = {};
   List<AssetSnapshot> _all = const [];
@@ -54,10 +51,7 @@ class AssetsViewModel {
   bool _referencesReady = false;
   bool _hasData = false;
 
-  bool get filtersActive =>
-      query.value.trim().isNotEmpty ||
-      kinds.value.isNotEmpty ||
-      showArchived.value;
+  bool get filtersActive => query.value.trim().isNotEmpty || showArchived.value;
 
   void init() {
     _cancelSubscriptions();
@@ -134,21 +128,10 @@ class AssetsViewModel {
   void _emit() {
     if (_disposed || !_referencesReady || !_hasData) return;
     final search = query.value.trim().toLowerCase();
-    final selectedKinds = kinds.value;
     final archived = showArchived.value;
-    final counts = <AssetKind, int>{
-      for (final value in AssetKind.values) value: 0,
-    };
-    for (final snapshot in _all) {
-      if (!archived && snapshot.asset.archivedAt != null) continue;
-      counts[snapshot.asset.kind] = counts[snapshot.asset.kind]! + 1;
-    }
-    kindCounts.value = counts;
     state.value = ViewData([
       for (final snapshot in _all)
         if ((archived || snapshot.asset.archivedAt == null) &&
-            (selectedKinds.isEmpty ||
-                selectedKinds.contains(snapshot.asset.kind)) &&
             (search.isEmpty ||
                 snapshot.asset.name.toLowerCase().contains(search)))
           snapshot,
@@ -160,11 +143,6 @@ class AssetsViewModel {
     _emit();
   }
 
-  void setKinds(Set<AssetKind> value) {
-    kinds.value = Set<AssetKind>.unmodifiable(value);
-    _emit();
-  }
-
   void setShowArchived(bool value) {
     showArchived.value = value;
     _emit();
@@ -172,7 +150,6 @@ class AssetsViewModel {
 
   void resetFilters() {
     query.value = '';
-    kinds.value = const {};
     showArchived.value = false;
     _emit();
   }

@@ -14,7 +14,6 @@ import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
@@ -105,28 +104,6 @@ class _AssetsScreenState extends State<AssetsScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      // Мультиселект видов вместо кнопок-чипов (22.13):
-                      // пустой выбор — все виды.
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                        ),
-                        child: AppMultiSelect<AssetKind>(
-                          items: [
-                            for (final kind in AssetKind.values)
-                              AppSelectItem<AssetKind>(
-                                value: kind,
-                                label: _kindLabel(l10n, kind),
-                                subtitle: '${vm.kindCounts.value[kind] ?? 0}',
-                                icon: _kindIcon(kind),
-                              ),
-                          ],
-                          values: vm.kinds.value,
-                          onChanged: vm.setKinds,
-                          placeholder: l10n.assetsFilterAll,
-                          resetLabel: l10n.assetsKindsClear,
-                        ),
-                      ),
                       // «Только активные» — switch (22.39): ON —
                       // только активные (showArchived=false), OFF —
                       // с архивными.
