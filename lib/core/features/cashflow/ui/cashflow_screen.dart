@@ -106,6 +106,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                   ],
                   onChanged: (value) => vm.setCategory(value),
                 ),
+                const SizedBox(height: AppSpacing.md),
                 AppSelect<int>(
                   label: l10n.cashflowPropertyLabel,
                   value: vm.propertyId.value,
