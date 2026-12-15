@@ -47,7 +47,8 @@ class AppNavigationBar extends StatelessWidget {
           // чтобы даже «Операции» оставались в одну строку.
           final compact = textScale > 1.15;
           final maxScale = constraints.maxWidth < 340 ? 1.0 : 1.1;
-          final textTheme = AppTheme.of(context).textTheme;
+          final tokens = AppTheme.of(context);
+          final textTheme = tokens.textTheme;
           return MediaQuery.withClampedTextScaling(
             maxScaleFactor: maxScale,
             child: NavigationBar(
@@ -65,6 +66,11 @@ class AppNavigationBar extends StatelessWidget {
                 for (var i = 0; i < destinations.length; i++)
                   NavigationItem(
                     key: ValueKey<int>(i),
+                    // Без заливки контейнера (22.59): активный пункт
+                    // выделяется цветом иконки, а не «пилюлей» вокруг.
+                    selectedStyle: const ButtonStyle.ghost(
+                      density: ButtonDensity.icon,
+                    ),
                     label: AppText(
                       destinations[i].label,
                       style: textTheme.bodySmall,
@@ -76,6 +82,9 @@ class AppNavigationBar extends StatelessWidget {
                           ? (destinations[i].selectedIcon ??
                                 destinations[i].icon)
                           : destinations[i].icon,
+                      color: i == selectedIndex
+                          ? tokens.colorScheme.primary
+                          : null,
                     ),
                   ),
               ],
