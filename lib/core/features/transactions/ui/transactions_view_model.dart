@@ -32,11 +32,17 @@ class TransactionsViewModel {
   );
   final Signal<String> query = signal('');
   final Signal<AssetTransactionKind?> kind = signal(null);
+
+  /// Фильтр по активам (22.21/22.22): пустой набор — все активы; один
+  /// актив ставится ссылкой со страницы актива, несколько — мультиселектом.
+  final Signal<Set<int>> assetIds = signal(const {});
+
+  /// Все активы для мультиселекта (22.22), включая архивные.
+  final Signal<List<Asset>> assets = signal(const []);
   final Signal<bool> monthOnly = signal(false);
   final Signal<bool> hasMore = signal(false);
   final Signal<bool> loadingMore = signal(false);
 
-  final Map<int, Asset> _assets = {};
   StreamSubscription<List<AssetTransaction>>? _subscription;
   StreamSubscription<List<AssetSnapshot>>? _assetSubscription;
   bool _disposed = false;
@@ -50,13 +56,7 @@ class TransactionsViewModel {
     _assetSubscription?.cancel();
     _assetSubscription = assetRepository.watchAll(includeArchived: true).listen(
       (snapshots) {
-        _assets
-          ..clear()
-          ..addEntries(
-            snapshots.map(
-              (snapshot) => MapEntry(snapshot.asset.id, snapshot.asset),
-            ),
-          );
+        assets.value = [for (final snapshot in snapshots) snapshot.asset];
       },
       onError: (Object _) {},
     );
@@ -73,6 +73,7 @@ class TransactionsViewModel {
           TransactionFilter(
             period: monthOnly.value ? _currentMonth() : null,
             kind: kind.value,
+            assetIds: assetIds.value.isEmpty ? null : assetIds.value.toList(),
             query: query.value,
             limit: _limit + 1,
           ),
@@ -114,6 +115,15 @@ class TransactionsViewModel {
     _subscribe();
   }
 
+  /// Фильтр по активам; пустой набор — все активы. Ставится роутером до
+  /// init() (без подписки) и с экрана журнала (с переподпиской).
+  void setAssetIds(Set<int> value) {
+    assetIds.value = Set<int>.unmodifiable(value);
+    _limit = pageSize;
+    hasMore.value = false;
+    if (_subscription != null) _subscribe();
+  }
+
   void setMonthOnly(bool value) {
     monthOnly.value = value;
     _limit = pageSize;
@@ -129,18 +139,31 @@ class TransactionsViewModel {
   }
 
   bool get filtersActive =>
-      query.value.trim().isNotEmpty || kind.value != null || monthOnly.value;
+      query.value.trim().isNotEmpty ||
+      kind.value != null ||
+      monthOnly.value ||
+      assetIds.value.isNotEmpty;
 
   void resetFilters() {
     query.value = '';
     kind.value = null;
     monthOnly.value = false;
+    assetIds.value = const {};
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();
   }
 
-  Asset? assetOf(AssetTransaction transaction) => _assets[transaction.assetId];
+  /// Актив читается из сигнала [assets] (22.23): приватная карта не
+  /// уведомляла UI — журнал операций успевал отрисоваться до прихода
+  /// активов, и строки навсегда оставались с «—». Сигнал перестраивает
+  /// экран, когда активы пришли.
+  Asset? assetOf(AssetTransaction transaction) {
+    for (final asset in assets.value) {
+      if (asset.id == transaction.assetId) return asset;
+    }
+    return null;
+  }
 
   String assetName(AssetTransaction transaction) =>
       assetOf(transaction)?.name ?? '—';

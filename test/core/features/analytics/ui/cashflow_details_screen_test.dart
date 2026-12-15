@@ -257,15 +257,21 @@ void main() {
     expect(find.text(l10n.analyticsCashflowEmptyMonthTitle), findsNothing);
   });
 
-  testWidgets('чип периода перезагружает серию', (tester) async {
+  testWidgets('селект периода перезагружает серию', (tester) async {
     final queries = _Queries(
       series: [_point(LocalDate(2026, 11, 1), income: 100000)],
     );
     await pump(tester, viewModel(queries));
+    // Попап селекта открывается ниже триггера — нужен запас по высоте.
+    tester.view.physicalSize = const Size(1000, 2600);
+    await tester.pump();
 
     queries.series = [_point(LocalDate(2026, 3, 1), expense: 50000)];
-    await tester.tap(find.text(l10n.analyticsPeriodYear));
-    await tester.pump();
+    await tester.tap(find.text(l10n.analyticsPeriodMonth));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.analyticsPeriodYear).last);
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(
@@ -276,6 +282,76 @@ void main() {
       ),
     );
     expect(find.text('Март 2026'), findsOneWidget);
+  });
+
+  testWidgets('произвольный период из календаря меняет выборку', (
+    tester,
+  ) async {
+    final queries = _Queries(
+      series: [_point(LocalDate(2026, 11, 1), income: 100000)],
+    );
+    final vm = viewModel(queries);
+    await pump(tester, vm);
+    tester.view.physicalSize = const Size(1000, 2600);
+    await tester.pump();
+
+    await tester.tap(find.text(l10n.analyticsPeriodMonth));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.analyticsPeriodCustom).last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Диалог диапазона: предзаполнение — текущий месяц, «Готово» доступно.
+    // (Пункт попапа селекта ещё в дереве на анимации закрытия.)
+    expect(find.text(l10n.dateRangeTitle), findsWidgets);
+    await tester.tap(find.text(l10n.commonDone));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final now = DateTime.now();
+    expect(
+      queries.lastFilter?.period,
+      DateRange(
+        start: LocalDate(now.year, now.month, 1),
+        end: LocalDate.fromDateTime(now),
+      ),
+    );
+    expect(vm.isCustomPeriod, isTrue);
+    // Триггер селекта показывает выбранный диапазон.
+    expect(find.textContaining(l10n.analyticsPeriodCustom), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('VM: setCustomPeriod и сброс в пресет', (tester) async {
+    final queries = _Queries(
+      series: [_point(LocalDate(2026, 11, 1), income: 100000)],
+    );
+    final vm = viewModel(queries);
+    await pump(tester, vm);
+
+    final range = DateRange(
+      start: LocalDate(2026, 1, 10),
+      end: LocalDate(2026, 2, 20),
+    );
+    vm.setCustomPeriod(range);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(queries.lastFilter?.period, range);
+    expect(vm.isCustomPeriod, isTrue);
+
+    vm.selectPeriod(AnalyticsPeriod.month);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(vm.isCustomPeriod, isFalse);
+    expect(
+      queries.lastFilter?.period,
+      analyticsRange(
+        period: AnalyticsPeriod.month,
+        today: LocalDate(2026, 11, 19),
+      ),
+    );
   });
 
   testWidgets('«Всё время» с коротким диапазоном — дневные подписи', (

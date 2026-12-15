@@ -2,10 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/ui/more_screen.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import 'app/test_app_locator.dart';
 
@@ -29,6 +31,29 @@ void main() {
     expect(find.text(l10n.navGoals), findsOneWidget);
     expect(find.text(l10n.navMore), findsOneWidget);
     expect(find.byType(DashboardScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('тема из настроек применяется на старте и на лету (22.19)', (
+    tester,
+  ) async {
+    final locator = await buildTestLocator();
+    final display = locator.get<DisplaySettingsRepository>();
+    await display.setThemePreference(AppThemePreference.dark);
+
+    await tester.pumpWidget(FinanseApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    shadcn.ThemeMode themeMode() => tester
+        .widget<shadcn.ShadcnApp>(find.byType(shadcn.ShadcnApp))
+        .themeMode;
+    expect(themeMode(), shadcn.ThemeMode.dark);
+
+    await display.setThemePreference(AppThemePreference.light);
+    await tester.pumpAndSettle();
+    expect(themeMode(), shadcn.ThemeMode.light);
+
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 20));
   });

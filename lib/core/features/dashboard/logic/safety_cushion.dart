@@ -30,6 +30,15 @@ final class SafetyCushion {
   /// Месяцы до цели; 0 — цель достигнута, null — прибыль не покрывает расходы.
   final int? monthsToTarget;
 
+  /// Цель достигнута: наличных хватает на [targetMonths] месяцев расходов.
+  bool get reached => cash.minorUnits >= target.minorUnits;
+
+  /// Не хватает до цели в базовой валюте; 0 при достигнутой цели.
+  Money get shortfall => Money(
+    minorUnits: reached ? 0 : target.minorUnits - cash.minorUnits,
+    currencyCode: cash.currencyCode,
+  );
+
   static const int targetMonths = 6;
 
   static SafetyCushion? calculate({

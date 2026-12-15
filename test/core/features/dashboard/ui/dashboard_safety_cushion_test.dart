@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
@@ -59,23 +61,74 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('ru'));
   });
 
-  testWidgets('13 мес показываются как 13 мес и 1 год 1 мес', (tester) async {
+  testWidgets('больше года — заголовок годы+месяцы, без дублирующих мес', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _app(l10n, _cushion(months: 13, monthsToTarget: 5)),
     );
     await tester.pump();
 
-    expect(find.text(l10n.dashboardSafetyMonths(13)), findsOneWidget);
     expect(
       find.text(
         l10n.dashboardSafetyYearsMonths(l10n.dashboardSafetyYears(1), 1),
       ),
       findsOneWidget,
     );
+    expect(find.text(l10n.dashboardSafetyMonths(13)), findsNothing);
+    expect(find.text(l10n.dashboardSafetyRunway), findsOneWidget);
+    expect(find.text(l10n.dashboardSafetyAvgExpensesLabel), findsOneWidget);
+    expect(find.text('100 ₽'), findsOneWidget);
     final value = tester.renderObject<RenderParagraph>(
-      find.text(l10n.dashboardSafetyMonths(13)),
+      find.text(
+        l10n.dashboardSafetyYearsMonths(l10n.dashboardSafetyYears(1), 1),
+      ),
     );
     expect(value.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('меньше года — только месяцы', (tester) async {
+    await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
+    await tester.pump();
+
+    expect(find.text(l10n.dashboardSafetyMonths(3)), findsOneWidget);
+    expect(find.textContaining(l10n.dashboardSafetyYears(0)), findsNothing);
+  });
+
+  testWidgets('не достигнута — иконка провала и недостача (22.20)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
+    await tester.pump();
+
+    expect(find.text(l10n.dashboardSafetyShortfallPrefix), findsOneWidget);
+    expect(find.text('300 ₽'), findsOneWidget);
+    expect(find.text(l10n.dashboardSafetyReached), findsNothing);
+    final scheme = AppTheme.of(
+      tester.element(find.text(l10n.dashboardSafetyShortfallPrefix)),
+    ).colorScheme;
+    final icon = tester.widget<AppIcon>(find.byType(AppIcon));
+    expect(icon.color, scheme.error);
+  });
+
+  testWidgets('тултип «i» показывает формулу с цифрами (22.20)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
+    await tester.pump();
+
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    await gesture.moveTo(
+      tester.getCenter(find.byIcon(shadcn.LucideIcons.info)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final message = l10n.dashboardSafetyTooltip('300 ₽', '100 ₽', '600 ₽');
+    expect(find.text(message), findsOneWidget);
+    await gesture.removePointer();
+    await tester.pump();
   });
 
   testWidgets('ровно 2 года — без «0 мес»', (tester) async {
@@ -149,8 +202,9 @@ void main() {
     expect(
       find.bySemanticsLabel(
         RegExp(
-          '${l10n.dashboardSafetyRunway}.*${l10n.dashboardSafetyPeriod}.*'
-          '${l10n.dashboardSafetyEta(5, _formatMoney(const Money(minorUnits: 20, currencyCode: 'RUB')))}',
+          '${l10n.dashboardSafetyRunway}.*'
+          '${l10n.dashboardSafetyAvgExpensesLabel}.*'
+          '${l10n.dashboardSafetyReached}',
         ),
       ),
       findsOneWidget,
