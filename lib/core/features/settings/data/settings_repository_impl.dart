@@ -32,6 +32,17 @@ final class SettingsRepositoryImpl
   Future<void> setAmountsHidden(bool hidden) => _dao.setAmountsHidden(hidden);
 
   @override
+  Stream<AppThemePreference> watchThemePreference() =>
+      _dao.watchThemePreference();
+
+  @override
+  Future<AppThemePreference> getThemePreference() => _dao.getThemePreference();
+
+  @override
+  Future<void> setThemePreference(AppThemePreference preference) =>
+      _dao.setThemePreference(preference);
+
+  @override
   Future<int> getTaxRatePercent() => _dao.getTaxRatePercent();
 
   @override

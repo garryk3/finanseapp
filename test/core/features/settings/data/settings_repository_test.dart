@@ -2,6 +2,7 @@ import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/database/seed/seed_data.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/settings/data/settings_repository_impl.dart';
+import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +56,27 @@ void main() {
       expect(await repository.getAmountsHidden(), isFalse);
     },
   );
+
+  test('тема по умолчанию системная, меняется и переживает мусор', () async {
+    expect(await repository.getThemePreference(), AppThemePreference.system);
+    expect(
+      await repository.watchThemePreference().first,
+      AppThemePreference.system,
+    );
+
+    await repository.setThemePreference(AppThemePreference.dark);
+    expect(await repository.getThemePreference(), AppThemePreference.dark);
+    expect(
+      await repository.watchThemePreference().first,
+      AppThemePreference.dark,
+    );
+
+    await repository.setThemePreference(AppThemePreference.light);
+    expect(await repository.getThemePreference(), AppThemePreference.light);
+
+    await db.settingsDao.setValue(themePreferenceSettingKey, 'neon');
+    expect(await repository.getThemePreference(), AppThemePreference.system);
+  });
 
   test('ставка налога по умолчанию 13 и меняется', () async {
     expect(await repository.getTaxRatePercent(), defaultTaxRatePercent);
