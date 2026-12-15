@@ -3,6 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_tooltip.dart';
@@ -59,6 +60,7 @@ class AppIconButton extends StatelessWidget {
       },
     );
     // shadcn IconButton не умеет `tooltip:` — uikit-tooltip с семантикой.
+    // Хит-зона — не ниже контракта 48×48dp (22.30); дефолт shadcn 45dp.
     return AppShadcnLocalTheme(
       child: Semantics(
         label: tooltip,
@@ -68,7 +70,13 @@ class AppIconButton extends StatelessWidget {
         child: AppTooltip(
           message: tooltip,
           visual: showVisualTooltip,
-          child: button,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: AppSpacing.minTouchTarget,
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            child: button,
+          ),
         ),
       ),
     );

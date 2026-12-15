@@ -1174,7 +1174,7 @@
 - **DoD:** длинное имя обрезается на 320dp без overflow; семантика —
   полное имя; analyze/тесты зелёные.
 
-### 22.30 Дизайн-ревью (High+Medium): touch targets ≥48dp — ⏳ (2026-12-15)
+### 22.30 Дизайн-ревью (High+Medium): touch targets ≥48dp — [x] (2026-12-15)
 
 - **Источник:** дизайн-ревью релиза 2026-12-15.
 - **Суть:** `AppFilterChip` — 28dp высотой (главные контролы периода/типа
@@ -1185,6 +1185,10 @@
 - **Files:** `lib/uikit/app_filter_chip.dart`, `app_button.dart`,
   `app_icon_button.dart`, `app_snack_bar.dart`; тесты размеров в `test/uikit/`.
 - **DoD:** замеры в тестах ≥48dp по высоте у всех четырёх; analyze/тесты зелёные.
+- **Итог (2026-12-15, ветка `task/22.30-touch-targets`):** `ConstrainedBox`
+  с `AppSpacing.minTouchTarget` в `AppFilterChip`, `AppButton` (все
+  варианты), `AppIconButton` (48×48) и действии тоста (`Align` с факторами
+  1.0). Замеры ≥48dp — тесты в `primitives_test`/`inputs_test`.
 
 ### 22.31 Дизайн-ревью (High+Medium): DESIGN.md — порядок Главной (§6) и TalkBack в masonry (§8) — ⏳ (2026-12-15)
 
