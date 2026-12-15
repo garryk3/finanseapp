@@ -355,6 +355,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('стрелка на уровне заголовка, крошки над ними (22.42)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          AppTopAppBar(
+            title: 'Вклад',
+            leading: const SizedBox(
+              key: ValueKey('back'),
+              width: 48,
+              height: 48,
+            ),
+            breadcrumbs: const [
+              AppBreadcrumbItem(label: 'Активы'),
+              AppBreadcrumbItem(label: 'Вклад'),
+            ],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final backCenter = tester.getCenter(find.byKey(const ValueKey('back')));
+      final titleCenter = tester.getCenter(find.text('Вклад').last);
+      // Стрелка и заголовок — одна строка: центры по Y совпадают.
+      expect(backCenter.dy, closeTo(titleCenter.dy, 1));
+      // Крошки — строго выше строки заголовка.
+      final crumbsBottom = tester.getRect(find.byType(AppBreadcrumbs)).bottom;
+      expect(crumbsBottom, lessThanOrEqualTo(titleCenter.dy));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('длинное имя текущего пункта обрезается на 320dp (22.29)', (
       tester,
     ) async {
