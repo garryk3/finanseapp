@@ -124,6 +124,11 @@ class AppCashflowChart extends StatelessWidget {
                   ),
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
+                      // Tooltip крайнего верхнего столбца иначе выходит
+                      // за верхний край чарта и виден пустой обрезанной
+                      // плашкой (22.38) — держать его внутри области.
+                      fitInsideHorizontally: true,
+                      fitInsideVertically: true,
                       getTooltipColor: (_) => scheme.inverseSurface,
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final g = groups[groupIndex];
