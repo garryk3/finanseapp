@@ -2860,6 +2860,34 @@
   "@settingsHideAmountsLabel": {
     "description": "Настройка: прятать денежные суммы на главной блюром при запуске."
   },
+  "settingsThemeLabel": "Тема",
+  "@settingsThemeLabel": {
+    "description": "Подпись селекта темы оформления."
+  },
+  "settingsThemeSystem": "Системная",
+  "@settingsThemeSystem": {
+    "description": "Пункт селекта темы: тема следует системе."
+  },
+  "settingsThemeLight": "Светлая",
+  "@settingsThemeLight": {
+    "description": "Пункт селекта темы: светлое оформление."
+  },
+  "settingsThemeDark": "Тёмная",
+  "@settingsThemeDark": {
+    "description": "Пункт селекта темы: тёмное оформление."
+  },
+  "settingsTaxSection": "Налог",
+  "@settingsTaxSection": {
+    "description": "Секция ставки налога в настройках."
+  },
+  "settingsTaxRateLabel": "Ставка налога с процентов по вкладам, %",
+  "@settingsTaxRateLabel": {
+    "description": "Поле ставки налога с процентов по вкладам в настройках."
+  },
+  "settingsTaxRateInvalid": "Введите число от 0 до 100",
+  "@settingsTaxRateInvalid": {
+    "description": "Ошибка нечисловой/вне диапазона ставки налога в настройках."
+  },
   "aboutTitle": "О приложении",
   "@aboutTitle": {
     "description": "Заголовок экрана о приложении."
