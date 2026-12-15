@@ -1,5 +1,6 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/uikit.dart';
@@ -25,6 +26,20 @@ Widget testApp(
       child: shadcn.Scaffold(child: child),
     ),
   );
+}
+
+/// Записывает вызовы paintChild — проверка, что RenderObject реально
+/// рисует детей, а не только лейаутит их (регрессия 22.28).
+class _RecordingPaintingContext extends PaintingContext {
+  _RecordingPaintingContext()
+    : super(ContainerLayer(), const Rect.fromLTWH(0, 0, 800, 900));
+
+  final List<RenderObject> paintedChildren = <RenderObject>[];
+
+  @override
+  void paintChild(RenderObject child, Offset offset) {
+    paintedChildren.add(child);
+  }
 }
 
 void main() {
@@ -282,6 +297,34 @@ void main() {
           .map((k) => (k as ValueKey).value)
           .toList();
       expect(order, ['a', 'b', 'c']);
+    });
+
+    testWidgets('дети отрисовываются: paint вызывает defaultPaint (22.28)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(AppMasonryGrid(children: [box('a', 100), box('b', 100)])),
+      );
+      await tester.pump();
+
+      // RenderObject сетки — предок ребёнка по дереву рендера.
+      RenderObject? masonry;
+      RenderObject? node = tester.renderObject(find.byKey(const Key('a')));
+      while (node != null) {
+        if (node.runtimeType.toString() == '_RenderMasonryGrid') {
+          masonry = node;
+          break;
+        }
+        node = node.parent;
+      }
+      expect(masonry, isNotNull, reason: 'RenderObject сетки не найден');
+
+      final context = _RecordingPaintingContext();
+      masonry!.paint(context, Offset.zero);
+      expect(context.paintedChildren, hasLength(2));
     });
   });
 
