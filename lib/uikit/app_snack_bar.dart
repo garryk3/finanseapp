@@ -67,16 +67,26 @@ Future<void> showAppSnackBar(
                     overlay.close();
                     onAction?.call();
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.xxs,
+                  // Тап-цель действия — не ниже контракта 48dp (22.30).
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSpacing.minTouchTarget,
                     ),
-                    child: AppText(
-                      actionLabel,
-                      style: theme.textTheme.bodyMedium.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w600,
+                    child: Align(
+                      alignment: Alignment.center,
+                      widthFactor: 1.0,
+                      heightFactor: 1.0,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                        ),
+                        child: AppText(
+                          actionLabel,
+                          style: theme.textTheme.bodyMedium.copyWith(
+                            color: foreground,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
