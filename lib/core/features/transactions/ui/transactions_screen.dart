@@ -153,36 +153,41 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 constraints: const BoxConstraints(
                                   maxWidth: AppSpacing.formMaxWidth,
                                 ),
-                                child: AppSegmentedControl<
-                                  AssetTransactionKind?
-                                >(
-                                  expanded: false,
-                                  selected: {vm.kind.value},
-                                  onSelectionChanged: (values) =>
-                                      vm.setKind(values.single),
-                                  segments: [
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: null,
-                                      label: l10n.transactionsFilterAll,
+                                child:
+                                    AppSegmentedControl<AssetTransactionKind?>(
+                                      expanded: false,
+                                      selected: {vm.kind.value},
+                                      onSelectionChanged: (values) =>
+                                          vm.setKind(values.single),
+                                      segments: [
+                                        AppSegment<AssetTransactionKind?>(
+                                          value: null,
+                                          label: l10n.transactionsFilterAll,
+                                        ),
+                                        AppSegment<AssetTransactionKind?>(
+                                          value: AssetTransactionKind.deposit,
+                                          label: l10n.transactionsFilterDeposit,
+                                        ),
+                                        AppSegment<AssetTransactionKind?>(
+                                          value:
+                                              AssetTransactionKind.withdrawal,
+                                          label:
+                                              l10n.transactionsFilterWithdrawal,
+                                        ),
+                                        AppSegment<AssetTransactionKind?>(
+                                          value:
+                                              AssetTransactionKind.transferOut,
+                                          label: l10n
+                                              .transactionsFilterTransferOut,
+                                        ),
+                                        AppSegment<AssetTransactionKind?>(
+                                          value:
+                                              AssetTransactionKind.transferIn,
+                                          label:
+                                              l10n.transactionsFilterTransferIn,
+                                        ),
+                                      ],
                                     ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.deposit,
-                                      label: l10n.transactionsFilterDeposit,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.withdrawal,
-                                      label: l10n.transactionsFilterWithdrawal,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.transferOut,
-                                      label: l10n.transactionsFilterTransferOut,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.transferIn,
-                                      label: l10n.transactionsFilterTransferIn,
-                                    ),
-                                  ],
-                                ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
