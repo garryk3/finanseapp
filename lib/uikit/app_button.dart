@@ -3,6 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 
 /// Варианты кнопки: filled — только главный Save/Create; tonal — вторичные
@@ -112,9 +113,13 @@ class AppButton extends StatelessWidget {
         child: content,
       ),
     };
-    final wrapped = expanded
-        ? SizedBox(width: double.infinity, child: button)
-        : button;
+    // Высота — не ниже контракта 48dp (22.30): дефолт shadcn ~38dp.
+    final wrapped = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+      child: expanded
+          ? SizedBox(width: double.infinity, child: button)
+          : button,
+    );
     return AppShadcnLocalTheme(
       child: Semantics(
         label: semanticLabel ?? label,

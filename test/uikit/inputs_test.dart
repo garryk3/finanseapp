@@ -220,6 +220,18 @@ void main() {
   });
 
   group('AppFilterBar', () {
+    testWidgets('высота чипса фильтра не ниже 48dp (22.30)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          AppFilterChip(label: 'Расходы', selected: true, onSelected: (_) {}),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(AppFilterChip)).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
+    });
+
     testWidgets('Reset виден только при activeCount > 0', (tester) async {
       await tester.pumpWidget(
         testApp(
