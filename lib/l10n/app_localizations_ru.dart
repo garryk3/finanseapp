@@ -940,6 +940,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionFormNew => 'Новая операция';
 
   @override
+  String get transactionFormEdit => 'Изменить операцию';
+
+  @override
   String get transactionAssetLabel => 'Актив';
 
   @override
@@ -1004,6 +1007,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transferFormTitle => 'Перевод между активами';
+
+  @override
+  String get transferFormEdit => 'Изменить перевод';
 
   @override
   String get transferFromLabel => 'Списать с';
