@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
+import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
@@ -42,12 +43,30 @@ final class _FakeHistoryRepository implements ExchangeRateRepository {
   Future<ExchangeRate> fetchFromCbr(String currencyCode, LocalDate date) =>
       throw UnimplementedError();
 
+  DomainException? saveError;
+
   @override
   Future<ExchangeRate> saveManual(
     String currencyCode,
     LocalDate date,
     Decimal rateToRub,
-  ) => throw UnimplementedError();
+  ) async {
+    final error = saveError;
+    if (error != null) throw error;
+    final index = rates.indexWhere(
+      (rate) => rate.currencyCode == currencyCode && rate.date == date,
+    );
+    final updated = ExchangeRate(
+      id: rates[index].id,
+      currencyCode: currencyCode,
+      date: date,
+      rateToRub: rateToRub,
+      source: ExchangeRateSource.manual,
+      fetchedAt: rates[index].fetchedAt,
+    );
+    rates[index] = updated;
+    return updated;
+  }
 }
 
 /// 25 курсов: даты и id убывают вместе (25.11 → 01.11), первая запись —
@@ -134,9 +153,11 @@ void main() {
     await _pump(tester, ExchangeRateHistoryScreen(viewModel: vm));
 
     expect(find.text('USD · 90,1234 ₽'), findsOneWidget);
+    // Метка строки включает тултип кнопки редактирования (22.53).
     expect(
       find.bySemanticsLabel(
-        'USD · 90,1234 ₽, 25.11.2026 · ${l10n.ratesHistorySourceCbr}',
+        'USD · 90,1234 ₽, 25.11.2026 · ${l10n.ratesHistorySourceCbr}\n'
+        '${l10n.ratesHistoryEdit}',
       ),
       findsOneWidget,
     );
@@ -156,4 +177,59 @@ void main() {
     expect(find.text(l10n.ratesHistoryLoadMore), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'редактирование курса: диалог предзаполнен, строка обновляется (22.53)',
+    (tester) async {
+      final rates = _rates(2).toList();
+      final vm = ExchangeRateHistoryViewModel(
+        repository: _FakeHistoryRepository(rates),
+      );
+      await _pump(tester, ExchangeRateHistoryScreen(viewModel: vm));
+
+      await tester.tap(find.byIcon(shadcn.LucideIcons.pencil).first);
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Поле предзаполнено текущим курсом первой строки (90).
+      final field = tester.widget<shadcn.TextField>(
+        find.byType(shadcn.TextField),
+      );
+      expect(field.controller?.text, '90');
+
+      await tester.enterText(find.byType(shadcn.TextField), '91,5');
+      await tester.pump();
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('USD · 91,5 ₽'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'редактирование курса: используемый операциями — ошибка, не молча (22.53)',
+    (tester) async {
+      final rates = _rates(1).toList();
+      final repo = _FakeHistoryRepository(rates)
+        ..saveError = const DomainException(
+          DomainErrorCode.conflict,
+          fieldErrors: {'rate': 'validationRateImmutable'},
+        );
+      final vm = ExchangeRateHistoryViewModel(repository: repo);
+      await _pump(tester, ExchangeRateHistoryScreen(viewModel: vm));
+
+      await tester.tap(find.byIcon(shadcn.LucideIcons.pencil).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(shadcn.TextField), '91,5');
+      await tester.pump();
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(l10n.ratesHistoryEditImmutable), findsOneWidget);
+      expect(find.text('USD · 90 ₽'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
