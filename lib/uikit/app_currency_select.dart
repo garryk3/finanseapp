@@ -54,7 +54,7 @@ class AppCurrencySelect extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
+        const SizedBox(height: AppSpacing.labelGap),
         AppSelectControl<String>(
           items: <AppSelectItem<String>>[
             for (final item in items)

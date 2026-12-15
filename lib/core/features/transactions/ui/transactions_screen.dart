@@ -15,7 +15,10 @@ import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_filter_bar.dart';
+import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_select.dart';
+import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -137,6 +140,19 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // Мультиселект активов с подгруппами по видам
+                            // (22.22); выбранное видно в триггере.
+                            AppText(l10n.transactionsFilterAssets),
+                            const SizedBox(height: AppSpacing.xs),
+                            AppMultiSelect<int>(
+                              items: _assetItems(l10n, vm),
+                              values: vm.assetIds.value,
+                              placeholder:
+                                  l10n.transactionsFilterAssetsPlaceholder,
+                              resetLabel: l10n.assetsKindsClear,
+                              onChanged: vm.setAssetIds,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
                             AppSearchField(
                               controller: _search,
                               label: l10n.transactionsSearchLabel,
@@ -150,7 +166,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               activeCount:
                                   (vm.query.value.trim().isEmpty ? 0 : 1) +
                                   (vm.kind.value == null ? 0 : 1) +
-                                  (vm.monthOnly.value ? 1 : 0),
+                                  (vm.monthOnly.value ? 1 : 0) +
+                                  (vm.assetIds.value.isEmpty ? 0 : 1),
                               onReset: vm.filtersActive && hasRows
                                   ? _resetFilters
                                   : null,
@@ -320,6 +337,40 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         );
       },
     );
+  }
+
+  /// Пункты мультиселекта активов: подгруппы по видам (недвижимость,
+  /// инвестиции, счета), внутри группы — по имени (22.22).
+  static List<AppSelectItem<int>> _assetItems(
+    AppLocalizations l10n,
+    TransactionsViewModel vm,
+  ) {
+    String kindLabel(AssetKind kind) => switch (kind) {
+      AssetKind.property => l10n.assetKindProperty,
+      AssetKind.investment => l10n.assetKindInvestment,
+      AssetKind.account => l10n.assetKindAccount,
+    };
+
+    final items = <AppSelectItem<int>>[];
+    for (final kind in const [
+      AssetKind.property,
+      AssetKind.investment,
+      AssetKind.account,
+    ]) {
+      final ofKind =
+          vm.assets.value.where((asset) => asset.kind == kind).toList()
+            ..sort((a, b) => a.name.compareTo(b.name));
+      for (final asset in ofKind) {
+        items.add(
+          AppSelectItem<int>(
+            value: asset.id,
+            label: asset.name,
+            group: kindLabel(kind),
+          ),
+        );
+      }
+    }
+    return items;
   }
 
   static IconData _kindIcon(AssetTransactionKind kind) => switch (kind) {

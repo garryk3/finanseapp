@@ -134,6 +134,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(l10n.propertyFormNew), findsOneWidget);
     expect(find.text(l10n.propertyAddressLabel), findsOneWidget);
+    // 22.24: уточнённые подписи и подсказки обоих полей стоимости.
+    expect(find.text(l10n.propertyValueLabel), findsOneWidget);
+    expect(find.text(l10n.propertyValueHint), findsOneWidget);
+    expect(find.text(l10n.propertyPurchasePriceHint), findsOneWidget);
   });
 
   testWidgets('редактирование: нулевые стоимость и цена показаны пустыми', (

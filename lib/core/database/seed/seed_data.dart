@@ -44,6 +44,12 @@ const baseCurrencySettingKey = 'baseCurrencyCode';
 /// Значение — `'true'`/`'false'`; отсутствие ключа трактуется как `false`.
 const amountsHiddenSettingKey = 'amountsHidden';
 
+/// Ключ выбора темы оформления в `app_settings` (22.19).
+///
+/// Значение — `'system'`/`'light'`/`'dark'`; отсутствие ключа и мусор
+/// трактуются как системная тема.
+const themePreferenceSettingKey = 'themePreference';
+
 /// Ключ ставки налога с процентов по вкладам в `app_settings` (D21.6/X2).
 ///
 /// Значение — целое число `0..100`; отсутствие ключа трактуется как дефолт.

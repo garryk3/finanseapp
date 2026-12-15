@@ -6,7 +6,7 @@ import 'package:finanseapp/core/features/transactions/domain/asset_transaction.d
 final class TransactionFilter {
   const TransactionFilter({
     this.period,
-    this.assetId,
+    this.assetIds,
     this.kind,
     this.assetKind,
     this.currencyCode,
@@ -15,7 +15,9 @@ final class TransactionFilter {
   });
 
   final DateRange? period;
-  final int? assetId;
+
+  /// Только эти активы; null/пустой — все активы (мультиселект, 22.22).
+  final List<int>? assetIds;
   final AssetTransactionKind? kind;
   final AssetKind? assetKind;
   final String? currencyCode;

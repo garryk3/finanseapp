@@ -1984,6 +1984,18 @@ abstract class AppLocalizations {
   /// **'Очистить поиск'**
   String get transactionsSearchClear;
 
+  /// Подпись мультиселекта фильтра по активам в операциях (22.22).
+  ///
+  /// In ru, this message translates to:
+  /// **'Активы'**
+  String get transactionsFilterAssets;
+
+  /// Плейсхолдер мультиселекта активов при пустом выборе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все активы'**
+  String get transactionsFilterAssetsPlaceholder;
+
   /// Все виды операций.
   ///
   /// In ru, this message translates to:
@@ -2037,6 +2049,41 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сбросить фильтры'**
   String get transactionsResetFilters;
+
+  /// Кнопка на странице актива: журнал операций по этому активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции по активу'**
+  String get assetOperationsLink;
+
+  /// Активный фильтр журнала по одному активу (22.21).
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтр по активу: {name}'**
+  String assetOperationsFilter(String name);
+
+  /// Сброс фильтра журнала по активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр по активу'**
+  String get assetOperationsClearFilter;
+
+  /// Заголовок графика истории актива на странице актива (22.21).
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика стоимости'**
+  String get assetHistoryChartTitle;
+
+  /// Доступная сводка графика истории актива: границы и крайние значения.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {firstDate} по {lastDate}: {first} → {last}'**
+  String assetHistoryChartSummary(
+    String firstDate,
+    String lastDate,
+    String first,
+    String last,
+  );
 
   /// Создание операции из журнала.
   ///
@@ -2368,11 +2415,23 @@ abstract class AppLocalizations {
   /// **'Цена покупки'**
   String get propertyPurchasePriceLabel;
 
-  /// Начальная стоимость недвижимости.
+  /// Подсказка: цена покупки не участвует в расчётах (22.24).
   ///
   /// In ru, this message translates to:
-  /// **'Начальная стоимость'**
+  /// **'Необязательно: только справка на странице актива, на расчёты не влияет.'**
+  String get propertyPurchasePriceHint;
+
+  /// Стартовая оценка при создании недвижимости (22.24).
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость при добавлении'**
   String get propertyValueLabel;
+
+  /// Подсказка: начальная оценка — стартовая точка стоимости (22.24).
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.'**
+  String get propertyValueHint;
 
   /// Валюта стоимости недвижимости.
   ///
@@ -2848,6 +2907,30 @@ abstract class AppLocalizations {
   /// **'Начало не позже конца'**
   String get cashflowPeriodInvalid;
 
+  /// Заголовок общего диалога выбора диапазона дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Произвольный период'**
+  String get dateRangeTitle;
+
+  /// Поле начала диапазона в общем диалоге дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало периода'**
+  String get dateRangeStart;
+
+  /// Поле конца диапазона в общем диалоге дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец периода'**
+  String get dateRangeEnd;
+
+  /// Ошибка диапазона в общем диалоге дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало не позже конца'**
+  String get dateRangeInvalid;
+
   /// Подпись селекта вида операций.
   ///
   /// In ru, this message translates to:
@@ -3238,6 +3321,18 @@ abstract class AppLocalizations {
   /// **'Всё время'**
   String get analyticsPeriodAll;
 
+  /// Период аналитики — диапазон дат из календаря.
+  ///
+  /// In ru, this message translates to:
+  /// **'Произвольный период'**
+  String get analyticsPeriodCustom;
+
+  /// Подпись селекта периода на экране «Детализация».
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get analyticsFilterPeriodLabel;
+
   /// Фильтр видов активов — все.
   ///
   /// In ru, this message translates to:
@@ -3385,7 +3480,7 @@ abstract class AppLocalizations {
   /// Ссылка на экране аналитики и заголовок страницы детализации.
   ///
   /// In ru, this message translates to:
-  /// **'Детализация за месяц'**
+  /// **'Детализация'**
   String get analyticsDetailsTitle;
 
   /// Read-only чип унаследованного фильтра по категории.
@@ -3555,53 +3650,17 @@ abstract class AppLocalizations {
   /// **'{years} {months} мес'**
   String dashboardSafetyYearsMonths(String years, int months);
 
-  /// База и период усреднения расходов подушки.
+  /// Подпись среднего расхода подушки; сумма выводится отдельно и блюрится (D21.4).
   ///
   /// In ru, this message translates to:
-  /// **'Деньги на всех счетах · средние расходы за 3 полных месяца'**
-  String get dashboardSafetyPeriod;
+  /// **'Средний ежемесячный расход:'**
+  String get dashboardSafetyAvgExpensesLabel;
 
-  /// Целевой размер подушки (для семантики).
+  /// Начало строки недостачи до цели подушки; сумма выводится отдельно (D21.4).
   ///
   /// In ru, this message translates to:
-  /// **'Цель — 6 месяцев расходов ({amount})'**
-  String dashboardSafetyTarget(String amount);
-
-  /// Подпись цели подушки; сумма выводится отдельно и блюрится (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'Цель — 6 месяцев расходов'**
-  String get dashboardSafetyTargetLabel;
-
-  /// Срок достижения цели при текущем профиците (для семантики).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — {months} мес, если откладывать {profit}/мес'**
-  String dashboardSafetyEta(int months, String profit);
-
-  /// Начало строки срока цели; сумма профицита выводится отдельно (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — {months} мес, если откладывать'**
-  String dashboardSafetyEtaPrefix(int months);
-
-  /// Единица профицита в строке срока цели.
-  ///
-  /// In ru, this message translates to:
-  /// **'/мес'**
-  String get dashboardSafetyEtaSuffix;
-
-  /// Срок цели больше 10 лет (для семантики).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — больше 10 лет, если откладывать {profit}/мес'**
-  String dashboardSafetyEtaMoreThan10Years(String profit);
-
-  /// Начало строки срока >10 лет; сумма профицита выводится отдельно (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — больше 10 лет, если откладывать'**
-  String get dashboardSafetyEtaMoreThan10YearsPrefix;
+  /// **'Вам не хватает'**
+  String get dashboardSafetyShortfallPrefix;
 
   /// Подушка достигла целевых 6 месяцев.
   ///
@@ -3609,11 +3668,11 @@ abstract class AppLocalizations {
   /// **'Цель достигнута'**
   String get dashboardSafetyReached;
 
-  /// При нулевом/отрицательном профиците срок цели не считается.
+  /// Тултип карточки подушки: формула и цифры пользователя (22.20).
   ///
   /// In ru, this message translates to:
-  /// **'Доходы не превышают расходы — цель не приближается'**
-  String get dashboardSafetyNoProfit;
+  /// **'Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: {cash}\nСредний расход в месяц за последние 3 полных месяца: {avg}\nЦель — 6 месяцев расходов: {target}'**
+  String dashboardSafetyTooltip(String cash, String avg, String target);
 
   /// Блок предполагаемого налога с процентов по вкладам (D21.6).
   ///
@@ -3836,6 +3895,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Скрывать суммы при входе'**
   String get settingsHideAmountsLabel;
+
+  /// Подпись селекта темы оформления.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsThemeLabel;
+
+  /// Пункт селекта темы: тема следует системе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системная'**
+  String get settingsThemeSystem;
+
+  /// Пункт селекта темы: светлое оформление.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get settingsThemeLight;
+
+  /// Пункт селекта темы: тёмное оформление.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get settingsThemeDark;
+
+  /// Секция ставки налога в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Налог'**
+  String get settingsTaxSection;
+
+  /// Поле ставки налога с процентов по вкладам в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка налога с процентов по вкладам, %'**
+  String get settingsTaxRateLabel;
+
+  /// Ошибка нечисловой/вне диапазона ставки налога в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите число от 0 до 100'**
+  String get settingsTaxRateInvalid;
 
   /// Заголовок экрана о приложении.
   ///

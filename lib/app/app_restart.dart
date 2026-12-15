@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/app/startup_splash.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
+import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -95,6 +96,10 @@ class _AppRestartHostState extends State<AppRestartHost> {
           widget.showSplash ?? defaultTargetPlatform == TargetPlatform.android,
       duration: widget.splashDuration,
       splashBuilder: widget.splashBuilder,
+      // Заставка следует выбору темы из настроек (22.19); до сборки DI — null.
+      themePreferences: locator
+          ?.get<DisplaySettingsRepository>()
+          .watchThemePreference(),
       child: locator == null
           ? null
           : FinanseApp(key: ValueKey(_generation), locator: locator),
