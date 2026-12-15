@@ -78,6 +78,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
             // См. AppTextField: ключ по контроллеру защищает от
             // `onChanged` из shadcn-`didUpdateWidget` во время build.
             key: ObjectKey(widget.controller),
+            // Единый радиус полей форм (22.41) — как у селектов.
+            borderRadius: AppRadii.input,
             controller: widget.controller,
             onChanged: widget.onChanged,
             enabled: widget.enabled,

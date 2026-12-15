@@ -2,6 +2,7 @@
 // uikit: единственное место, где разрешены сырые виджеты каркаса
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
@@ -17,8 +18,8 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// визуальная hover-плашка закрывала саму стрелку, 22.11) — как раньше
 /// добавлял material `AppBar`.
 ///
-/// [breadcrumbs] (22.14) — хлебные крошки над заголовком (shadcn
-/// `AppBar.header`) для внутренних экранов.
+/// [breadcrumbs] (22.14) — хлебные крошки над заголовком для
+/// внутренних экранов; стрелка «назад» — в строке заголовка (22.42).
 ///
 /// Экраны: все экраны с заголовком; `large` — Dashboard (net worth в шапке),
 /// Аналитика.
@@ -67,56 +68,56 @@ class AppTopAppBar extends StatelessWidget {
                 onPressed: () => navigator.maybePop(),
               )
             : null);
+    // Раскладка (22.42): хлебные крошки — верхней строкой, ниже —
+    // стрелка «назад» и заголовок на одном уровне (actions справа в
+    // строке заголовка). Слоты leading/header shadcn центрировали
+    // стрелку по всей высоте шапки — на уровне крошек.
+    final hasBreadcrumbs = breadcrumbs != null && breadcrumbs!.isNotEmpty;
+    final titleRow = Row(
+      children: <Widget>[
+        if (resolvedLeading != null) ...<Widget>[
+          resolvedLeading,
+          const SizedBox(width: AppSpacing.sm),
+        ],
+        Expanded(
+          child: AppText(
+            title,
+            style: large
+                ? tokens.textTheme.headlineSmall.copyWith(
+                    color: tokens.colorScheme.onSurface,
+                  )
+                : tokens.textTheme.titleLarge,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            softWrap: true,
+          ),
+        ),
+        ...actions,
+      ],
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (hasBreadcrumbs) ...<Widget>[
+          AppBreadcrumbs(items: breadcrumbs!),
+          const SizedBox(height: 4),
+        ],
+        titleRow,
+      ],
+    );
     final bar = large
         ? AppBar(
-            leading: resolvedLeading == null
-                ? const <Widget>[]
-                : <Widget>[resolvedLeading],
-            trailing: actions,
             height: 128,
             child: Align(
               alignment: Alignment.bottomLeft,
               child: Padding(
                 padding: const EdgeInsets.only(right: 16, bottom: 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (breadcrumbs != null &&
-                        breadcrumbs!.isNotEmpty) ...<Widget>[
-                      AppBreadcrumbs(items: breadcrumbs!),
-                      const SizedBox(height: 4),
-                    ],
-                    AppText(
-                      title,
-                      style: tokens.textTheme.headlineSmall.copyWith(
-                        color: tokens.colorScheme.onSurface,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: true,
-                    ),
-                  ],
-                ),
+                child: content,
               ),
             ),
           )
-        : AppBar(
-            leading: resolvedLeading == null
-                ? const <Widget>[]
-                : <Widget>[resolvedLeading],
-            trailing: actions,
-            alignment: Alignment.centerLeft,
-            header: breadcrumbs == null || breadcrumbs!.isEmpty
-                ? null
-                : AppBreadcrumbs(items: breadcrumbs!),
-            title: AppText(
-              title,
-              style: tokens.textTheme.titleLarge,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          );
+        : AppBar(alignment: Alignment.centerLeft, child: content);
     // Под material-`MaterialApp` в тестах shadcn-темы может не быть —
     // локальная обёртка ставит её точечно; под `ShadcnApp` проходит насквозь.
     return AppShadcnLocalTheme(child: bar);

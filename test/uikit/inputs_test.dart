@@ -199,6 +199,40 @@ void main() {
       expect(error.maxLines, isNull);
     });
 
+    testWidgets('радиус поля — AppRadii.input, как у селектов (22.41)', (
+      tester,
+    ) async {
+      BorderRadiusGeometry radiusOf() => tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField))
+          .borderRadius!;
+
+      await tester.pumpWidget(testApp(const AppTextField(label: 'Название')));
+      await tester.pump();
+      expect(radiusOf(), AppRadii.input);
+
+      final search = TextEditingController();
+      addTearDown(search.dispose);
+      await tester.pumpWidget(
+        testApp(AppSearchField(controller: search, label: 'Поиск')),
+      );
+      await tester.pump();
+      expect(radiusOf(), AppRadii.input);
+
+      final amount = TextEditingController();
+      addTearDown(amount.dispose);
+      await tester.pumpWidget(
+        testApp(
+          AppAmountField(
+            controller: amount,
+            label: 'Сумма',
+            currencySuffix: '₽',
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(radiusOf(), AppRadii.input);
+    });
+
     testWidgets('onChanged приходит с введённым текстом', (tester) async {
       var captured = '';
       await tester.pumpWidget(

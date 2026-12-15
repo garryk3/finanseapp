@@ -281,38 +281,28 @@ void main() {
     expect(find.textContaining('90\u00A0000'), findsOneWidget);
   });
 
-  testWidgets('мультиселект видов и поиск сужают список', (tester) async {
+  testWidgets('поиск сужает список, сброс возвращает все виды (22.40)', (
+    tester,
+  ) async {
     final vm = _viewModel([_account(), _investment(), _property()]);
     await _pump(tester, vm);
 
-    // Открываем мультиселект видов, отмечаем счёт.
-    await tester.tap(find.byType(AppMultiSelect<AssetKind>));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('${l10n.assetKindAccount} · 1'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(vm.kinds.value, {AssetKind.account});
-    expect(find.text('Вклад'), findsOneWidget);
-    expect(find.text('Брокерский портфель'), findsNothing);
-
-    // Второй отмеченный вид добавляется к выборке, панель остаётся открытой.
-    await tester.tap(find.text('${l10n.assetKindInvestment} · 1'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(vm.kinds.value, {AssetKind.account, AssetKind.investment});
-
-    // Закрытие панели тапом мимо; оба вида в списке.
-    await tester.tapAt(const Offset(990, 20));
-    await tester.pump(const Duration(milliseconds: 300));
+    // Мультиселекта видов больше нет: фильтр — только поиск и архив.
+    expect(find.byType(AppMultiSelect<AssetKind>), findsNothing);
     expect(find.text('Вклад'), findsOneWidget);
     expect(find.text('Брокерский портфель'), findsOneWidget);
-    expect(find.text('Дом на Ленина'), findsNothing);
-
-    await tester.tap(find.text(l10n.assetsResetFilters));
-    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Дом на Ленина'), findsOneWidget);
+
     await tester.enterText(find.byType(shadcn.TextField), 'Брокер');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Брокерский портфель'), findsOneWidget);
     expect(find.text('Вклад'), findsNothing);
+    expect(find.text('Дом на Ленина'), findsNothing);
+
+    await tester.tap(find.text(l10n.assetsResetFilters));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
   });
 
   testWidgets('архивные показываются по фильтру с бейджем', (tester) async {
