@@ -51,6 +51,10 @@ class CashflowViewModel {
   final Signal<CashflowJournalPeriod> period = signal(
     CashflowJournalPeriod.all,
   );
+
+  /// Произвольный диапазон календаря (22.15); действует при
+  /// `period == CashflowJournalPeriod.custom`.
+  final Signal<DateRange?> customRange = signal(null);
   final Signal<int?> categoryId = signal(null);
   final Signal<int?> accountId = signal(null);
   final Signal<String?> currencyCode = signal(null);
@@ -88,6 +92,16 @@ class CashflowViewModel {
 
   void setPeriod(CashflowJournalPeriod value) {
     period.value = value;
+    if (value != CashflowJournalPeriod.custom) {
+      customRange.value = null;
+    }
+    _subscribe();
+  }
+
+  /// Произвольный период из календаря (22.15).
+  void setCustomPeriod(DateRange range) {
+    customRange.value = range;
+    period.value = CashflowJournalPeriod.custom;
     _subscribe();
   }
 
@@ -115,6 +129,7 @@ class CashflowViewModel {
     query.value = '';
     kind.value = null;
     period.value = CashflowJournalPeriod.all;
+    customRange.value = null;
     categoryId.value = null;
     accountId.value = null;
     currencyCode.value = null;
@@ -136,6 +151,7 @@ class CashflowViewModel {
       end: LocalDate(today.year, 12, 31),
     ),
     CashflowJournalPeriod.all => null,
+    CashflowJournalPeriod.custom => customRange.value,
   };
 
   void _subscribe() {
@@ -221,7 +237,7 @@ class CashflowViewModel {
 }
 
 /// Период журнала денежного потока.
-enum CashflowJournalPeriod { month, year, all }
+enum CashflowJournalPeriod { month, year, all, custom }
 
 /// ViewModel формы дохода/расхода (7.1).
 class CashflowFormViewModel {
