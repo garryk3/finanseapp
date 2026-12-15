@@ -572,6 +572,46 @@ void main() {
       expect(calls, 0);
       expect(find.text('01.12.2026–15.12.2026'), findsOneWidget);
     });
+
+    testWidgets('диалог выравнивается левым краем по полю (22.50)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 200, top: 24),
+              child: SizedBox(
+                width: 300,
+                child: AppPeriodField(
+                  value: DateRange(
+                    start: LocalDate(2026, 12, 1),
+                    end: LocalDate(2026, 12, 15),
+                  ),
+                  today: LocalDate(2026, 12, 15),
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      final fieldLeft = tester.getTopLeft(find.byType(AppPeriodField)).dx;
+      expect(fieldLeft, closeTo(200, 1));
+
+      await tester.tap(find.text('01.12.2026–15.12.2026'));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // Левый край диалога совпадает с левым краем поля, а не
+      // центрируется по окну (22.50).
+      final dialogLeft = tester.getTopLeft(find.byType(AppDialog)).dx;
+      expect(dialogLeft, closeTo(fieldLeft, 1));
+    });
   });
 
   group('AppDatePickerField', () {

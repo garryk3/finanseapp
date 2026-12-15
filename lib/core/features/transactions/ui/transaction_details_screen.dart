@@ -150,6 +150,25 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                       AppText(l10n.transactionLinkedCashflow),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(
+                      label: l10n.accountEdit,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () async {
+                        // Нога перевода редактируется только формой перевода
+                        // целиком (22.47): прямое редактирование ноги домен
+                        // запрещает.
+                        final saved = await context.push<bool>(
+                          _isTransfer
+                              ? AppRoutes.transferEditPath(
+                                  transaction.transferId!,
+                                )
+                              : AppRoutes.transactionEditPath(transaction.id),
+                        );
+                        if (!mounted || saved != true) return;
+                        await _viewModel.load();
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppButton(
                       label: l10n.transactionAuditAction,
                       variant: AppButtonVariant.text,
                       onPressed: () => context.push(

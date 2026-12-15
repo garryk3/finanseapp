@@ -79,16 +79,22 @@ class AppDialog extends StatelessWidget {
 /// `PopScope` (blocking-сценарии) и `Navigator.pop` внутри контента работают
 /// как с прежним material-диалогом, а поверхность рисует [AppDialog].
 ///
+/// [anchorLeft] — глобальная x-координата левого края поля-триггера:
+/// диалог выравнивается левым краем по полю (22.50), иначе — по центру
+/// окна. Вертикальное центрирование и барьер не меняются.
+///
 /// Экраны: см. [AppDialog], [AppConfirmDialog], Настройки (import).
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
+  double? anchorLeft,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     _AppDialogRoute<T>(
       builder: builder,
       barrierDismissible: barrierDismissible,
+      anchorLeft: anchorLeft,
       barrierLabel: Localizations.of<AppLocalizations>(
         context,
         AppLocalizations,
@@ -98,13 +104,17 @@ Future<T?> showAppDialog<T>({
 }
 
 class _AppDialogRoute<T> extends RawDialogRoute<T> {
+  /// Глобальная x-координата левого края поля-триггера (22.50).
+  final double? anchorLeft;
+
   _AppDialogRoute({
     required WidgetBuilder builder,
     required bool barrierDismissible,
     required String? barrierLabel,
+    this.anchorLeft,
   }) : super(
          pageBuilder: (context, animation, secondaryAnimation) =>
-             _AppDialogPage(builder: builder),
+             _AppDialogPage(builder: builder, anchorLeft: anchorLeft),
          barrierDismissible: barrierDismissible,
          barrierLabel: barrierLabel,
          // Прежний material-скрим диалога: 54% чёрного.
@@ -124,23 +134,59 @@ class _AppDialogRoute<T> extends RawDialogRoute<T> {
 
 /// Рамка диалога: системные insets, ограничение ширины и высоты.
 class _AppDialogPage extends StatelessWidget {
-  const _AppDialogPage({required this.builder});
+  const _AppDialogPage({required this.builder, this.anchorLeft});
 
   final WidgetBuilder builder;
+
+  /// Глобальная x-координата левого края поля-триггера (22.50);
+  /// null — центрирование по окну.
+  final double? anchorLeft;
+
+  static const double _maxWidth = 560;
 
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.viewInsetsOf(context);
+    final anchor = anchorLeft;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.lg)
             .add(EdgeInsets.only(bottom: insets.bottom)),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Builder(builder: builder),
-          ),
-        ),
+        child: anchor == null
+            ? Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _maxWidth),
+                  child: Builder(builder: builder),
+                ),
+              )
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  // Левый край диалога — по левому краю поля, но не
+                  // дальше правого экранного отступа (22.50).
+                  final maxLeft = constraints.maxWidth - _maxWidth;
+                  final left = maxLeft <= 0
+                      ? 0.0
+                      : (anchor - AppSpacing.lg).clamp(0.0, maxLeft);
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: left,
+                        top: 0,
+                        bottom: 0,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: _maxWidth,
+                            ),
+                            child: Builder(builder: builder),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
       ),
     );
   }
