@@ -7,7 +7,8 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/app/shell_screen.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -75,14 +76,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('детализация: period из query выбирает селект', (tester) async {
+  testWidgets('детализация: period из query выбирает период (22.37)', (
+    tester,
+  ) async {
     final router = await pumpApp(tester);
 
     router.go('/more/analytics/details?period=year&kind=income&categoryId=1');
     await tester.pumpAndSettle();
 
-    // Триггер селекта показывает выбранный период из query (22.18).
-    expect(find.text(l10n.analyticsPeriodYear), findsOneWidget);
+    // Поле периода показывает точный интервал токена year из query.
+    final year = DateTime.now().year;
+    expect(find.text('01.01.$year–31.12.$year'), findsOneWidget);
     expect(find.text(l10n.analyticsPeriodMonth), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -103,34 +107,24 @@ void main() {
     router.go(AppRoutes.analytics);
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.widgetWithText(AppFilterChip, l10n.analyticsPeriodYear),
-    );
+    // Период «Год» — пресетом диалога поля периода (22.37).
+    await tester.tap(find.byType(AppPeriodField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.analyticsPeriodYear));
+    await tester.pumpAndSettle();
     analytics.cashflowKind.value = CashflowKind.income;
     analytics.categoryId.value = 42;
     await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<AppFilterChip>(
-            find.widgetWithText(AppFilterChip, l10n.analyticsPeriodYear),
-          )
-          .selected,
-      isTrue,
-    );
+    expect(analytics.period.value, AnalyticsPeriod.year);
+    expect(analytics.customRange.value, isNotNull);
 
     router.push(AppRoutes.analyticsDetails);
     await tester.pumpAndSettle();
     router.pop();
     await tester.pumpAndSettle();
 
-    expect(
-      tester
-          .widget<AppFilterChip>(
-            find.widgetWithText(AppFilterChip, l10n.analyticsPeriodYear),
-          )
-          .selected,
-      isTrue,
-    );
+    expect(analytics.period.value, AnalyticsPeriod.year);
+    expect(analytics.customRange.value, isNotNull);
     expect(analytics.cashflowKind.value, CashflowKind.income);
     expect(analytics.categoryId.value, 42);
     expect(identical(locator.get<AnalyticsViewModel>(), analytics), isTrue);
