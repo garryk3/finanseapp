@@ -161,6 +161,13 @@ class _RenderMasonryGrid extends RenderBox
     size = constraints.constrain(Size(width, totalHeight));
   }
 
+  // Без явного paint миксин детей не рисует (только defaultPaint) —
+  // блоки лейаутятся, но невидимы (баг 22.28: пустая Главная).
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    defaultPaint(context, offset);
+  }
+
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
