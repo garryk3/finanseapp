@@ -16,6 +16,7 @@ import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
+import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
@@ -126,8 +127,9 @@ class _AssetsScreenState extends State<AssetsScreen> {
                           resetLabel: l10n.assetsKindsClear,
                         ),
                       ),
-                      // Второй селект контейнера фильтров (22.15):
-                      // архивные — выбором, а не тумблером.
+                      // «Только активные» — switch (22.39): ON —
+                      // только активные (showArchived=false), OFF —
+                      // с архивными.
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
@@ -135,21 +137,11 @@ class _AssetsScreenState extends State<AssetsScreen> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: AppSelectControl<bool>(
-                                items: [
-                                  AppSelectItem<bool>(
-                                    value: false,
-                                    label: l10n.assetsArchivedHide,
-                                  ),
-                                  AppSelectItem<bool>(
-                                    value: true,
-                                    label: l10n.assetsFilterArchived,
-                                  ),
-                                ],
-                                value: vm.showArchived.value,
-                                enabled: true,
-                                placeholder: l10n.assetsArchivedHide,
-                                onChanged: vm.setShowArchived,
+                              child: AppSwitch(
+                                label: l10n.assetsArchivedHide,
+                                value: !vm.showArchived.value,
+                                onChanged: (activeOnly) =>
+                                    vm.setShowArchived(!activeOnly),
                               ),
                             ),
                             if (vm.filtersActive && !listEmpty)
