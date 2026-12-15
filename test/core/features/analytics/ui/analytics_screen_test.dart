@@ -368,10 +368,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text(l10n.analyticsEmptyTitle), findsOneWidget);
-    expect(find.text(l10n.assetsResetFilters), findsWidgets);
+    // В шапке фильтров кнопки сброса нет (22.49): единственная —
+    // действие пустого состояния.
+    expect(find.text(l10n.assetsResetFilters), findsOneWidget);
     expect(queries.lastKind, AssetKind.property);
 
-    await tester.tap(find.text(l10n.assetsResetFilters).first);
+    await tester.tap(find.text(l10n.assetsResetFilters));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
