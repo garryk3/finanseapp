@@ -32,6 +32,16 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('высота кнопки не ниже 48dp (22.30)', (tester) async {
+      await tester.pumpWidget(
+        testApp(AppButton(label: 'Сохранить', onPressed: () {})),
+      );
+      expect(
+        tester.getSize(find.byType(AppButton)).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
+    });
+
     testWidgets('disabled и pending не вызывают callback', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
@@ -130,6 +140,21 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Действия'));
       await tester.pump();
       expect(taps, 1);
+    });
+
+    testWidgets('хит-зона не меньше 48×48dp (22.30)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          AppIconButton(
+            icon: shadcn.LucideIcons.ellipsisVertical,
+            tooltip: 'Действия',
+            onPressed: () {},
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(AppIconButton));
+      expect(size.width, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      expect(size.height, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
     });
   });
 
@@ -265,6 +290,35 @@ void main() {
         reason: 'тост не должен пересекаться с FAB',
       );
       // Автоскрытие тоста (4 с) — иначе висящий Timer после теста.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+    });
+
+    testWidgets('действие тоста — тап-цель не ниже 48dp (22.30)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (context) => AppButton(
+              label: 'Показать',
+              onPressed: () => showAppSnackBar(
+                context,
+                message: 'Готово.',
+                actionLabel: 'Отменить',
+                onAction: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Показать'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        tester.getSize(find.byType(AppTapRegion)).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
     });
