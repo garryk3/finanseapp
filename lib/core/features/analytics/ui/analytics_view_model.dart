@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -45,6 +46,26 @@ class AnalyticsViewModel {
 
   final Signal<ViewState<void>> state = signal(const ViewLoading());
   final Signal<AnalyticsPeriod> period = signal(AnalyticsPeriod.month);
+
+  /// Произвольный диапазон из календаря периода (22.37); не null
+  /// перекрывает пресетный [period].
+  final Signal<DateRange?> customRange = signal(null);
+
+  /// Первая запись в БД (с учётом выбранного вида) — начало пресета
+  /// «Всё время» (22.37).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// «Сегодня» на момент последнего reload — конец пресетов.
+  LocalDate get today => _today;
+
+  /// Эффективный отображаемый интервал поля периода (22.37).
+  DateRange get effectiveRange =>
+      customRange.value ??
+      analyticsRange(
+        period: period.value,
+        today: _today,
+        earliest: earliestDate.value,
+      );
   final Signal<AssetKind?> kind = signal(null);
   final Signal<List<NetWorthPoint>> points = signal(const []);
   final Signal<CashflowKind?> cashflowKind = signal(null);
@@ -69,7 +90,9 @@ class AnalyticsViewModel {
   bool get filtersActive => generalFiltersActive || cashflowFiltersActive;
 
   bool get generalFiltersActive =>
-      period.value != AnalyticsPeriod.month || kind.value != null;
+      customRange.value != null ||
+      period.value != AnalyticsPeriod.month ||
+      kind.value != null;
 
   bool get cashflowFiltersActive =>
       cashflowKind.value != null || categoryId.value != null;
@@ -80,8 +103,15 @@ class AnalyticsViewModel {
   }
 
   void selectPeriod(AnalyticsPeriod value) {
-    if (period.value == value) return;
+    if (customRange.value == null && period.value == value) return;
+    customRange.value = null;
     period.value = value;
+    _reload();
+  }
+
+  /// Диапазон из поля периода (22.37): календарь или пресет.
+  void setRange(DateRange range) {
+    customRange.value = range;
     _reload();
   }
 
@@ -93,6 +123,7 @@ class AnalyticsViewModel {
 
   void resetFilters() {
     period.value = AnalyticsPeriod.month;
+    customRange.value = null;
     kind.value = null;
     cashflowKind.value = null;
     categoryId.value = null;
@@ -101,6 +132,7 @@ class AnalyticsViewModel {
 
   void resetGeneralFilters() {
     period.value = AnalyticsPeriod.month;
+    customRange.value = null;
     kind.value = null;
     _reload();
   }
@@ -157,18 +189,23 @@ class AnalyticsViewModel {
       final earliest = selectedKind == null
           ? earliestAll
           : await queries.earliestActivityDate(assetKind: selectedKind);
-      final range = analyticsRange(
-        period: period.value,
-        today: _today,
-        earliest: earliest,
-      );
+      earliestDate.value = earliest;
+      final range =
+          customRange.value ??
+          analyticsRange(
+            period: period.value,
+            today: _today,
+            earliest: earliest,
+          );
       final series = await queries.netWorthSeries(
         period: range,
         assetKind: selectedKind,
       );
       final hasAnyCashflow = await queries.hasAnyCashflow();
       final cashflowFilter = CashflowFilter(
-        period: period.value == AnalyticsPeriod.all ? null : range,
+        period: customRange.value != null || period.value != AnalyticsPeriod.all
+            ? range
+            : null,
         kind: cashflowKind.value,
         categoryId: categoryId.value,
       );

@@ -60,6 +60,21 @@ class CashflowViewModel {
   final Signal<String?> currencyCode = signal(null);
   final Signal<int?> propertyId = signal(null);
 
+  /// Первая операция в БД — начало пресета «Всё время» (22.37).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// Эффективный отображаемый интервал поля периода (22.37); для
+  /// «всего времени» — от первой записи до сегодня.
+  DateRange get effectiveRange {
+    final preset = _range;
+    if (preset != null) return preset;
+    final start = earliestDate.value ?? today;
+    return DateRange(
+      start: start.compareTo(today) > 0 ? today : start,
+      end: today,
+    );
+  }
+
   StreamSubscription<List<CashflowEntry>>? _subscription;
   bool _disposed = false;
 
@@ -67,6 +82,23 @@ class CashflowViewModel {
     state.value = const ViewLoading();
     _loadReferences();
     _subscribe();
+    _loadEarliest();
+  }
+
+  Future<void> _loadEarliest() async {
+    try {
+      final entries = await repository.watch(const CashflowFilter()).first;
+      if (_disposed || entries.isEmpty) return;
+      var earliest = entries.first.occurredOn;
+      for (final entry in entries) {
+        if (entry.occurredOn.compareTo(earliest) < 0) {
+          earliest = entry.occurredOn;
+        }
+      }
+      if (!_disposed) earliestDate.value = earliest;
+    } on Exception {
+      // Нет ранней даты — пресет «Всё время» начинается с сегодня.
+    }
   }
 
   void reload() => _subscribe();

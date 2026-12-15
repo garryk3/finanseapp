@@ -7,6 +7,8 @@ import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
+import 'package:finanseapp/core/domain/common/local_date.dart';
 // AppFilterBar использует shadcn Scrollbar — finder должен знать его тип.
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
@@ -428,6 +430,88 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Очистить'));
       expect(cleared, 1);
+    });
+  });
+
+  group('AppPeriodField (22.37)', () {
+    testWidgets('показывает точный интервал; пресеты применяют и закрывают', (
+      tester,
+    ) async {
+      DateRange? picked;
+      await tester.pumpWidget(
+        testApp(
+          AppPeriodField(
+            value: DateRange(
+              start: LocalDate(2026, 12, 1),
+              end: LocalDate(2026, 12, 15),
+            ),
+            today: LocalDate(2026, 12, 15),
+            earliest: LocalDate(2026, 1, 5),
+            onChanged: (range) => picked = range,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('01.12.2026–15.12.2026'), findsOneWidget);
+
+      // Пресет «Год»: [1 января, сегодня], диалог закрывается.
+      await tester.tap(find.text('01.12.2026–15.12.2026'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Год'), findsOneWidget);
+      await tester.tap(find.text('Год'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        picked,
+        DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 12, 15)),
+      );
+
+      // Пресет «Всё время»: от первой записи, конец — сегодня.
+      picked = null;
+      await tester.pumpWidget(
+        testApp(
+          AppPeriodField(
+            value: DateRange(
+              start: LocalDate(2026, 12, 1),
+              end: LocalDate(2026, 12, 15),
+            ),
+            today: LocalDate(2026, 12, 15),
+            earliest: LocalDate(2026, 1, 5),
+            onChanged: (range) => picked = range,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('01.12.2026–15.12.2026'));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.text('Всё время'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        picked,
+        DateRange(start: LocalDate(2026, 1, 5), end: LocalDate(2026, 12, 15)),
+      );
+    });
+
+    testWidgets('отмена календаря не меняет значение', (tester) async {
+      var calls = 0;
+      await tester.pumpWidget(
+        testApp(
+          AppPeriodField(
+            value: DateRange(
+              start: LocalDate(2026, 12, 1),
+              end: LocalDate(2026, 12, 15),
+            ),
+            today: LocalDate(2026, 12, 15),
+            onChanged: (_) => calls++,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('01.12.2026–15.12.2026'));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.text('Отмена'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(calls, 0);
+      expect(find.text('01.12.2026–15.12.2026'), findsOneWidget);
     });
   });
 

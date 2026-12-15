@@ -2113,37 +2113,9 @@
   "@cashflowResetFilters": {
     "description": "Сброс фильтров."
   },
-  "cashflowPeriodCustom": "Произвольный период",
-  "@cashflowPeriodCustom": {
-    "description": "Пункт выбора периода: диапазон дат из календаря."
-  },
-  "cashflowPeriodStart": "Начало периода",
-  "@cashflowPeriodStart": {
-    "description": "Поле начала произвольного периода."
-  },
-  "cashflowPeriodEnd": "Конец периода",
-  "@cashflowPeriodEnd": {
-    "description": "Поле конца произвольного периода."
-  },
-  "cashflowPeriodInvalid": "Начало не позже конца",
-  "@cashflowPeriodInvalid": {
-    "description": "Ошибка диапазона произвольного периода."
-  },
-  "dateRangeTitle": "Произвольный период",
-  "@dateRangeTitle": {
-    "description": "Заголовок общего диалога выбора диапазона дат."
-  },
-  "dateRangeStart": "Начало периода",
-  "@dateRangeStart": {
-    "description": "Поле начала диапазона в общем диалоге дат."
-  },
-  "dateRangeEnd": "Конец периода",
-  "@dateRangeEnd": {
-    "description": "Поле конца диапазона в общем диалоге дат."
-  },
-  "dateRangeInvalid": "Начало не позже конца",
-  "@dateRangeInvalid": {
-    "description": "Ошибка диапазона в общем диалоге дат."
+  "periodDialogTitle": "Период",
+  "@periodDialogTitle": {
+    "description": "Заголовок диалога выбора периода."
   },
   "cashflowFilterKindLabel": "Вид операций",
   "@cashflowFilterKindLabel": {
@@ -2437,10 +2409,6 @@
   "analyticsPeriodAll": "Всё время",
   "@analyticsPeriodAll": {
     "description": "Период аналитики — всё время."
-  },
-  "analyticsPeriodCustom": "Произвольный период",
-  "@analyticsPeriodCustom": {
-    "description": "Период аналитики — диапазон дат из календаря."
   },
   "analyticsFilterPeriodLabel": "Период",
   "@analyticsFilterPeriodLabel": {

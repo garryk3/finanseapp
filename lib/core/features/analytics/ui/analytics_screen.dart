@@ -12,7 +12,9 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_category_select.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_filter_bar.dart';
@@ -138,10 +140,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 NetWorthChartSection(
                   points: points,
                   baseCurrency: base,
-                  periodLabel: _periodLabel(l10n, vm.period.value),
+                  periodLabel: _effectivePeriodLabel(l10n, vm),
                   l10n: l10n,
                   formatMoney: vm.formatMoney,
-                  onShowAllTime: vm.period.value == AnalyticsPeriod.all
+                  onShowAllTime:
+                      vm.customRange.value == null &&
+                          vm.period.value == AnalyticsPeriod.all
                       ? null
                       : () => vm.selectPeriod(AnalyticsPeriod.all),
                 )
@@ -165,7 +169,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   summary: vm.cashflowSummary.value!,
                   points: vm.cashflowPoints.value,
                   baseCurrency: base,
-                  periodLabel: _periodLabel(l10n, vm.period.value),
+                  periodLabel: _effectivePeriodLabel(l10n, vm),
                   l10n: l10n,
                   formatMoney: vm.formatMoney,
                 ),
@@ -212,17 +216,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppFilterBar(
-          activeCount: vm.generalFiltersActive ? 1 : 0,
-          onReset: vm.generalFiltersActive ? vm.resetGeneralFilters : null,
-          resetLabel: l10n.assetsResetFilters,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final period in AnalyticsPeriod.values)
-              AppFilterChip(
-                label: _periodLabel(l10n, period),
-                selected: vm.period.value == period,
-                onSelected: (_) => vm.selectPeriod(period),
+            Expanded(
+              child: AppPeriodField(
+                value: vm.effectiveRange,
+                today: vm.today,
+                earliest: vm.earliestDate.value,
+                onChanged: vm.setRange,
               ),
+            ),
+            if (vm.generalFiltersActive) ...[
+              const SizedBox(width: AppSpacing.xs),
+              AppButton(
+                label: l10n.assetsResetFilters,
+                variant: AppButtonVariant.text,
+                onPressed: vm.resetGeneralFilters,
+              ),
+            ],
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -336,6 +348,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       retryLabel: l10n.retry,
       onRetry: vm.reload,
     );
+  }
+
+  /// Подпись периода для графиков: пресет — словом, произвольный
+  /// диапазон — только даты (22.37).
+  static String _effectivePeriodLabel(
+    AppLocalizations l10n,
+    AnalyticsViewModel vm,
+  ) {
+    if (vm.customRange.value == null) {
+      return _periodLabel(l10n, vm.period.value);
+    }
+    const formatter = DateFormatter();
+    final range = vm.effectiveRange;
+    return '${formatter.format(range.start)}–${formatter.format(range.end)}';
   }
 
   static String _periodLabel(AppLocalizations l10n, AnalyticsPeriod period) =>

@@ -49,6 +49,22 @@ final class CashflowDetailsViewModel {
 
   /// Выбран ли произвольный период вместо пресетного.
   bool get isCustomPeriod => customRange.value != null;
+
+  /// Первая запись в БД — начало пресета «Всё время» (22.37).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// «Сегодня» на момент последнего reload — конец пресетов.
+  LocalDate get today => _today;
+
+  /// Эффективный отображаемый интервал (22.37): произвольный диапазон
+  /// либо пресет от первой записи/сегодня.
+  DateRange get effectiveRange =>
+      customRange.value ??
+      analyticsRange(
+        period: period.value,
+        today: _today,
+        earliest: earliestDate.value,
+      );
   final Signal<CashflowKind?> cashflowKind = signal(null);
   final Signal<int?> categoryId = signal(null);
   final Signal<List<CashflowPeriodPoint>> points = signal(const []);
@@ -125,9 +141,14 @@ final class CashflowDetailsViewModel {
     try {
       final base = await settingsRepository.getBaseCurrency();
       final currencyList = await currencyRepository.watchAll().first;
+      earliestDate.value = await queries.earliestActivityDate();
       final range =
           customRange.value ??
-          analyticsRange(period: period.value, today: _today);
+          analyticsRange(
+            period: period.value,
+            today: _today,
+            earliest: earliestDate.value,
+          );
       final filter = CashflowFilter(
         period: isCustomPeriod || period.value != AnalyticsPeriod.all
             ? range

@@ -1568,28 +1568,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowResetFilters => 'Сбросить фильтры';
 
   @override
-  String get cashflowPeriodCustom => 'Произвольный период';
-
-  @override
-  String get cashflowPeriodStart => 'Начало периода';
-
-  @override
-  String get cashflowPeriodEnd => 'Конец периода';
-
-  @override
-  String get cashflowPeriodInvalid => 'Начало не позже конца';
-
-  @override
-  String get dateRangeTitle => 'Произвольный период';
-
-  @override
-  String get dateRangeStart => 'Начало периода';
-
-  @override
-  String get dateRangeEnd => 'Конец периода';
-
-  @override
-  String get dateRangeInvalid => 'Начало не позже конца';
+  String get periodDialogTitle => 'Период';
 
   @override
   String get cashflowFilterKindLabel => 'Вид операций';
@@ -1798,9 +1777,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get analyticsPeriodAll => 'Всё время';
-
-  @override
-  String get analyticsPeriodCustom => 'Произвольный период';
 
   @override
   String get analyticsFilterPeriodLabel => 'Период';
