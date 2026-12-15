@@ -118,6 +118,10 @@ class AppLineChart extends StatelessWidget {
             ),
             lineTouchData: LineTouchData(
               touchTooltipData: LineTouchTooltipData(
+                // Тот же фикс, что в AppCashflowChart (22.38): точка у
+                // верхнего края иначе показывает обрезанный tooltip.
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
                 getTooltipColor: (_) => scheme.inverseSurface,
                 getTooltipItems: (touchedSpots) => <LineTooltipItem?>[
                   for (final spot in touchedSpots)
