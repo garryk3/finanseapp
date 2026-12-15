@@ -140,17 +140,97 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Мультиселект активов с подгруппами по видам
-                            // (22.22); выбранное видно в триггере.
-                            AppText(l10n.transactionsFilterAssets),
-                            const SizedBox(height: AppSpacing.xs),
-                            AppMultiSelect<int>(
-                              items: _assetItems(l10n, vm),
-                              values: vm.assetIds.value,
-                              placeholder:
-                                  l10n.transactionsFilterAssetsPlaceholder,
-                              resetLabel: l10n.assetsKindsClear,
-                              onChanged: vm.setAssetIds,
+                            // Ряд «Активы | Период» (22.44): мультиселект
+                            // активов с подгруппами по видам (22.22) и поле
+                            // периода (22.43) на одном уровне.
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      AppText(l10n.transactionsFilterAssets),
+                                      const SizedBox(height: AppSpacing.xs),
+                                      AppMultiSelect<int>(
+                                        items: _assetItems(l10n, vm),
+                                        values: vm.assetIds.value,
+                                        placeholder: l10n
+                                            .transactionsFilterAssetsPlaceholder,
+                                        resetLabel: l10n.assetsKindsClear,
+                                        onChanged: vm.setAssetIds,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: AppPeriodField(
+                                    label: l10n.transactionsFilterPeriodLabel,
+                                    value: vm.effectiveRange,
+                                    today: vm.today,
+                                    earliest: vm.earliestDate.value,
+                                    onChanged: vm.setRange,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            // Вид операции — сегмент-табы под блоком
+                            // «Активы | Период» (22.44), сброс — в том же ряду.
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child:
+                                      AppSegmentedControl<
+                                        AssetTransactionKind?
+                                      >(
+                                        expanded: false,
+                                        selected: {vm.kind.value},
+                                        onSelectionChanged: (values) =>
+                                            vm.setKind(values.single),
+                                        segments: [
+                                          AppSegment<AssetTransactionKind?>(
+                                            value: null,
+                                            label: l10n.transactionsFilterAll,
+                                          ),
+                                          AppSegment<AssetTransactionKind?>(
+                                            value: AssetTransactionKind.deposit,
+                                            label:
+                                                l10n.transactionsFilterDeposit,
+                                          ),
+                                          AppSegment<AssetTransactionKind?>(
+                                            value:
+                                                AssetTransactionKind.withdrawal,
+                                            label: l10n
+                                                .transactionsFilterWithdrawal,
+                                          ),
+                                          AppSegment<AssetTransactionKind?>(
+                                            value: AssetTransactionKind
+                                                .transferOut,
+                                            label: l10n
+                                                .transactionsFilterTransferOut,
+                                          ),
+                                          AppSegment<AssetTransactionKind?>(
+                                            value:
+                                                AssetTransactionKind.transferIn,
+                                            label: l10n
+                                                .transactionsFilterTransferIn,
+                                          ),
+                                        ],
+                                      ),
+                                ),
+                                if (vm.filtersActive && hasRows) ...[
+                                  const SizedBox(width: AppSpacing.xs),
+                                  AppButton(
+                                    label: l10n.transactionsResetFilters,
+                                    variant: AppButtonVariant.text,
+                                    onPressed: _resetFilters,
+                                  ),
+                                ],
+                              ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             AppSearchField(
@@ -160,65 +240,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               onChanged: vm.setQuery,
                               onClear: () => vm.setQuery(''),
                               clearTooltip: l10n.transactionsSearchClear,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            // Вид операции — сегмент-селект (22.36);
-                            // период — поле выбора дат (22.43).
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                AppSegmentedControl<AssetTransactionKind?>(
-                                  expanded: false,
-                                  selected: {vm.kind.value},
-                                  onSelectionChanged: (values) =>
-                                      vm.setKind(values.single),
-                                  segments: [
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: null,
-                                      label: l10n.transactionsFilterAll,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.deposit,
-                                      label: l10n.transactionsFilterDeposit,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.withdrawal,
-                                      label: l10n.transactionsFilterWithdrawal,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.transferOut,
-                                      label: l10n.transactionsFilterTransferOut,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.transferIn,
-                                      label: l10n.transactionsFilterTransferIn,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Expanded(
-                                      child: AppPeriodField(
-                                        value: vm.effectiveRange,
-                                        today: vm.today,
-                                        earliest: vm.earliestDate.value,
-                                        onChanged: vm.setRange,
-                                      ),
-                                    ),
-                                    if (vm.filtersActive && hasRows) ...[
-                                      const SizedBox(width: AppSpacing.xs),
-                                      AppButton(
-                                        label: l10n.transactionsResetFilters,
-                                        variant: AppButtonVariant.text,
-                                        onPressed: _resetFilters,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ],
                             ),
                           ],
                         ),
