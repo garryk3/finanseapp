@@ -27,6 +27,7 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
+import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -74,6 +75,9 @@ final class _Queries implements AnalyticsQueries {
   CashflowFilter? lastCashflowFilter;
   AssetKind? lastKind;
 
+  /// Удерживает следующую cashflow-загрузку в полёте (22.57).
+  Completer<void>? cashflowGate;
+
   @override
   Future<LocalDate?> earliestActivityDate({AssetKind? assetKind}) async {
     final gate = earliestGate;
@@ -103,6 +107,7 @@ final class _Queries implements AnalyticsQueries {
 
   @override
   Future<CashflowSummary> cashflow(CashflowFilter filter) async {
+    await cashflowGate?.future;
     lastCashflowFilter = filter;
     final isAllTime =
         filter.period == null &&
@@ -327,6 +332,76 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text(l10n.analyticsNoAssetsTitle), findsOneWidget);
   });
+
+  testWidgets(
+    'переключение таба на полёте reload не показывает скелетон и не прыгает (22.57)',
+    (tester) async {
+      final incomeCategory = CashflowCategory(
+        id: 1,
+        kind: CashflowKind.income,
+        name: 'Зарплата',
+        isPreset: false,
+      );
+      final queries = _Queries(
+        netWorthPoints: [
+          NetWorthPoint(
+            date: LocalDate(2026, 11, 1),
+            value: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+          ),
+        ],
+        cashflowResult: const CashflowSummary(
+          income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+          expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+          net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+          currencyCode: 'RUB',
+        ),
+        cashflowPoints: [
+          CashflowPeriodPoint(
+            periodStart: LocalDate(2026, 11, 1),
+            summary: const CashflowSummary(
+              income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+              expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+              net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+              currencyCode: 'RUB',
+            ),
+          ),
+        ],
+        categoryTotals: const [
+          CategoryTotal(
+            categoryId: 1,
+            total: Money(minorUnits: 100000, currencyCode: 'RUB'),
+          ),
+        ],
+      );
+      await _pump(tester, _viewModel(queries, categories: [incomeCategory]));
+
+      final incomeSegment = find.descendant(
+        of: find.byType(AppSegmentedControl<CashflowKind?>),
+        matching: find.text(l10n.analyticsCashflowIncome),
+      );
+      expect(incomeSegment, findsOneWidget);
+
+      // Пользователь подскроллил к табам.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      final before = tester.getTopLeft(incomeSegment);
+
+      // Переключение запускает reload — удерживаем его в полёте.
+      final gate = Completer<void>();
+      queries.cashflowGate = gate;
+      await tester.tap(incomeSegment);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // Прежний контент на месте: скелетона нет, табы не прыгнули.
+      expect(find.byType(AppSkeleton), findsNothing);
+      expect(tester.getTopLeft(incomeSegment).dy, closeTo(before.dy, 1));
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.analyticsCategoryFilterLabel), findsOneWidget);
+    },
+  );
 
   testWidgets('ошибка курса: фильтры и ручной ввод доступны', (tester) async {
     final queries = _Queries(
