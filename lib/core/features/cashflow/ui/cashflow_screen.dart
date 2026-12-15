@@ -284,7 +284,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Chip-input вместо текстовой кнопки «Фильтры»
+                        // Плашки выбранных фильтров вместо текстовой кнопки «Фильтры»
                         // (22.64): иконка открывает попап фильтров,
                         // выбранные значения — чипы с крестиком сброса.
                         AppIconButton(
