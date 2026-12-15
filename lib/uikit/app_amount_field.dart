@@ -97,7 +97,7 @@ class AppAmountField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           AppText(label, style: textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.xxs),
+          const SizedBox(height: AppSpacing.labelGap),
           TextField(
             // См. AppTextField: ключ по контроллеру защищает от
             // `onChanged` из shadcn-`didUpdateWidget` во время build.

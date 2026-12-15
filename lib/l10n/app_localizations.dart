@@ -2848,6 +2848,30 @@ abstract class AppLocalizations {
   /// **'Начало не позже конца'**
   String get cashflowPeriodInvalid;
 
+  /// Заголовок общего диалога выбора диапазона дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Произвольный период'**
+  String get dateRangeTitle;
+
+  /// Поле начала диапазона в общем диалоге дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало периода'**
+  String get dateRangeStart;
+
+  /// Поле конца диапазона в общем диалоге дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец периода'**
+  String get dateRangeEnd;
+
+  /// Ошибка диапазона в общем диалоге дат.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало не позже конца'**
+  String get dateRangeInvalid;
+
   /// Подпись селекта вида операций.
   ///
   /// In ru, this message translates to:
@@ -3238,6 +3262,18 @@ abstract class AppLocalizations {
   /// **'Всё время'**
   String get analyticsPeriodAll;
 
+  /// Период аналитики — диапазон дат из календаря.
+  ///
+  /// In ru, this message translates to:
+  /// **'Произвольный период'**
+  String get analyticsPeriodCustom;
+
+  /// Подпись селекта периода на экране «Детализация».
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get analyticsFilterPeriodLabel;
+
   /// Фильтр видов активов — все.
   ///
   /// In ru, this message translates to:
@@ -3385,7 +3421,7 @@ abstract class AppLocalizations {
   /// Ссылка на экране аналитики и заголовок страницы детализации.
   ///
   /// In ru, this message translates to:
-  /// **'Детализация за месяц'**
+  /// **'Детализация'**
   String get analyticsDetailsTitle;
 
   /// Read-only чип унаследованного фильтра по категории.

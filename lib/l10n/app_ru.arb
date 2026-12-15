@@ -2046,6 +2046,22 @@
   "@cashflowPeriodInvalid": {
     "description": "Ошибка диапазона произвольного периода."
   },
+  "dateRangeTitle": "Произвольный период",
+  "@dateRangeTitle": {
+    "description": "Заголовок общего диалога выбора диапазона дат."
+  },
+  "dateRangeStart": "Начало периода",
+  "@dateRangeStart": {
+    "description": "Поле начала диапазона в общем диалоге дат."
+  },
+  "dateRangeEnd": "Конец периода",
+  "@dateRangeEnd": {
+    "description": "Поле конца диапазона в общем диалоге дат."
+  },
+  "dateRangeInvalid": "Начало не позже конца",
+  "@dateRangeInvalid": {
+    "description": "Ошибка диапазона в общем диалоге дат."
+  },
   "cashflowFilterKindLabel": "Вид операций",
   "@cashflowFilterKindLabel": {
     "description": "Подпись селекта вида операций."
@@ -2339,6 +2355,14 @@
   "@analyticsPeriodAll": {
     "description": "Период аналитики — всё время."
   },
+  "analyticsPeriodCustom": "Произвольный период",
+  "@analyticsPeriodCustom": {
+    "description": "Период аналитики — диапазон дат из календаря."
+  },
+  "analyticsFilterPeriodLabel": "Период",
+  "@analyticsFilterPeriodLabel": {
+    "description": "Подпись селекта периода на экране «Детализация»."
+  },
   "analyticsKindAll": "Все активы",
   "@analyticsKindAll": {
     "description": "Фильтр видов активов — все."
@@ -2461,7 +2485,7 @@
   "@analyticsCashflowTitle": {
     "description": "Заголовок cashflow-секции аналитики."
   },
-  "analyticsDetailsTitle": "Детализация за месяц",
+  "analyticsDetailsTitle": "Детализация",
   "@analyticsDetailsTitle": {
     "description": "Ссылка на экране аналитики и заголовок страницы детализации."
   },
