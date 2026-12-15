@@ -24,6 +24,74 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
+  group('высоты полей форм — единые 48dp (22.61)', () {
+    Widget framed(Widget child) => Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: 360, child: child),
+    );
+
+    testWidgets('AppTextField: инпут 48dp, текст по центру', (tester) async {
+      await tester.pumpWidget(testApp(framed(AppTextField(label: 'Название'))));
+      await tester.pump();
+      final field = find.byType(shadcn.TextField);
+      expect(tester.getRect(field).height, closeTo(48, 0.5));
+      final offset =
+          (tester.getCenter(find.byType(shadcn.EditableText)).dy -
+                  tester.getCenter(field).dy)
+              .abs();
+      expect(offset, lessThan(1.5));
+    });
+
+    testWidgets('AppSelect: триггер 48dp', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSelect<String>(
+              label: 'Тип',
+              items: const [AppSelectItem(value: 'a', label: 'Акция')],
+              value: 'a',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Select<String>)).height,
+        closeTo(48, 0.5),
+      );
+    });
+
+    testWidgets('AppSelectField и AppMultiSelect: поля 48dp', (tester) async {
+      await tester.pumpWidget(
+        testApp(framed(const AppSelectField(valueText: '01.11.2026'))),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppMultiSelect<String>(
+              items: const [AppSelectItem(value: 'a', label: 'Акция')],
+              values: const {'a'},
+              onChanged: (_) {},
+              placeholder: 'Все',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+    });
+  });
+
   group('AppAmountInputFormatter', () {
     TextEditingValue apply(String oldText, String newText) {
       final formatter = AppAmountInputFormatter(maxFractionDigits: 2);
@@ -304,6 +372,52 @@ void main() {
       await tester.pump();
       expect(selected, <String>{'transactions'});
     });
+
+    testWidgets(
+      'expanded с height: высота контрола задана, сегменты равны (22.60)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: AppSegmentedControl<String>(
+                segments: const <AppSegment<String>>[
+                  AppSegment<String>(
+                    value: 'a',
+                    label: 'Очень длинная подпись сегмента',
+                  ),
+                  AppSegment<String>(value: 'b', label: 'Вторая'),
+                  AppSegment<String>(value: 'c', label: 'Третья'),
+                ],
+                selected: const <String>{'a'},
+                onSelectionChanged: (_) {},
+                height: 48,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        final controlRect = tester.getRect(
+          find.byType(AppSegmentedControl<String>),
+        );
+        expect(controlRect.height, closeTo(48, 0.5));
+
+        final buttons = find.byType(shadcn.SelectedButton);
+        expect(buttons, findsNWidgets(3));
+        final widths = <double>[
+          for (var i = 0; i < 3; i++) tester.getRect(buttons.at(i)).width,
+        ];
+        // Три сегмента равной ширины (Expanded), суммарно — внутренняя ширина трека.
+        expect(widths[1], closeTo(widths[0], 0.5));
+        expect(widths[2], closeTo(widths[0], 0.5));
+        expect(
+          widths.fold<double>(0, (sum, w) => sum + w),
+          closeTo(controlRect.width - 8, 3),
+        );
+      },
+    );
 
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,

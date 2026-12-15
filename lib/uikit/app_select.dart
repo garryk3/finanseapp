@@ -57,9 +57,10 @@ class AppSelectField extends StatelessWidget {
               ),
             ),
             padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+              // Итоговая высота поля 48dp, как у инпута/селекта (22.61).
               const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.sm + 2,
               ),
             ),
             child: Row(
@@ -410,9 +411,10 @@ class AppSelectControl<T> extends StatelessWidget {
                     ),
                   ),
                   borderRadius: AppRadii.input,
+                  // Высота триггера ровно 48dp (дефолт темы давал 49dp, 22.61).
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.sm,
+                    vertical: AppSpacing.sm - 0.5,
                   ),
                   decoration: (context, states, decoration) {
                     final base = decoration is BoxDecoration
@@ -622,9 +624,10 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
           key: _anchorKey,
           onPressed: widget.enabled ? _open : null,
           padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            // Итоговая высота поля 48dp, как у инпута/селекта (22.61).
             EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.sm + 2,
             ),
           ),
           decoration: WidgetStatePropertyAll<Decoration>(
@@ -734,15 +737,21 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
                           .copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ),
-                AppCheckbox(
-                  value: _selected.contains(widget.items[i].value),
-                  label: widget.items[i].subtitle == null
-                      ? widget.items[i].label
-                      : '${widget.items[i].label} · ${widget.items[i].subtitle}',
-                  onChanged: widget.items[i].enabled
-                      ? (checked) =>
-                            _toggle(widget.items[i].value, checked ?? false)
-                      : null,
+                // Внутренний отступ попапа: сам AppCheckbox идёт от краёв (22.56).
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: AppCheckbox(
+                    value: _selected.contains(widget.items[i].value),
+                    label: widget.items[i].subtitle == null
+                        ? widget.items[i].label
+                        : '${widget.items[i].label} · ${widget.items[i].subtitle}',
+                    onChanged: widget.items[i].enabled
+                        ? (checked) =>
+                              _toggle(widget.items[i].value, checked ?? false)
+                        : null,
+                  ),
                 ),
               ],
               Padding(
