@@ -228,7 +228,8 @@ void main() {
     );
     await pump(tester, viewModel(queries));
 
-    expect(find.text(l10n.analyticsDetailsTitle), findsOneWidget);
+    // Заголовок шапки + текущий пункт крошек «Детализация» (22.46).
+    expect(find.text(l10n.analyticsDetailsTitle), findsNWidgets(2));
     expect(find.text('01.11.2026'), findsOneWidget);
     expect(find.text('01.10.2026'), findsOneWidget);
     expect(find.text('02.11.2026'), findsNothing);

@@ -2,7 +2,9 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/ui/base_currency_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
@@ -14,6 +16,7 @@ import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Выбор базовой валюты (BR-C-5); storage-снапшоты в RUB не меняются.
@@ -55,6 +58,18 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.baseCurrencyTitle,
+      // Базовая валюта — L3 под списком валют: крошки (22.46).
+      breadcrumbs: [
+        AppBreadcrumbItem(
+          label: l10n.navMore,
+          onTap: () => context.go(AppRoutes.more),
+        ),
+        AppBreadcrumbItem(
+          label: l10n.currenciesTitle,
+          onTap: () => context.go(AppRoutes.currencies),
+        ),
+        AppBreadcrumbItem(label: l10n.baseCurrencyTitle),
+      ],
       body: SignalBuilder(
         builder: (context) => switch (_viewModel.state.value) {
           ViewLoading() => Padding(
