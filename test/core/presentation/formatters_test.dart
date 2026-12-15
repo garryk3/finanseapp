@@ -4,6 +4,7 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
+import 'package:finanseapp/core/presentation/exchange_rate_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -135,6 +136,37 @@ void main() {
 
     test('ISO-формат для отладки', () {
       expect(formatter.formatIso(LocalDate(2026, 2, 3)), '2026-02-03');
+    });
+  });
+
+  group('ExchangeRateFormatter (22.34)', () {
+    const formatter = ExchangeRateFormatter();
+
+    test('ru: запятая вместо точки, без лишних знаков', () {
+      expect(
+        formatter.format(Decimal.parse('90.1234'), locale: 'ru'),
+        '90,1234',
+      );
+      expect(formatter.format(Decimal.parse('90'), locale: 'ru'), '90');
+      expect(formatter.format(Decimal.parse('90.5'), locale: 'ru'), '90,5');
+    });
+
+    test('хвост длиннее 6 знаков округляется', () {
+      expect(
+        formatter.format(Decimal.parse('90.1234567891'), locale: 'ru'),
+        '90,123457',
+      );
+      expect(
+        formatter.format(Decimal.parse('0.00361234'), locale: 'ru'),
+        '0,003612',
+      );
+    });
+
+    test('группировка разрядов по локали', () {
+      expect(
+        formatter.format(Decimal.parse('1234.5678'), locale: 'ru'),
+        '1${_nbsp}234,5678',
+      );
     });
   });
 }
