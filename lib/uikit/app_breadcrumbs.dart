@@ -52,32 +52,46 @@ class AppBreadcrumbs extends StatelessWidget {
               Clickable(
                 onPressed: items[i].onTap,
                 padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                  EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xxs,
-                    vertical: AppSpacing.xxs,
-                  ),
+                  EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
                 ),
-                child: AppText(
-                  items[i].label,
-                  style: style.copyWith(color: scheme.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                // Тап-цель предка — не ниже контракта 48dp (22.29):
+                // minHeight форсит высоту, Align с факторами 1.0 не даёт
+                // неограниченной ширине Row увести размер в бесконечность.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.minTouchTarget,
+                  ),
+                  child: Align(
+                    alignment: Alignment.center,
+                    widthFactor: 1.0,
+                    heightFactor: 1.0,
+                    child: AppText(
+                      items[i].label,
+                      style: style.copyWith(color: scheme.onSurfaceVariant),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ),
               )
             else
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xxs,
-                  vertical: AppSpacing.xxs,
-                ),
-                child: AppText(
-                  items[i].label,
-                  style: style.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w600,
+              // Последний пункт — в Flexible: длинное имя обрезается
+              // ellipsis в доступной ширине, полная подпись — в семантике.
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xxs,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  child: AppText(
+                    items[i].label,
+                    style: style.copyWith(
+                      color: scheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    semanticsLabel: items[i].label,
+                  ),
                 ),
               ),
           ],
