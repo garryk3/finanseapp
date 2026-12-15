@@ -147,44 +147,55 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Expanded(
-                                  child:
-                                      AppSegmentedControl<
-                                        AssetTransactionKind?
-                                      >(
-                                        expanded: false,
-                                        selected: {vm.kind.value},
-                                        onSelectionChanged: (values) =>
-                                            vm.setKind(values.single),
-                                        segments: [
-                                          AppSegment<AssetTransactionKind?>(
-                                            value: null,
-                                            label: l10n.transactionsFilterAll,
-                                          ),
-                                          AppSegment<AssetTransactionKind?>(
-                                            value: AssetTransactionKind.deposit,
-                                            label:
-                                                l10n.transactionsFilterDeposit,
-                                          ),
-                                          AppSegment<AssetTransactionKind?>(
-                                            value:
-                                                AssetTransactionKind.withdrawal,
-                                            label: l10n
-                                                .transactionsFilterWithdrawal,
-                                          ),
-                                          AppSegment<AssetTransactionKind?>(
-                                            value: AssetTransactionKind
-                                                .transferOut,
-                                            label: l10n
-                                                .transactionsFilterTransferOut,
-                                          ),
-                                          AppSegment<AssetTransactionKind?>(
-                                            value:
-                                                AssetTransactionKind.transferIn,
-                                            label: l10n
-                                                .transactionsFilterTransferIn,
-                                          ),
-                                        ],
+                                  // Центрирование — как у табов разделов
+                                  // выше: Center + ограничение formMaxWidth.
+                                  child: Center(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: AppSpacing.formMaxWidth,
                                       ),
+                                      child:
+                                          AppSegmentedControl<
+                                            AssetTransactionKind?
+                                          >(
+                                            expanded: false,
+                                            selected: {vm.kind.value},
+                                            onSelectionChanged: (values) =>
+                                                vm.setKind(values.single),
+                                            segments: [
+                                              AppSegment<AssetTransactionKind?>(
+                                                value: null,
+                                                label:
+                                                    l10n.transactionsFilterAll,
+                                              ),
+                                              AppSegment<AssetTransactionKind?>(
+                                                value: AssetTransactionKind
+                                                    .deposit,
+                                                label: l10n
+                                                    .transactionsFilterDeposit,
+                                              ),
+                                              AppSegment<AssetTransactionKind?>(
+                                                value: AssetTransactionKind
+                                                    .withdrawal,
+                                                label: l10n
+                                                    .transactionsFilterWithdrawal,
+                                              ),
+                                              AppSegment<AssetTransactionKind?>(
+                                                value: AssetTransactionKind
+                                                    .transferOut,
+                                                label: l10n
+                                                    .transactionsFilterTransferOut,
+                                              ),
+                                              AppSegment<AssetTransactionKind?>(
+                                                value: AssetTransactionKind
+                                                    .transferIn,
+                                                label: l10n
+                                                    .transactionsFilterTransferIn,
+                                              ),
+                                            ],
+                                          ),
+                                    ),
+                                  ),
                                 ),
                                 if (vm.filtersActive && hasRows) ...[
                                   const SizedBox(width: AppSpacing.xs),
