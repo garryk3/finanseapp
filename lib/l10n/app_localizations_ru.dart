@@ -2148,9 +2148,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAboutSection => 'О приложении';
 
   @override
-  String get settingsAboutDetails => 'Подробнее';
-
-  @override
   String get settingsBackupSection => 'Резервная копия';
 
   @override

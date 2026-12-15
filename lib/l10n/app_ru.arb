@@ -2927,10 +2927,6 @@
   "@settingsAboutSection": {
     "description": "Секция «О приложении» в настройках."
   },
-  "settingsAboutDetails": "Подробнее",
-  "@settingsAboutDetails": {
-    "description": "Переход на экран About из настроек."
-  },
   "settingsBackupSection": "Резервная копия",
   "@settingsBackupSection": {
     "description": "Секция backup в настройках."

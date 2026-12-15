@@ -177,7 +177,7 @@ void main() {
     expect(find.text('AUDIT'), findsOneWidget);
   });
 
-  testWidgets('Settings показывает базовую валюту и ведёт в About', (
+  testWidgets('Settings показывает базовую валюту; «Подробнее» нет (22.55)', (
     tester,
   ) async {
     final router = await pump(
@@ -220,9 +220,7 @@ void main() {
 
     router.go('/');
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.settingsAboutDetails));
-    await tester.pumpAndSettle();
-    expect(find.text('ABOUT'), findsOneWidget);
+    expect(find.text('Подробнее'), findsNothing);
   });
 
   testWidgets('Settings: переключатель скрытия сумм меняет настройку', (
