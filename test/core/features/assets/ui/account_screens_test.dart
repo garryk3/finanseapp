@@ -21,6 +21,7 @@ import 'package:finanseapp/core/features/settings/domain/settings_repository.dar
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
@@ -300,6 +301,41 @@ void main() {
       find.byType(shadcn.TextField),
     );
     expect(fields.any((field) => field.controller?.text == '100000'), isTrue);
+  });
+
+  testWidgets('редактирование счёта: крошки Активы › имя (L3, 22.46)', (
+    tester,
+  ) async {
+    final snapshot = AssetSnapshot(
+      asset: _account(),
+      currentValue: const Money(minorUnits: 10000000, currencyCode: 'RUB'),
+    );
+    final vm = AccountFormViewModel(
+      repository: FakeAssets(snapshot),
+      subgroupRepository: FakeSubgroups(),
+      currencyRepository: FakeCurrencies(),
+      editingId: 1,
+    );
+    await _pump(tester, AccountFormScreen(viewModel: vm));
+
+    expect(find.byType(AppBreadcrumbs), findsOneWidget);
+    expect(find.text(l10n.navAssets), findsOneWidget);
+    expect(find.text('Вклад'), findsWidgets);
+  });
+
+  testWidgets('создание счёта (L2): без крошек (22.46)', (tester) async {
+    final snapshot = AssetSnapshot(
+      asset: _account(),
+      currentValue: const Money(minorUnits: 10000000, currencyCode: 'RUB'),
+    );
+    final vm = AccountFormViewModel(
+      repository: FakeAssets(snapshot),
+      subgroupRepository: FakeSubgroups(),
+      currencyRepository: FakeCurrencies(),
+    );
+    await _pump(tester, AccountFormScreen(viewModel: vm));
+
+    expect(find.byType(AppBreadcrumbs), findsNothing);
   });
 
   testWidgets('ошибка загрузки формы счёта даёт retry', (tester) async {
@@ -582,6 +618,8 @@ void main() {
     await _pump(tester, AccountDetailsScreen(viewModel: vm));
 
     expect(find.text(l10n.accountBalanceLabel), findsOneWidget);
+    // Детали — L2: стрелка «назад» есть, крошек нет (22.46).
+    expect(find.byType(AppBreadcrumbs), findsNothing);
     expect(find.textContaining(l10n.accountForecastLabel), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
     expect(find.textContaining('100\u00A0000'), findsWidgets);

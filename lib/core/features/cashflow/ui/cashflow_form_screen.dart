@@ -13,6 +13,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_category_select.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
@@ -245,6 +246,21 @@ class _CashflowFormScreenState extends State<CashflowFormScreen> {
     final vm = widget.viewModel;
     return AppScaffold(
       title: vm.isEditing ? l10n.cashflowFormEdit : l10n.cashflowFormNew,
+      // Редактирование — L3 под деталями записи: крошки (22.46).
+      breadcrumbs: vm.isEditing
+          ? [
+              AppBreadcrumbItem(
+                label: l10n.navOperations,
+                onTap: () => context.go(AppRoutes.operations),
+              ),
+              AppBreadcrumbItem(
+                label: l10n.cashflowDetailsTitle,
+                onTap: () =>
+                    context.go(AppRoutes.cashflowDetailsPath(vm.editingId!)),
+              ),
+              AppBreadcrumbItem(label: l10n.cashflowFormEdit),
+            ]
+          : null,
       body: SignalBuilder(
         builder: (context) {
           if (vm.state.value case ViewError(

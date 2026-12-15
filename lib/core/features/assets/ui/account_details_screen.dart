@@ -20,7 +20,6 @@ import 'package:finanseapp/uikit/app_chart_data.dart';
 import 'package:finanseapp/uikit/app_chart_frame.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
-import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
@@ -93,22 +92,6 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
               AssetKind.account || null => l10n.accountDetailsTitle,
             },
             actions: [if (asset != null) _actions(l10n, vm, asset)],
-            // Хлебные крошки: Активы › имя актива (22.14).
-            breadcrumbs: [
-              AppBreadcrumbItem(
-                label: l10n.navAssets,
-                onTap: () => context.go(AppRoutes.assets),
-              ),
-              AppBreadcrumbItem(
-                label:
-                    asset?.name ??
-                    switch (asset?.kind) {
-                      AssetKind.investment => l10n.investmentDetailsTitle,
-                      AssetKind.property => l10n.assetKindProperty,
-                      AssetKind.account || null => l10n.accountDetailsTitle,
-                    },
-              ),
-            ],
           ),
           body: _body(context, vm, asset),
         );

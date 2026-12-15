@@ -1,3 +1,4 @@
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
@@ -8,6 +9,7 @@ import 'package:finanseapp/core/features/currencies/ui/manual_rate_dialog.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -18,6 +20,7 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детализация денежного потока по периодам отдельной страницей (18.5).
@@ -59,6 +62,18 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.analyticsDetailsTitle,
+      // Детализация аналитики — L3 под аналитикой: крошки (22.46).
+      breadcrumbs: [
+        AppBreadcrumbItem(
+          label: l10n.navMore,
+          onTap: () => context.go(AppRoutes.more),
+        ),
+        AppBreadcrumbItem(
+          label: l10n.analyticsTitle,
+          onTap: () => context.go(AppRoutes.analytics),
+        ),
+        AppBreadcrumbItem(label: l10n.analyticsDetailsTitle),
+      ],
       body: SignalBuilder(
         builder: (context) => _body(context, l10n, _viewModel),
       ),
