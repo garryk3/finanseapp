@@ -730,15 +730,21 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
                           .copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ),
-                AppCheckbox(
-                  value: _selected.contains(widget.items[i].value),
-                  label: widget.items[i].subtitle == null
-                      ? widget.items[i].label
-                      : '${widget.items[i].label} · ${widget.items[i].subtitle}',
-                  onChanged: widget.items[i].enabled
-                      ? (checked) =>
-                            _toggle(widget.items[i].value, checked ?? false)
-                      : null,
+                // Внутренний отступ попапа: сам AppCheckbox идёт от краёв (22.56).
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: AppCheckbox(
+                    value: _selected.contains(widget.items[i].value),
+                    label: widget.items[i].subtitle == null
+                        ? widget.items[i].label
+                        : '${widget.items[i].label} · ${widget.items[i].subtitle}',
+                    onChanged: widget.items[i].enabled
+                        ? (checked) =>
+                              _toggle(widget.items[i].value, checked ?? false)
+                        : null,
+                  ),
                 ),
               ],
               Padding(

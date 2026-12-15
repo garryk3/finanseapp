@@ -50,9 +50,7 @@ void main() {
               )
             : null,
         home: AppScaffold(
-          body: SingleChildScrollView(
-            child: UpdateSection(viewModel: vm, onOpenAbout: () {}),
-          ),
+          body: SingleChildScrollView(child: UpdateSection(viewModel: vm)),
         ),
       ),
     );
@@ -60,13 +58,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('версия, проверка и About', (tester) async {
+  testWidgets('версия и проверка; плитки «Подробнее» нет (22.55)', (
+    tester,
+  ) async {
     final vm = _viewModel();
     await pump(tester, vm);
 
     expect(find.text(l10n.settingsUpdateVersion('1.0.0')), findsOneWidget);
     expect(find.text(l10n.updateCheck), findsOneWidget);
-    expect(find.text(l10n.settingsAboutDetails), findsOneWidget);
+    expect(find.text('Подробнее'), findsNothing);
   });
 
   testWidgets('updateAvailable показывает открытие обновления', (tester) async {

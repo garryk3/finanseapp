@@ -4013,12 +4013,6 @@ abstract class AppLocalizations {
   /// **'О приложении'**
   String get settingsAboutSection;
 
-  /// Переход на экран About из настроек.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подробнее'**
-  String get settingsAboutDetails;
-
   /// Секция backup в настройках.
   ///
   /// In ru, this message translates to:
