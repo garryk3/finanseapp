@@ -140,45 +140,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Ряд «Активы | Период» (22.44): мультиселект
-                            // активов с подгруппами по видам (22.22) и поле
-                            // периода (22.43) на одном уровне.
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      AppText(l10n.transactionsFilterAssets),
-                                      const SizedBox(height: AppSpacing.xs),
-                                      AppMultiSelect<int>(
-                                        items: _assetItems(l10n, vm),
-                                        values: vm.assetIds.value,
-                                        placeholder: l10n
-                                            .transactionsFilterAssetsPlaceholder,
-                                        resetLabel: l10n.assetsKindsClear,
-                                        onChanged: vm.setAssetIds,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: AppPeriodField(
-                                    label: l10n.transactionsFilterPeriodLabel,
-                                    value: vm.effectiveRange,
-                                    today: vm.today,
-                                    earliest: vm.earliestDate.value,
-                                    onChanged: vm.setRange,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            // Вид операции — сегмент-табы под блоком
-                            // «Активы | Период» (22.44), сброс — в том же ряду.
+                            // Вид операции — сегмент-табы сразу под блоком
+                            // табов «Доходы и расходы / Операции по активам /
+                            // Регулярные» (22.44); сброс — в том же ряду.
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
@@ -230,6 +194,43 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     onPressed: _resetFilters,
                                   ),
                                 ],
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            // Ряд «Активы | Период» на одном уровне (22.44):
+                            // мультиселект активов с подгруппами по видам
+                            // (22.22) и поле периода (22.43).
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      AppText(l10n.transactionsFilterAssets),
+                                      const SizedBox(height: AppSpacing.xs),
+                                      AppMultiSelect<int>(
+                                        items: _assetItems(l10n, vm),
+                                        values: vm.assetIds.value,
+                                        placeholder: l10n
+                                            .transactionsFilterAssetsPlaceholder,
+                                        resetLabel: l10n.assetsKindsClear,
+                                        onChanged: vm.setAssetIds,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: AppPeriodField(
+                                    label: l10n.transactionsFilterPeriodLabel,
+                                    value: vm.effectiveRange,
+                                    today: vm.today,
+                                    earliest: vm.earliestDate.value,
+                                    onChanged: vm.setRange,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
