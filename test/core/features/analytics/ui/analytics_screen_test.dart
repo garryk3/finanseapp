@@ -320,7 +320,8 @@ void main() {
     final vm = _viewModel(_Queries(earliestGate: gate));
     await _pump(tester, vm);
 
-    expect(find.text(l10n.analyticsPeriodYear), findsOneWidget);
+    // Поле периода видимо уже во время загрузки (22.37).
+    expect(find.text('01.11.2026–30.11.2026'), findsOneWidget);
     expect(find.text(l10n.analyticsKindAll), findsOneWidget);
 
     gate.complete(null);
@@ -340,6 +341,9 @@ void main() {
     expect(find.text(l10n.analyticsRateErrorTitle), findsOneWidget);
     expect(find.text(l10n.analyticsEnterRate), findsOneWidget);
 
+    // Фильтр периода доступен и в состоянии ошибки: поле → пресет «Год».
+    await tester.tap(find.text('01.11.2026–30.11.2026'));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text(l10n.analyticsPeriodYear));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

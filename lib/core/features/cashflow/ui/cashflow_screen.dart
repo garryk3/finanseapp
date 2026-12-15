@@ -20,7 +20,7 @@ import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_date_range_dialog.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
@@ -158,27 +158,19 @@ class _CashflowScreenState extends State<CashflowScreen> {
     );
   }
 
-  /// Календарь произвольного периода (22.15; диалог с 22.18 — общий
-  /// `showAppDateRangeDialog`).
-  Future<void> _openCustomPeriod() async {
-    final range = await showAppDateRangeDialog(
-      context,
-      initial: _viewModel.customRange.value,
-    );
-    if (!mounted || range == null) return;
-    _viewModel.setCustomPeriod(range);
-  }
-
-  static String _customPeriodLabel(
+  /// Подпись периода в сводке: пресеты — словами, произвольный
+  /// диапазон — только даты (22.37).
+  static String _summaryPeriodLabel(
     AppLocalizations l10n,
     CashflowViewModel vm,
-  ) {
-    final range = vm.customRange.value;
-    if (range == null) return l10n.cashflowPeriodCustom;
-    const formatter = DateFormatter();
-    return '${l10n.cashflowPeriodCustom}: '
-        '${formatter.format(range.start)}–${formatter.format(range.end)}';
-  }
+  ) => switch (vm.period.value) {
+    CashflowJournalPeriod.month => l10n.cashflowPeriodMonth,
+    CashflowJournalPeriod.year => l10n.cashflowPeriodYear,
+    CashflowJournalPeriod.all => l10n.cashflowPeriodAll,
+    CashflowJournalPeriod.custom =>
+      '${const DateFormatter().format(vm.effectiveRange.start)}'
+          '–${const DateFormatter().format(vm.effectiveRange.end)}',
+  };
 
   Future<void> _add() async {
     final saved = await context.push<bool>(AppRoutes.cashflowNew);
@@ -281,35 +273,12 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
-                          child: AppSelect<CashflowJournalPeriod>(
+                          child: AppPeriodField(
                             label: l10n.cashflowFilterPeriodLabel,
-                            value: vm.period.value,
-                            hint: l10n.cashflowPeriodAll,
-                            items: [
-                              AppSelectItem<CashflowJournalPeriod>(
-                                value: CashflowJournalPeriod.month,
-                                label: l10n.cashflowPeriodMonth,
-                              ),
-                              AppSelectItem<CashflowJournalPeriod>(
-                                value: CashflowJournalPeriod.year,
-                                label: l10n.cashflowPeriodYear,
-                              ),
-                              AppSelectItem<CashflowJournalPeriod>(
-                                value: CashflowJournalPeriod.all,
-                                label: l10n.cashflowPeriodAll,
-                              ),
-                              AppSelectItem<CashflowJournalPeriod>(
-                                value: CashflowJournalPeriod.custom,
-                                label: _customPeriodLabel(l10n, vm),
-                              ),
-                            ],
-                            onChanged: (value) {
-                              if (value == CashflowJournalPeriod.custom) {
-                                _openCustomPeriod();
-                              } else {
-                                vm.setPeriod(value);
-                              }
-                            },
+                            value: vm.effectiveRange,
+                            today: vm.today,
+                            earliest: vm.earliestDate.value,
+                            onChanged: vm.setCustomPeriod,
                           ),
                         ),
                       ],
@@ -427,12 +396,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
               netText: _rub(totals.net),
               periodLabel:
                   '${l10n.cashflowSummaryInRub} · '
-                  '${switch (vm.period.value) {
-                    CashflowJournalPeriod.month => l10n.cashflowPeriodMonth,
-                    CashflowJournalPeriod.year => l10n.cashflowPeriodYear,
-                    CashflowJournalPeriod.all => l10n.cashflowPeriodAll,
-                    CashflowJournalPeriod.custom => _customPeriodLabel(l10n, vm),
-                  }}',
+                  '${_summaryPeriodLabel(l10n, vm)}',
               incomeLabel: l10n.cashflowTotalsIncome,
               expenseLabel: l10n.cashflowTotalsExpense,
               netLabel: l10n.cashflowTotalsNet,

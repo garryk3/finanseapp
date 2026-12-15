@@ -2925,53 +2925,11 @@ abstract class AppLocalizations {
   /// **'Сбросить фильтры'**
   String get cashflowResetFilters;
 
-  /// Пункт выбора периода: диапазон дат из календаря.
+  /// Заголовок диалога выбора периода.
   ///
   /// In ru, this message translates to:
-  /// **'Произвольный период'**
-  String get cashflowPeriodCustom;
-
-  /// Поле начала произвольного периода.
-  ///
-  /// In ru, this message translates to:
-  /// **'Начало периода'**
-  String get cashflowPeriodStart;
-
-  /// Поле конца произвольного периода.
-  ///
-  /// In ru, this message translates to:
-  /// **'Конец периода'**
-  String get cashflowPeriodEnd;
-
-  /// Ошибка диапазона произвольного периода.
-  ///
-  /// In ru, this message translates to:
-  /// **'Начало не позже конца'**
-  String get cashflowPeriodInvalid;
-
-  /// Заголовок общего диалога выбора диапазона дат.
-  ///
-  /// In ru, this message translates to:
-  /// **'Произвольный период'**
-  String get dateRangeTitle;
-
-  /// Поле начала диапазона в общем диалоге дат.
-  ///
-  /// In ru, this message translates to:
-  /// **'Начало периода'**
-  String get dateRangeStart;
-
-  /// Поле конца диапазона в общем диалоге дат.
-  ///
-  /// In ru, this message translates to:
-  /// **'Конец периода'**
-  String get dateRangeEnd;
-
-  /// Ошибка диапазона в общем диалоге дат.
-  ///
-  /// In ru, this message translates to:
-  /// **'Начало не позже конца'**
-  String get dateRangeInvalid;
+  /// **'Период'**
+  String get periodDialogTitle;
 
   /// Подпись селекта вида операций.
   ///
@@ -3362,12 +3320,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Всё время'**
   String get analyticsPeriodAll;
-
-  /// Период аналитики — диапазон дат из календаря.
-  ///
-  /// In ru, this message translates to:
-  /// **'Произвольный период'**
-  String get analyticsPeriodCustom;
 
   /// Подпись селекта периода на экране «Детализация».
   ///

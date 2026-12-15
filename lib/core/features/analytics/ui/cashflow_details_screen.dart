@@ -10,20 +10,15 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
-import 'package:finanseapp/uikit/app_date_range_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
-import 'package:finanseapp/uikit/app_select.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
-
-/// Вариант селекта периода: пресеты [AnalyticsPeriod] плюс календарный
-/// диапазон (22.18).
-enum _DetailsPeriodOption { month, threeMonths, sixMonths, year, all, custom }
 
 /// Детализация денежного потока по периодам отдельной страницей (18.5).
 class CashflowDetailsScreen extends StatefulWidget {
@@ -99,23 +94,11 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: AppSelect<_DetailsPeriodOption>(
-                      label: l10n.analyticsFilterPeriodLabel,
-                      value: _selectedOption(vm),
-                      items: [
-                        for (final option in _DetailsPeriodOption.values)
-                          AppSelectItem<_DetailsPeriodOption>(
-                            value: option,
-                            label: _optionLabel(l10n, vm, option),
-                          ),
-                      ],
-                      onChanged: (value) {
-                        if (value == _DetailsPeriodOption.custom) {
-                          _openCustomPeriod();
-                        } else {
-                          vm.selectPeriod(_presetOf(value));
-                        }
-                      },
+                    child: AppPeriodField(
+                      value: vm.effectiveRange,
+                      today: vm.today,
+                      earliest: vm.earliestDate.value,
+                      onChanged: vm.setCustomPeriod,
                     ),
                   ),
                   if (filtersActive) ...[
@@ -233,64 +216,5 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
       retryLabel: l10n.retry,
       onRetry: vm.reload,
     );
-  }
-
-  static String _periodLabel(AppLocalizations l10n, AnalyticsPeriod period) =>
-      switch (period) {
-        AnalyticsPeriod.month => l10n.analyticsPeriodMonth,
-        AnalyticsPeriod.threeMonths => l10n.analyticsPeriodThreeMonths,
-        AnalyticsPeriod.sixMonths => l10n.analyticsPeriodSixMonths,
-        AnalyticsPeriod.year => l10n.analyticsPeriodYear,
-        AnalyticsPeriod.all => l10n.analyticsPeriodAll,
-      };
-
-  static _DetailsPeriodOption _selectedOption(CashflowDetailsViewModel vm) {
-    if (vm.isCustomPeriod) return _DetailsPeriodOption.custom;
-    return switch (vm.period.value) {
-      AnalyticsPeriod.month => _DetailsPeriodOption.month,
-      AnalyticsPeriod.threeMonths => _DetailsPeriodOption.threeMonths,
-      AnalyticsPeriod.sixMonths => _DetailsPeriodOption.sixMonths,
-      AnalyticsPeriod.year => _DetailsPeriodOption.year,
-      AnalyticsPeriod.all => _DetailsPeriodOption.all,
-    };
-  }
-
-  static AnalyticsPeriod _presetOf(_DetailsPeriodOption option) =>
-      switch (option) {
-        _DetailsPeriodOption.month => AnalyticsPeriod.month,
-        _DetailsPeriodOption.threeMonths => AnalyticsPeriod.threeMonths,
-        _DetailsPeriodOption.sixMonths => AnalyticsPeriod.sixMonths,
-        _DetailsPeriodOption.year => AnalyticsPeriod.year,
-        _DetailsPeriodOption.all => AnalyticsPeriod.all,
-        _DetailsPeriodOption.custom => AnalyticsPeriod.month,
-      };
-
-  static String _optionLabel(
-    AppLocalizations l10n,
-    CashflowDetailsViewModel vm,
-    _DetailsPeriodOption option,
-  ) => option == _DetailsPeriodOption.custom
-      ? _customPeriodLabel(l10n, vm)
-      : _periodLabel(l10n, _presetOf(option));
-
-  static String _customPeriodLabel(
-    AppLocalizations l10n,
-    CashflowDetailsViewModel vm,
-  ) {
-    final range = vm.customRange.value;
-    if (range == null) return l10n.analyticsPeriodCustom;
-    const formatter = DateFormatter();
-    return '${l10n.analyticsPeriodCustom}: '
-        '${formatter.format(range.start)}–${formatter.format(range.end)}';
-  }
-
-  /// Календарь произвольного периода (22.18, общий диалог из 22.15).
-  Future<void> _openCustomPeriod() async {
-    final range = await showAppDateRangeDialog(
-      context,
-      initial: _viewModel.customRange.value,
-    );
-    if (!mounted || range == null) return;
-    _viewModel.setCustomPeriod(range);
   }
 }

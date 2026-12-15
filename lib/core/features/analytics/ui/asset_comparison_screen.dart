@@ -10,8 +10,8 @@ import 'package:finanseapp/uikit/app_chart_frame.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/core/presentation/date_formatter.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -98,18 +98,11 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                       ),
                     if (vm.ready) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      AppFilterBar(
-                        activeCount: vm.period.value == AnalyticsPeriod.month
-                            ? 0
-                            : 1,
-                        children: [
-                          for (final period in AnalyticsPeriod.values)
-                            AppFilterChip(
-                              label: _periodLabel(l10n, period),
-                              selected: vm.period.value == period,
-                              onSelected: (_) => vm.setPeriod(period),
-                            ),
-                        ],
+                      AppPeriodField(
+                        value: vm.effectiveRange,
+                        today: vm.today,
+                        earliest: vm.earliestDate.value,
+                        onChanged: vm.setRange,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       AppSegmentedControl<AssetComparisonMode>(
@@ -266,7 +259,7 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
         ),
       );
     }
-    return '${_periodLabel(l10n, vm.period.value)}. ${parts.join('; ')}';
+    return '${_effectivePeriodLabel(l10n, vm)}. ${parts.join('; ')}';
   }
 
   AppChartSeriesKey _colorAt(int index) => const [
@@ -274,6 +267,19 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
     AppChartSeriesKey.expense,
     AppChartSeriesKey.assets,
   ][(index ~/ 2) % 3];
+
+  /// Пресет — словом, произвольный диапазон — только даты (22.37).
+  String _effectivePeriodLabel(
+    AppLocalizations l10n,
+    AssetComparisonViewModel vm,
+  ) {
+    if (vm.customRange.value == null) {
+      return _periodLabel(l10n, vm.period.value);
+    }
+    const formatter = DateFormatter();
+    final range = vm.effectiveRange;
+    return '${formatter.format(range.start)}–${formatter.format(range.end)}';
+  }
 
   String _periodLabel(AppLocalizations l10n, AnalyticsPeriod value) =>
       switch (value) {
