@@ -100,6 +100,66 @@ void main() {
         closeTo(AppSpacing.labelGap, 0.5),
       );
     });
+
+    testWidgets('попап короткого списка не растягивается до 240dp (22.35)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<String>(
+            label: 'Категория',
+            value: 'a',
+            items: const [
+              AppSelectItem(value: 'a', label: 'A'),
+              AppSelectItem(value: 'b', label: 'B'),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('A'));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('B'), findsOneWidget);
+      // shrinkWrap: высота списка = контент, без пустого хвоста до
+      // дефолтного потолка пакета (240dp).
+      expect(tester.getSize(find.byType(ListView)).height, lessThan(200));
+    });
+
+    testWidgets('попап длинного списка ограничен по высоте и скроллится', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<String>(
+            label: 'Категория',
+            value: 'a',
+            items: [
+              const AppSelectItem(value: 'a', label: 'A'),
+              for (var i = 0; i < 30; i++)
+                AppSelectItem(value: 'v$i', label: 'Пункт $i'),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('A'));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('Пункт 0'), findsOneWidget);
+      // Потолок пакета (240×scaling темы) сохранён: список ограничен
+      // по высоте (контент целиком был бы заметно выше) и скроллится.
+      expect(tester.getSize(find.byType(ListView)).height, lessThan(400));
+      await tester.dragUntilVisible(
+        find.text('Пункт 29'),
+        find.byType(ListView),
+        const Offset(0, -100),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Пункт 29'), findsOneWidget);
+    });
   });
 
   group('AppTextField', () {
