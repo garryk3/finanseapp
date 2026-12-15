@@ -95,10 +95,14 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
 
     final Widget value;
     if (estimate != null) {
+      final formattedTax = widget.formatMoney(estimate.tax);
       value = AppMoneyText(
-        widget.formatMoney(estimate.tax),
+        formattedTax,
         style: textTheme.headlineSmall,
-        maxLines: 1,
+        // Две строки вместо обрезки в одну (22.33, DESIGN.md §3 — как
+        // AppSummaryCard); полная сумма дублируется в семантике.
+        maxLines: 2,
+        semanticsLabel: '${l10n.dashboardTaxTitle}: $formattedTax',
       );
     } else {
       value = AppText(

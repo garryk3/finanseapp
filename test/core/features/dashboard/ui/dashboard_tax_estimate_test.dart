@@ -4,6 +4,7 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -139,5 +140,30 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
+  });
+
+  testWidgets('длинная сумма: две строки и полная сумма в семантике (22.33)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final estimate = TaxEstimate.calculate(
+      base: _rubles(123456789),
+      ratePercent: 13,
+    );
+    await tester.pumpWidget(
+      _app(l10n, estimate: estimate, textScale: 1.3, width: 320),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    final moneyText = tester.widget<AppMoneyText>(find.byType(AppMoneyText));
+    expect(moneyText.maxLines, 2);
+    expect(
+      find.bySemanticsLabel(
+        '${l10n.dashboardTaxTitle}: ${_formatMoney(estimate.tax)}',
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
   });
 }

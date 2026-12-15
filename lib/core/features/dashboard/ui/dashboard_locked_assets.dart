@@ -58,10 +58,14 @@ class DashboardLockedAssets extends StatelessWidget {
     final total = this.total;
     final Widget value;
     if (total != null) {
+      final formattedTotal = formatMoney(total);
       value = AppMoneyText(
-        formatMoney(total),
+        formattedTotal,
         style: textTheme.titleLarge,
-        maxLines: 1,
+        // Две строки вместо обрезки в одну (22.33, DESIGN.md §3 — как
+        // AppSummaryCard); полная сумма дублируется в семантике.
+        maxLines: 2,
+        semanticsLabel: '${l10n.dashboardLockedTitle}: $formattedTotal',
       );
     } else {
       final text = switch (error) {
