@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
@@ -55,6 +56,23 @@ class ExchangeRateHistoryViewModel {
       // тост): выборка и hasMore не тронуты, кнопка повторит курсор.
       loadingMore.value = false;
     }
+  }
+
+  /// Исправление неверно загруженного курса (22.53): сохраняет ручной
+  /// курс на дату строки и заменяет строку в выборке на месте.
+  /// Конфликт «курс используется операциями» пробрасывается вызывающему.
+  Future<void> editRate(ExchangeRate rate, Decimal newRate) async {
+    final saved = await repository.saveManual(
+      rate.currencyCode,
+      rate.date,
+      newRate,
+    );
+    if (_disposed) return;
+    final current = state.value;
+    if (current is! ViewData<List<ExchangeRate>>) return;
+    state.value = ViewData([
+      for (final item in current.value) item.id == saved.id ? saved : item,
+    ]);
   }
 
   Future<void> _loadFirst() async {

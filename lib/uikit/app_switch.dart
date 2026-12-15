@@ -7,7 +7,10 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
-/// Switch с кликабельной подписью — одна target ≥48dp.
+/// Switch с кликабельной подписью — одна target ≥48dp. Подпись и
+/// переключатель идут от краёв контейнера (без внутреннего
+/// горизонтального отступа), иначе текст съезжает вправо от
+/// соседних элементов (22.52).
 ///
 /// Экраны: Настройки (опции), CashflowForm (явная опция «влияет на баланс»),
 /// формы с булевыми флагами.
@@ -35,11 +38,8 @@ class AppSwitch extends StatelessWidget {
           decoration: WidgetStatePropertyAll<Decoration>(
             BoxDecoration(borderRadius: AppRadii.input),
           ),
-          padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
-            ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: AppSpacing.xs),
           ),
           child: Row(
             children: <Widget>[
