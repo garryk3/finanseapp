@@ -272,6 +272,52 @@ void main() {
       expect(selected, <String>{'transactions'});
     });
 
+    testWidgets(
+      'expanded с height: высота контрола задана, сегменты равны (22.60)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: AppSegmentedControl<String>(
+                segments: const <AppSegment<String>>[
+                  AppSegment<String>(
+                    value: 'a',
+                    label: 'Очень длинная подпись сегмента',
+                  ),
+                  AppSegment<String>(value: 'b', label: 'Вторая'),
+                  AppSegment<String>(value: 'c', label: 'Третья'),
+                ],
+                selected: const <String>{'a'},
+                onSelectionChanged: (_) {},
+                height: 48,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        final controlRect = tester.getRect(
+          find.byType(AppSegmentedControl<String>),
+        );
+        expect(controlRect.height, closeTo(48, 0.5));
+
+        final buttons = find.byType(shadcn.SelectedButton);
+        expect(buttons, findsNWidgets(3));
+        final widths = <double>[
+          for (var i = 0; i < 3; i++) tester.getRect(buttons.at(i)).width,
+        ];
+        // Три сегмента равной ширины (Expanded), суммарно — внутренняя ширина трека.
+        expect(widths[1], closeTo(widths[0], 0.5));
+        expect(widths[2], closeTo(widths[0], 0.5));
+        expect(
+          widths.fold<double>(0, (sum, w) => sum + w),
+          closeTo(controlRect.width - 8, 3),
+        );
+      },
+    );
+
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,
     ) async {
