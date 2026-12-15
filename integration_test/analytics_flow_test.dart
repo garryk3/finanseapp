@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,9 @@ void main() {
     expect(find.text(l10n.analyticsTitle), findsWidgets);
     expect(find.text(l10n.analyticsNoAssetsTitle), findsOneWidget);
 
+    // Поле периода (22.37): тап открывает диалог, пресет «Год» применяет.
+    await tester.tap(find.byType(AppPeriodField));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.analyticsPeriodYear));
     await tester.pumpAndSettle();
 
