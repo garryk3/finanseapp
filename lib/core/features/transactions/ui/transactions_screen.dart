@@ -155,7 +155,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 ),
                                 child:
                                     AppSegmentedControl<AssetTransactionKind?>(
-                                      expanded: false,
+                                      // На всю ширину и высотой с полями
+                                      // поиска/селектов (22.60).
+                                      expanded: true,
+                                      height: AppSpacing.minTouchTarget,
                                       selected: {vm.kind.value},
                                       onSelectionChanged: (values) =>
                                           vm.setKind(values.single),
