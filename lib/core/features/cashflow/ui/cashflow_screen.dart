@@ -19,9 +19,9 @@ import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_date_picker_field.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
@@ -159,6 +159,84 @@ class _CashflowScreenState extends State<CashflowScreen> {
     );
   }
 
+  /// Календарь произвольного периода (22.15): два поля даты в диалоге;
+  /// «Готово» недоступно при начале позже конца.
+  Future<void> _openCustomPeriod() async {
+    final l10n = AppLocalizations.of(context);
+    final vm = _viewModel;
+    final today = DateTime.now();
+    var start =
+        vm.customRange.value?.start.toUtcDateTime() ??
+        DateTime(today.year, today.month, 1);
+    var end = vm.customRange.value?.end.toUtcDateTime() ?? today;
+    final formatter = const DateFormatter();
+    final range = await showAppDialog<DateRange>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          final invalid = start.isAfter(end);
+          return AppDialog(
+            title: AppText(l10n.cashflowPeriodCustom),
+            scrollable: true,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppDatePickerField(
+                  label: l10n.cashflowPeriodStart,
+                  valueText: formatter.format(LocalDate.fromDateTime(start)),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                  errorText: invalid ? l10n.cashflowPeriodInvalid : null,
+                  onChanged: (value) => setState(() => start = value),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppDatePickerField(
+                  label: l10n.cashflowPeriodEnd,
+                  valueText: formatter.format(LocalDate.fromDateTime(end)),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                  onChanged: (value) => setState(() => end = value),
+                ),
+              ],
+            ),
+            actions: [
+              AppButton(
+                label: l10n.commonCancel,
+                variant: AppButtonVariant.text,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              AppButton(
+                label: l10n.commonDone,
+                onPressed: invalid
+                    ? null
+                    : () => Navigator.of(context).pop(
+                        DateRange(
+                          start: LocalDate.fromDateTime(start),
+                          end: LocalDate.fromDateTime(end),
+                        ),
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (!mounted || range == null) return;
+    vm.setCustomPeriod(range);
+  }
+
+  static String _customPeriodLabel(
+    AppLocalizations l10n,
+    CashflowViewModel vm,
+  ) {
+    final range = vm.customRange.value;
+    if (range == null) return l10n.cashflowPeriodCustom;
+    const formatter = DateFormatter();
+    return '${l10n.cashflowPeriodCustom}: '
+        '${formatter.format(range.start)}–${formatter.format(range.end)}';
+  }
+
   Future<void> _add() async {
     final saved = await context.push<bool>(AppRoutes.cashflowNew);
     if (!mounted || saved != true) return;
@@ -230,66 +308,92 @@ class _CashflowScreenState extends State<CashflowScreen> {
                       clearTooltip: l10n.cashflowSearchClear,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppFilterBar(
-                      activeCount:
-                          (vm.query.value.trim().isEmpty ? 0 : 1) +
-                          (vm.kind.value == null ? 0 : 1) +
-                          (vm.period.value == CashflowJournalPeriod.all
-                              ? 0
-                              : 1) +
-                          (vm.categoryId.value == null ? 0 : 1) +
-                          (vm.accountId.value == null ? 0 : 1) +
-                          (vm.currencyCode.value == null ? 0 : 1) +
-                          (vm.propertyId.value == null ? 0 : 1),
-                      onReset: vm.filtersActive && !listEmpty
-                          ? _resetFilters
-                          : null,
-                      resetLabel: l10n.cashflowResetFilters,
+                    // Селекты вместо кнопок-чипов (22.15): два поля в ряд
+                    // без горизонтального скролла; период — с календарём
+                    // произвольного диапазона.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AppFilterChip(
-                          label: l10n.cashflowFilterAll,
-                          selected: vm.kind.value == null,
-                          onSelected: (_) => vm.setKind(null),
+                        Expanded(
+                          child: AppSelect<CashflowKind?>(
+                            label: l10n.cashflowFilterKindLabel,
+                            value: vm.kind.value,
+                            hint: l10n.cashflowFilterAll,
+                            items: [
+                              AppSelectItem<CashflowKind?>(
+                                value: null,
+                                label: l10n.cashflowFilterAll,
+                              ),
+                              AppSelectItem<CashflowKind?>(
+                                value: CashflowKind.income,
+                                label: l10n.cashflowIncome,
+                              ),
+                              AppSelectItem<CashflowKind?>(
+                                value: CashflowKind.expense,
+                                label: l10n.cashflowExpense,
+                              ),
+                            ],
+                            onChanged: vm.setKind,
+                          ),
                         ),
-                        AppFilterChip(
-                          label: l10n.cashflowIncome,
-                          selected: vm.kind.value == CashflowKind.income,
-                          onSelected: (_) => vm.setKind(CashflowKind.income),
-                        ),
-                        AppFilterChip(
-                          label: l10n.cashflowExpense,
-                          selected: vm.kind.value == CashflowKind.expense,
-                          onSelected: (_) => vm.setKind(CashflowKind.expense),
-                        ),
-                        AppFilterChip(
-                          label: l10n.cashflowPeriodMonth,
-                          selected:
-                              vm.period.value == CashflowJournalPeriod.month,
-                          onSelected: (_) =>
-                              vm.setPeriod(CashflowJournalPeriod.month),
-                        ),
-                        AppFilterChip(
-                          label: l10n.cashflowPeriodYear,
-                          selected:
-                              vm.period.value == CashflowJournalPeriod.year,
-                          onSelected: (_) =>
-                              vm.setPeriod(CashflowJournalPeriod.year),
-                        ),
-                        AppFilterChip(
-                          label: l10n.cashflowPeriodAll,
-                          selected:
-                              vm.period.value == CashflowJournalPeriod.all,
-                          onSelected: (_) =>
-                              vm.setPeriod(CashflowJournalPeriod.all),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: AppSelect<CashflowJournalPeriod>(
+                            label: l10n.cashflowFilterPeriodLabel,
+                            value: vm.period.value,
+                            hint: l10n.cashflowPeriodAll,
+                            items: [
+                              AppSelectItem<CashflowJournalPeriod>(
+                                value: CashflowJournalPeriod.month,
+                                label: l10n.cashflowPeriodMonth,
+                              ),
+                              AppSelectItem<CashflowJournalPeriod>(
+                                value: CashflowJournalPeriod.year,
+                                label: l10n.cashflowPeriodYear,
+                              ),
+                              AppSelectItem<CashflowJournalPeriod>(
+                                value: CashflowJournalPeriod.all,
+                                label: l10n.cashflowPeriodAll,
+                              ),
+                              AppSelectItem<CashflowJournalPeriod>(
+                                value: CashflowJournalPeriod.custom,
+                                label: _customPeriodLabel(l10n, vm),
+                              ),
+                            ],
+                            onChanged: (value) {
+                              if (value == CashflowJournalPeriod.custom) {
+                                _openCustomPeriod();
+                              } else {
+                                vm.setPeriod(value);
+                              }
+                            },
+                          ),
                         ),
                       ],
                     ),
-                    AppButton(
-                      label: advancedCount == 0
-                          ? l10n.cashflowFilters
-                          : l10n.cashflowFiltersWithCount(advancedCount),
-                      variant: AppButtonVariant.text,
-                      onPressed: _openAdvancedFilters,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: AppButton(
+                              label: advancedCount == 0
+                                  ? l10n.cashflowFilters
+                                  : l10n.cashflowFiltersWithCount(
+                                      advancedCount,
+                                    ),
+                              variant: AppButtonVariant.text,
+                              onPressed: _openAdvancedFilters,
+                            ),
+                          ),
+                        ),
+                        if (vm.filtersActive && !listEmpty)
+                          AppButton(
+                            label: l10n.cashflowResetFilters,
+                            variant: AppButtonVariant.text,
+                            onPressed: _resetFilters,
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -384,6 +488,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     CashflowJournalPeriod.month => l10n.cashflowPeriodMonth,
                     CashflowJournalPeriod.year => l10n.cashflowPeriodYear,
                     CashflowJournalPeriod.all => l10n.cashflowPeriodAll,
+                    CashflowJournalPeriod.custom => _customPeriodLabel(l10n, vm),
                   }}',
               incomeLabel: l10n.cashflowTotalsIncome,
               expenseLabel: l10n.cashflowTotalsExpense,
