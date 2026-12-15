@@ -6,8 +6,19 @@ import 'dart:ui' as ui;
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 
-/// Прячет денежное значение за блюром, когда активно [AppMoneyVisibility]
-/// (D21.4). При `hidden` дополнительно исключает узел из семантики, чтобы
+/// Как прячется значение при скрытых суммах (22.25).
+enum AppAmountMask {
+  /// Ряд крупных точек фиксированной длины — силуэт суммы не угадывается.
+  dots,
+
+  /// Размытие канваса (графики): точки вместо графика сломают layout.
+  blur,
+}
+
+/// Прячет денежное значение, когда активно [AppMoneyVisibility]
+/// (D21.4): по умолчанию — 6 крупных точек фиксированной длины;
+/// [AppAmountMask.blur] оставлен для канвасов графиков.
+/// При `hidden` дополнительно исключает узел из семантики, чтобы
 /// TalkBack не прочитал скрытую сумму.
 ///
 /// Используется для значений, которые не идут через `AppMoneyText`
@@ -15,12 +26,24 @@ import 'package:finanseapp/uikit/app_money_visibility.dart';
 ///
 /// Экраны: Dashboard (карточки целей, подушка безопасности, график).
 class AppAmountBlur extends StatelessWidget {
-  const AppAmountBlur({super.key, required this.child, this.blurSigma = 4});
+  const AppAmountBlur({
+    super.key,
+    required this.child,
+    this.blurSigma = 4,
+    this.mask = AppAmountMask.dots,
+  });
 
   final Widget child;
 
   /// Радиус размытия (симметричный по осям), по умолчанию 4.
   final double blurSigma;
+
+  /// Способ маскировки; по умолчанию — точки (22.25).
+  final AppAmountMask mask;
+
+  /// Фиксированная длина маски-ряда: ширина скрытой суммы не зависит
+  /// от её значения и не «прыгает» при смене данных.
+  static const hiddenDots = '••••••';
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +52,27 @@ class AppAmountBlur extends StatelessWidget {
     // поглощается ближайшим родительским узлом с подписью (например,
     // `Semantics` в `AppCard`) и теряется — сумма снова попадает в label
     // карточки и читается TalkBack'ом.
-    return Semantics(
-      container: true,
-      hidden: true,
-      child: ImageFiltered(
+    final masked = switch (mask) {
+      AppAmountMask.dots => ExcludeSemantics(child: _Dots()),
+      AppAmountMask.blur => ImageFiltered(
         imageFilter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: child,
       ),
+    };
+    return Semantics(container: true, hidden: true, child: masked);
+  }
+}
+
+/// Крупные точки фиксированной длины вместо скрытой суммы (22.25).
+class _Dots extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final fontSize = (style.fontSize ?? 14) * 1.8;
+    return Text(
+      AppAmountBlur.hiddenDots,
+      style: style.copyWith(fontSize: fontSize, letterSpacing: 2),
+      maxLines: 1,
     );
   }
 }

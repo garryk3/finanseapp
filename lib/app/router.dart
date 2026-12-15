@@ -200,6 +200,8 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                                     .get<ExchangeRateRepository>(),
                                 cashflowRepository: locator
                                     .get<CashflowRepository>(),
+                                transactionRepository: locator
+                                    .get<AssetTransactionRepository>(),
                                 recurringRepository: locator
                                     .get<RecurringRepository>(),
                                 categoryRepository: locator
@@ -848,10 +850,12 @@ Widget _operationsScreen(
   final tab = AppRoutes.parseOperationsTab(state.uri.queryParameters['tab']);
   void changeTab(String next) => context.go(AppRoutes.operationsTab(tab: next));
   if (tab == 'transactions') {
-    return TransactionsScreen(
-      viewModel: locator.get<TransactionsViewModel>(),
-      onTabChanged: changeTab,
-    );
+    final viewModel = locator.get<TransactionsViewModel>();
+    // Фильтр по активу из ссылки со страницы актива (22.21) ставится до
+    // init() экрана; мусорный assetId игнорируется.
+    final assetId = AppRoutes.parseId(state.uri.queryParameters['assetId']);
+    if (assetId != null) viewModel.setAssetIds({assetId});
+    return TransactionsScreen(viewModel: viewModel, onTabChanged: changeTab);
   }
   if (tab == 'recurring') {
     return RecurringRulesScreen(

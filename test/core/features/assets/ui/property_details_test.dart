@@ -242,6 +242,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.accountEdit), findsOneWidget);
+    // Ссылка в операции (22.21) в основной секции сдвинула cashflow ниже
+    // вьюпорта 320dp — доскролливаем ленивый список.
+    await tester.scrollUntilVisible(find.text(l10n.propertyCashflowTitle), 200);
     expect(find.text(l10n.propertyCashflowTitle), findsOneWidget);
     expect(find.text(l10n.propertyYieldNoOperations), findsOneWidget);
   });

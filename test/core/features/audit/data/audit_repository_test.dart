@@ -90,7 +90,7 @@ void main() {
               start: LocalDate(2026, 1, 1),
               end: LocalDate(2026, 1, 31),
             ),
-            assetId: assetId,
+            assetIds: [assetId],
             kind: AssetTransactionKind.deposit,
             currencyCode: 'RUB',
             query: 'арен',
@@ -114,7 +114,7 @@ void main() {
     final current = await transactions.getById(id);
     expect(current.deletedAt, isNotNull);
     expect(await audit.watchAssetTransactionRevisions(id).first, hasLength(2));
-    final filter = TransactionFilter(assetId: assetId);
+    final filter = TransactionFilter(assetIds: [assetId]);
     expect(await transactions.watch(filter).first, isEmpty);
   });
 }

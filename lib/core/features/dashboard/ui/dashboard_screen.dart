@@ -9,17 +9,19 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_overdue_accounts
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operations.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_adaptive_grid.dart';
+import 'package:finanseapp/uikit/app_masonry_grid.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -62,6 +64,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void dispose() {
     _viewModel.dispose();
     super.dispose();
+  }
+
+  /// Ручное обновление курсов с плашки (22.26): паттерн валютного
+  /// экрана — результат тостом; при успехе плашка уходит сама
+  /// (пересчёт по `exchangeRateRevision` в VM), при ошибке остаётся.
+  Future<void> _refreshRates(
+    AppLocalizations l10n,
+    DashboardViewModel vm,
+  ) async {
+    final RateRefreshReport? report;
+    try {
+      report = await vm.refreshRates();
+    } on Exception {
+      if (!mounted) return;
+      showAppSnackBar(context, message: l10n.errorStateMessage, isError: true);
+      return;
+    }
+    if (!mounted || report == null) return;
+    if (report.hasFailures) {
+      showAppSnackBar(
+        context,
+        message: l10n.currenciesRefreshFailed(report.failures.length),
+        isError: true,
+      );
+      return;
+    }
+    showAppSnackBar(
+      context,
+      message: report.refreshed == 0
+          ? l10n.currenciesRefreshUpToDate
+          : l10n.currenciesRefreshDone(report.refreshed),
+    );
   }
 
   @override
@@ -151,12 +185,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final staleDate = vm.staleRateDate.value;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: AppAdaptiveGrid(
+      // Masonry (22.17): «Быстрые действия» и блок денежного потока —
+      // всегда вверху списка; остальные блоки распределяются по колонкам
+      // по высоте (на compact — одна колонка в этом же порядке).
+      child: AppMasonryGrid(
         children: [
           if (staleDate != null)
             AppWarningBanner(
               message: l10n.dashboardStaleRateBanner(
                 const DateFormatter().format(staleDate),
+              ),
+              // Иконка обновления курсов на плашке (22.26): pending
+              // показывает спиннер и блокирует повторный запуск.
+              trailing: AppIconButton(
+                icon: shadcn.LucideIcons.refreshCw,
+                tooltip: l10n.currenciesRefreshTooltip,
+                pending: vm.refreshingRates.value,
+                pendingLabel: l10n.currenciesRefreshPending,
+                onPressed: vm.rateRefreshService == null
+                    ? null
+                    : () => _refreshRates(l10n, vm),
               ),
             ),
           AppSection(
@@ -174,39 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onTap: () => context.push(AppRoutes.analytics),
             ),
           ),
-          if (vm.hasLockedAssets.value)
-            DashboardLockedAssets(
-              total: vm.lockedTotal.value,
-              share: vm.lockedShare.value,
-              error: vm.lockedError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              onTap: () => context.go(AppRoutes.assets),
-            ),
           _quickActions(context, l10n),
-          if (overdue.isNotEmpty)
-            DashboardOverdueAccounts(
-              accounts: overdue,
-              l10n: l10n,
-              onAccount: (id) => context.push(AppRoutes.assetDetailsPath(id)),
-            ),
-          if (cushion != null || vm.safetyCushionError.value != null)
-            DashboardSafetyCushion(
-              cushion: cushion,
-              error: vm.safetyCushionError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              onRetry: vm.reload,
-            ),
-          if (vm.taxEstimate.value != null || vm.taxError.value != null)
-            DashboardTaxEstimate(
-              estimate: vm.taxEstimate.value,
-              ratePercent: vm.taxRatePercent.value,
-              error: vm.taxError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              onRateChanged: vm.setTaxRatePercent,
-            ),
           if (vm.cashflowError.value != null)
             AppSection(
               header: l10n.dashboardCashflowTitle,
@@ -249,6 +265,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   context.push('${AppRoutes.analytics}?period=month'),
               onAddExpense: () =>
                   context.push('${AppRoutes.cashflowNew}?kind=expense'),
+            ),
+          if (vm.hasLockedAssets.value)
+            DashboardLockedAssets(
+              total: vm.lockedTotal.value,
+              share: vm.lockedShare.value,
+              error: vm.lockedError.value,
+              l10n: l10n,
+              formatMoney: vm.formatMoney,
+              onTap: () => context.go(AppRoutes.assets),
+            ),
+          if (overdue.isNotEmpty)
+            DashboardOverdueAccounts(
+              accounts: overdue,
+              l10n: l10n,
+              onAccount: (id) => context.push(AppRoutes.assetDetailsPath(id)),
+            ),
+          if (cushion != null || vm.safetyCushionError.value != null)
+            DashboardSafetyCushion(
+              cushion: cushion,
+              error: vm.safetyCushionError.value,
+              l10n: l10n,
+              formatMoney: vm.formatMoney,
+              onRetry: vm.reload,
+            ),
+          if (vm.taxEstimate.value != null || vm.taxError.value != null)
+            DashboardTaxEstimate(
+              estimate: vm.taxEstimate.value,
+              ratePercent: vm.taxRatePercent.value,
+              error: vm.taxError.value,
+              l10n: l10n,
+              formatMoney: vm.formatMoney,
+              onRateChanged: vm.setTaxRatePercent,
             ),
           DashboardGoals(
             goals: vm.goals.value,

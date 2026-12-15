@@ -4,6 +4,7 @@
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 
 /// shadcn-тема FinanseApp: пресет Zinc пакета + бренд-токен на primary.
 ///
@@ -12,6 +13,14 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 /// приложения настраиваются только цвета: `primary` = [AppTheme.seedColor]
 /// (тот же сид, что у M3-схемы), `primaryForeground` — белый для контраста.
 abstract final class AppShadcnTheme {
+  /// Режим shadcn-темы по выбору пользователя в настройках (22.19).
+  static ThemeMode themeModeOf(AppThemePreference preference) =>
+      switch (preference) {
+        AppThemePreference.system => ThemeMode.system,
+        AppThemePreference.light => ThemeMode.light,
+        AppThemePreference.dark => ThemeMode.dark,
+      };
+
   static ThemeData light() => _base(ColorSchemes.lightZinc);
 
   static ThemeData dark() => _base(ColorSchemes.darkZinc);
@@ -47,8 +56,9 @@ class AppShadcnThemeScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // `themeMode` приложения захардкожен на ThemeMode.system (app.dart),
-    // поэтому platformBrightness даёт то же значение, что у material-темы.
+    // Не используется на корневом пути приложения (тему задаёт выбор
+    // пользователя в настройках, 22.19); для точечных обёрток в тестах и
+    // legacy-экранах — ясность системы.
     final Brightness brightness = MediaQuery.platformBrightnessOf(context);
     return Theme(
       data: brightness == Brightness.dark

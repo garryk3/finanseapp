@@ -110,6 +110,7 @@ class AppSelectItem<T> {
     this.subtitle,
     this.icon,
     this.enabled = true,
+    this.group,
   });
 
   final T value;
@@ -117,6 +118,10 @@ class AppSelectItem<T> {
   final String? subtitle;
   final IconData? icon;
   final bool enabled;
+
+  /// Заголовок секции в мультиселекте: соседние пункты с одинаковой
+  /// группой рендерятся под одним заголовком (22.22).
+  final String? group;
 }
 
 /// Показывает bottom sheet с поиском (опционально) и списком опций.
@@ -523,7 +528,7 @@ class AppSelect<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
+        const SizedBox(height: AppSpacing.labelGap),
         AppSelectControl<T>(
           items: items,
           value: value,
@@ -700,16 +705,34 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (final item in widget.items)
+              for (var i = 0; i < widget.items.length; i++) ...[
+                if (widget.items[i].group != null &&
+                    (i == 0 ||
+                        widget.items[i - 1].group != widget.items[i].group))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      AppSpacing.xxs,
+                    ),
+                    child: AppText(
+                      widget.items[i].group!,
+                      style: AppTheme.of(context).textTheme.labelSmall
+                          .copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ),
                 AppCheckbox(
-                  value: _selected.contains(item.value),
-                  label: item.subtitle == null
-                      ? item.label
-                      : '${item.label} · ${item.subtitle}',
-                  onChanged: item.enabled
-                      ? (checked) => _toggle(item.value, checked ?? false)
+                  value: _selected.contains(widget.items[i].value),
+                  label: widget.items[i].subtitle == null
+                      ? widget.items[i].label
+                      : '${widget.items[i].label} · ${widget.items[i].subtitle}',
+                  onChanged: widget.items[i].enabled
+                      ? (checked) =>
+                            _toggle(widget.items[i].value, checked ?? false)
                       : null,
                 ),
+              ],
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,

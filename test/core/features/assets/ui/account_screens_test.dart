@@ -18,6 +18,10 @@ import 'package:finanseapp/core/features/assets/ui/account_form_view_model.dart'
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
+import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
+import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
+import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
+import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -34,6 +38,49 @@ const _rub = Currency(
   isPreset: true,
   isEnabled: true,
 );
+
+/// Фейк операций: графику счёта (22.21) нужен только watch.
+final class _FakeTransactions implements AssetTransactionRepository {
+  _FakeTransactions(this.items);
+
+  final List<AssetTransaction> items;
+
+  @override
+  Stream<List<AssetTransaction>> watch(TransactionFilter filter) =>
+      Stream.value(items);
+
+  @override
+  Stream<List<AssetTransaction>> watchDeleted() => const Stream.empty();
+
+  @override
+  Future<AssetTransaction> getById(int id) => throw UnimplementedError();
+
+  @override
+  Future<int> create(AssetTransactionDraft draft) => throw UnimplementedError();
+
+  @override
+  Future<void> revise(int id, AssetTransactionDraft draft) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> softDelete(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restore(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restoreTransfer(int transferId) => throw UnimplementedError();
+
+  @override
+  Future<int> transfer(TransferDraft draft) => throw UnimplementedError();
+
+  @override
+  Future<void> reviseTransfer(int transferId, TransferDraft draft) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> softDeleteTransfer(int transferId) => throw UnimplementedError();
+}
 
 final class FakeAssets implements AssetRepository {
   FakeAssets(
@@ -538,6 +585,52 @@ void main() {
     expect(find.textContaining(l10n.accountForecastLabel), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
     expect(find.textContaining('100\u00A0000'), findsWidgets);
+  });
+
+  testWidgets('детали счёта: график по операциям и ссылка в журнал (22.21)', (
+    tester,
+  ) async {
+    AssetTransaction tx(
+      int id,
+      AssetTransactionKind kind,
+      int minor,
+      LocalDate on,
+    ) => AssetTransaction(
+      id: id,
+      assetId: 1,
+      kind: kind,
+      amount: Money(minorUnits: minor, currencyCode: 'RUB'),
+      occurredOn: on,
+      rateToRub: Decimal.one,
+      amountRub: Money(minorUnits: minor, currencyCode: 'RUB'),
+      revisionNo: 1,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final snapshot = AssetSnapshot(
+      asset: _account(),
+      currentValue: const Money(minorUnits: 10000000, currencyCode: 'RUB'),
+    );
+    final vm = AccountDetailsViewModel(
+      repository: FakeAssets(snapshot),
+      assetId: 1,
+      today: LocalDate(2026, 6, 1),
+      settingsRepository: FakeSettings(),
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      transactionRepository: _FakeTransactions([
+        tx(1, AssetTransactionKind.deposit, 50000, LocalDate(2026, 2, 1)),
+        tx(2, AssetTransactionKind.withdrawal, 50000, LocalDate(2026, 3, 1)),
+      ]),
+    );
+    await _pump(tester, AccountDetailsScreen(viewModel: vm));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(vm.historySeries.value.length, 3);
+    expect(find.text(l10n.assetHistoryChartTitle), findsWidgets);
+    expect(find.byType(AppLineChart), findsOneWidget);
+    expect(find.text(l10n.assetOperationsLink), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('дата окончания включается и снимается', (tester) async {
