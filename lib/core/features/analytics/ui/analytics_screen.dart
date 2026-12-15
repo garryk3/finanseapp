@@ -51,6 +51,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   /// Выбор таба «Расходы/Доходы» переживает unmount секции на время reload.
   CashflowKind _categoryKind = CashflowKind.expense;
 
+  /// Была хотя бы одна успешная загрузка: при перезагрузках после
+  /// переключения фильтров прежний контент остаётся на месте
+  /// (stale-while-revalidate), иначе скелетон схлопывает высоту
+  /// списка и скролл прыгает в начало (22.57).
+  bool _loadedOnce = false;
+
   @override
   void initState() {
     super.initState();
@@ -92,6 +98,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     AnalyticsViewModel vm,
   ) {
     final state = vm.state.value;
+    if (state is ViewData) _loadedOnce = true;
     final filterKind = vm.cashflowKind.value;
     // Активный kind-фильтр задаёт тип итогов; запоминаем его в state экрана,
     // чтобы после сброса фильтра таб не прыгал (и переживал reload).
@@ -109,7 +116,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           children: [
             _filters(l10n, vm),
             const SizedBox(height: AppSpacing.md),
-            if (state is ViewLoading)
+            if (state is ViewLoading && !_loadedOnce)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Column(
