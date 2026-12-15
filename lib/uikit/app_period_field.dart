@@ -107,11 +107,18 @@ class AppPeriodField extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context) async {
+    // Диалог выравнивается левым краем по полю (22.50): на широком
+    // окне центрирование по окну уводило его влево от поля (рейл).
+    final box = context.findRenderObject();
+    final anchorLeft = box is RenderBox && box.hasSize
+        ? box.localToGlobal(Offset.zero).dx
+        : null;
     final result = await showAppPeriodDialog(
       context,
       value: value,
       today: today,
       earliest: earliest,
+      anchorLeft: anchorLeft,
     );
     if (result != null) onChanged(result);
   }
@@ -125,9 +132,11 @@ Future<DateRange?> showAppPeriodDialog(
   required DateRange value,
   required LocalDate today,
   LocalDate? earliest,
+  double? anchorLeft,
 }) {
   return showAppDialog<DateRange>(
     context: context,
+    anchorLeft: anchorLeft,
     builder: (context) =>
         _PeriodDialog(value: value, today: today, earliest: earliest),
   );
