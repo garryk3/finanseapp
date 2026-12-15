@@ -287,7 +287,7 @@ void main() {
     final vm = _viewModel([_account(), _investment(), _property()]);
     await _pump(tester, vm);
 
-    // Мультиселекта видов больше нет: фильтр — только поиск и архив.
+    // Мультиселекта видов нет (22.40): вид — одиночный селект (22.45).
     expect(find.byType(AppMultiSelect<AssetKind>), findsNothing);
     expect(find.text('Вклад'), findsOneWidget);
     expect(find.text('Брокерский портфель'), findsOneWidget);
@@ -303,6 +303,68 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Вклад'), findsOneWidget);
     expect(find.text('Дом на Ленина'), findsOneWidget);
+  });
+
+  testWidgets('селект вида актива на уровне поиска фильтрует каталог (22.45)', (
+    tester,
+  ) async {
+    final vm = _viewModel([_account(), _investment(), _property()]);
+    await _pump(tester, vm);
+
+    final kindSelect = find.byType(AppSelect<AssetKind?>);
+    expect(kindSelect, findsOneWidget);
+    // По умолчанию — «Все»: список не сужен, поиск и селект в одном ряду
+    // (ширина теста 1000), поля на одной оси.
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
+    final searchRect = tester.getRect(find.byType(shadcn.TextField));
+    final selectRect = tester.getRect(
+      find.descendant(
+        of: kindSelect,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
+    expect(selectRect.top, closeTo(searchRect.top, 1));
+    expect(selectRect.height, closeTo(searchRect.height, 1));
+
+    // Триггер → пункт «Счёт»: остаются только счета.
+    await tester.tap(
+      find.descendant(
+        of: kindSelect,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.assetKindAccount).last);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsNothing);
+    expect(find.text('Дом на Ленина'), findsNothing);
+
+    // Сброс фильтров возвращает «Все» и полный список.
+    await tester.pumpAndSettle();
+    final resetText = find.text(l10n.assetsResetFilters);
+    await tester.ensureVisible(resetText);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tapAt(tester.getCenter(resetText));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: kindSelect,
+        matching: find.text(l10n.assetsFilterAll),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('архивные показываются по фильтру с бейджем', (tester) async {

@@ -38,6 +38,9 @@ class AssetsViewModel {
   final Signal<String> query = signal('');
 
   final Signal<bool> showArchived = signal(false);
+
+  /// Вид актива-фильтр (22.45): null — все виды.
+  final Signal<AssetKind?> kind = signal(null);
   final Signal<Currency?> baseCurrency = signal(null);
   final Signal<Map<String, Currency>> currencies = signal(const {});
   final Signal<int> total = signal(0);
@@ -51,7 +54,8 @@ class AssetsViewModel {
   bool _referencesReady = false;
   bool _hasData = false;
 
-  bool get filtersActive => query.value.trim().isNotEmpty || showArchived.value;
+  bool get filtersActive =>
+      query.value.trim().isNotEmpty || showArchived.value || kind.value != null;
 
   void init() {
     _cancelSubscriptions();
@@ -129,9 +133,11 @@ class AssetsViewModel {
     if (_disposed || !_referencesReady || !_hasData) return;
     final search = query.value.trim().toLowerCase();
     final archived = showArchived.value;
+    final kindFilter = kind.value;
     state.value = ViewData([
       for (final snapshot in _all)
         if ((archived || snapshot.asset.archivedAt == null) &&
+            (kindFilter == null || snapshot.asset.kind == kindFilter) &&
             (search.isEmpty ||
                 snapshot.asset.name.toLowerCase().contains(search)))
           snapshot,
@@ -148,9 +154,15 @@ class AssetsViewModel {
     _emit();
   }
 
+  void setKind(AssetKind? value) {
+    kind.value = value;
+    _emit();
+  }
+
   void resetFilters() {
     query.value = '';
     showArchived.value = false;
+    kind.value = null;
     _emit();
   }
 
