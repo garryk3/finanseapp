@@ -1274,6 +1274,10 @@
   "@transactionFormNew": {
     "description": "Заголовок формы операции по активу."
   },
+  "transactionFormEdit": "Изменить операцию",
+  "@transactionFormEdit": {
+    "description": "Заголовок формы редактирования операции по активу."
+  },
   "transactionAssetLabel": "Актив",
   "@transactionAssetLabel": {
     "description": "Поле выбора актива."
@@ -1357,6 +1361,10 @@
   "transferFormTitle": "Перевод между активами",
   "@transferFormTitle": {
     "description": "Заголовок формы перевода."
+  },
+  "transferFormEdit": "Изменить перевод",
+  "@transferFormEdit": {
+    "description": "Заголовок формы редактирования перевода."
   },
   "transferFromLabel": "Списать с",
   "@transferFromLabel": {

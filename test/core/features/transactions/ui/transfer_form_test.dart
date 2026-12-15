@@ -114,10 +114,13 @@ final class FakeTransactions implements AssetTransactionRepository {
   @override
   Stream<List<AssetTransaction>> watchDeleted() => const Stream.empty();
 
-  FakeTransactions({this.failure});
+  FakeTransactions({this.failure, this.legs = const []});
 
   final DomainException? failure;
+  final List<AssetTransaction> legs;
   final List<TransferDraft> transfers = [];
+  final List<TransferDraft> revisedTransfers = [];
+  final List<int> revisedTransferIds = [];
 
   @override
   Future<int> transfer(TransferDraft draft) async {
@@ -128,7 +131,7 @@ final class FakeTransactions implements AssetTransactionRepository {
 
   @override
   Stream<List<AssetTransaction>> watch(TransactionFilter filter) =>
-      const Stream.empty();
+      Stream.value(legs);
 
   @override
   Future<AssetTransaction> getById(int id) => throw UnimplementedError();
@@ -146,7 +149,10 @@ final class FakeTransactions implements AssetTransactionRepository {
   Future<void> restore(int id) async {}
 
   @override
-  Future<void> reviseTransfer(int transferId, TransferDraft draft) async {}
+  Future<void> reviseTransfer(int transferId, TransferDraft draft) async {
+    revisedTransferIds.add(transferId);
+    revisedTransfers.add(draft);
+  }
 
   @override
   Future<void> softDeleteTransfer(int transferId) async {}
@@ -476,4 +482,64 @@ void main() {
 
     expect(transactions.transfers.single.toAccountId, 2);
   });
+
+  testWidgets(
+    'редактирование предзаполняет ноги и пишет reviseTransfer (22.47)',
+    (tester) async {
+      AssetTransaction leg(int id, int assetId, AssetTransactionKind kind) =>
+          AssetTransaction(
+            id: id,
+            assetId: assetId,
+            kind: kind,
+            amount: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+            occurredOn: LocalDate(2026, 1, 2),
+            rateToRub: Decimal.one,
+            amountRub: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+            revisionNo: 1,
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+            comment: 'Перевод на отпуск',
+            transferId: 5,
+          );
+      final transactions = FakeTransactions(
+        legs: [
+          leg(11, 1, AssetTransactionKind.transferOut),
+          leg(12, 2, AssetTransactionKind.transferIn),
+        ],
+      );
+      final vm = TransferFormViewModel(
+        assetRepository: FakeAssets([_account(1, 'RUB'), _account(2, 'RUB')]),
+        transactionRepository: transactions,
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingTransferId: 5,
+      );
+      await _pump(tester, vm);
+
+      // Заголовок редактирования (шапка + текущий пункт крошек).
+      expect(find.text(l10n.transferFormEdit), findsWidgets);
+      expect(
+        tester
+            .widget<shadcn.TextField>(find.byType(shadcn.TextField).first)
+            .controller!
+            .text,
+        '1000',
+      );
+
+      await tester.enterText(find.byType(shadcn.TextField).first, '1500');
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(transactions.transfers, isEmpty);
+      expect(transactions.revisedTransferIds, [5]);
+      final draft = transactions.revisedTransfers.single;
+      expect(draft.fromAccountId, 1);
+      expect(draft.toAccountId, 2);
+      expect(draft.amount.minorUnits, 150000);
+      expect(draft.destinationAmount.minorUnits, 150000);
+      expect(draft.comment, 'Перевод на отпуск');
+      expect(draft.occurredOn, LocalDate(2026, 1, 2));
+    },
+  );
 }

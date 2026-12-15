@@ -14,6 +14,9 @@ import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_valuation.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
@@ -116,11 +119,14 @@ final class FakeTransactions implements AssetTransactionRepository {
   @override
   Stream<List<AssetTransaction>> watchDeleted() => const Stream.empty();
 
-  FakeTransactions({this.failure, this.gate});
+  FakeTransactions({this.failure, this.gate, this.existing});
 
   final DomainException? failure;
   final Completer<void>? gate;
+  final AssetTransaction? existing;
   final List<AssetTransactionDraft> created = [];
+  final List<AssetTransactionDraft> revised = [];
+  final List<int> revisedIds = [];
 
   @override
   Future<int> create(AssetTransactionDraft draft) async {
@@ -135,10 +141,18 @@ final class FakeTransactions implements AssetTransactionRepository {
       const Stream.empty();
 
   @override
-  Future<AssetTransaction> getById(int id) => throw UnimplementedError();
+  Future<AssetTransaction> getById(int id) async {
+    final tx = existing;
+    if (tx == null) throw UnimplementedError();
+    return tx;
+  }
 
   @override
-  Future<void> revise(int id, AssetTransactionDraft draft) async {}
+  Future<void> revise(int id, AssetTransactionDraft draft) async {
+    revisedIds.add(id);
+    revised.add(draft);
+    if (failure != null) throw failure!;
+  }
 
   @override
   Future<void> softDelete(int id) async {}
@@ -540,6 +554,88 @@ void main() {
       isEmpty,
     );
   });
+
+  testWidgets(
+    'редактирование предзаполняет поля и пишет revise, а не create (22.47)',
+    (tester) async {
+      final transactions = FakeTransactions(existing: _existingTx());
+      final vm = TransactionFormViewModel(
+        assetRepository: FakeAssets([_account()]),
+        transactionRepository: transactions,
+        categoryRepository: FakeCategories(),
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingId: 7,
+      );
+      await _pump(tester, vm);
+
+      // Заголовок редактирования (шапка + текущий пункт крошек).
+      expect(find.text(l10n.transactionFormEdit), findsWidgets);
+      expect(
+        tester
+            .widget<shadcn.TextField>(find.byType(shadcn.TextField).first)
+            .controller!
+            .text,
+        '2500.5',
+      );
+
+      await tester.enterText(find.byType(shadcn.TextField).first, '3000');
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(transactions.created, isEmpty);
+      expect(transactions.revisedIds, [7]);
+      final draft = transactions.revised.single;
+      expect(draft.amount.minorUnits, 300000);
+      expect(draft.comment, 'Старый комментарий');
+      expect(draft.occurredOn, LocalDate(2026, 1, 2));
+      expect(draft.kind, AssetTransactionKind.deposit);
+    },
+  );
+
+  testWidgets(
+    'редактирование со связанной записью сохраняет классификацию (22.47)',
+    (tester) async {
+      final transactions = FakeTransactions(
+        existing: _existingTx(cashflowEntryId: 9),
+      );
+      final entry = CashflowEntry(
+        id: 9,
+        kind: CashflowKind.income,
+        categoryId: 10,
+        amount: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        occurredOn: LocalDate(2026, 1, 2),
+        rateToRub: Decimal.one,
+        amountRub: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        affectsBalance: false,
+        revisionNo: 1,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        assetTransactionId: 7,
+      );
+      final vm = TransactionFormViewModel(
+        assetRepository: FakeAssets([_account()]),
+        transactionRepository: transactions,
+        categoryRepository: FakeCategories(),
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingId: 7,
+        cashflowRepository: FakeCashflow(entry),
+      );
+      await _pump(tester, vm);
+
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(transactions.revised, hasLength(1));
+      final classification = transactions.revised.single.classification;
+      expect(classification, isNotNull);
+      expect(classification!.kind, CashflowKind.income);
+      expect(classification.categoryId, 10);
+    },
+  );
 }
 
 Future<void> _selectCurrency(
@@ -551,4 +647,53 @@ Future<void> _selectCurrency(
   await tester.pumpAndSettle();
   await tester.tap(find.text(to));
   await tester.pumpAndSettle();
+}
+
+AssetTransaction _existingTx({int? cashflowEntryId}) => AssetTransaction(
+  id: 7,
+  assetId: 1,
+  kind: AssetTransactionKind.deposit,
+  amount: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+  occurredOn: LocalDate(2026, 1, 2),
+  rateToRub: Decimal.one,
+  amountRub: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+  revisionNo: 1,
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+  comment: 'Старый комментарий',
+  cashflowEntryId: cashflowEntryId,
+);
+
+final class FakeCashflow implements CashflowRepository {
+  FakeCashflow(this.entry);
+
+  final CashflowEntry entry;
+
+  @override
+  Future<CashflowEntry> getById(int id) async => entry;
+
+  @override
+  Stream<List<CashflowEntry>> watch(CashflowFilter filter) =>
+      Stream.value([entry]);
+
+  @override
+  Stream<List<CashflowEntry>> watchDeleted() => const Stream.empty();
+
+  @override
+  Future<int> create(CashflowEntryDraft draft) async => entry.id;
+
+  @override
+  Future<int> createLinked(
+    CashflowEntryDraft draft, {
+    required int assetTransactionId,
+  }) async => entry.id;
+
+  @override
+  Future<void> revise(int id, CashflowEntryDraft draft) async {}
+
+  @override
+  Future<void> softDelete(int id) async {}
+
+  @override
+  Future<void> restore(int id) async {}
 }
