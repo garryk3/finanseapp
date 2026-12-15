@@ -54,7 +54,23 @@ final class _FakeHistoryRepository implements ExchangeRateRepository {
     String currencyCode,
     LocalDate date,
     Decimal rateToRub,
-  ) => throw UnimplementedError();
+  ) async {
+    final error = this.error;
+    if (error != null) throw error;
+    final index = rates.indexWhere(
+      (rate) => rate.currencyCode == currencyCode && rate.date == date,
+    );
+    final updated = ExchangeRate(
+      id: rates[index].id,
+      currencyCode: currencyCode,
+      date: date,
+      rateToRub: rateToRub,
+      source: ExchangeRateSource.manual,
+      fetchedAt: rates[index].fetchedAt,
+    );
+    rates[index] = updated;
+    return updated;
+  }
 }
 
 ExchangeRate _rate(int id, LocalDate date) => ExchangeRate(
@@ -145,6 +161,21 @@ void main() {
     expect(state.value, hasLength(20));
     expect(vm.hasMore.value, isTrue);
     expect(vm.loadingMore.value, isFalse);
+  });
+
+  test('editRate заменяет строку выборки на месте (22.53)', () async {
+    final repository = _FakeHistoryRepository(_rates(3));
+    final vm = ExchangeRateHistoryViewModel(repository: repository);
+    await vm.init();
+    final target = (vm.state.value as ViewData<List<ExchangeRate>>).value.first;
+
+    await vm.editRate(target, Decimal.parse('91.5'));
+
+    final state = vm.state.value as ViewData<List<ExchangeRate>>;
+    expect(state.value, hasLength(3));
+    expect(state.value.first.id, target.id);
+    expect(state.value.first.rateToRub, Decimal.parse('91.5'));
+    expect(state.value.first.source, ExchangeRateSource.manual);
   });
 
   test('dispose блокирует поздние ответы', () async {

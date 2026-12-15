@@ -175,49 +175,67 @@ class DashboardSafetyCushion extends StatelessWidget {
         excludeSemantics: true,
         label: semanticsLabel,
         child: AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          // Иконка «i» — в углу карточки (22.51), а не в ряду текста:
+          // touch target 48dp в ряду ставил глиф ниже строки.
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Positioned(
+                top: -AppSpacing.md,
+                right: -AppSpacing.md,
+                child: AppIconButton(
+                  icon: shadcn.LucideIcons.info,
+                  tooltip: tooltip,
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (showRunwayLabel)
-                    Expanded(
-                      child: AppText(
-                        l10n.dashboardSafetyRunway,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showRunwayLabel)
+                        Expanded(
+                          child: AppText(
+                            l10n.dashboardSafetyRunway,
+                            style: secondary,
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      // Резерв места под угловую иконку (22.51).
+                      const SizedBox(
+                        width: AppSpacing.minTouchTarget,
+                        height: AppSpacing.minTouchTarget,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: AppText(phrase, style: textTheme.headlineSmall),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  // D21.4/H3: подпись среднего расхода остаётся читаемой —
+                  // блюрится только сумма.
+                  Wrap(
+                    spacing: AppSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppText(
+                        l10n.dashboardSafetyAvgExpensesLabel,
                         style: secondary,
                       ),
-                    )
-                  else
-                    const Spacer(),
-                  AppIconButton(
-                    icon: shadcn.LucideIcons.info,
-                    tooltip: tooltip,
+                      AppAmountBlur(
+                        child: AppText(avgAmount, style: secondary),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  status,
                 ],
               ),
-              const SizedBox(height: AppSpacing.xxs),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: AppText(phrase, style: textTheme.headlineSmall),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              // D21.4/H3: подпись среднего расхода остаётся читаемой —
-              // блюрится только сумма.
-              Wrap(
-                spacing: AppSpacing.xxs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  AppText(
-                    l10n.dashboardSafetyAvgExpensesLabel,
-                    style: secondary,
-                  ),
-                  AppAmountBlur(child: AppText(avgAmount, style: secondary)),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              status,
             ],
           ),
         ),
