@@ -214,6 +214,20 @@ void main() {
     });
 
     testWidgets(
+      'подпись свитча у левого края, без внутреннего отступа (22.52)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            AppSwitch(value: true, label: 'Биометрия', onChanged: (_) {}),
+          ),
+        );
+        final switchRect = tester.getRect(find.byType(AppSwitch));
+        final labelRect = tester.getRect(find.text('Биометрия'));
+        expect(labelRect.left - switchRect.left, closeTo(0, 0.5));
+      },
+    );
+
+    testWidgets(
       'бокс чекбокса у левого края, без внутреннего отступа (22.56)',
       (tester) async {
         await tester.pumpWidget(
