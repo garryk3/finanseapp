@@ -14,6 +14,10 @@ abstract final class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
 
+  /// Единый зазор «подпись поля → элемент формы» (22.16): xxs=4 читался
+  /// как отсутствие отступа, поэтому подпись отделяется шагом xs.
+  static const double labelGap = xs;
+
   /// Минимальный touch target (WCAG 2.2 AA).
   static const double minTouchTarget = 48;
 
