@@ -17,6 +17,7 @@ import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_filter_bar.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
@@ -162,62 +163,60 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               clearTooltip: l10n.transactionsSearchClear,
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            AppFilterBar(
-                              activeCount:
-                                  (vm.query.value.trim().isEmpty ? 0 : 1) +
-                                  (vm.kind.value == null ? 0 : 1) +
-                                  (vm.monthOnly.value ? 1 : 0) +
-                                  (vm.assetIds.value.isEmpty ? 0 : 1),
-                              onReset: vm.filtersActive && hasRows
-                                  ? _resetFilters
-                                  : null,
-                              resetLabel: l10n.transactionsResetFilters,
+                            // Вид операции — сегмент-селект (22.36);
+                            // «только текущий месяц» — тумблер, остаётся
+                            // чипсом в полосе фильтров со сбросом.
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterAll,
-                                  selected: vm.kind.value == null,
-                                  onSelected: (_) => vm.setKind(null),
+                                AppSegmentedControl<AssetTransactionKind?>(
+                                  expanded: false,
+                                  selected: {vm.kind.value},
+                                  onSelectionChanged: (values) =>
+                                      vm.setKind(values.single),
+                                  segments: [
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: null,
+                                      label: l10n.transactionsFilterAll,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.deposit,
+                                      label: l10n.transactionsFilterDeposit,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.withdrawal,
+                                      label: l10n.transactionsFilterWithdrawal,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.transferOut,
+                                      label: l10n.transactionsFilterTransferOut,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.transferIn,
+                                      label: l10n.transactionsFilterTransferIn,
+                                    ),
+                                  ],
                                 ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterDeposit,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.deposit,
-                                  onSelected: (_) =>
-                                      vm.setKind(AssetTransactionKind.deposit),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterWithdrawal,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.withdrawal,
-                                  onSelected: (_) => vm.setKind(
-                                    AssetTransactionKind.withdrawal,
-                                  ),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterTransferOut,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.transferOut,
-                                  onSelected: (_) => vm.setKind(
-                                    AssetTransactionKind.transferOut,
-                                  ),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterTransferIn,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.transferIn,
-                                  onSelected: (_) => vm.setKind(
-                                    AssetTransactionKind.transferIn,
-                                  ),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterMonth,
-                                  selected: vm.monthOnly.value,
-                                  icon: shadcn.LucideIcons.calendarDays,
-                                  onSelected: vm.setMonthOnly,
+                                const SizedBox(height: AppSpacing.sm),
+                                AppFilterBar(
+                                  activeCount:
+                                      (vm.query.value.trim().isEmpty ? 0 : 1) +
+                                      (vm.kind.value == null ? 0 : 1) +
+                                      (vm.monthOnly.value ? 1 : 0) +
+                                      (vm.assetIds.value.isEmpty ? 0 : 1),
+                                  onReset: vm.filtersActive && hasRows
+                                      ? _resetFilters
+                                      : null,
+                                  resetLabel: l10n.transactionsResetFilters,
+                                  children: [
+                                    AppFilterChip(
+                                      label: l10n.transactionsFilterMonth,
+                                      selected: vm.monthOnly.value,
+                                      icon: shadcn.LucideIcons.calendarDays,
+                                      onSelected: vm.setMonthOnly,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

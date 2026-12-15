@@ -26,7 +26,6 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -424,14 +423,13 @@ void main() {
 
     await _pump(tester, _viewModel(queries, categories: [incomeCategory]));
 
-    final filterIncome = find.widgetWithText(
-      AppFilterChip,
-      l10n.analyticsCashflowIncome,
+    // Вид денежного потока — сегмент-селект (22.36).
+    Finder cashflowKindSegment(String label) => find.descendant(
+      of: find.byType(AppSegmentedControl<CashflowKind?>),
+      matching: find.text(label),
     );
-    final filterAll = find.widgetWithText(
-      AppFilterChip,
-      l10n.analyticsCashflowKindAll,
-    );
+    final filterIncome = cashflowKindSegment(l10n.analyticsCashflowIncome);
+    final filterAll = cashflowKindSegment(l10n.analyticsCashflowKindAll);
 
     expect(find.text(l10n.analyticsCashflowTitle), findsOneWidget);
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
