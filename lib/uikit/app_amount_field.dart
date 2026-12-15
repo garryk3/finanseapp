@@ -102,6 +102,8 @@ class AppAmountField extends StatelessWidget {
             // См. AppTextField: ключ по контроллеру защищает от
             // `onChanged` из shadcn-`didUpdateWidget` во время build.
             key: ObjectKey(controller),
+            // Единый радиус полей форм (22.41) — как у селектов.
+            borderRadius: AppRadii.input,
             controller: controller,
             enabled: enabled,
             autofocus: autofocus,

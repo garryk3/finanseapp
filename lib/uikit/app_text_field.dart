@@ -71,6 +71,8 @@ class AppTextField extends StatelessWidget {
             // `onChanged` из `didUpdateWidget` при смене контроллера — это
             // setState во время build. Ключ пересоздаёт состояние поля.
             key: controller == null ? null : ObjectKey(controller),
+            // Единый радиус полей форм (22.41) — как у селектов.
+            borderRadius: AppRadii.input,
             controller: controller,
             focusNode: focusNode,
             keyboardType: keyboardType,
