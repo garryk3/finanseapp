@@ -759,7 +759,9 @@ void main() {
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
-    expect(find.byType(ImageFiltered), findsWidgets);
+    // 22.25: скрытые суммы — крупные точки, не размытие.
+    expect(find.byType(ImageFiltered), findsNothing);
+    expect(find.text('••••••'), findsWidgets);
 
     await tester.tap(find.byIcon(shadcn.LucideIcons.eye));
     await tester.pumpAndSettle();
@@ -776,7 +778,7 @@ void main() {
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
-    expect(find.byType(ImageFiltered), findsWidgets);
+    expect(find.text('••••••'), findsWidgets);
   });
 
   testWidgets('суммы скрыты: значение помечено hidden в семантике', (
@@ -877,29 +879,10 @@ void main() {
           reason: label,
         );
       }
-      // Суммы при этом размыты: средний расход (3000/3) и недостача
-      // до цели (6000 − 3000 наличных).
-      expect(
-        find.ancestor(
-          of: find.text(vm.formatMoney(_rubles(1000))),
-          matching: find.byType(ImageFiltered),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.ancestor(
-          of: find.text(vm.formatMoney(_rubles(3000))),
-          matching: find.byType(ImageFiltered),
-        ),
-        findsWidgets,
-      );
-      expect(
-        find.ancestor(
-          of: find.text(vm.formatMoney(_rubles(10000))),
-          matching: find.byType(ImageFiltered),
-        ),
-        findsOneWidget,
-      );
+      // Суммы при этом скрыты точками (22.25): значений в дереве нет.
+      expect(find.text('(${vm.formatMoney(_rubles(6000))})'), findsNothing);
+      expect(find.text(vm.formatMoney(_rubles(10000))), findsNothing);
+      expect(find.text('••••••'), findsWidgets);
     },
   );
 

@@ -94,6 +94,9 @@ class DashboardCashflow extends StatelessWidget {
                   accessibleSummary: accessible,
                   semanticsHidden: AppMoneyVisibility.of(context),
                   child: AppAmountBlur(
+                    // Канвас графика: точки (22.25) вместо него сломали бы
+                    // layout кадра — остаётся размытие только для графика.
+                    mask: AppAmountMask.blur,
                     child: AppCashflowChart(
                       groups: _weeklyGroups(points),
                       accessibleSummary: accessible,
