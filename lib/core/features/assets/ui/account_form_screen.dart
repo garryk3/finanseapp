@@ -10,6 +10,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_currency_select.dart';
 import 'package:finanseapp/uikit/app_date_picker_field.dart';
@@ -208,6 +209,21 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     final vm = widget.viewModel;
     return AppScaffold(
       title: vm.isEditing ? l10n.accountFormEdit : l10n.accountFormNew,
+      // Редактирование — L3 под деталями актива: крошки (22.46).
+      breadcrumbs: vm.isEditing
+          ? [
+              AppBreadcrumbItem(
+                label: l10n.navAssets,
+                onTap: () => context.go(AppRoutes.assets),
+              ),
+              AppBreadcrumbItem(
+                label: vm.account.value?.name ?? l10n.accountFormEdit,
+                onTap: () =>
+                    context.go(AppRoutes.assetDetailsPath(vm.editingId!)),
+              ),
+              AppBreadcrumbItem(label: l10n.accountFormEdit),
+            ]
+          : null,
       body: SignalBuilder(
         builder: (context) {
           if (vm.state.value is ViewError) {

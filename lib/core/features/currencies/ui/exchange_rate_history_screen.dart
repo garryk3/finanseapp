@@ -71,6 +71,10 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
         title: l10n.ratesHistoryTitle,
         breadcrumbs: [
           AppBreadcrumbItem(
+            label: l10n.navMore,
+            onTap: () => context.go(AppRoutes.more),
+          ),
+          AppBreadcrumbItem(
             label: l10n.currenciesTitle,
             onTap: () => context.go(AppRoutes.currencies),
           ),

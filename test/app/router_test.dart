@@ -73,7 +73,8 @@ void main() {
     router.go('/more/analytics/details?period=nope&kind=other&categoryId=abc');
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.analyticsDetailsTitle), findsOneWidget);
+    // Заголовок + текущий пункт крошек «Детализация» (22.46).
+    expect(find.text(l10n.analyticsDetailsTitle), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 

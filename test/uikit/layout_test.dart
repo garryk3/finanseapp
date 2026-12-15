@@ -462,6 +462,52 @@ void main() {
       expect(find.text('Главная'), findsOneWidget);
     });
 
+    testWidgets(
+      'стрелка по глубине: корень без стрелки, вторая страница — со стрелкой (22.46)',
+      (tester) async {
+        await tester.pumpWidget(
+          shadcn.ShadcnApp(
+            theme: AppShadcnTheme.light(),
+            darkTheme: AppShadcnTheme.dark(),
+            themeMode: shadcn.ThemeMode.light,
+            localizationsDelegates: const [AppLocalizations.delegate],
+            supportedLocales: const [Locale('ru')],
+            home: Builder(
+              builder: (context) => Column(
+                children: [
+                  const AppTopAppBar(title: 'Корень'),
+                  AppButton(
+                    label: 'push',
+                    onPressed: () => Navigator.of(context).push(
+                      PageRouteBuilder<void>(
+                        pageBuilder: (_, _, _) =>
+                            const AppTopAppBar(title: 'Вторая'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // L1 (корень): стрелки «назад» нет.
+        expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+
+        await tester.tap(find.text('push'));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 500));
+
+        // L2: стрелка есть и возвращает на корень.
+        expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
+        await tester.tap(find.byIcon(shadcn.LucideIcons.arrowLeft));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Корень'), findsOneWidget);
+      },
+    );
+
     testWidgets('без Navigator выше по дереву шапка не падает (лок-скрин)', (
       tester,
     ) async {

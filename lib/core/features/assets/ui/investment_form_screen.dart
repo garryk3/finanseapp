@@ -8,6 +8,7 @@ import 'package:finanseapp/core/features/assets/ui/investment_form_view_model.da
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_currency_select.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
@@ -190,6 +191,21 @@ class _InvestmentFormScreenState extends State<InvestmentFormScreen> {
     final vm = _viewModel;
     return AppScaffold(
       title: vm.isEditing ? l10n.investmentFormEdit : l10n.investmentFormNew,
+      // Редактирование — L3 под деталями актива: крошки (22.46).
+      breadcrumbs: vm.isEditing
+          ? [
+              AppBreadcrumbItem(
+                label: l10n.navAssets,
+                onTap: () => context.go(AppRoutes.assets),
+              ),
+              AppBreadcrumbItem(
+                label: vm.investment.value?.name ?? l10n.investmentFormEdit,
+                onTap: () =>
+                    context.go(AppRoutes.assetDetailsPath(vm.editingId!)),
+              ),
+              AppBreadcrumbItem(label: l10n.investmentFormEdit),
+            ]
+          : null,
       body: SignalBuilder(
         builder: (context) {
           if (vm.state.value is ViewError) {
