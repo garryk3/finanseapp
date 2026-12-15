@@ -160,10 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 viewModel: widget.backupViewModel,
                 onRestart: restartApp,
               ),
-              UpdateSection(
-                viewModel: widget.updateViewModel,
-                onOpenAbout: () => context.push(AppRoutes.about),
-              ),
+              UpdateSection(viewModel: widget.updateViewModel),
             ],
           );
         },
