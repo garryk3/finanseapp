@@ -338,6 +338,13 @@ void main() {
 
     expect(find.text(l10n.aboutTitle), findsOneWidget);
     expect(find.text(l10n.aboutDescription), findsOneWidget);
+    // Подробное описание: возможности, ограничения, дисклеймер (22.54).
+    expect(find.text(l10n.aboutFeaturesTitle), findsOneWidget);
+    expect(find.text(l10n.aboutFeatures), findsOneWidget);
+    expect(find.text(l10n.aboutLimitationsTitle), findsOneWidget);
+    expect(find.text(l10n.aboutLimitations), findsOneWidget);
+    expect(find.text(l10n.aboutDisclaimerTitle), findsOneWidget);
+    expect(find.text(l10n.aboutDisclaimer), findsOneWidget);
   });
 
   group('22.12: экран «Ещё» — карточки и выравнивание', () {
