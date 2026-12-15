@@ -12,6 +12,7 @@ import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_valuation.dart';
 import 'package:finanseapp/core/features/assets/ui/assets_view_model.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
+import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -212,6 +213,31 @@ final class _Rates implements ExchangeRateRepository {
   ) => throw UnimplementedError();
 }
 
+AssetSnapshot _account() => AssetSnapshot(
+  asset: AccountAsset(
+    id: 2,
+    name: 'Вклад',
+    currencyCode: 'RUB',
+    openingValue: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+    createdAt: DateTime.utc(2026),
+    bankId: 1,
+    annualRate: Decimal.zero,
+    startDate: LocalDate(2026, 1, 1),
+  ),
+  currentValue: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+);
+
+AssetSnapshot _property() => AssetSnapshot(
+  asset: PropertyAsset(
+    id: 3,
+    name: 'Дом',
+    currencyCode: 'RUB',
+    openingValue: const Money(minorUnits: 500000, currencyCode: 'RUB'),
+    createdAt: DateTime.utc(2026),
+  ),
+  currentValue: const Money(minorUnits: 500000, currencyCode: 'RUB'),
+);
+
 AssetSnapshot _investment(List<Money> balances) => AssetSnapshot(
   asset: InvestmentAsset(
     id: 1,
@@ -386,5 +412,58 @@ void main() {
 
     expect(vm.baseCurrency.value?.code, 'USD');
     expect(base.hasListener, isTrue);
+  });
+
+  test('фильтр по виду актива сужает список и сбрасывается (22.45)', () async {
+    final assets = StreamController<List<AssetSnapshot>>.broadcast();
+    final base = StreamController<Currency>.broadcast();
+    final currencies = StreamController<List<Currency>>.broadcast();
+    final vm = AssetsViewModel(
+      repository: _StreamAssets(assets),
+      currencyRepository: _StreamCurrencies(currencies),
+      settingsRepository: _StreamSettings(base),
+      rateRepository: _NoRates(),
+      today: LocalDate(2026, 1, 3),
+    );
+    addTearDown(() async {
+      await vm.dispose();
+      await assets.close();
+      await base.close();
+      await currencies.close();
+    });
+
+    List<AssetSnapshot> visible() =>
+        (vm.state.value as ViewData<List<AssetSnapshot>>).value;
+
+    vm.init();
+    base.add(_rub);
+    currencies.add(const [_rub, _usd]);
+    assets.add([
+      _account(),
+      _investment(const [Money(minorUnits: 1000, currencyCode: 'RUB')]),
+      _property(),
+    ]);
+    await pumpEventQueue(times: 10);
+
+    // По умолчанию — все виды, фильтр неактивен.
+    expect(vm.kind.value, isNull);
+    expect(vm.filtersActive, isFalse);
+    expect(visible(), hasLength(3));
+
+    vm.setKind(AssetKind.account);
+    expect(vm.filtersActive, isTrue);
+    expect(visible().map((s) => s.asset.name), ['Вклад']);
+
+    vm.setKind(AssetKind.property);
+    expect(visible().map((s) => s.asset.name), ['Дом']);
+
+    vm.setKind(null);
+    expect(visible(), hasLength(3));
+
+    vm.setKind(AssetKind.investment);
+    vm.resetFilters();
+    expect(vm.kind.value, isNull);
+    expect(vm.filtersActive, isFalse);
+    expect(visible(), hasLength(3));
   });
 }

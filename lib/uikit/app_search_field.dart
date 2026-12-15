@@ -74,40 +74,45 @@ class _AppSearchFieldState extends State<AppSearchField> {
         children: <Widget>[
           AppText(widget.label, style: textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.labelGap),
-          TextField(
-            // См. AppTextField: ключ по контроллеру защищает от
-            // `onChanged` из shadcn-`didUpdateWidget` во время build.
-            key: ObjectKey(widget.controller),
-            // Единый радиус полей форм (22.41) — как у селектов.
-            borderRadius: AppRadii.input,
-            controller: widget.controller,
-            onChanged: widget.onChanged,
-            enabled: widget.enabled,
-            textInputAction: TextInputAction.search,
-            hintText: widget.hint,
-            features: <InputFeature>[
-              InputLeadingFeature(const Icon(LucideIcons.search)),
-              if (widget.controller.text.isNotEmpty)
-                InputTrailingFeature(
-                  Semantics(
-                    label: widget.clearTooltip,
-                    button: true,
-                    child: Tooltip(
-                      tooltip: (_) => Text(widget.clearTooltip),
-                      child: IconButton(
-                        icon: const Icon(LucideIcons.x),
-                        variance: ButtonVariance.ghost,
-                        density: ButtonDensity.compact,
-                        onPressed: () {
-                          widget.controller.clear();
-                          widget.onChanged?.call('');
-                          widget.onClear?.call();
-                        },
+          // Высота поля — touch target 48dp (как у триггеров селектов):
+          // рядом с селектом разной высоты поля не выровнены (22.45).
+          SizedBox(
+            height: AppSpacing.minTouchTarget,
+            child: TextField(
+              // См. AppTextField: ключ по контроллеру защищает от
+              // `onChanged` из shadcn-`didUpdateWidget` во время build.
+              key: ObjectKey(widget.controller),
+              // Единый радиус полей форм (22.41) — как у селектов.
+              borderRadius: AppRadii.input,
+              controller: widget.controller,
+              onChanged: widget.onChanged,
+              enabled: widget.enabled,
+              textInputAction: TextInputAction.search,
+              hintText: widget.hint,
+              features: <InputFeature>[
+                InputLeadingFeature(const Icon(LucideIcons.search)),
+                if (widget.controller.text.isNotEmpty)
+                  InputTrailingFeature(
+                    Semantics(
+                      label: widget.clearTooltip,
+                      button: true,
+                      child: Tooltip(
+                        tooltip: (_) => Text(widget.clearTooltip),
+                        child: IconButton(
+                          icon: const Icon(LucideIcons.x),
+                          variance: ButtonVariance.ghost,
+                          density: ButtonDensity.compact,
+                          onPressed: () {
+                            widget.controller.clear();
+                            widget.onChanged?.call('');
+                            widget.onClear?.call();
+                          },
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

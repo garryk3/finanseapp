@@ -14,6 +14,7 @@ import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
@@ -94,13 +95,63 @@ class _AssetsScreenState extends State<AssetsScreen> {
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                         ),
-                        child: AppSearchField(
-                          controller: _search,
-                          label: l10n.assetsSearchLabel,
-                          hint: l10n.assetsSearchHint,
-                          onChanged: vm.setQuery,
-                          onClear: () => vm.setQuery(''),
-                          clearTooltip: l10n.assetsSearchClear,
+                        // Поиск и селект вида актива на одном уровне
+                        // (22.45): широкая ширина — в ряд (поиск шире
+                        // селекта), узкая — друг под другом во всю ширину.
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final searchField = AppSearchField(
+                              controller: _search,
+                              label: l10n.assetsSearchLabel,
+                              hint: l10n.assetsSearchHint,
+                              onChanged: vm.setQuery,
+                              onClear: () => vm.setQuery(''),
+                              clearTooltip: l10n.assetsSearchClear,
+                            );
+                            final kindSelect = AppSelect<AssetKind?>(
+                              label: l10n.assetsFilterKindLabel,
+                              value: vm.kind.value,
+                              hint: l10n.assetsFilterAll,
+                              items: [
+                                AppSelectItem<AssetKind?>(
+                                  value: null,
+                                  label: l10n.assetsFilterAll,
+                                ),
+                                AppSelectItem<AssetKind?>(
+                                  value: AssetKind.account,
+                                  label: l10n.assetKindAccount,
+                                ),
+                                AppSelectItem<AssetKind?>(
+                                  value: AssetKind.investment,
+                                  label: l10n.assetKindInvestment,
+                                ),
+                                AppSelectItem<AssetKind?>(
+                                  value: AssetKind.property,
+                                  label: l10n.assetKindProperty,
+                                ),
+                              ],
+                              onChanged: vm.setKind,
+                            );
+                            if (constraints.maxWidth <
+                                AppSpacing.twoColumnBreakpoint) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  searchField,
+                                  const SizedBox(height: AppSpacing.sm),
+                                  kindSelect,
+                                ],
+                              );
+                            }
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 2, child: searchField),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(child: kindSelect),
+                              ],
+                            );
+                          },
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),

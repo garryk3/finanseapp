@@ -1729,6 +1729,12 @@ abstract class AppLocalizations {
   /// **'Все'**
   String get assetsFilterAll;
 
+  /// Селект вида актива в фильтрах каталога.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип актива'**
+  String get assetsFilterKindLabel;
+
   /// Тумблер показа архивных активов.
   ///
   /// In ru, this message translates to:
