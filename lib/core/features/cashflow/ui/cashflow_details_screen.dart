@@ -13,7 +13,6 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
@@ -71,14 +70,6 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.cashflowDetailsTitle,
-      // Хлебные крошки: Операции › детали операции (22.14).
-      breadcrumbs: [
-        AppBreadcrumbItem(
-          label: l10n.navOperations,
-          onTap: () => context.go(AppRoutes.operations),
-        ),
-        AppBreadcrumbItem(label: l10n.cashflowDetailsTitle),
-      ],
       body: SignalBuilder(
         builder: (context) {
           final vm = _viewModel;

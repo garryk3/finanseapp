@@ -11,7 +11,6 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
@@ -74,14 +73,6 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
         final goal = vm.goal.value;
         return AppScaffold(
           title: goal?.name ?? l10n.goalDetailsTitle,
-          // Хлебные крошки: Цели › имя цели (22.14).
-          breadcrumbs: [
-            AppBreadcrumbItem(
-              label: l10n.navGoals,
-              onTap: () => context.go(AppRoutes.goals),
-            ),
-            AppBreadcrumbItem(label: goal?.name ?? l10n.goalDetailsTitle),
-          ],
           body: _body(context, l10n, vm, goal),
         );
       },

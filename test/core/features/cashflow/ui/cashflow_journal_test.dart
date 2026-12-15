@@ -25,6 +25,7 @@ import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
@@ -279,6 +280,47 @@ void main() {
     currencyRepository: FakeCurrencies(),
     assetRepository: FakeAssets(),
     today: LocalDate(2026, 1, 3),
+  );
+
+  testWidgets(
+    'диалог фильтров: отступ между категорией и недвижимостью (22.48)',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.text(l10n.cashflowFilters));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text(l10n.cashflowPropertyLabel), findsOneWidget);
+      final categoryBottom = tester
+          .getBottomLeft(find.byType(AppSelect<int>).at(0))
+          .dy;
+      final propertyLabelTop = tester
+          .getTopLeft(find.text(l10n.cashflowPropertyLabel))
+          .dy;
+      // Отступ между фильтрами не должен пропадать (был 0 — 22.48).
+      expect(
+        propertyLabelTop - categoryBottom,
+        greaterThanOrEqualTo(AppSpacing.md - 1),
+      );
+    },
   );
 
   test('произвольный период фильтрует журнал по диапазону (22.15)', () async {
