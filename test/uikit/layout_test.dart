@@ -312,6 +312,46 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('длинное имя текущего пункта обрезается на 320dp (22.29)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      const longName = 'Мой очень длинный счёт для вкладов и накоплений';
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        testApp(
+          AppTopAppBar(
+            title: 'Счёт',
+            breadcrumbs: [
+              AppBreadcrumbItem(label: 'Активы', onTap: () {}),
+              const AppBreadcrumbItem(label: longName),
+            ],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(AppBreadcrumbs)).width,
+        lessThanOrEqualTo(320),
+      );
+      // Видимо — обрезанная подпись, в семантике — полное имя.
+      expect(find.bySemanticsLabel(longName), findsOneWidget);
+      // Тап-цель предка — не ниже 48dp.
+      final ancestor = find.ancestor(
+        of: find.text('Активы'),
+        matching: find.byType(shadcn.Clickable),
+      );
+      expect(
+        tester.getSize(ancestor).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('без breadcrumbs шапка не показывает крошки', (tester) async {
       await tester.pumpWidget(testApp(const AppTopAppBar(title: 'Главная')));
       await tester.pump(const Duration(milliseconds: 300));

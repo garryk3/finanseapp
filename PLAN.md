@@ -1158,7 +1158,7 @@
 - **DoD:** Главная отрисовывает блоки (проверено скриншотом Linux-сборки);
   тест падает без фикса; analyze/тесты зелёные.
 
-### 22.29 Дизайн-ревью (High): хлебные крошки — overflow длинных имён — ⏳ (2026-12-15)
+### 22.29 Дизайн-ревью (High): хлебные крошки — overflow длинных имён — [x] (2026-12-15)
 
 - **Источник:** дизайн-ревью релиза 2026-12-15 (APPROVE WITH FIXES).
 - **Суть:** последний пункт `AppBreadcrumbs` в `Row` без `Flexible` —
@@ -1169,6 +1169,12 @@
 - **Files:** `lib/uikit/app_breadcrumbs.dart`; тесты в `test/uikit/layout_test.dart`.
 - **DoD:** длинное имя обрезается на 320dp без overflow; семантика —
   полное имя; analyze/тесты зелёные.
+- **Итог (2026-12-15, ветка `task/22.29-breadcrumbs-overflow`):** последний
+  пункт обёрнут в `Flexible` (ellipsis в доступной ширине, полное имя —
+  `semanticsLabel`); предок получил `ConstrainedBox(minHeight:
+  AppSpacing.minTouchTarget)` + `Align` с факторами 1.0. Тест на 320dp:
+  нет overflow, ширина крошек ≤320, полное имя в семантике, высота
+  кликабельного предка ≥48dp.
 
 ### 22.30 Дизайн-ревью (High+Medium): touch targets ≥48dp — ⏳ (2026-12-15)
 
