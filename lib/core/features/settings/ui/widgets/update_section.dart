@@ -5,23 +5,18 @@ import 'package:finanseapp/core/features/settings/domain/update_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
-import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-/// Версия, ручная проверка обновлений и вход в About (10.5).
+/// Версия и ручная проверка обновлений (10.5). Плитка «Подробнее»
+/// в About убрана как дубль ссылки уровнем выше (22.55).
 class UpdateSection extends StatelessWidget {
-  const UpdateSection({
-    super.key,
-    required this.viewModel,
-    required this.onOpenAbout,
-  });
+  const UpdateSection({super.key, required this.viewModel});
 
   final UpdateCheckViewModel viewModel;
-  final VoidCallback onOpenAbout;
 
   @override
   Widget build(BuildContext context) {
@@ -109,12 +104,6 @@ class UpdateSection extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.sm),
-              AppListTile(
-                title: l10n.settingsAboutDetails,
-                leading: const AppIcon(shadcn.LucideIcons.info),
-                onTap: onOpenAbout,
-              ),
             ],
           ),
         );
