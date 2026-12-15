@@ -7,7 +7,8 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/app/shell_screen.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
+import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -115,16 +116,17 @@ void main() {
     analytics.cashflowKind.value = CashflowKind.income;
     analytics.categoryId.value = 42;
     await tester.pumpAndSettle();
-    expect(analytics.period.value, AnalyticsPeriod.year);
-    expect(analytics.customRange.value, isNotNull);
+    // Пресет диалога ложится в customRange: [1 января, сегодня].
+    final today = LocalDate.fromDateTime(DateTime.now());
+    final yearRange = DateRange(start: LocalDate(today.year, 1, 1), end: today);
+    expect(analytics.customRange.value, yearRange);
 
     router.push(AppRoutes.analyticsDetails);
     await tester.pumpAndSettle();
     router.pop();
     await tester.pumpAndSettle();
 
-    expect(analytics.period.value, AnalyticsPeriod.year);
-    expect(analytics.customRange.value, isNotNull);
+    expect(analytics.customRange.value, yearRange);
     expect(analytics.cashflowKind.value, CashflowKind.income);
     expect(analytics.categoryId.value, 42);
     expect(identical(locator.get<AnalyticsViewModel>(), analytics), isTrue);
