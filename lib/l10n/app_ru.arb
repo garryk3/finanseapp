@@ -2629,68 +2629,32 @@
       }
     }
   },
-  "dashboardSafetyPeriod": "Деньги на всех счетах · средние расходы за 3 полных месяца",
-  "@dashboardSafetyPeriod": {
-    "description": "База и период усреднения расходов подушки."
+  "dashboardSafetyAvgExpensesLabel": "Средний ежемесячный расход:",
+  "@dashboardSafetyAvgExpensesLabel": {
+    "description": "Подпись среднего расхода подушки; сумма выводится отдельно и блюрится (D21.4)."
   },
-  "dashboardSafetyTarget": "Цель — 6 месяцев расходов ({amount})",
-  "@dashboardSafetyTarget": {
-    "description": "Целевой размер подушки (для семантики).",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyTargetLabel": "Цель — 6 месяцев расходов",
-  "@dashboardSafetyTargetLabel": {
-    "description": "Подпись цели подушки; сумма выводится отдельно и блюрится (D21.4)."
-  },
-  "dashboardSafetyEta": "До цели — {months} мес, если откладывать {profit}/мес",
-  "@dashboardSafetyEta": {
-    "description": "Срок достижения цели при текущем профиците (для семантики).",
-    "placeholders": {
-      "months": {
-        "type": "int"
-      },
-      "profit": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyEtaPrefix": "До цели — {months} мес, если откладывать",
-  "@dashboardSafetyEtaPrefix": {
-    "description": "Начало строки срока цели; сумма профицита выводится отдельно (D21.4).",
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardSafetyEtaSuffix": "/мес",
-  "@dashboardSafetyEtaSuffix": {
-    "description": "Единица профицита в строке срока цели."
-  },
-  "dashboardSafetyEtaMoreThan10Years": "До цели — больше 10 лет, если откладывать {profit}/мес",
-  "@dashboardSafetyEtaMoreThan10Years": {
-    "description": "Срок цели больше 10 лет (для семантики).",
-    "placeholders": {
-      "profit": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyEtaMoreThan10YearsPrefix": "До цели — больше 10 лет, если откладывать",
-  "@dashboardSafetyEtaMoreThan10YearsPrefix": {
-    "description": "Начало строки срока >10 лет; сумма профицита выводится отдельно (D21.4)."
+  "dashboardSafetyShortfallPrefix": "Вам не хватает",
+  "@dashboardSafetyShortfallPrefix": {
+    "description": "Начало строки недостачи до цели подушки; сумма выводится отдельно (D21.4)."
   },
   "dashboardSafetyReached": "Цель достигнута",
   "@dashboardSafetyReached": {
     "description": "Подушка достигла целевых 6 месяцев."
   },
-  "dashboardSafetyNoProfit": "Доходы не превышают расходы — цель не приближается",
-  "@dashboardSafetyNoProfit": {
-    "description": "При нулевом/отрицательном профиците срок цели не считается."
+  "dashboardSafetyTooltip": "Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: {cash}\nСредний расход в месяц за последние 3 полных месяца: {avg}\nЦель — 6 месяцев расходов: {target}",
+  "@dashboardSafetyTooltip": {
+    "description": "Тултип карточки подушки: формула и цифры пользователя (22.20).",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "dashboardTaxTitle": "Предполагаемый налог",
   "@dashboardTaxTitle": {
