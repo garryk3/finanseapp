@@ -4,7 +4,9 @@ import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
+import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
+import 'package:finanseapp/core/features/currencies/ui/manual_rate_dialog.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/exchange_rate_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
@@ -14,6 +16,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
@@ -179,9 +182,41 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
             subtitle: subtitle,
             semanticLabel: '$title, $subtitle',
             leading: const AppIcon(shadcn.LucideIcons.banknote),
+            // Исправление неверно загруженного курса (22.53).
+            trailing: AppIconButton(
+              icon: shadcn.LucideIcons.pencil,
+              tooltip: l10n.ratesHistoryEdit,
+              onPressed: () => unawaited(_editRate(rate)),
+            ),
           );
         },
       );
+
+  Future<void> _editRate(ExchangeRate rate) async {
+    final l10n = AppLocalizations.of(context);
+    final newRate = await showManualRateDialog(
+      context,
+      currencyCode: rate.currencyCode,
+      initialRate: rate.rateToRub,
+    );
+    if (newRate == null || !mounted) return;
+    try {
+      await _viewModel.editRate(rate, newRate);
+    } on DomainException catch (error) {
+      if (!mounted) return;
+      final immutable = error.fieldErrors['rate'] == 'validationRateImmutable';
+      showAppSnackBar(
+        context,
+        message: immutable
+            ? l10n.ratesHistoryEditImmutable
+            : l10n.errorStateMessage,
+        isError: true,
+      );
+    } on Exception {
+      if (!mounted) return;
+      showAppSnackBar(context, message: l10n.errorStateMessage, isError: true);
+    }
+  }
 
   Future<void> _loadMore() async {
     try {
