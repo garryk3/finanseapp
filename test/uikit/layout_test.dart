@@ -463,6 +463,30 @@ void main() {
     });
 
     testWidgets(
+      'заголовок таб-экрана с действием справа — по центру экрана (22.66)',
+      (tester) async {
+        tester.view.physicalSize = const Size(420, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          testApp(
+            const AppTopAppBar(
+              title: 'Главная',
+              actions: [SizedBox(width: 48, height: 48)],
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // Равные слоты слева/справа: центр заголовка — центр экрана,
+        // действие справа не сдвигает заголовок влево.
+        final titleCenter = tester.getCenter(find.text('Главная'));
+        expect(titleCenter.dx, closeTo(210, 1));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'стрелка по глубине: корень без стрелки, вторая страница — со стрелкой (22.46)',
       (tester) async {
         await tester.pumpWidget(
