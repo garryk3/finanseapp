@@ -57,9 +57,10 @@ class AppSelectField extends StatelessWidget {
               ),
             ),
             padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+              // Итоговая высота поля 48dp, как у инпута/селекта (22.61).
               const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.sm + 2,
               ),
             ),
             child: Row(
@@ -403,9 +404,10 @@ class AppSelectControl<T> extends StatelessWidget {
                     ),
                   ),
                   borderRadius: AppRadii.input,
+                  // Высота триггера ровно 48dp (дефолт темы давал 49dp, 22.61).
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.sm,
+                    vertical: AppSpacing.sm - 0.5,
                   ),
                   decoration: (context, states, decoration) {
                     final base = decoration is BoxDecoration
@@ -615,9 +617,10 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
           key: _anchorKey,
           onPressed: widget.enabled ? _open : null,
           padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            // Итоговая высота поля 48dp, как у инпута/селекта (22.61).
             EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.sm + 2,
             ),
           ),
           decoration: WidgetStatePropertyAll<Decoration>(

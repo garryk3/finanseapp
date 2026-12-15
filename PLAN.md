@@ -1931,6 +1931,28 @@
   переполняют сегменты на 320dp/1.3; выбор табов работает;
   analyze/тесты зелёные.
 
+### 22.61 Поля форм: единая высота 48dp у инпута и селектов — [x] (2026-12-15)
+
+- **Источник:** скриншот владельца экрана актива
+  («А swing»): селект и инпут разной высоты — поля рядом
+  не выровнены.
+- **Замеры (тестовая поверхность):** инпут `AppTextField` —
+  39dp, триггер `AppSelect` — 49dp, хром даты
+  `AppSelectField` и триггер `AppMultiSelect` — 44dp,
+  `AppSearchField` — 48dp (выровнен в 22.45). Единого
+  стандарта высоты поля не было.
+- **Суть:** все одиночные поля форм — высотой
+  `AppSpacing.minTouchTarget` (48dp), как поиск:
+  `AppTextField` получает минимум 48dp (многострочные и
+  поле с helper/error снизу растут по контенту),
+  `AppSelect` — ровно 48dp, `AppSelectField`/
+  `AppMultiSelect` — вертикальный padding до 48dp.
+- **Files:** `app_text_field.dart`, `app_select.dart`,
+  тесты высот полей в `inputs_test.dart`.
+- **DoD:** инпут, селект, поле даты и мультиселект имеют
+  высоту 48dp и визуально выровнены в формах; текст по
+  центру поля; analyze/тесты зелёные.
+
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
 `dart analyze lib --fatal-infos`; `flutter test`; `flutter build apk --release`;
 `git diff --check`. Перед PR каждой задачи — вопрос владельцу про e2e
