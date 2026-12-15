@@ -447,6 +447,11 @@ class AppSelectControl<T> extends StatelessWidget {
                   );
                 },
                 popup: SelectPopup<T>.builder(
+                  // shrinkWrap: попап подстраивается под высоту контента —
+                  // при малом числе пунктов нет пустого хвоста до дефолтных
+                  // 240dp (22.35); потолок maxHeight пакета при этом
+                  // сохраняется, длинные списки так же скроллятся.
+                  shrinkWrap: true,
                   enableSearch: searchable,
                   searchPlaceholder: AppText(searchLabel, maxLines: 1),
                   builder: (context, query) {
