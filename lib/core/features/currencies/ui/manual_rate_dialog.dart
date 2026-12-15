@@ -8,25 +8,31 @@ import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
 
 /// Ручной курс к рублю (BR-C-2): возвращает null при отмене.
+/// [initialRate] предзаполняет поле (редактирование курса, 22.53).
 Future<Decimal?> showManualRateDialog(
   BuildContext context, {
   String? currencyCode,
+  Decimal? initialRate,
 }) => showAppDialog<Decimal>(
   context: context,
-  builder: (context) => _ManualRateDialog(currencyCode: currencyCode),
+  builder: (context) =>
+      _ManualRateDialog(currencyCode: currencyCode, initialRate: initialRate),
 );
 
 class _ManualRateDialog extends StatefulWidget {
-  const _ManualRateDialog({this.currencyCode});
+  const _ManualRateDialog({this.currencyCode, this.initialRate});
 
   final String? currencyCode;
+  final Decimal? initialRate;
 
   @override
   State<_ManualRateDialog> createState() => _ManualRateDialogState();
 }
 
 class _ManualRateDialogState extends State<_ManualRateDialog> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(
+    text: widget.initialRate?.toString(),
+  );
   String? _error;
 
   @override
