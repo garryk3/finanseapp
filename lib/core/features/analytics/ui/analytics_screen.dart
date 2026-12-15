@@ -12,7 +12,6 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_category_select.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -226,14 +225,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 onChanged: vm.setRange,
               ),
             ),
-            if (vm.generalFiltersActive) ...[
-              const SizedBox(width: AppSpacing.xs),
-              AppButton(
-                label: l10n.assetsResetFilters,
-                variant: AppButtonVariant.text,
-                onPressed: vm.resetGeneralFilters,
-              ),
-            ],
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -268,40 +259,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Вид денежного потока — сегмент-селект (22.36), сброс — как у
-          // поля периода выше.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: AppSegmentedControl<CashflowKind?>(
-                  selected: {vm.cashflowKind.value},
-                  onSelectionChanged: (values) =>
-                      vm.selectCashflowKind(values.single),
-                  segments: [
-                    AppSegment<CashflowKind?>(
-                      value: null,
-                      label: l10n.analyticsCashflowKindAll,
-                    ),
-                    AppSegment<CashflowKind?>(
-                      value: CashflowKind.income,
-                      label: l10n.analyticsCashflowIncome,
-                    ),
-                    AppSegment<CashflowKind?>(
-                      value: CashflowKind.expense,
-                      label: l10n.analyticsCashflowExpense,
-                    ),
-                  ],
-                ),
+          // Вид денежного потока — сегмент-селект (22.36).
+          AppSegmentedControl<CashflowKind?>(
+            selected: {vm.cashflowKind.value},
+            onSelectionChanged: (values) =>
+                vm.selectCashflowKind(values.single),
+            segments: [
+              AppSegment<CashflowKind?>(
+                value: null,
+                label: l10n.analyticsCashflowKindAll,
               ),
-              if (vm.cashflowFiltersActive) ...[
-                const SizedBox(width: AppSpacing.xs),
-                AppButton(
-                  label: l10n.assetsResetFilters,
-                  variant: AppButtonVariant.text,
-                  onPressed: vm.resetCashflowFilters,
-                ),
-              ],
+              AppSegment<CashflowKind?>(
+                value: CashflowKind.income,
+                label: l10n.analyticsCashflowIncome,
+              ),
+              AppSegment<CashflowKind?>(
+                value: CashflowKind.expense,
+                label: l10n.analyticsCashflowExpense,
+              ),
             ],
           ),
           if (vm.cashflowKind.value != null)
