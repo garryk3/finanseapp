@@ -1238,6 +1238,10 @@
   "@assetsFilterAll": {
     "description": "Фильтр всех видов активов."
   },
+  "assetsFilterKindLabel": "Тип актива",
+  "@assetsFilterKindLabel": {
+    "description": "Селект вида актива в фильтрах каталога."
+  },
   "assetsFilterArchived": "Показывать архивные",
   "@assetsFilterArchived": {
     "description": "Тумблер показа архивных активов."
