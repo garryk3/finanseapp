@@ -1,6 +1,7 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:flutter/widgets.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,56 @@ void main() {
 
     test('второй разделитель отклонён', () {
       expect(apply('1.2', '1.2.3').text, '1.2');
+    });
+  });
+
+  group('зазор подпись–поле (22.16)', () {
+    testWidgets('AppTextField: единый AppSpacing.labelGap', (tester) async {
+      for (final dark in [false, true]) {
+        await tester.pumpWidget(
+          testApp(
+            const AppTextField(label: 'Название', hint: 'hint'),
+            dark: dark,
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final labelRect = tester.getRect(find.text('Название'));
+        final fieldRect = tester.getRect(find.byType(shadcn.TextField));
+        expect(
+          fieldRect.top - labelRect.bottom,
+          closeTo(AppSpacing.labelGap, 0.5),
+          reason: dark ? 'тёмная тема' : 'светлая тема',
+        );
+      }
+    });
+
+    testWidgets('AppSelect: единый AppSpacing.labelGap', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<String>(
+            label: 'Категория',
+            hint: 'hint',
+            items: const [AppSelectItem(value: 'a', label: 'A')],
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final labelRect = tester.getRect(find.text('Категория'));
+      final fieldRect = tester.getRect(
+        find.descendant(
+          of: find.byType(AppSelect<String>),
+          matching: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString().startsWith('Select<'),
+          ),
+        ),
+      );
+      expect(
+        fieldRect.top - labelRect.bottom,
+        closeTo(AppSpacing.labelGap, 0.5),
+      );
     });
   });
 
