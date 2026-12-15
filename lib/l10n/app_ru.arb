@@ -2030,6 +2030,34 @@
   "@cashflowResetFilters": {
     "description": "Сброс фильтров."
   },
+  "cashflowPeriodCustom": "Произвольный период",
+  "@cashflowPeriodCustom": {
+    "description": "Пункт выбора периода: диапазон дат из календаря."
+  },
+  "cashflowPeriodStart": "Начало периода",
+  "@cashflowPeriodStart": {
+    "description": "Поле начала произвольного периода."
+  },
+  "cashflowPeriodEnd": "Конец периода",
+  "@cashflowPeriodEnd": {
+    "description": "Поле конца произвольного периода."
+  },
+  "cashflowPeriodInvalid": "Начало не позже конца",
+  "@cashflowPeriodInvalid": {
+    "description": "Ошибка диапазона произвольного периода."
+  },
+  "cashflowFilterKindLabel": "Вид операций",
+  "@cashflowFilterKindLabel": {
+    "description": "Подпись селекта вида операций."
+  },
+  "cashflowFilterPeriodLabel": "Период",
+  "@cashflowFilterPeriodLabel": {
+    "description": "Подпись селекта периода операций."
+  },
+  "assetsArchivedHide": "Только активные",
+  "@assetsArchivedHide": {
+    "description": "Пункт селекта архивных: скрывать архивные активы."
+  },
   "cashflowFilters": "Фильтры",
   "@cashflowFilters": {
     "description": "Открыть дополнительные фильтры."
