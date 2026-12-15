@@ -94,6 +94,37 @@ void main() {
       expect(find.byType(AppLineChart), findsOneWidget);
     });
 
+    testWidgets('tooltip точки у края не уходит за границу графика (22.38)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          SizedBox(
+            height: 240,
+            child: AppLineChart(
+              series: <AppLineChartSeries>[
+                AppLineChartSeries(
+                  id: 'netWorth',
+                  label: 'Net worth',
+                  colorKey: AppChartSeriesKey.netWorth,
+                  points: <AppChartPoint>[point(100), point(200)],
+                ),
+              ],
+              accessibleSummary: 'Серия.',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final tooltip = tester
+          .widget<LineChart>(find.byType(LineChart))
+          .data
+          .lineTouchData
+          .touchTooltipData;
+      expect(tooltip.fitInsideHorizontally, isTrue);
+      expect(tooltip.fitInsideVertically, isTrue);
+    });
+
     testWidgets('accessibleSummary доступен в Semantics', (tester) async {
       await tester.pumpWidget(
         testApp(
@@ -198,6 +229,39 @@ void main() {
 
       expect(await maxYFor(0.5, 1.0), closeTo(1.15, 1e-9));
       expect(await maxYFor(2.0, 0.5), closeTo(2.3, 1e-9));
+    });
+
+    testWidgets('tooltip высокого столбца внутри границ графика (22.38)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          SizedBox(
+            height: 240,
+            child: AppCashflowChart(
+              groups: <AppCashflowBarGroup>[
+                AppCashflowBarGroup(
+                  label: '14.12',
+                  income: 923434,
+                  expense: 10000,
+                  incomeText: '923 434,00 ₽',
+                  expenseText: '10 000,00 ₽',
+                  netText: '+913 434,00 ₽',
+                ),
+              ],
+              accessibleSummary: '14 декабря.',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final tooltip = tester
+          .widget<BarChart>(find.byType(BarChart))
+          .data
+          .barTouchData
+          .touchTooltipData;
+      expect(tooltip.fitInsideHorizontally, isTrue);
+      expect(tooltip.fitInsideVertically, isTrue);
     });
 
     testWidgets('320dp/1.3: подписи недель не пересекаются, последняя видна', (

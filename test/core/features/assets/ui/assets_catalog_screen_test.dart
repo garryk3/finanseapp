@@ -322,18 +322,9 @@ void main() {
     );
 
     expect(find.text('Старая инвестиция'), findsNothing);
-    // Архивные — селектом (22.15): триггер → пункт «Показывать архивные».
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSelectControl<bool>),
-        matching: find.byWidgetPredicate(
-          (w) => w.runtimeType.toString().startsWith('Select<'),
-        ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text(l10n.assetsFilterArchived).last);
+    // «Только активные» — switch (22.39): OFF показывает архивные.
+    expect(find.text(l10n.assetsArchivedHide), findsOneWidget);
+    await tester.tap(find.text(l10n.assetsArchivedHide));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Старая инвестиция'), findsOneWidget);
@@ -366,25 +357,9 @@ void main() {
     expect(find.text(l10n.assetsAllArchivedTitle), findsOneWidget);
     expect(find.text(l10n.assetsEmptyTitle), findsNothing);
 
-    await tester.ensureVisible(
-      find.descendant(
-        of: find.byType(AppSelectControl<bool>),
-        matching: find.byWidgetPredicate(
-          (w) => w.runtimeType.toString().startsWith('Select<'),
-        ),
-      ),
-    );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSelectControl<bool>),
-        matching: find.byWidgetPredicate(
-          (w) => w.runtimeType.toString().startsWith('Select<'),
-        ),
-      ),
-    );
+    await tester.ensureVisible(find.text(l10n.assetsArchivedHide));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text(l10n.assetsFilterArchived).last);
+    await tester.tap(find.text(l10n.assetsArchivedHide));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Старая инвестиция'), findsOneWidget);
   });
