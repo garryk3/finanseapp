@@ -92,6 +92,8 @@ class AppTopAppBar extends StatelessWidget {
         Expanded(
           child: AppText(
             title,
+            // Заголовок по центру доступной строки шапки (22.58).
+            textAlign: TextAlign.center,
             style: large
                 ? tokens.textTheme.headlineSmall.copyWith(
                     color: tokens.colorScheme.onSurface,
