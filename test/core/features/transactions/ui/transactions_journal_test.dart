@@ -37,16 +37,22 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
 
 final class FakeAssets implements AssetRepository {
-  FakeAssets(this.accounts);
+  FakeAssets(this.accounts, {this.delay = Duration.zero});
 
   final List<Asset> accounts;
 
+  /// Задержка потока активов — воспроизводит гонку 22.23 (операции
+  /// приходят раньше названий).
+  final Duration delay;
+
   @override
-  Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
-      Stream.value([
-        for (final asset in accounts)
-          AssetSnapshot(asset: asset, currentValue: asset.openingValue),
-      ]);
+  Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) async* {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    yield [
+      for (final asset in accounts)
+        AssetSnapshot(asset: asset, currentValue: asset.openingValue),
+    ];
+  }
 
   @override
   Stream<AssetSnapshot?> watchById(int id) => const Stream.empty();
@@ -377,6 +383,34 @@ void main() {
     final state = vm.state.value as ViewData<List<AssetTransaction>>;
     expect(state.value.map((item) => item.assetId), [2]);
     expect(find.text('Второй'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('поздний приход активов заменяет прочерки названиями (22.23)', (
+    tester,
+  ) async {
+    final repository = FakeTransactions([_transaction(id: 1, assetId: 1)]);
+    final vm = TransactionsViewModel(
+      repository: repository,
+      assetRepository: FakeAssets([
+        _account(1, 'Счёт'),
+      ], delay: const Duration(milliseconds: 900)),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    // Операции уже отрисованы, активы ещё не пришли — прочерк временно.
+    expect(find.textContaining('Пополнение'), findsWidgets);
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump();
+
+    // Пришедшие активы перестроили строки: название вместо «—».
+    expect(find.text('Счёт'), findsWidgets);
+    expect(find.text('—'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

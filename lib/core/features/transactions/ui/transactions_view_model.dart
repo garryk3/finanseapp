@@ -43,7 +43,6 @@ class TransactionsViewModel {
   final Signal<bool> hasMore = signal(false);
   final Signal<bool> loadingMore = signal(false);
 
-  final Map<int, Asset> _assets = {};
   StreamSubscription<List<AssetTransaction>>? _subscription;
   StreamSubscription<List<AssetSnapshot>>? _assetSubscription;
   bool _disposed = false;
@@ -57,13 +56,6 @@ class TransactionsViewModel {
     _assetSubscription?.cancel();
     _assetSubscription = assetRepository.watchAll(includeArchived: true).listen(
       (snapshots) {
-        _assets
-          ..clear()
-          ..addEntries(
-            snapshots.map(
-              (snapshot) => MapEntry(snapshot.asset.id, snapshot.asset),
-            ),
-          );
         assets.value = [for (final snapshot in snapshots) snapshot.asset];
       },
       onError: (Object _) {},
@@ -162,7 +154,16 @@ class TransactionsViewModel {
     _subscribe();
   }
 
-  Asset? assetOf(AssetTransaction transaction) => _assets[transaction.assetId];
+  /// Актив читается из сигнала [assets] (22.23): приватная карта не
+  /// уведомляла UI — журнал операций успевал отрисоваться до прихода
+  /// активов, и строки навсегда оставались с «—». Сигнал перестраивает
+  /// экран, когда активы пришли.
+  Asset? assetOf(AssetTransaction transaction) {
+    for (final asset in assets.value) {
+      if (asset.id == transaction.assetId) return asset;
+    }
+    return null;
+  }
 
   String assetName(AssetTransaction transaction) =>
       assetOf(transaction)?.name ?? '—';
