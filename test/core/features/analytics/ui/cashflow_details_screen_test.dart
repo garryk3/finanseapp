@@ -389,7 +389,9 @@ void main() {
     expect(find.text('Ноябрь 2026'), findsOneWidget);
   });
 
-  testWidgets('унаследованные фильтры видны и сбрасываются', (tester) async {
+  testWidgets('унаследованные фильтры видны, кнопки сброса нет (22.67)', (
+    tester,
+  ) async {
     final queries = _Queries(
       series: [_point(LocalDate(2026, 11, 1), expense: 50000)],
     );
@@ -398,18 +400,11 @@ void main() {
       ..setInitialCategoryId(7);
     await pump(tester, vm);
 
+    // Чипы-индикаторы унаследованных фильтров остаются, кнопки
+    // «Сбросить фильтры» в детализации больше нет.
     expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
     expect(find.text(l10n.analyticsDetailsCategoryFilter), findsOneWidget);
-
-    await tester.tap(find.text(l10n.assetsResetFilters));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    expect(find.text(l10n.analyticsDetailsCategoryFilter), findsNothing);
-    expect(vm.cashflowKind.value, isNull);
-    expect(vm.categoryId.value, isNull);
-    expect(queries.lastFilter?.kind, isNull);
-    expect(queries.lastFilter?.categoryId, isNull);
+    expect(find.text(l10n.assetsResetFilters), findsNothing);
   });
 
   testWidgets('пусто при унаследованном фильтре — подсказка про фильтры', (
