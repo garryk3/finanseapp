@@ -213,6 +213,20 @@ void main() {
       expect(value, isTrue);
     });
 
+    testWidgets(
+      'подпись свитча у левого края, без внутреннего отступа (22.52)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            AppSwitch(value: true, label: 'Биометрия', onChanged: (_) {}),
+          ),
+        );
+        final switchRect = tester.getRect(find.byType(AppSwitch));
+        final labelRect = tester.getRect(find.text('Биометрия'));
+        expect(labelRect.left - switchRect.left, closeTo(0, 0.5));
+      },
+    );
+
     testWidgets('подпись отделена от бокса зазором AppSpacing.sm', (
       tester,
     ) async {
