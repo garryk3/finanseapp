@@ -7,6 +7,7 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,6 +130,23 @@ void main() {
     expect(find.text(message), findsOneWidget);
     await gesture.removePointer();
     await tester.pump();
+  });
+
+  testWidgets('иконка «i» в углу карточки, выше строки текста (22.51)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
+    await tester.pump();
+
+    final iconCenter = tester.getCenter(find.byIcon(shadcn.LucideIcons.info));
+    final corner = tester.getTopRight(find.byType(AppCard));
+    // Центр touch target у самого угла карточки (не в ряду текста).
+    expect(corner.dx - iconCenter.dx, lessThan(30));
+    expect(iconCenter.dy - corner.dy, lessThan(30));
+    expect(
+      iconCenter.dy,
+      lessThan(tester.getCenter(find.text(l10n.dashboardSafetyRunway)).dy),
+    );
   });
 
   testWidgets('ровно 2 года — без «0 мес»', (tester) async {
