@@ -1450,6 +1450,45 @@
   "@transactionsResetFilters": {
     "description": "Сброс фильтров журнала."
   },
+  "assetOperationsLink": "Операции по активу",
+  "@assetOperationsLink": {
+    "description": "Кнопка на странице актива: журнал операций по этому активу."
+  },
+  "assetOperationsFilter": "Фильтр по активу: {name}",
+  "@assetOperationsFilter": {
+    "description": "Активный фильтр журнала по одному активу (22.21).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetOperationsClearFilter": "Сбросить фильтр по активу",
+  "@assetOperationsClearFilter": {
+    "description": "Сброс фильтра журнала по активу."
+  },
+  "assetHistoryChartTitle": "Динамика стоимости",
+  "@assetHistoryChartTitle": {
+    "description": "Заголовок графика истории актива на странице актива (22.21)."
+  },
+  "assetHistoryChartSummary": "С {firstDate} по {lastDate}: {first} → {last}",
+  "@assetHistoryChartSummary": {
+    "description": "Доступная сводка графика истории актива: границы и крайние значения.",
+    "placeholders": {
+      "firstDate": {
+        "type": "String"
+      },
+      "lastDate": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "transactionsAdd": "Новая операция",
   "@transactionsAdd": {
     "description": "Создание операции из журнала."

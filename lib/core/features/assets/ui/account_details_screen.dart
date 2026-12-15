@@ -14,7 +14,12 @@ import 'package:finanseapp/core/features/recurring/ui/recurring_rules_section.da
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_chart_data.dart';
+import 'package:finanseapp/uikit/app_chart_frame.dart';
+import 'package:finanseapp/uikit/app_line_chart.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
@@ -290,9 +295,33 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                       ? null
                       : () => _addValuation(asset.id),
                 ),
+              const SizedBox(height: AppSpacing.sm),
+              // Журнал операций по этому активу с готовым фильтром (22.21).
+              AppButton(
+                label: l10n.assetOperationsLink,
+                icon: shadcn.LucideIcons.receiptText,
+                variant: AppButtonVariant.outlined,
+                onPressed: () =>
+                    context.go(AppRoutes.operationsForAssetPath(asset.id)),
+              ),
             ],
           ),
         ),
+        // Динамика стоимости/баланса по истории актива (22.21): нужна
+        // хотя бы пара точек, иначе график не строится.
+        if (vm.historySeries.value.length >= 2)
+          AppSection(
+            header: l10n.assetHistoryChartTitle,
+            child: AppChartFrame(
+              title: l10n.assetHistoryChartTitle,
+              accessibleSummary: _historySummary(l10n, vm),
+              semanticsHidden: AppMoneyVisibility.of(context),
+              child: AppLineChart(
+                series: [_historyChartSeries(vm, asset)],
+                accessibleSummary: _historySummary(l10n, vm),
+              ),
+            ),
+          ),
         if ((isAccount || asset is PropertyAsset) &&
             vm.recurringRepository != null &&
             vm.categoryRepository != null)
@@ -497,6 +526,43 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
       message: isAccount ? l10n.accountDeleted : l10n.assetDeleted,
     );
     if (context.mounted) context.pop();
+  }
+
+  String _historySummary(AppLocalizations l10n, AccountDetailsViewModel vm) {
+    final points = vm.historySeries.value;
+    final formatter = const DateFormatter();
+    return l10n.assetHistoryChartSummary(
+      formatter.format(points.first.date),
+      formatter.format(points.last.date),
+      _money(points.first.value),
+      _money(points.last.value),
+    );
+  }
+
+  AppLineChartSeries _historyChartSeries(
+    AccountDetailsViewModel vm,
+    Asset asset,
+  ) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return AppLineChartSeries(
+      id: 'asset-history',
+      label: asset.name,
+      colorKey: AppChartSeriesKey.assets,
+      points: [
+        for (final point in vm.historySeries.value)
+          AppChartPoint(
+            x: point.date.toUtcDateTime(),
+            y: MoneyMath.toDecimal(
+              point.value,
+              _currencyFor(point.value.currencyCode),
+            ).toDouble(),
+            label:
+                '${two(point.date.day)}.${two(point.date.month)}.'
+                '${two(point.date.year % 100)}',
+            valueText: _money(point.value),
+          ),
+      ],
+    );
   }
 
   /// Строки блокировки: все позиции breakdown + «осиротевшие» отметки,
