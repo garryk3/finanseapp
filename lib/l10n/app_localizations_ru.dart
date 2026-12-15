@@ -1093,9 +1093,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsFilterTransferIn => 'Входящие';
 
   @override
-  String get transactionsFilterMonth => 'Этот месяц';
-
-  @override
   String get transactionsFilteredEmptyTitle => 'Операций не найдено';
 
   @override

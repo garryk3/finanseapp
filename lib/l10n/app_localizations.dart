@@ -2068,12 +2068,6 @@ abstract class AppLocalizations {
   /// **'Входящие'**
   String get transactionsFilterTransferIn;
 
-  /// Фильтр текущего месяца.
-  ///
-  /// In ru, this message translates to:
-  /// **'Этот месяц'**
-  String get transactionsFilterMonth;
-
   /// Заголовок пустого фильтра журнала.
   ///
   /// In ru, this message translates to:

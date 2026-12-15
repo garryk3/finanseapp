@@ -4,8 +4,14 @@
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_text.dart';
 
 /// Chip фильтра с опциональной иконкой и счётчиком совпадений.
+///
+/// Собран на [Clickable] с центрированной строкой «иконка + текст»:
+/// shadcn-`Chip` с `leading` при min-height 48dp уводит иконку и текст
+/// на разные вертикальные оси (22.43).
 ///
 /// Экраны: фильтры журналов и аналитики — Операции (тип/категория/счёт),
 /// Активы (вид/архив), Аналитика (период/kind/категория), Аудит (тип).
@@ -27,17 +33,46 @@ class AppFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = AppTheme.of(context);
+    final scheme = theme.colorScheme;
     final text = count == null ? label : '$label ($count)';
+    final foreground = selected ? scheme.onPrimary : scheme.onSurface;
     return AppShadcnLocalTheme(
-      // Высота хит-зоны — не ниже контракта 48dp (22.30); визуальная
-      // плашка по умолчанию у shadcn Chip заметно ниже.
+      // Высота хит-зоны — не ниже контракта 48dp (22.30).
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
-        child: Chip(
+        child: Clickable(
           onPressed: () => onSelected(!selected),
-          style: selected ? ButtonStyle.primary() : ButtonStyle.outline(),
-          leading: icon == null ? null : Icon(icon, size: 18),
-          child: Text(text),
+          decoration: WidgetStatePropertyAll<Decoration>(
+            BoxDecoration(
+              color: selected ? scheme.primary : scheme.surface,
+              border: Border.all(
+                color: selected ? scheme.primary : scheme.outline,
+              ),
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+            ),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+          ),
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (icon != null) ...<Widget>[
+                  Icon(icon, size: 18, color: foreground),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                AppText(
+                  text,
+                  style: theme.textTheme.labelLarge.copyWith(color: foreground),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
