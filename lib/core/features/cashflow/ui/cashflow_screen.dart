@@ -19,9 +19,8 @@ import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_date_picker_field.dart';
+import 'package:finanseapp/uikit/app_date_range_dialog.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
@@ -159,71 +158,15 @@ class _CashflowScreenState extends State<CashflowScreen> {
     );
   }
 
-  /// Календарь произвольного периода (22.15): два поля даты в диалоге;
-  /// «Готово» недоступно при начале позже конца.
+  /// Календарь произвольного периода (22.15; диалог с 22.18 — общий
+  /// `showAppDateRangeDialog`).
   Future<void> _openCustomPeriod() async {
-    final l10n = AppLocalizations.of(context);
-    final vm = _viewModel;
-    final today = DateTime.now();
-    var start =
-        vm.customRange.value?.start.toUtcDateTime() ??
-        DateTime(today.year, today.month, 1);
-    var end = vm.customRange.value?.end.toUtcDateTime() ?? today;
-    final formatter = const DateFormatter();
-    final range = await showAppDialog<DateRange>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) {
-          final invalid = start.isAfter(end);
-          return AppDialog(
-            title: AppText(l10n.cashflowPeriodCustom),
-            scrollable: true,
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppDatePickerField(
-                  label: l10n.cashflowPeriodStart,
-                  valueText: formatter.format(LocalDate.fromDateTime(start)),
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100),
-                  errorText: invalid ? l10n.cashflowPeriodInvalid : null,
-                  onChanged: (value) => setState(() => start = value),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppDatePickerField(
-                  label: l10n.cashflowPeriodEnd,
-                  valueText: formatter.format(LocalDate.fromDateTime(end)),
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100),
-                  onChanged: (value) => setState(() => end = value),
-                ),
-              ],
-            ),
-            actions: [
-              AppButton(
-                label: l10n.commonCancel,
-                variant: AppButtonVariant.text,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              AppButton(
-                label: l10n.commonDone,
-                onPressed: invalid
-                    ? null
-                    : () => Navigator.of(context).pop(
-                        DateRange(
-                          start: LocalDate.fromDateTime(start),
-                          end: LocalDate.fromDateTime(end),
-                        ),
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
+    final range = await showAppDateRangeDialog(
+      context,
+      initial: _viewModel.customRange.value,
     );
     if (!mounted || range == null) return;
-    vm.setCustomPeriod(range);
+    _viewModel.setCustomPeriod(range);
   }
 
   static String _customPeriodLabel(

@@ -29,6 +29,7 @@ export 'package:finanseapp/uikit/app_confirm_dialog.dart';
 export 'package:finanseapp/uikit/app_currency_select.dart';
 export 'package:finanseapp/uikit/app_date_header.dart';
 export 'package:finanseapp/uikit/app_date_picker_field.dart';
+export 'package:finanseapp/uikit/app_date_range_dialog.dart';
 export 'package:finanseapp/uikit/app_dialog.dart';
 export 'package:finanseapp/uikit/app_divider.dart';
 export 'package:finanseapp/uikit/app_empty_state.dart';
