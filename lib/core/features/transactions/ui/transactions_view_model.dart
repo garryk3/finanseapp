@@ -39,7 +39,24 @@ class TransactionsViewModel {
 
   /// Все активы для мультиселекта (22.22), включая архивные.
   final Signal<List<Asset>> assets = signal(const []);
-  final Signal<bool> monthOnly = signal(false);
+
+  /// Период из поля выбора дат (22.43); null — всё время.
+  final Signal<DateRange?> periodRange = signal(null);
+
+  /// Первая операция в БД — начало пресета «Всё время» (22.43).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// Эффективный отображаемый интервал поля периода (22.43).
+  DateRange get effectiveRange {
+    final range = periodRange.value;
+    if (range != null) return range;
+    final start = earliestDate.value ?? today;
+    return DateRange(
+      start: start.compareTo(today) > 0 ? today : start,
+      end: today,
+    );
+  }
+
   final Signal<bool> hasMore = signal(false);
   final Signal<bool> loadingMore = signal(false);
 
@@ -61,6 +78,25 @@ class TransactionsViewModel {
       onError: (Object _) {},
     );
     _subscribe();
+    _loadEarliest();
+  }
+
+  Future<void> _loadEarliest() async {
+    try {
+      final transactions = await repository
+          .watch(const TransactionFilter())
+          .first;
+      if (_disposed || transactions.isEmpty) return;
+      var earliest = transactions.first.occurredOn;
+      for (final transaction in transactions) {
+        if (transaction.occurredOn.compareTo(earliest) < 0) {
+          earliest = transaction.occurredOn;
+        }
+      }
+      if (!_disposed) earliestDate.value = earliest;
+    } on Exception {
+      // Нет ранней даты — пресет «Всё время» начинается с сегодня.
+    }
   }
 
   /// Обновление после возврата: без мигания skeleton и без новых asset-watch.
@@ -71,7 +107,7 @@ class TransactionsViewModel {
     _subscription = repository
         .watch(
           TransactionFilter(
-            period: monthOnly.value ? _currentMonth() : null,
+            period: periodRange.value,
             kind: kind.value,
             assetIds: assetIds.value.isEmpty ? null : assetIds.value.toList(),
             query: query.value,
@@ -91,14 +127,6 @@ class TransactionsViewModel {
             state.value = const ViewError(DomainErrorCode.storageFailure);
           },
         );
-  }
-
-  DateRange _currentMonth() {
-    final lastDay = DateTime(today.year, today.month + 1, 0).day;
-    return DateRange(
-      start: LocalDate(today.year, today.month, 1),
-      end: LocalDate(today.year, today.month, lastDay),
-    );
   }
 
   void setQuery(String value) {
@@ -124,11 +152,23 @@ class TransactionsViewModel {
     if (_subscription != null) _subscribe();
   }
 
-  void setMonthOnly(bool value) {
-    monthOnly.value = value;
+  /// Диапазон из поля периода (22.43); «всё время» — как отсутствие
+  /// фильтра, чтобы сброс и счётчик активных фильтров были честными.
+  void setRange(DateRange range) {
+    periodRange.value = earliestDate.value != null && range == _allRange
+        ? null
+        : range;
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();
+  }
+
+  DateRange get _allRange {
+    final start = earliestDate.value ?? today;
+    return DateRange(
+      start: start.compareTo(today) > 0 ? today : start,
+      end: today,
+    );
   }
 
   void loadMore() {
@@ -141,13 +181,13 @@ class TransactionsViewModel {
   bool get filtersActive =>
       query.value.trim().isNotEmpty ||
       kind.value != null ||
-      monthOnly.value ||
+      periodRange.value != null ||
       assetIds.value.isNotEmpty;
 
   void resetFilters() {
     query.value = '';
     kind.value = null;
-    monthOnly.value = false;
+    periodRange.value = null;
     assetIds.value = const {};
     _limit = pageSize;
     hasMore.value = false;

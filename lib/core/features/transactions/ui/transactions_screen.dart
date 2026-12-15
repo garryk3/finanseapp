@@ -14,9 +14,8 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -164,8 +163,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             // Вид операции — сегмент-селект (22.36);
-                            // «только текущий месяц» — тумблер, остаётся
-                            // чипсом в полосе фильтров со сбросом.
+                            // период — поле выбора дат (22.43).
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,23 +197,25 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: AppSpacing.sm),
-                                AppFilterBar(
-                                  activeCount:
-                                      (vm.query.value.trim().isEmpty ? 0 : 1) +
-                                      (vm.kind.value == null ? 0 : 1) +
-                                      (vm.monthOnly.value ? 1 : 0) +
-                                      (vm.assetIds.value.isEmpty ? 0 : 1),
-                                  onReset: vm.filtersActive && hasRows
-                                      ? _resetFilters
-                                      : null,
-                                  resetLabel: l10n.transactionsResetFilters,
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    AppFilterChip(
-                                      label: l10n.transactionsFilterMonth,
-                                      selected: vm.monthOnly.value,
-                                      icon: shadcn.LucideIcons.calendarDays,
-                                      onSelected: vm.setMonthOnly,
+                                    Expanded(
+                                      child: AppPeriodField(
+                                        value: vm.effectiveRange,
+                                        today: vm.today,
+                                        earliest: vm.earliestDate.value,
+                                        onChanged: vm.setRange,
+                                      ),
                                     ),
+                                    if (vm.filtersActive && hasRows) ...[
+                                      const SizedBox(width: AppSpacing.xs),
+                                      AppButton(
+                                        label: l10n.transactionsResetFilters,
+                                        variant: AppButtonVariant.text,
+                                        onPressed: _resetFilters,
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ],

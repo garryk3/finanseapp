@@ -316,6 +316,31 @@ void main() {
   });
 
   group('AppFilterBar', () {
+    testWidgets('иконка и текст чипса на одной вертикальной оси (22.43)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          AppFilterChip(
+            label: 'Этот месяц',
+            selected: true,
+            icon: shadcn.LucideIcons.calendarDays,
+            onSelected: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final chipCenter = tester.getCenter(find.byType(AppFilterChip)).dy;
+      final iconCenter = tester
+          .getCenter(find.byIcon(shadcn.LucideIcons.calendarDays))
+          .dy;
+      final textCenter = tester.getCenter(find.text('Этот месяц')).dy;
+      expect((iconCenter - chipCenter).abs(), lessThan(2));
+      expect((textCenter - chipCenter).abs(), lessThan(2));
+      expect((iconCenter - textCenter).abs(), lessThan(2));
+    });
+
     testWidgets('высота чипса фильтра не ниже 48dp (22.30)', (tester) async {
       await tester.pumpWidget(
         testApp(

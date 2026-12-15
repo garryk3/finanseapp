@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -421,7 +422,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('месячный фильтр ограничивает период текущим месяцем', () async {
+  test('диапазон из поля периода ограничивает выборку (22.43)', () async {
     final repository = FakeTransactions([]);
     final vm = TransactionsViewModel(
       repository: repository,
@@ -429,13 +430,21 @@ void main() {
       today: LocalDate(2026, 1, 3),
     );
     vm.init();
-    vm.setMonthOnly(true);
+    final range = DateRange(
+      start: LocalDate(2026, 1, 1),
+      end: LocalDate(2026, 1, 31),
+    );
+    vm.setRange(range);
     await pumpEventQueue();
 
-    final period = repository.filters.last.period;
-    expect(period, isNotNull);
-    expect(period!.start, LocalDate(2026, 1, 1));
-    expect(period.end, LocalDate(2026, 1, 31));
+    expect(repository.filters.last.period, range);
+    expect(vm.filtersActive, isTrue);
+
+    // Сброс возвращает «всё время» (без фильтра периода).
+    vm.resetFilters();
+    await pumpEventQueue();
+    expect(repository.filters.last.period, isNull);
+    expect(vm.filtersActive, isFalse);
   });
 
   testWidgets('удалённая операция в деталях даёт NotFound', (tester) async {
