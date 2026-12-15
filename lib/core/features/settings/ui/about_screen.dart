@@ -8,7 +8,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
-/// О приложении: описание и версия (10.3, версия — 10.5).
+/// О приложении: назначение, возможности, ограничения и
+/// дисклеймер о примерном характере вычислений (10.3, 22.54).
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key, required this.viewModel});
 
@@ -47,6 +48,30 @@ class _AboutScreenState extends State<AboutScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [AppText(l10n.aboutDescription)],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppSection(
+              header: l10n.aboutFeaturesTitle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [AppText(l10n.aboutFeatures)],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppSection(
+              header: l10n.aboutLimitationsTitle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [AppText(l10n.aboutLimitations)],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppSection(
+              header: l10n.aboutDisclaimerTitle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [AppText(l10n.aboutDisclaimer)],
               ),
             ),
           ],
