@@ -1049,6 +1049,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsSearchClear => 'Очистить поиск';
 
   @override
+  String get transactionsFilterAssets => 'Активы';
+
+  @override
+  String get transactionsFilterAssetsPlaceholder => 'Все активы';
+
+  @override
   String get transactionsFilterAll => 'Все';
 
   @override
@@ -1075,6 +1081,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transactionsResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get assetOperationsLink => 'Операции по активу';
+
+  @override
+  String assetOperationsFilter(String name) {
+    return 'Фильтр по активу: $name';
+  }
+
+  @override
+  String get assetOperationsClearFilter => 'Сбросить фильтр по активу';
+
+  @override
+  String get assetHistoryChartTitle => 'Динамика стоимости';
+
+  @override
+  String assetHistoryChartSummary(
+    String firstDate,
+    String lastDate,
+    String first,
+    String last,
+  ) {
+    return 'С $firstDate по $lastDate: $first → $last';
+  }
 
   @override
   String get transactionsAdd => 'Новая операция';
@@ -1251,7 +1281,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get propertyPurchasePriceLabel => 'Цена покупки';
 
   @override
-  String get propertyValueLabel => 'Начальная стоимость';
+  String get propertyPurchasePriceHint =>
+      'Необязательно: только справка на странице актива, на расчёты не влияет.';
+
+  @override
+  String get propertyValueLabel => 'Стоимость при добавлении';
+
+  @override
+  String get propertyValueHint =>
+      'Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.';
 
   @override
   String get propertyCurrencyLabel => 'Валюта недвижимости';
@@ -1519,6 +1557,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowPeriodInvalid => 'Начало не позже конца';
 
   @override
+  String get dateRangeTitle => 'Произвольный период';
+
+  @override
+  String get dateRangeStart => 'Начало периода';
+
+  @override
+  String get dateRangeEnd => 'Конец периода';
+
+  @override
+  String get dateRangeInvalid => 'Начало не позже конца';
+
+  @override
   String get cashflowFilterKindLabel => 'Вид операций';
 
   @override
@@ -1727,6 +1777,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsPeriodAll => 'Всё время';
 
   @override
+  String get analyticsPeriodCustom => 'Произвольный период';
+
+  @override
+  String get analyticsFilterPeriodLabel => 'Период';
+
+  @override
   String get analyticsKindAll => 'Все активы';
 
   @override
@@ -1810,7 +1866,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsCashflowTitle => 'Денежный поток';
 
   @override
-  String get analyticsDetailsTitle => 'Детализация за месяц';
+  String get analyticsDetailsTitle => 'Детализация';
 
   @override
   String get analyticsDetailsCategoryFilter => 'Фильтр по категории';
@@ -1918,45 +1974,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dashboardSafetyPeriod =>
-      'Деньги на всех счетах · средние расходы за 3 полных месяца';
+  String get dashboardSafetyAvgExpensesLabel => 'Средний ежемесячный расход:';
 
   @override
-  String dashboardSafetyTarget(String amount) {
-    return 'Цель — 6 месяцев расходов ($amount)';
-  }
-
-  @override
-  String get dashboardSafetyTargetLabel => 'Цель — 6 месяцев расходов';
-
-  @override
-  String dashboardSafetyEta(int months, String profit) {
-    return 'До цели — $months мес, если откладывать $profit/мес';
-  }
-
-  @override
-  String dashboardSafetyEtaPrefix(int months) {
-    return 'До цели — $months мес, если откладывать';
-  }
-
-  @override
-  String get dashboardSafetyEtaSuffix => '/мес';
-
-  @override
-  String dashboardSafetyEtaMoreThan10Years(String profit) {
-    return 'До цели — больше 10 лет, если откладывать $profit/мес';
-  }
-
-  @override
-  String get dashboardSafetyEtaMoreThan10YearsPrefix =>
-      'До цели — больше 10 лет, если откладывать';
+  String get dashboardSafetyShortfallPrefix => 'Вам не хватает';
 
   @override
   String get dashboardSafetyReached => 'Цель достигнута';
 
   @override
-  String get dashboardSafetyNoProfit =>
-      'Доходы не превышают расходы — цель не приближается';
+  String dashboardSafetyTooltip(String cash, String avg, String target) {
+    return 'Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: $cash\nСредний расход в месяц за последние 3 полных месяца: $avg\nЦель — 6 месяцев расходов: $target';
+  }
 
   @override
   String get dashboardTaxTitle => 'Предполагаемый налог';
@@ -2078,6 +2107,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsHideAmountsLabel => 'Скрывать суммы при входе';
+
+  @override
+  String get settingsThemeLabel => 'Тема';
+
+  @override
+  String get settingsThemeSystem => 'Системная';
+
+  @override
+  String get settingsThemeLight => 'Светлая';
+
+  @override
+  String get settingsThemeDark => 'Тёмная';
+
+  @override
+  String get settingsTaxSection => 'Налог';
+
+  @override
+  String get settingsTaxRateLabel => 'Ставка налога с процентов по вкладам, %';
+
+  @override
+  String get settingsTaxRateInvalid => 'Введите число от 0 до 100';
 
   @override
   String get aboutTitle => 'О приложении';

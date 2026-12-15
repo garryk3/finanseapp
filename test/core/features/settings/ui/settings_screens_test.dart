@@ -50,6 +50,8 @@ final class _Updates implements UpdateService {
 }
 
 final class _Settings implements SettingsRepository {
+  int taxRatePercent = defaultTaxRatePercent;
+
   @override
   Stream<Currency> watchBaseCurrency() => Stream.value(_usd);
 
@@ -59,16 +61,17 @@ final class _Settings implements SettingsRepository {
   @override
   Future<void> setBaseCurrency(String code) async {}
   @override
-  Future<int> getTaxRatePercent() async => defaultTaxRatePercent;
+  Future<int> getTaxRatePercent() async => taxRatePercent;
 
   @override
-  Future<void> setTaxRatePercent(int percent) async {}
+  Future<void> setTaxRatePercent(int percent) async => taxRatePercent = percent;
 }
 
 final class _DisplaySettings implements DisplaySettingsRepository {
   _DisplaySettings({this.hidden = false});
 
   bool hidden;
+  AppThemePreference theme = AppThemePreference.system;
 
   @override
   Stream<bool> watchAmountsHidden() => Stream.value(hidden);
@@ -78,6 +81,16 @@ final class _DisplaySettings implements DisplaySettingsRepository {
 
   @override
   Future<void> setAmountsHidden(bool value) async => hidden = value;
+
+  @override
+  Stream<AppThemePreference> watchThemePreference() => Stream.value(theme);
+
+  @override
+  Future<AppThemePreference> getThemePreference() async => theme;
+
+  @override
+  Future<void> setThemePreference(AppThemePreference preference) async =>
+      theme = preference;
 }
 
 void main() {
@@ -240,6 +253,84 @@ void main() {
 
     expect(display.hidden, isTrue);
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
+  });
+
+  testWidgets('Settings: селект темы сохраняет выбор (22.19)', (tester) async {
+    final display = _DisplaySettings();
+    final vm = SettingsViewModel(repository: _Settings(), display: display);
+    await pump(
+      tester,
+      home: SettingsScreen(
+        viewModel: vm,
+        backupViewModel: BackupViewModel(
+          () => throw UnimplementedError(),
+          _Gateway(),
+        ),
+        updateViewModel: UpdateCheckViewModel(
+          service: _Updates(),
+          installedVersionProvider: () async => '0.1.0',
+        ),
+      ),
+    );
+
+    // Триггер показывает системную тему по умолчанию.
+    expect(find.text(l10n.settingsThemeLabel), findsOneWidget);
+    expect(find.text(l10n.settingsThemeSystem), findsWidgets);
+
+    await tester.tap(find.text(l10n.settingsThemeSystem).first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.settingsThemeDark).last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(display.theme, AppThemePreference.dark);
+    expect(vm.themePreference.value, AppThemePreference.dark);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Settings: ставка налога сохраняется и валидируется (22.19)', (
+    tester,
+  ) async {
+    final settings = _Settings();
+    final vm = SettingsViewModel(
+      repository: settings,
+      display: _DisplaySettings(),
+    );
+    await pump(
+      tester,
+      home: SettingsScreen(
+        viewModel: vm,
+        backupViewModel: BackupViewModel(
+          () => throw UnimplementedError(),
+          _Gateway(),
+        ),
+        updateViewModel: UpdateCheckViewModel(
+          service: _Updates(),
+          installedVersionProvider: () async => '0.1.0',
+        ),
+      ),
+    );
+
+    expect(find.text(l10n.settingsTaxSection), findsOneWidget);
+    expect(find.text(l10n.settingsTaxRateLabel), findsOneWidget);
+    // Загруженная ставка подставлена в поле.
+    await tester.pump(const Duration(milliseconds: 50));
+    final field = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(field).controller?.text,
+      '$defaultTaxRatePercent',
+    );
+
+    await tester.enterText(field, '20');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(settings.taxRatePercent, 20);
+    expect(find.text(l10n.settingsTaxRateInvalid), findsNothing);
+
+    await tester.enterText(field, '101');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(l10n.settingsTaxRateInvalid), findsOneWidget);
+    expect(settings.taxRatePercent, 20);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('About показывает назначение и offline-дисклеймер', (

@@ -29,6 +29,7 @@ import 'package:finanseapp/core/features/transactions/ui/transaction_details_scr
 import 'package:finanseapp/core/features/transactions/ui/transaction_details_view_model.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
+import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -36,16 +37,22 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
 
 final class FakeAssets implements AssetRepository {
-  FakeAssets(this.accounts);
+  FakeAssets(this.accounts, {this.delay = Duration.zero});
 
   final List<Asset> accounts;
 
+  /// Задержка потока активов — воспроизводит гонку 22.23 (операции
+  /// приходят раньше названий).
+  final Duration delay;
+
   @override
-  Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
-      Stream.value([
-        for (final asset in accounts)
-          AssetSnapshot(asset: asset, currentValue: asset.openingValue),
-      ]);
+  Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) async* {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    yield [
+      for (final asset in accounts)
+        AssetSnapshot(asset: asset, currentValue: asset.openingValue),
+    ];
+  }
 
   @override
   Stream<AssetSnapshot?> watchById(int id) => const Stream.empty();
@@ -107,6 +114,12 @@ final class FakeTransactions implements AssetTransactionRepository {
     filters.add(filter);
     final value = transactions
         .where((item) => filter.kind == null || item.kind == filter.kind)
+        .where(
+          (item) =>
+              filter.assetIds == null ||
+              filter.assetIds!.isEmpty ||
+              filter.assetIds!.contains(item.assetId),
+        )
         .toList();
     return Stream.value(value);
   }
@@ -325,6 +338,80 @@ void main() {
     expect(repository.filters.last.kind, AssetTransactionKind.deposit);
     expect(find.textContaining('Первая'), findsNothing);
     expect(find.textContaining('Пополнение'), findsOneWidget);
+  });
+
+  testWidgets('мультиселект активов с подгруппой фильтрует журнал (22.22)', (
+    tester,
+  ) async {
+    final repository = FakeTransactions([
+      _transaction(id: 1, assetId: 1, comment: 'Первый счёт'),
+      _transaction(id: 2, assetId: 2, comment: 'Второй счёт'),
+    ]);
+    final vm = TransactionsViewModel(
+      repository: repository,
+      assetRepository: FakeAssets([
+        _account(1, 'Первый'),
+        _account(2, 'Второй'),
+      ]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    expect(find.text(l10n.transactionsFilterAssets), findsOneWidget);
+    expect(find.text(l10n.transactionsFilterAssetsPlaceholder), findsOneWidget);
+
+    await tester.tap(find.text(l10n.transactionsFilterAssetsPlaceholder));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Подгруппа по виду и пункты активов видны в попапе.
+    expect(find.text(l10n.assetKindAccount), findsWidgets);
+    await tester.tap(find.text('Второй').last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repository.filters.last.assetIds, [2]);
+    expect(vm.assetIds.value, {2});
+
+    // Закрываем попап тапом по барьеру и проверяем журнал: осталась
+    // только операция второго счёта (комментарий в строках не рисуется —
+    // проверяем данные VM и имя актива в выдаче).
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pump(const Duration(milliseconds: 300));
+    final state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value.map((item) => item.assetId), [2]);
+    expect(find.text('Второй'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('поздний приход активов заменяет прочерки названиями (22.23)', (
+    tester,
+  ) async {
+    final repository = FakeTransactions([_transaction(id: 1, assetId: 1)]);
+    final vm = TransactionsViewModel(
+      repository: repository,
+      assetRepository: FakeAssets([
+        _account(1, 'Счёт'),
+      ], delay: const Duration(milliseconds: 900)),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    // Операции уже отрисованы, активы ещё не пришли — прочерк временно.
+    expect(find.textContaining('Пополнение'), findsWidgets);
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump();
+
+    // Пришедшие активы перестроили строки: название вместо «—».
+    expect(find.text('Счёт'), findsWidgets);
+    expect(find.text('—'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   test('месячный фильтр ограничивает период текущим месяцем', () async {

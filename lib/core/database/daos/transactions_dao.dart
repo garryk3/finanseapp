@@ -124,8 +124,8 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
             ),
       );
     }
-    if (filter.assetId != null) {
-      query.where(assetTransactions.assetId.equals(filter.assetId!));
+    if (filter.assetIds != null && filter.assetIds!.isNotEmpty) {
+      query.where(assetTransactions.assetId.isIn(filter.assetIds!));
     }
     if (filter.kind != null) {
       query.where(assetTransactions.kind.equalsValue(filter.kind!));

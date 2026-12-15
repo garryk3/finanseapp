@@ -549,4 +549,30 @@ void main() {
     expect(rub.map((transaction) => transaction.id), [rubId]);
     expect(rub.single.amount.currencyCode, 'RUB');
   });
+
+  test('фильтр журнала по списку активов (22.22)', () async {
+    final firstId = await createAccount(db, name: 'Первый');
+    final secondId = await createAccount(db, name: 'Второй');
+    final thirdId = await createAccount(db, name: 'Третий');
+    final firstTx = await repository.create(
+      draft(firstId, currency: 'RUB', rate: '1'),
+    );
+    final secondTx = await repository.create(
+      draft(secondId, currency: 'RUB', rate: '1'),
+    );
+    await repository.create(draft(thirdId, currency: 'RUB', rate: '1'));
+
+    final selected = await repository
+        .watch(TransactionFilter(assetIds: [firstId, secondId]))
+        .first;
+    expect(selected.map((transaction) => transaction.id).toSet(), {
+      firstTx,
+      secondTx,
+    });
+
+    final all = await repository
+        .watch(const TransactionFilter(assetIds: []))
+        .first;
+    expect(all, hasLength(3));
+  });
 }

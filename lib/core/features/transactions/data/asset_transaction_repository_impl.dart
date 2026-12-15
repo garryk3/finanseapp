@@ -28,7 +28,7 @@ final class AssetTransactionRepositoryImpl
         .watchFiltered(
           TransactionFilter(
             period: filter.period,
-            assetId: filter.assetId,
+            assetIds: filter.assetIds,
             kind: filter.kind,
             assetKind: filter.assetKind,
             currencyCode: filter.currencyCode,

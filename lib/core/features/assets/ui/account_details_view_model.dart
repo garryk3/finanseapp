@@ -10,6 +10,9 @@ import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_valuation.dart';
 import 'package:finanseapp/core/features/assets/logic/account_forecast_calculator.dart';
+import 'package:finanseapp/core/features/assets/logic/asset_history_series.dart';
+import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
+import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
@@ -31,6 +34,7 @@ class AccountDetailsViewModel {
     this.cashflowRepository,
     this.recurringRepository,
     this.categoryRepository,
+    this.transactionRepository,
   });
 
   final AssetRepository repository;
@@ -43,11 +47,19 @@ class AccountDetailsViewModel {
   final RecurringRepository? recurringRepository;
   final CategoryRepository? categoryRepository;
 
+  /// Операции счёта для графика динамики (22.21); без репозитория у
+  /// счёта графика нет.
+  final AssetTransactionRepository? transactionRepository;
+
   final Signal<AccountAsset?> account = signal(null);
   final Signal<Asset?> asset = signal(null);
   final Signal<Currency?> currency = signal(null);
   final Signal<Map<String, Currency>> currencies = signal(const {});
   final Signal<List<AssetValuation>> valuationHistory = signal(const []);
+
+  /// Серия графика динамики (22.21): оценки — для инвестиций/недвижимости,
+  /// накопленный баланс по операциям — для счёта.
+  final Signal<List<AssetHistoryPoint>> historySeries = signal(const []);
   final Signal<Money?> balance = signal(null);
   final Signal<List<Money>> breakdown = signal(const []);
   final Signal<List<Money>> locked = signal(const []);
@@ -129,6 +141,10 @@ class AccountDetailsViewModel {
         account.value = null;
         forecast.value = null;
         valuationHistory.value = await repository.valuations(assetId);
+        historySeries.value = valuationHistorySeries(valuationHistory.value);
+      }
+      if (loaded is AccountAsset) {
+        historySeries.value = await _accountHistorySeries(loaded);
       }
       final counts = await repository.referenceCounts(assetId);
       if (_disposed) return;
@@ -144,6 +160,28 @@ class AccountDetailsViewModel {
         _reloadQueued = false;
         _scheduleReload();
       }
+    }
+  }
+
+  /// График счёта строится из его операций; ошибка хранилища график
+  /// просто прячет (страница ценнее необязательной диаграммы).
+  Future<List<AssetHistoryPoint>> _accountHistorySeries(
+    AccountAsset accountAsset,
+  ) async {
+    final transactionsRepository = transactionRepository;
+    if (transactionsRepository == null) return const [];
+    try {
+      final transactions = await transactionsRepository
+          .watch(TransactionFilter(assetIds: [assetId], limit: 10000))
+          .first;
+      if (_disposed) return const [];
+      return accountHistorySeries(
+        openingValue: accountAsset.openingValue,
+        startDate: accountAsset.startDate,
+        transactions: transactions,
+      );
+    } on Object {
+      return const [];
     }
   }
 
