@@ -24,6 +24,74 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
+  group('высоты полей форм — единые 48dp (22.61)', () {
+    Widget framed(Widget child) => Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: 360, child: child),
+    );
+
+    testWidgets('AppTextField: инпут 48dp, текст по центру', (tester) async {
+      await tester.pumpWidget(testApp(framed(AppTextField(label: 'Название'))));
+      await tester.pump();
+      final field = find.byType(shadcn.TextField);
+      expect(tester.getRect(field).height, closeTo(48, 0.5));
+      final offset =
+          (tester.getCenter(find.byType(shadcn.EditableText)).dy -
+                  tester.getCenter(field).dy)
+              .abs();
+      expect(offset, lessThan(1.5));
+    });
+
+    testWidgets('AppSelect: триггер 48dp', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSelect<String>(
+              label: 'Тип',
+              items: const [AppSelectItem(value: 'a', label: 'Акция')],
+              value: 'a',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Select<String>)).height,
+        closeTo(48, 0.5),
+      );
+    });
+
+    testWidgets('AppSelectField и AppMultiSelect: поля 48dp', (tester) async {
+      await tester.pumpWidget(
+        testApp(framed(const AppSelectField(valueText: '01.11.2026'))),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppMultiSelect<String>(
+              items: const [AppSelectItem(value: 'a', label: 'Акция')],
+              values: const {'a'},
+              onChanged: (_) {},
+              placeholder: 'Все',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+    });
+  });
+
   group('AppAmountInputFormatter', () {
     TextEditingValue apply(String oldText, String newText) {
       final formatter = AppAmountInputFormatter(maxFractionDigits: 2);
