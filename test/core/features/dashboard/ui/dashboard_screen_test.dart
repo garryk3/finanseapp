@@ -387,6 +387,18 @@ final class _DisplaySettings implements DisplaySettingsRepository {
     hidden = value;
     controller?.add(value);
   }
+
+  AppThemePreference theme = AppThemePreference.system;
+
+  @override
+  Stream<AppThemePreference> watchThemePreference() => Stream.value(theme);
+
+  @override
+  Future<AppThemePreference> getThemePreference() async => theme;
+
+  @override
+  Future<void> setThemePreference(AppThemePreference preference) async =>
+      theme = preference;
 }
 
 final class _Currencies implements CurrencyRepository {
@@ -852,8 +864,8 @@ void main() {
       );
 
       for (final label in [
-        l10n.dashboardSafetyTargetLabel,
-        l10n.dashboardSafetyEtaPrefix(15),
+        l10n.dashboardSafetyAvgExpensesLabel,
+        l10n.dashboardSafetyShortfallPrefix,
         l10n.dashboardTaxBaseLabel,
       ]) {
         expect(
@@ -865,13 +877,21 @@ void main() {
           reason: label,
         );
       }
-      // Суммы при этом размыты.
+      // Суммы при этом размыты: средний расход (3000/3) и недостача
+      // до цели (6000 − 3000 наличных).
       expect(
         find.ancestor(
-          of: find.text('(${vm.formatMoney(_rubles(6000))})'),
+          of: find.text(vm.formatMoney(_rubles(1000))),
           matching: find.byType(ImageFiltered),
         ),
         findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: find.text(vm.formatMoney(_rubles(3000))),
+          matching: find.byType(ImageFiltered),
+        ),
+        findsWidgets,
       );
       expect(
         find.ancestor(
@@ -1639,7 +1659,9 @@ void main() {
     expect(find.text(l10n.dashboardLockedShare('8,2')), findsOneWidget);
   });
 
-  testWidgets('подушка: runway, цель и срок при прибыли', (tester) async {
+  testWidgets('подушка: runway, средний расход и недостача (22.20)', (
+    tester,
+  ) async {
     final queries = _Queries(
       _rubles(3000),
       safetyResult: CashflowSummary(
@@ -1658,15 +1680,11 @@ void main() {
 
     expect(find.text(l10n.dashboardSafetyTitle), findsOneWidget);
     expect(find.text(l10n.dashboardSafetyMonths(3)), findsOneWidget);
-    expect(find.text(l10n.dashboardSafetyTargetLabel), findsOneWidget);
-    expect(find.text('(${vm.formatMoney(_rubles(6000))})'), findsOneWidget);
-    expect(find.text(l10n.dashboardSafetyEtaPrefix(15)), findsOneWidget);
-    expect(
-      find.text(
-        '${vm.formatMoney(_rubles(200))}${l10n.dashboardSafetyEtaSuffix}',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.dashboardSafetyAvgExpensesLabel), findsOneWidget);
+    expect(find.text(vm.formatMoney(_rubles(1000))), findsOneWidget);
+    expect(find.text(l10n.dashboardSafetyShortfallPrefix), findsOneWidget);
+    // Недостача: цель 6000 − наличные 3000.
+    expect(find.text(vm.formatMoney(_rubles(3000))), findsWidgets);
     expect(queries.lastSafetyFilter?.period?.start, LocalDate(2026, 8, 1));
     expect(queries.lastSafetyFilter?.period?.end, LocalDate(2026, 10, 31));
   });

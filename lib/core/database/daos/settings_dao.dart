@@ -4,6 +4,7 @@ import 'package:finanseapp/core/database/tables/app_settings.dart';
 import 'package:finanseapp/core/database/tables/currencies.dart';
 import 'package:finanseapp/core/database/seed/seed_data.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
+import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 
 part 'settings_dao.g.dart';
@@ -57,6 +58,23 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> setAmountsHidden(bool hidden) =>
       setValue(amountsHiddenSettingKey, hidden ? 'true' : 'false');
+
+  /// Выбор темы оформления (22.19); отсутствие ключа и мусор — системная.
+  Stream<AppThemePreference> watchThemePreference() =>
+      watchValue(themePreferenceSettingKey).map(_parseThemePreference);
+
+  Future<AppThemePreference> getThemePreference() async =>
+      _parseThemePreference(await getValue(themePreferenceSettingKey));
+
+  Future<void> setThemePreference(AppThemePreference preference) =>
+      setValue(themePreferenceSettingKey, preference.name);
+
+  static AppThemePreference _parseThemePreference(String? value) =>
+      switch (value) {
+        'light' => AppThemePreference.light,
+        'dark' => AppThemePreference.dark,
+        _ => AppThemePreference.system,
+      };
 
   /// Ставка налога с процентов, % (D21.6/X2); отсутствие/мусор — дефолт.
   Future<int> getTaxRatePercent() async {

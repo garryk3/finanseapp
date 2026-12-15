@@ -1414,6 +1414,14 @@
   "@transactionsSearchClear": {
     "description": "Очистка поиска операций."
   },
+  "transactionsFilterAssets": "Активы",
+  "@transactionsFilterAssets": {
+    "description": "Подпись мультиселекта фильтра по активам в операциях (22.22)."
+  },
+  "transactionsFilterAssetsPlaceholder": "Все активы",
+  "@transactionsFilterAssetsPlaceholder": {
+    "description": "Плейсхолдер мультиселекта активов при пустом выборе."
+  },
   "transactionsFilterAll": "Все",
   "@transactionsFilterAll": {
     "description": "Все виды операций."
@@ -1450,17 +1458,22 @@
   "@transactionsResetFilters": {
     "description": "Сброс фильтров журнала."
   },
-  "transactionsFilterAssets": "Активы",
-  "@transactionsFilterAssets": {
-    "description": "Подпись мультиселекта фильтра по активам в операциях (22.22)."
-  },
-  "transactionsFilterAssetsPlaceholder": "Все активы",
-  "@transactionsFilterAssetsPlaceholder": {
-    "description": "Плейсхолдер мультиселекта активов при пустом выборе."
-  },
   "assetOperationsLink": "Операции по активу",
   "@assetOperationsLink": {
     "description": "Кнопка на странице актива: журнал операций по этому активу."
+  },
+  "assetOperationsFilter": "Фильтр по активу: {name}",
+  "@assetOperationsFilter": {
+    "description": "Активный фильтр журнала по одному активу (22.21).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetOperationsClearFilter": "Сбросить фильтр по активу",
+  "@assetOperationsClearFilter": {
+    "description": "Сброс фильтра журнала по активу."
   },
   "assetHistoryChartTitle": "Динамика стоимости",
   "@assetHistoryChartTitle": {
@@ -2064,6 +2077,50 @@
   "@cashflowResetFilters": {
     "description": "Сброс фильтров."
   },
+  "cashflowPeriodCustom": "Произвольный период",
+  "@cashflowPeriodCustom": {
+    "description": "Пункт выбора периода: диапазон дат из календаря."
+  },
+  "cashflowPeriodStart": "Начало периода",
+  "@cashflowPeriodStart": {
+    "description": "Поле начала произвольного периода."
+  },
+  "cashflowPeriodEnd": "Конец периода",
+  "@cashflowPeriodEnd": {
+    "description": "Поле конца произвольного периода."
+  },
+  "cashflowPeriodInvalid": "Начало не позже конца",
+  "@cashflowPeriodInvalid": {
+    "description": "Ошибка диапазона произвольного периода."
+  },
+  "dateRangeTitle": "Произвольный период",
+  "@dateRangeTitle": {
+    "description": "Заголовок общего диалога выбора диапазона дат."
+  },
+  "dateRangeStart": "Начало периода",
+  "@dateRangeStart": {
+    "description": "Поле начала диапазона в общем диалоге дат."
+  },
+  "dateRangeEnd": "Конец периода",
+  "@dateRangeEnd": {
+    "description": "Поле конца диапазона в общем диалоге дат."
+  },
+  "dateRangeInvalid": "Начало не позже конца",
+  "@dateRangeInvalid": {
+    "description": "Ошибка диапазона в общем диалоге дат."
+  },
+  "cashflowFilterKindLabel": "Вид операций",
+  "@cashflowFilterKindLabel": {
+    "description": "Подпись селекта вида операций."
+  },
+  "cashflowFilterPeriodLabel": "Период",
+  "@cashflowFilterPeriodLabel": {
+    "description": "Подпись селекта периода операций."
+  },
+  "assetsArchivedHide": "Только активные",
+  "@assetsArchivedHide": {
+    "description": "Пункт селекта архивных: скрывать архивные активы."
+  },
   "cashflowFilters": "Фильтры",
   "@cashflowFilters": {
     "description": "Открыть дополнительные фильтры."
@@ -2345,6 +2402,14 @@
   "@analyticsPeriodAll": {
     "description": "Период аналитики — всё время."
   },
+  "analyticsPeriodCustom": "Произвольный период",
+  "@analyticsPeriodCustom": {
+    "description": "Период аналитики — диапазон дат из календаря."
+  },
+  "analyticsFilterPeriodLabel": "Период",
+  "@analyticsFilterPeriodLabel": {
+    "description": "Подпись селекта периода на экране «Детализация»."
+  },
   "analyticsKindAll": "Все активы",
   "@analyticsKindAll": {
     "description": "Фильтр видов активов — все."
@@ -2467,7 +2532,7 @@
   "@analyticsCashflowTitle": {
     "description": "Заголовок cashflow-секции аналитики."
   },
-  "analyticsDetailsTitle": "Детализация за месяц",
+  "analyticsDetailsTitle": "Детализация",
   "@analyticsDetailsTitle": {
     "description": "Ссылка на экране аналитики и заголовок страницы детализации."
   },
@@ -2611,68 +2676,32 @@
       }
     }
   },
-  "dashboardSafetyPeriod": "Деньги на всех счетах · средние расходы за 3 полных месяца",
-  "@dashboardSafetyPeriod": {
-    "description": "База и период усреднения расходов подушки."
+  "dashboardSafetyAvgExpensesLabel": "Средний ежемесячный расход:",
+  "@dashboardSafetyAvgExpensesLabel": {
+    "description": "Подпись среднего расхода подушки; сумма выводится отдельно и блюрится (D21.4)."
   },
-  "dashboardSafetyTarget": "Цель — 6 месяцев расходов ({amount})",
-  "@dashboardSafetyTarget": {
-    "description": "Целевой размер подушки (для семантики).",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyTargetLabel": "Цель — 6 месяцев расходов",
-  "@dashboardSafetyTargetLabel": {
-    "description": "Подпись цели подушки; сумма выводится отдельно и блюрится (D21.4)."
-  },
-  "dashboardSafetyEta": "До цели — {months} мес, если откладывать {profit}/мес",
-  "@dashboardSafetyEta": {
-    "description": "Срок достижения цели при текущем профиците (для семантики).",
-    "placeholders": {
-      "months": {
-        "type": "int"
-      },
-      "profit": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyEtaPrefix": "До цели — {months} мес, если откладывать",
-  "@dashboardSafetyEtaPrefix": {
-    "description": "Начало строки срока цели; сумма профицита выводится отдельно (D21.4).",
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardSafetyEtaSuffix": "/мес",
-  "@dashboardSafetyEtaSuffix": {
-    "description": "Единица профицита в строке срока цели."
-  },
-  "dashboardSafetyEtaMoreThan10Years": "До цели — больше 10 лет, если откладывать {profit}/мес",
-  "@dashboardSafetyEtaMoreThan10Years": {
-    "description": "Срок цели больше 10 лет (для семантики).",
-    "placeholders": {
-      "profit": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyEtaMoreThan10YearsPrefix": "До цели — больше 10 лет, если откладывать",
-  "@dashboardSafetyEtaMoreThan10YearsPrefix": {
-    "description": "Начало строки срока >10 лет; сумма профицита выводится отдельно (D21.4)."
+  "dashboardSafetyShortfallPrefix": "Вам не хватает",
+  "@dashboardSafetyShortfallPrefix": {
+    "description": "Начало строки недостачи до цели подушки; сумма выводится отдельно (D21.4)."
   },
   "dashboardSafetyReached": "Цель достигнута",
   "@dashboardSafetyReached": {
     "description": "Подушка достигла целевых 6 месяцев."
   },
-  "dashboardSafetyNoProfit": "Доходы не превышают расходы — цель не приближается",
-  "@dashboardSafetyNoProfit": {
-    "description": "При нулевом/отрицательном профиците срок цели не считается."
+  "dashboardSafetyTooltip": "Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: {cash}\nСредний расход в месяц за последние 3 полных месяца: {avg}\nЦель — 6 месяцев расходов: {target}",
+  "@dashboardSafetyTooltip": {
+    "description": "Тултип карточки подушки: формула и цифры пользователя (22.20).",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "dashboardTaxTitle": "Предполагаемый налог",
   "@dashboardTaxTitle": {
@@ -2841,6 +2870,34 @@
   "settingsHideAmountsLabel": "Скрывать суммы при входе",
   "@settingsHideAmountsLabel": {
     "description": "Настройка: прятать денежные суммы на главной блюром при запуске."
+  },
+  "settingsThemeLabel": "Тема",
+  "@settingsThemeLabel": {
+    "description": "Подпись селекта темы оформления."
+  },
+  "settingsThemeSystem": "Системная",
+  "@settingsThemeSystem": {
+    "description": "Пункт селекта темы: тема следует системе."
+  },
+  "settingsThemeLight": "Светлая",
+  "@settingsThemeLight": {
+    "description": "Пункт селекта темы: светлое оформление."
+  },
+  "settingsThemeDark": "Тёмная",
+  "@settingsThemeDark": {
+    "description": "Пункт селекта темы: тёмное оформление."
+  },
+  "settingsTaxSection": "Налог",
+  "@settingsTaxSection": {
+    "description": "Секция ставки налога в настройках."
+  },
+  "settingsTaxRateLabel": "Ставка налога с процентов по вкладам, %",
+  "@settingsTaxRateLabel": {
+    "description": "Поле ставки налога с процентов по вкладам в настройках."
+  },
+  "settingsTaxRateInvalid": "Введите число от 0 до 100",
+  "@settingsTaxRateInvalid": {
+    "description": "Ошибка нечисловой/вне диапазона ставки налога в настройках."
   },
   "aboutTitle": "О приложении",
   "@aboutTitle": {

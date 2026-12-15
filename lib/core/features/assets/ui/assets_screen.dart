@@ -17,7 +17,6 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
-import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -127,22 +126,40 @@ class _AssetsScreenState extends State<AssetsScreen> {
                           resetLabel: l10n.assetsKindsClear,
                         ),
                       ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppSwitch(
-                              value: vm.showArchived.value,
-                              label: l10n.assetsFilterArchived,
-                              onChanged: vm.setShowArchived,
+                      // Второй селект контейнера фильтров (22.15):
+                      // архивные — выбором, а не тумблером.
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: AppSelectControl<bool>(
+                                items: [
+                                  AppSelectItem<bool>(
+                                    value: false,
+                                    label: l10n.assetsArchivedHide,
+                                  ),
+                                  AppSelectItem<bool>(
+                                    value: true,
+                                    label: l10n.assetsFilterArchived,
+                                  ),
+                                ],
+                                value: vm.showArchived.value,
+                                enabled: true,
+                                placeholder: l10n.assetsArchivedHide,
+                                onChanged: vm.setShowArchived,
+                              ),
                             ),
-                          ),
-                          if (vm.filtersActive && !listEmpty)
-                            AppButton(
-                              label: l10n.assetsResetFilters,
-                              variant: AppButtonVariant.text,
-                              onPressed: _resetFilters,
-                            ),
-                        ],
+                            if (vm.filtersActive && !listEmpty)
+                              AppButton(
+                                label: l10n.assetsResetFilters,
+                                variant: AppButtonVariant.text,
+                                onPressed: _resetFilters,
+                              ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

@@ -179,8 +179,13 @@ void main() {
     router.go(AppRoutes.settings);
     await tester.pumpAndSettle();
     // Секции «Резервная копия»/«Обновление» ниже вьюпорта при 320dp/1.3 —
-    // доскроллим, иначе ленивый ListView их не строит.
-    await tester.scrollUntilVisible(find.text(l10n.updateCheck), 100);
+    // доскроллим, иначе ленивый ListView их не строит. Scrollable списка —
+    // первый: у поля ставки (22.19) есть собственный внутренний скролл.
+    await tester.scrollUntilVisible(
+      find.text(l10n.updateCheck),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text(l10n.backupImport), findsOneWidget);
     expect(find.text(l10n.updateCheck), findsOneWidget);
 
