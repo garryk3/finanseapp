@@ -142,70 +142,48 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           children: [
                             // Вид операции — сегмент-табы сразу под блоком
                             // табов «Доходы и расходы / Операции по активам /
-                            // Регулярные» (22.44); сброс — в том же ряду.
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                  // Центрирование — как у табов разделов
-                                  // выше: Center + ограничение formMaxWidth.
-                                  child: Center(
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: AppSpacing.formMaxWidth,
-                                      ),
-                                      child:
-                                          AppSegmentedControl<
-                                            AssetTransactionKind?
-                                          >(
-                                            expanded: false,
-                                            selected: {vm.kind.value},
-                                            onSelectionChanged: (values) =>
-                                                vm.setKind(values.single),
-                                            segments: [
-                                              AppSegment<AssetTransactionKind?>(
-                                                value: null,
-                                                label:
-                                                    l10n.transactionsFilterAll,
-                                              ),
-                                              AppSegment<AssetTransactionKind?>(
-                                                value: AssetTransactionKind
-                                                    .deposit,
-                                                label: l10n
-                                                    .transactionsFilterDeposit,
-                                              ),
-                                              AppSegment<AssetTransactionKind?>(
-                                                value: AssetTransactionKind
-                                                    .withdrawal,
-                                                label: l10n
-                                                    .transactionsFilterWithdrawal,
-                                              ),
-                                              AppSegment<AssetTransactionKind?>(
-                                                value: AssetTransactionKind
-                                                    .transferOut,
-                                                label: l10n
-                                                    .transactionsFilterTransferOut,
-                                              ),
-                                              AppSegment<AssetTransactionKind?>(
-                                                value: AssetTransactionKind
-                                                    .transferIn,
-                                                label: l10n
-                                                    .transactionsFilterTransferIn,
-                                              ),
-                                            ],
-                                          ),
-                                    ),
-                                  ),
+                            // Регулярные» (22.44), центрирование — как у них.
+                            // Отдельной кнопки «Сбросить фильтры» нет:
+                            // каждый фильтр сбрасывается своим контролом
+                            // («Все», пресет «Всё время», очистка поиска/
+                            // активов); общий сброс остался только в
+                            // пустом состоянии выборки.
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: AppSpacing.formMaxWidth,
                                 ),
-                                if (vm.filtersActive && hasRows) ...[
-                                  const SizedBox(width: AppSpacing.xs),
-                                  AppButton(
-                                    label: l10n.transactionsResetFilters,
-                                    variant: AppButtonVariant.text,
-                                    onPressed: _resetFilters,
-                                  ),
-                                ],
-                              ],
+                                child: AppSegmentedControl<
+                                  AssetTransactionKind?
+                                >(
+                                  expanded: false,
+                                  selected: {vm.kind.value},
+                                  onSelectionChanged: (values) =>
+                                      vm.setKind(values.single),
+                                  segments: [
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: null,
+                                      label: l10n.transactionsFilterAll,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.deposit,
+                                      label: l10n.transactionsFilterDeposit,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.withdrawal,
+                                      label: l10n.transactionsFilterWithdrawal,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.transferOut,
+                                      label: l10n.transactionsFilterTransferOut,
+                                    ),
+                                    AppSegment<AssetTransactionKind?>(
+                                      value: AssetTransactionKind.transferIn,
+                                      label: l10n.transactionsFilterTransferIn,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             // Ряд «Активы | Период» на одном уровне (22.44):
