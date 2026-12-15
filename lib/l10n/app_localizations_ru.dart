@@ -1066,6 +1066,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Переводы между этим видом актива недоступны.';
 
   @override
+  String get transactionsFilterPeriodLabel => 'Период';
+
+  @override
   String get transactionsSearchLabel => 'Поиск операций';
 
   @override

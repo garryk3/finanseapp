@@ -2011,6 +2011,12 @@ abstract class AppLocalizations {
   /// **'Переводы между этим видом актива недоступны.'**
   String get transferErrorAssetKind;
 
+  /// Подпись поля периода в фильтрах операций по активам.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get transactionsFilterPeriodLabel;
+
   /// Поле поиска по комментарию.
   ///
   /// In ru, this message translates to:

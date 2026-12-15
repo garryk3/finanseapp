@@ -28,6 +28,34 @@ Widget testApp(
   );
 }
 
+/// Минимальный попап-маршрут над страницей (как anchored popup 22.13):
+/// сам по себе Navigator.canPop() делает true даже над корнем ветки.
+class _TestPopupRoute extends PopupRoute<void> {
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return const Align(
+      alignment: Alignment.bottomCenter,
+      child: AppText('Попап'),
+    );
+  }
+}
+
 /// Записывает вызовы paintChild — проверка, что RenderObject реально
 /// рисует детей, а не только лейаутит их (регрессия 22.28).
 class _RecordingPaintingContext extends PaintingContext {
@@ -457,5 +485,54 @@ void main() {
       expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'попап над корневой страницей не добавляет стрелку «назад» и не двигает заголовок (22.44)',
+      (tester) async {
+        Widget host() => testApp(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              // Без const: новый экземпляр виджета при host() — иначе
+              // идентичный виджет не перестраивает элемент шапки.
+              AppTopAppBar(title: 'Операции'),
+              Builder(
+                builder: (context) => GestureDetector(
+                  onTap: () =>
+                      Navigator.of(context).push<void>(_TestPopupRoute()),
+                  child: const AppText('Открыть попап'),
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpWidget(host());
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final titleFinder = find.text('Операции', skipOffstage: false);
+        final titleLeftBefore = tester.getTopLeft(titleFinder).dx;
+        expect(
+          find.byIcon(shadcn.LucideIcons.arrowLeft, skipOffstage: false),
+          findsNothing,
+        );
+
+        await tester.tap(find.text('Открыть попап'));
+        await tester.pumpAndSettle();
+        // Перестройка страницы под попапом — как в приложении при
+        // переходе маршрута/взаимодействиях нижележащего экрана.
+        await tester.pumpWidget(host());
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('Попап'), findsOneWidget);
+        // Под попапом Navigator.canPop() — true, но страница по-прежнему
+        // корень ветки: стрелки нет, заголовок не сдвинулся.
+        expect(
+          find.byIcon(shadcn.LucideIcons.arrowLeft, skipOffstage: false),
+          findsNothing,
+        );
+        expect(tester.getTopLeft(titleFinder).dx, titleLeftBefore);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
