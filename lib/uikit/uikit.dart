@@ -47,6 +47,7 @@ export 'package:finanseapp/uikit/app_ink_well.dart';
 export 'package:finanseapp/uikit/app_line_chart.dart';
 export 'package:finanseapp/uikit/app_list_tile.dart';
 export 'package:finanseapp/uikit/app_list_view.dart';
+export 'package:finanseapp/uikit/app_masonry_grid.dart';
 export 'package:finanseapp/uikit/app_metric.dart';
 export 'package:finanseapp/uikit/app_money_delta.dart';
 export 'package:finanseapp/uikit/app_money_text.dart';

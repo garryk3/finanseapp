@@ -206,6 +206,85 @@ void main() {
     });
   });
 
+  group('AppMasonryGrid (22.17)', () {
+    Widget box(String key, double height) =>
+        SizedBox(key: Key(key), height: height);
+
+    testWidgets('expanded: третий блок встаёт под короткий, без пустоты', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          AppMasonryGrid(
+            children: [box('a', 300), box('b', 100), box('c', 100)],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final a = tester.getTopLeft(find.byKey(const Key('a')));
+      final b = tester.getTopLeft(find.byKey(const Key('b')));
+      final c = tester.getTopLeft(find.byKey(const Key('c')));
+      // Первый ряд: два столбца от верха.
+      expect(b.dy, a.dy);
+      expect(b.dx, greaterThan(a.dx));
+      // Третий блок — под коротким (высота 100 + gap), не под высоким (300):
+      // построчная сетка оставила бы здесь пустоту до 300.
+      expect(c.dx, b.dx);
+      expect(c.dy - a.dy, lessThan(300));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('compact: одна колонка в порядке списка', (tester) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          AppMasonryGrid(
+            children: [box('a', 300), box('b', 100), box('c', 100)],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final a = tester.getTopLeft(find.byKey(const Key('a')));
+      final b = tester.getTopLeft(find.byKey(const Key('b')));
+      final c = tester.getTopLeft(find.byKey(const Key('c')));
+      expect(b.dx, a.dx);
+      expect(c.dx, a.dx);
+      expect(b.dy - a.dy, 300 + AppSpacing.md);
+      expect(c.dy - b.dy, 100 + AppSpacing.md);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('порядок элементов (TalkBack) не меняется', (tester) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          AppMasonryGrid(
+            children: [box('a', 300), box('b', 100), box('c', 100)],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final order = find
+          .byType(SizedBox)
+          .evaluate()
+          .map((e) => (e.widget as SizedBox).key)
+          .whereType<Key>()
+          .map((k) => (k as ValueKey).value)
+          .toList();
+      expect(order, ['a', 'b', 'c']);
+    });
+  });
+
   group('AppBreadcrumbs (22.14)', () {
     testWidgets('предок кликабелен, текущий пункт виден и не ведёт никуда', (
       tester,
