@@ -197,6 +197,39 @@ void main() {
       expect(tester.getSize(find.byType(ListView)).height, lessThan(200));
     });
 
+    testWidgets('nullable-селект: выбор пункта null («Все») доходит (22.62)', (
+      tester,
+    ) async {
+      // Высокая поверхность: попап селекта целиком на экране.
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      String? selected = 'investment';
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<String?>(
+            label: 'Вид актива',
+            value: selected,
+            items: const [
+              AppSelectItem<String?>(value: null, label: 'Все'),
+              AppSelectItem<String?>(value: 'investment', label: 'Инвестиция'),
+              AppSelectItem<String?>(value: 'account', label: 'Счёт'),
+            ],
+            onChanged: (value) => selected = value,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Открываем попап и выбираем «Все» (значение null).
+      await tester.tap(find.text('Инвестиция'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Все'));
+      await tester.pumpAndSettle();
+
+      expect(selected, isNull);
+    });
+
     testWidgets('попап длинного списка ограничен по высоте и скроллится', (
       tester,
     ) async {
