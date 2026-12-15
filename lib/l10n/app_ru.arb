@@ -1430,6 +1430,10 @@
   "@transferErrorAssetKind": {
     "description": "Ошибка недопустимого вида актива перевода."
   },
+  "transactionsFilterPeriodLabel": "Период",
+  "@transactionsFilterPeriodLabel": {
+    "description": "Подпись поля периода в фильтрах операций по активам."
+  },
   "transactionsSearchLabel": "Поиск операций",
   "@transactionsSearchLabel": {
     "description": "Поле поиска по комментарию."

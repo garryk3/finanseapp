@@ -186,9 +186,10 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 Тело оборачивается в `AppShadcnLocalTheme` и `DefaultTextStyle.merge`
 (`bodyMedium` из `AppTheme.of`) — shadcn `Scaffold` сам text style не ставит.
 `AppTopAppBar` больше не `PreferredSizeWidget` (у shadcn `AppBar` этого контракта
-нет); при `leading == null` и `Navigator.canPop()` автоматически появляется
-кнопка назад (`AppIconButton`, `LucideIcons.arrowLeft`, tooltip `commonBack`,
-действие — `maybePop`).
+нет); при `leading == null` и запушенной странице (`!route.isFirst` —
+стрелка не появляется от одного лишь попапа/диалога поверх корня ветки,
+22.44) автоматически появляется кнопка назад (`AppIconButton`,
+`LucideIcons.arrowLeft`, tooltip `commonBack`, действие — `maybePop`).
 
 `AppAdaptiveGrid` — единая точка входа адаптивной сетки (DESIGN.md §4): `<600dp`
 одна колонка (padding 16, gap 16), `>=600dp` — `maxColumns` равных колонок

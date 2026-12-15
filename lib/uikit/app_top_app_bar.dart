@@ -13,10 +13,10 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// Top app bar экрана на shadcn `AppBar`. [large] — развёрнутый заголовок
 /// (headline) для ключевых summary-экранов.
 ///
-/// Если [leading] не задан и маршрут можно закрыть, автоматически ставится
-/// кнопка «назад» (стрелка влево; подсказка — только семантическая:
-/// визуальная hover-плашка закрывала саму стрелку, 22.11) — как раньше
-/// добавлял material `AppBar`.
+/// Если [leading] не задан и страница запушена поверх другой (не корень
+/// ветки), автоматически ставится кнопка «назад» (стрелка влево;
+/// подсказка — только семантическая: визуальная hover-плашка закрывала
+/// саму стрелку, 22.11) — как раньше добавлял material `AppBar`.
 ///
 /// [breadcrumbs] (22.14) — хлебные крошки над заголовком для
 /// внутренних экранов; стрелка «назад» — в строке заголовка (22.42).
@@ -48,9 +48,19 @@ class AppTopAppBar extends StatelessWidget {
     // лок-скрин в `builder` у `ShadcnApp` (ApplockScreen). Без Navigator
     // кнопки «назад» нет, но и падать нельзя.
     final navigator = Navigator.maybeOf(context);
+    // Стрелку определяет собственный маршрут страницы, а не
+    // `Navigator.canPop()` целиком: попап/диалог — маршрут на том же
+    // Navigator, и canPop() под ним становился true — стрелка ошибочно
+    // появлялась в шапке корневой страницы и сдвигала заголовок (22.44).
+    // Корень ветки (`isFirst`, табы снизу) стрелки не имеет даже под
+    // попапом; без маршрута (лок-скрин выше Navigator) — прежний fallback.
+    final route = ModalRoute.of(context);
+    final bool pageCanPop = route != null
+        ? !route.isFirst
+        : (navigator?.canPop() ?? false);
     final Widget? resolvedLeading =
         leading ??
-        (navigator != null && navigator.canPop()
+        (pageCanPop
             ? AppIconButton(
                 icon: LucideIcons.arrowLeft,
                 // Fallback — только для дерева без делегата локализации
@@ -65,7 +75,7 @@ class AppTopAppBar extends StatelessWidget {
                 // Действие очевидно: плашка на hover не нужна (22.11),
                 // семантика «Назад» для TalkBack сохраняется.
                 showVisualTooltip: false,
-                onPressed: () => navigator.maybePop(),
+                onPressed: () => navigator?.maybePop(),
               )
             : null);
     // Раскладка (22.42): хлебные крошки — верхней строкой, ниже —
