@@ -18,6 +18,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/core/features/settings/ui/about_view_model.dart';
@@ -70,6 +71,7 @@ Future<ServiceLocator> buildTestLocator({
         rateRepository: locator.get<ExchangeRateRepository>(),
         categoryRepository: locator.get<CategoryRepository>(),
         now: () => LocalDate.fromDateTime(DateTime.now()),
+        rateRefreshService: locator.get<RateRefreshService>(),
       ),
     )
     ..registerFactory<CashflowViewModel>(

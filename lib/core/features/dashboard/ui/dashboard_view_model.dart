@@ -23,6 +23,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_resolver.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
@@ -67,6 +68,7 @@ class DashboardViewModel {
     required this.rateRepository,
     required this.categoryRepository,
     required this.now,
+    this.rateRefreshService,
   });
 
   final AnalyticsQueries queries;
@@ -80,6 +82,10 @@ class DashboardViewModel {
   final ExchangeRateRepository rateRepository;
   final CategoryRepository categoryRepository;
   final LocalDate Function() now;
+
+  /// Ручное обновление курсов с плашки «курс устарел» (22.26); null —
+  /// кнопка неактивна (тестовые фейки без сервиса).
+  final RateRefreshService? rateRefreshService;
 
   static const recentLimit = 5;
 
@@ -121,6 +127,10 @@ class DashboardViewModel {
   /// Самая свежая дата резервного курса, использованного на Главной
   /// (BR-C-9/C4); null — все курсы актуальны, плашка скрыта.
   final Signal<LocalDate?> staleRateDate = signal(null);
+
+  /// Идёт ручное обновление курсов с плашки (22.26): индикатор на
+  /// иконке и блокировка повторного запуска.
+  final Signal<bool> refreshingRates = signal(false);
 
   /// Есть ли у неархивных инвестиций отметки заблокированных сумм.
   final Signal<bool> hasLockedAssets = signal(false);
@@ -915,6 +925,21 @@ class DashboardViewModel {
   }
 
   void reload() => init();
+
+  /// Ручное обновление курсов с плашки «курс устарел» (22.26): всегда
+  /// `force`, повторный tap в полёте блокируется. Успешная запись курса
+  /// инкрементит `exchangeRateRevision` — подписка выше пересчитает
+  /// суммы и снимет `staleRateDate`, плашка уйдёт сама.
+  Future<RateRefreshReport?> refreshRates() async {
+    final service = rateRefreshService;
+    if (service == null || refreshingRates.value) return null;
+    refreshingRates.value = true;
+    try {
+      return await service.refreshToday(force: true);
+    } finally {
+      refreshingRates.value = false;
+    }
+  }
 
   Currency currencyOf(String code) =>
       _currencies[code] ??

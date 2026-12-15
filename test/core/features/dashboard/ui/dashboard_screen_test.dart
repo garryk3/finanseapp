@@ -27,6 +27,7 @@ import 'package:finanseapp/core/features/categories/domain/category_repository.d
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
@@ -478,6 +479,14 @@ final class _Rates implements ExchangeRateRepository {
   Map<String, Decimal> rates;
   Map<String, Decimal> latest;
 
+  /// Ручное обновление курсов с плашки (22.26): журнал загрузок, флаг
+  /// ошибки сети, гейт для pending-проверки и колбэк успеха (сброс
+  /// stale-даты запросов в тестах).
+  final List<String> fetched = [];
+  bool failFetch = false;
+  Completer<void>? fetchGate;
+  void Function()? onFetched;
+
   @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async {
     final rate = rates[currencyCode];
@@ -510,8 +519,25 @@ final class _Rates implements ExchangeRateRepository {
   }
 
   @override
-  Future<ExchangeRate> fetchFromCbr(String currencyCode, LocalDate date) =>
-      throw UnimplementedError();
+  Future<ExchangeRate> fetchFromCbr(String currencyCode, LocalDate date) async {
+    fetched.add(currencyCode);
+    final gate = fetchGate;
+    if (gate != null) await gate.future;
+    if (failFetch) {
+      throw const DomainException(DomainErrorCode.rateUnavailable);
+    }
+    onFetched?.call();
+    // Как настоящий репозиторий: успешная запись инвалидирует пересчёты.
+    markExchangeRateChanged();
+    return ExchangeRate(
+      id: 3,
+      currencyCode: currencyCode,
+      date: date,
+      rateToRub: Decimal.parse('90'),
+      source: ExchangeRateSource.cbr,
+      fetchedAt: DateTime.utc(2026, 1, 1),
+    );
+  }
 
   @override
   Future<ExchangeRate> saveManual(
@@ -624,6 +650,7 @@ void main() {
     StreamController<bool>? amountsController,
     int? depositInterestId = 1,
     int taxRatePercent = defaultTaxRatePercent,
+    RateRefreshService? rateRefreshService,
   }) => DashboardViewModel(
     queries:
         queries ??
@@ -661,6 +688,7 @@ void main() {
     rateRepository: _Rates(rates, latestRates),
     categoryRepository: _Categories(depositInterestId: depositInterestId),
     now: () => _today,
+    rateRefreshService: rateRefreshService,
   );
 
   Future<DashboardViewModel> pump(
@@ -684,6 +712,7 @@ void main() {
     StreamController<bool>? amountsController,
     int? depositInterestId = 1,
     int taxRatePercent = defaultTaxRatePercent,
+    RateRefreshService? rateRefreshService,
   }) async {
     final vm = viewModel(
       total: total,
@@ -702,6 +731,7 @@ void main() {
       amountsController: amountsController,
       depositInterestId: depositInterestId,
       taxRatePercent: taxRatePercent,
+      rateRefreshService: rateRefreshService,
     );
     tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
@@ -1242,6 +1272,105 @@ void main() {
 
     expect(vm.staleRateDate.value, stale);
     expect(find.byType(AppWarningBanner), findsOneWidget);
+  });
+
+  // 22.26: кнопка обновления курсов на плашке резервного курса.
+  RateRefreshService refreshServiceFor(_Rates rates) => RateRefreshService(
+    currencyRepository: _Currencies(),
+    rateRepository: rates,
+  );
+
+  testWidgets('плашка: рефреш обновляет курсы, плашка уходит (22.26)', (
+    tester,
+  ) async {
+    final stale = LocalDate(2026, 11, 14);
+    final queries = _Queries(_rubles(1000), staleRateDate: stale);
+    final rates = _Rates()..onFetched = () => queries.staleRateDate = null;
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      rateRefreshService: refreshServiceFor(rates),
+    );
+
+    expect(find.byType(AppWarningBanner), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.refreshCw), findsOneWidget);
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.refreshCw));
+    await tester.pumpAndSettle();
+
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(find.text(l10n.currenciesRefreshDone(2)), findsOneWidget);
+    // Свежие курсы пересчитали staleRateDate — плашка исчезла.
+    expect(vm.staleRateDate.value, isNull);
+    expect(find.byType(AppWarningBanner), findsNothing);
+
+    // Прожечь таймер тоста (4 c), иначе invariant pending-timer.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('плашка: ошибка рефреша оставляет плашку и тост (22.26)', (
+    tester,
+  ) async {
+    final stale = LocalDate(2026, 11, 14);
+    final rates = _Rates()..failFetch = true;
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: _Queries(_rubles(1000), staleRateDate: stale),
+      rateRefreshService: refreshServiceFor(rates),
+    );
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.refreshCw));
+    await tester.pumpAndSettle();
+
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(find.text(l10n.currenciesRefreshFailed(2)), findsOneWidget);
+    expect(vm.staleRateDate.value, stale);
+    expect(find.byType(AppWarningBanner), findsOneWidget);
+    expect(vm.refreshingRates.value, isFalse);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('плашка: pending блокирует повторный рефреш (22.26)', (
+    tester,
+  ) async {
+    final stale = LocalDate(2026, 11, 14);
+    final queries = _Queries(_rubles(1000), staleRateDate: stale);
+    final gate = Completer<void>();
+    final rates = _Rates();
+    rates
+      ..onFetched = () {
+        queries.staleRateDate = null;
+      }
+      ..fetchGate = gate;
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      rateRefreshService: refreshServiceFor(rates),
+    );
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.refreshCw));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(vm.refreshingRates.value, isTrue);
+    // VM-гард: второй запуск в полёте отклоняется без сети.
+    expect(await vm.refreshRates(), isNull);
+    expect(rates.fetched, ['USD']);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(vm.refreshingRates.value, isFalse);
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(find.text(l10n.currenciesRefreshDone(2)), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('заблокированные: без отметок блок не выводится (22.13)', (
