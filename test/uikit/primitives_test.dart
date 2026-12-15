@@ -227,6 +227,20 @@ void main() {
       },
     );
 
+    testWidgets(
+      'бокс чекбокса у левого края, без внутреннего отступа (22.56)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            AppCheckbox(value: true, label: 'Основной', onChanged: (_) {}),
+          ),
+        );
+        final outerRect = tester.getRect(find.byType(AppCheckbox));
+        final checkboxRect = tester.getRect(find.byType(shadcn.Checkbox));
+        expect(checkboxRect.left - outerRect.left, closeTo(0, 0.5));
+      },
+    );
+
     testWidgets('подпись отделена от бокса зазором AppSpacing.sm', (
       tester,
     ) async {
