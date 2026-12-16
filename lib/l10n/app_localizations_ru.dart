@@ -1082,7 +1082,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsFilterPeriodLabel => 'Период';
 
   @override
-  String get transactionsSearchLabel => 'Поиск операций';
+  String get transactionsSearchLabel => 'Поиск по комментарию';
 
   @override
   String get transactionsSearchHint => 'Комментарий';
