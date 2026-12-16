@@ -8,6 +8,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
@@ -186,6 +187,10 @@ class DashboardSafetyCushion extends StatelessWidget {
                 child: AppIconButton(
                   icon: shadcn.LucideIcons.info,
                   tooltip: tooltip,
+                  // Кнопка активна (не disabled): тот же вид и hover,
+                  // что у иконки заблокированных активов (22.63);
+                  // тап открывает диалог с формулой.
+                  onPressed: () => _showInfo(context, tooltip),
                 ),
               ),
               Column(
@@ -242,4 +247,23 @@ class DashboardSafetyCushion extends StatelessWidget {
       ),
     );
   }
+
+  /// Диалог с формулой подушки по тапу на «i» — как у заблокированных
+  /// активов (22.63); тот же текст, что у hover-тултипа.
+  Future<void> _showInfo(BuildContext context, String tooltip) =>
+      showAppDialog<void>(
+        context: context,
+        builder: (context) => AppDialog(
+          title: AppText(l10n.dashboardSafetyTitle),
+          content: AppText(tooltip),
+          scrollable: true,
+          actions: [
+            AppButton(
+              label: l10n.commonDone,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      );
 }

@@ -8,6 +8,7 @@ import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +131,30 @@ void main() {
     expect(find.text(message), findsOneWidget);
     await gesture.removePointer();
     await tester.pump();
+  });
+
+  testWidgets('тап по «i» открывает диалог с формулой (22.63)', (tester) async {
+    await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
+    await tester.pump();
+
+    // Кнопка активна (не disabled): иконка как у заблокированных активов.
+    final button = tester.widget<AppIconButton>(
+      find.ancestor(
+        of: find.byIcon(shadcn.LucideIcons.info),
+        matching: find.byType(AppIconButton),
+      ),
+    );
+    expect(button.onPressed, isNotNull);
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.info));
+    await tester.pumpAndSettle();
+
+    final message = l10n.dashboardSafetyTooltip('300 ₽', '100 ₽', '600 ₽');
+    expect(find.text(message), findsOneWidget);
+
+    await tester.tap(find.text(l10n.commonDone));
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
   });
 
   testWidgets('иконка «i» в углу карточки, выше строки текста (22.51)', (
