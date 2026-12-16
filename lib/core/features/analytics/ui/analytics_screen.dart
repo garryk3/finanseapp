@@ -178,6 +178,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   l10n: l10n,
                   formatMoney: vm.formatMoney,
                 ),
+              // Зазор между легендой графика и тайлом «Детализация» (22.75):
+              // без него hover-фон тайла прилипал к легенде.
+              if (base != null) const SizedBox(height: AppSpacing.sm),
               if (base != null)
                 AppListTile(
                   title: l10n.analyticsDetailsTitle,

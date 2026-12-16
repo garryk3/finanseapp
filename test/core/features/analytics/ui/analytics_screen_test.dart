@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
@@ -16,6 +17,7 @@ import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_screen.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
+import 'package:finanseapp/core/features/analytics/ui/cashflow_chart_section.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
@@ -540,6 +542,36 @@ void main() {
 
     expect(_selectedKind(tester), {CashflowKind.expense});
     expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsOneWidget);
+  });
+
+  testWidgets('перед тайлом «Детализация» есть отступ от легенды (22.75)', (
+    tester,
+  ) async {
+    final queries = _Queries(
+      cashflowPoints: [
+        CashflowPeriodPoint(
+          periodStart: LocalDate(2026, 11, 1),
+          summary: const CashflowSummary(
+            income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+            expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+            net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+            currencyCode: 'RUB',
+          ),
+        ),
+      ],
+      cashflowResult: const CashflowSummary(
+        income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+        expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+        net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+        currencyCode: 'RUB',
+      ),
+    );
+    await _pump(tester, _viewModel(queries));
+
+    // Легенда графика не должна прилипать к hover-фону тайла.
+    final section = tester.getRect(find.byType(CashflowChartSection));
+    final title = tester.getRect(find.text(l10n.analyticsDetailsTitle));
+    expect(title.top - section.bottom, greaterThanOrEqualTo(AppSpacing.sm));
   });
 
   testWidgets('нет активов, но есть cashflow — показывается cashflow', (
