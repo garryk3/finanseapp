@@ -27,6 +27,11 @@ class AppSegment<T> {
 /// Прокручивается только сама полоса, родительский вертикальный список не
 /// двигается.
 ///
+/// [height] задаёт высоту всего контрола в expanded-режиме (сегменты
+/// получают высоту минус рамка и внутренний отступ трека) — для
+/// переключателей вровень с полями высотой 48dp (22.60). В expanded-режиме
+/// подпись сегмента обрезается эллипсисом в одну строку.
+///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
 /// CategoriesScreen (доходы/расходы), AuditScreen (asset tx / cashflow),
 /// SubgroupsScreen (банки/брокеры), Аналитика (периоды).
@@ -37,12 +42,16 @@ class AppSegmentedControl<T> extends StatefulWidget {
     required this.selected,
     required this.onSelectionChanged,
     this.expanded = true,
+    this.height,
   }) : assert(selected.length == 1, 'single-select требует ровно один segment');
 
   final List<AppSegment<T>> segments;
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
   final bool expanded;
+
+  /// Высота всего контрола (expanded-режим, 22.60); null — интринсивная.
+  final double? height;
 
   @override
   State<AppSegmentedControl<T>> createState() => _AppSegmentedControlState<T>();
@@ -144,7 +153,11 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     );
     if (widget.expanded) {
       return AppShadcnLocalTheme(
-        child: SizedBox(width: double.infinity, child: control),
+        child: SizedBox(
+          width: double.infinity,
+          height: widget.height,
+          child: control,
+        ),
       );
     }
     return AppShadcnLocalTheme(
@@ -182,37 +195,54 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
   }
 
   Widget _segment(AppSegment<T> segment, T selected, AppColorScheme scheme) {
-    return SelectedButton(
-      value: segment.value == selected,
-      onChanged: (_) => widget.onSelectionChanged({segment.value}),
-      // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
-      // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
-      style: ButtonStyle.ghost().withForegroundColor(
-        color: scheme.onSurfaceVariant,
-        hoverColor: scheme.onSurface,
-      ),
-      selectedStyle: ButtonStyle.secondary()
-          .withBackgroundColor(
-            color: scheme.surface,
-            hoverColor: scheme.surface,
-            focusColor: scheme.surface,
-          )
-          .withForegroundColor(
-            color: scheme.onSurface,
-            disabledColor: scheme.onSurfaceVariant,
-          ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.xs,
-        children: <Widget>[
-          if (segment.icon != null) Icon(segment.icon, size: 18),
-          KeyedSubtree(
-            key: !widget.expanded && segment.value == selected
-                ? _selectedKey
-                : null,
-            child: Text(segment.label),
-          ),
-        ],
+    // Высота сегмента — заданная высота контрола минус рамка трека (1+1)
+    // и его внутренний отступ (3+3) (22.60).
+    final segmentHeight = widget.height == null ? null : widget.height! - 8;
+    return SizedBox(
+      height: segmentHeight,
+      child: SelectedButton(
+        value: segment.value == selected,
+        onChanged: (_) => widget.onSelectionChanged({segment.value}),
+        // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
+        // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
+        style: ButtonStyle.ghost().withForegroundColor(
+          color: scheme.onSurfaceVariant,
+          hoverColor: scheme.onSurface,
+        ),
+        selectedStyle: ButtonStyle.secondary()
+            .withBackgroundColor(
+              color: scheme.surface,
+              hoverColor: scheme.surface,
+              focusColor: scheme.surface,
+            )
+            .withForegroundColor(
+              color: scheme.onSurface,
+              disabledColor: scheme.onSurfaceVariant,
+            ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.xs,
+          children: <Widget>[
+            if (segment.icon != null) Icon(segment.icon, size: 18),
+            KeyedSubtree(
+              key: !widget.expanded && segment.value == selected
+                  ? _selectedKey
+                  : null,
+              // В expanded-режиме сегмент равной ширины: длинная подпись
+              // обрезается эллипсисом, а не переполняет сегмент (22.60).
+              child: widget.expanded
+                  ? Flexible(
+                      child: Text(
+                        segment.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : Text(segment.label),
+            ),
+          ],
+        ),
       ),
     );
   }

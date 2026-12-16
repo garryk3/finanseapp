@@ -13,7 +13,7 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('ru'));
   });
 
-  testWidgets('320dp/1.3: полные подписи скроллятся и подводят выбранную', (
+  testWidgets('320dp/1.3: на всю ширину, высота 48dp, без overflow (22.60)', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 900);
@@ -31,9 +31,12 @@ void main() {
         localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: AppScaffold(
-          body: OperationsTabs(
-            current: 'recurring',
-            onChanged: (value) => selected = value,
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: OperationsTabs(
+              current: 'recurring',
+              onChanged: (value) => selected = value,
+            ),
           ),
         ),
       ),
@@ -45,31 +48,19 @@ void main() {
     expect(find.text(l10n.operationsTransactionsTab), findsOneWidget);
     expect(find.text(l10n.operationsRecurringTab), findsOneWidget);
 
+    // Весь контрол растянут по ширине экрана и имеет высоту полей (48dp).
     final tabsRect = tester.getRect(find.byType(OperationsTabs));
-    final selectedRect = tester.getRect(find.text(l10n.operationsRecurringTab));
-    expect(
-      selectedRect.left >= tabsRect.left &&
-          selectedRect.right <= tabsRect.right,
-      isTrue,
-      reason: 'выбранная вкладка должна быть подведена в видимую область',
-    );
+    expect(tabsRect.width, closeTo(320, 1));
+    expect(tabsRect.height, closeTo(48, 0.5));
 
-    await tester.ensureVisible(find.text(l10n.operationsCashflowTab));
-    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.operationsCashflowTab));
     await tester.pumpAndSettle();
 
     expect(selected, 'cashflow');
     expect(tester.takeException(), isNull);
-
-    final scrollbar = tester.widget<shadcn.Scrollbar>(
-      find.byType(shadcn.Scrollbar),
-    );
-    expect(scrollbar.thumbVisibility, isTrue);
-    expect(scrollbar.trackVisibility, isTrue);
   });
 
-  testWidgets('авто-скролл не двигает родительский вертикальный список', (
+  testWidgets('не двигает родительский вертикальный список (22.60)', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 900);
