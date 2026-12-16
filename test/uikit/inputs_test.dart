@@ -401,24 +401,24 @@ void main() {
     });
 
     testWidgets(
-      'expanded с height: высота контрола задана, сегменты равны (22.60)',
+      'height 48 и полная ширина контейнера, сегменты равны (22.60/22.71)',
       (tester) async {
         await tester.pumpWidget(
           testApp(
             Align(
               alignment: Alignment.topLeft,
-              child: AppSegmentedControl<String>(
-                segments: const <AppSegment<String>>[
-                  AppSegment<String>(
-                    value: 'a',
-                    label: 'Очень длинная подпись сегмента',
-                  ),
-                  AppSegment<String>(value: 'b', label: 'Вторая'),
-                  AppSegment<String>(value: 'c', label: 'Третья'),
-                ],
-                selected: const <String>{'a'},
-                onSelectionChanged: (_) {},
-                height: 48,
+              child: SizedBox(
+                width: 360,
+                child: AppSegmentedControl<String>(
+                  segments: const <AppSegment<String>>[
+                    AppSegment<String>(value: 'a', label: 'Все активы'),
+                    AppSegment<String>(value: 'b', label: 'Счёт'),
+                    AppSegment<String>(value: 'c', label: 'Инвестиция'),
+                  ],
+                  selected: const <String>{'a'},
+                  onSelectionChanged: (_) {},
+                  height: 48,
+                ),
               ),
             ),
           ),
@@ -429,6 +429,7 @@ void main() {
         final controlRect = tester.getRect(
           find.byType(AppSegmentedControl<String>),
         );
+        expect(controlRect.width, closeTo(360, 0.5));
         expect(controlRect.height, closeTo(48, 0.5));
 
         final buttons = find.byType(shadcn.SelectedButton);
@@ -443,6 +444,73 @@ void main() {
           widths.fold<double>(0, (sum, w) => sum + w),
           closeTo(controlRect.width - 8, 3),
         );
+        // Подписи по центру своих сегментов (22.71).
+        for (var i = 0; i < 3; i++) {
+          final segment = tester.getRect(buttons.at(i));
+          final label = tester.getRect(
+            find
+                .descendant(
+                  of: buttons.at(i),
+                  matching: find.byType(shadcn.Text),
+                )
+                .first,
+          );
+          expect(label.center.dx, closeTo(segment.center.dx, 1.5));
+        }
+      },
+    );
+
+    testWidgets(
+      'узкий контейнер: без скролла, подпись — бегущей строкой по наведению (22.72)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 220,
+                child: AppSegmentedControl<String>(
+                  segments: const <AppSegment<String>>[
+                    AppSegment<String>(value: 'a', label: 'Все активы'),
+                    AppSegment<String>(value: 'b', label: 'Инвестиции'),
+                    AppSegment<String>(value: 'c', label: 'Недвижимость'),
+                  ],
+                  selected: const <String>{'a'},
+                  onSelectionChanged: (_) {},
+                  height: 48,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        // Ни overflow, ни горизонтального скролла: контрол вжат в 220dp,
+        // подпись обрезана по ширине своего сегмента.
+        expect(tester.takeException(), isNull);
+        final controlRect = tester.getRect(
+          find.byType(AppSegmentedControl<String>),
+        );
+        expect(controlRect.width, closeTo(220, 0.5));
+        expect(controlRect.right, lessThanOrEqualTo(220.5));
+        final segment = tester.getRect(
+          find.byType(shadcn.SelectedButton).first,
+        );
+        final label = tester.getRect(find.byType(shadcn.Text).first);
+        expect(label.left, greaterThanOrEqualTo(segment.left - 0.5));
+        expect(label.right, lessThanOrEqualTo(segment.right + 0.5));
+        // В покое бегущей строки нет — без постоянной анимации.
+        expect(find.byType(shadcn.OverflowMarquee), findsNothing);
+
+        // При наведении не влезающая подпись прокручивается OverflowMarquee.
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(segment.center);
+        await tester.pump();
+        expect(find.byType(shadcn.OverflowMarquee), findsOneWidget);
+        await mouse.moveTo(Offset.zero);
+        await tester.pump();
+        expect(find.byType(shadcn.OverflowMarquee), findsNothing);
       },
     );
 

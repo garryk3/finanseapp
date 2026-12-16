@@ -154,7 +154,6 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
                   selected: <int>{viewModel.autoLockMinutes.value},
                   onSelectionChanged: (selection) =>
                       unawaited(viewModel.setAutoLockMinutes(selection.first)),
-                  expanded: false,
                 ),
               ],
             ],

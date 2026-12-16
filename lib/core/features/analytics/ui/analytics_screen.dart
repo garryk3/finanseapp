@@ -235,10 +235,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        // Вид активов — сегмент-селект (22.36); подписи длиннее ряда —
-        // полоса прокручивается.
+        // Вид активов — сегмент-селект (22.36); на всю ширину
+        // контейнера, длинная подпись — бегущей строкой (22.71/22.72).
         AppSegmentedControl<AssetKind?>(
-          expanded: false,
           selected: {vm.kind.value},
           onSelectionChanged: (values) => vm.selectKind(values.single),
           segments: [
