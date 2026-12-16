@@ -10,7 +10,6 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
-import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
@@ -88,10 +87,6 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
     final state = vm.state.value;
     final kind = vm.cashflowKind.value;
     final hasInheritedFilters = kind != null || vm.categoryId.value != null;
-    final filtersActive =
-        vm.isCustomPeriod ||
-        vm.period.value != AnalyticsPeriod.month ||
-        hasInheritedFilters;
     final isMonth =
         !vm.isCustomPeriod && vm.period.value == AnalyticsPeriod.month;
     return Center(
@@ -103,28 +98,15 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
             bottom: AppSpacing.xl,
           ),
           children: [
+            // Кнопки «Сбросить фильтры» в детализации нет (22.67):
+            // период и унаследованные фильтры меняются в Аналитике.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AppPeriodField(
-                      value: vm.effectiveRange,
-                      today: vm.today,
-                      earliest: vm.earliestDate.value,
-                      onChanged: vm.setCustomPeriod,
-                    ),
-                  ),
-                  if (filtersActive) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    AppButton(
-                      label: l10n.assetsResetFilters,
-                      variant: AppButtonVariant.text,
-                      onPressed: vm.resetFilters,
-                    ),
-                  ],
-                ],
+              child: AppPeriodField(
+                value: vm.effectiveRange,
+                today: vm.today,
+                earliest: vm.earliestDate.value,
+                onChanged: vm.setCustomPeriod,
               ),
             ),
             if (hasInheritedFilters)
