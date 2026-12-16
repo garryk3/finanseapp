@@ -21,6 +21,7 @@ import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
+import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -304,7 +305,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(find.text(l10n.cashflowFilters));
+      // Попап открывает иконка фильтров (22.64), а не текстовая кнопка.
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -320,6 +322,66 @@ void main() {
         propertyLabelTop - categoryBottom,
         greaterThanOrEqualTo(AppSpacing.md - 1),
       );
+    },
+  );
+
+  testWidgets(
+    'chip-input: выбранная категория чипом, крестик сбрасывает (22.64)',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Текстовой кнопки «Фильтры» больше нет — только иконка/чипы.
+      expect(find.text(l10n.cashflowFilters), findsNothing);
+      expect(find.byType(AppChip), findsNothing);
+
+      vm.setCategory(20);
+      await tester.pumpAndSettle();
+
+      final chip = find.descendant(
+        of: find.byType(AppChip),
+        matching: find.text('Продукты'),
+      );
+      expect(chip, findsOneWidget);
+
+      // Крестик чипа сбрасывает именно этот фильтр.
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppChip),
+          matching: find.byType(shadcn.IconButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(vm.categoryId.value, isNull);
+      expect(find.byType(AppChip), findsNothing);
+
+      // Иконка открывает тот же попап фильтров.
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(l10n.cashflowFilters), findsOneWidget);
+      expect(find.text(l10n.cashflowPropertyLabel), findsOneWidget);
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pump(const Duration(milliseconds: 300));
     },
   );
 

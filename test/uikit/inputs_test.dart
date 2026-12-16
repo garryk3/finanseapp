@@ -1,5 +1,6 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
@@ -24,6 +25,74 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
+  group('высоты полей форм — единые 48dp (22.61)', () {
+    Widget framed(Widget child) => Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: 360, child: child),
+    );
+
+    testWidgets('AppTextField: инпут 48dp, текст по центру', (tester) async {
+      await tester.pumpWidget(testApp(framed(AppTextField(label: 'Название'))));
+      await tester.pump();
+      final field = find.byType(shadcn.TextField);
+      expect(tester.getRect(field).height, closeTo(48, 0.5));
+      final offset =
+          (tester.getCenter(find.byType(shadcn.EditableText)).dy -
+                  tester.getCenter(field).dy)
+              .abs();
+      expect(offset, lessThan(1.5));
+    });
+
+    testWidgets('AppSelect: триггер 48dp', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSelect<String>(
+              label: 'Тип',
+              items: const [AppSelectItem(value: 'a', label: 'Акция')],
+              value: 'a',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Select<String>)).height,
+        closeTo(48, 0.5),
+      );
+    });
+
+    testWidgets('AppSelectField и AppMultiSelect: поля 48dp', (tester) async {
+      await tester.pumpWidget(
+        testApp(framed(const AppSelectField(valueText: '01.11.2026'))),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppMultiSelect<String>(
+              items: const [AppSelectItem(value: 'a', label: 'Акция')],
+              values: const {'a'},
+              onChanged: (_) {},
+              placeholder: 'Все',
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+    });
+  });
+
   group('AppAmountInputFormatter', () {
     TextEditingValue apply(String oldText, String newText) {
       final formatter = AppAmountInputFormatter(maxFractionDigits: 2);
@@ -127,6 +196,39 @@ void main() {
       // shrinkWrap: высота списка = контент, без пустого хвоста до
       // дефолтного потолка пакета (240dp).
       expect(tester.getSize(find.byType(ListView)).height, lessThan(200));
+    });
+
+    testWidgets('nullable-селект: выбор пункта null («Все») доходит (22.62)', (
+      tester,
+    ) async {
+      // Высокая поверхность: попап селекта целиком на экране.
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      String? selected = 'investment';
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<String?>(
+            label: 'Вид актива',
+            value: selected,
+            items: const [
+              AppSelectItem<String?>(value: null, label: 'Все'),
+              AppSelectItem<String?>(value: 'investment', label: 'Инвестиция'),
+              AppSelectItem<String?>(value: 'account', label: 'Счёт'),
+            ],
+            onChanged: (value) => selected = value,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Открываем попап и выбираем «Все» (значение null).
+      await tester.tap(find.text('Инвестиция'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Все'));
+      await tester.pumpAndSettle();
+
+      expect(selected, isNull);
     });
 
     testWidgets('попап длинного списка ограничен по высоте и скроллится', (
@@ -271,6 +373,52 @@ void main() {
       await tester.pump();
       expect(selected, <String>{'transactions'});
     });
+
+    testWidgets(
+      'expanded с height: высота контрола задана, сегменты равны (22.60)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: AppSegmentedControl<String>(
+                segments: const <AppSegment<String>>[
+                  AppSegment<String>(
+                    value: 'a',
+                    label: 'Очень длинная подпись сегмента',
+                  ),
+                  AppSegment<String>(value: 'b', label: 'Вторая'),
+                  AppSegment<String>(value: 'c', label: 'Третья'),
+                ],
+                selected: const <String>{'a'},
+                onSelectionChanged: (_) {},
+                height: 48,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        final controlRect = tester.getRect(
+          find.byType(AppSegmentedControl<String>),
+        );
+        expect(controlRect.height, closeTo(48, 0.5));
+
+        final buttons = find.byType(shadcn.SelectedButton);
+        expect(buttons, findsNWidgets(3));
+        final widths = <double>[
+          for (var i = 0; i < 3; i++) tester.getRect(buttons.at(i)).width,
+        ];
+        // Три сегмента равной ширины (Expanded), суммарно — внутренняя ширина трека.
+        expect(widths[1], closeTo(widths[0], 0.5));
+        expect(widths[2], closeTo(widths[0], 0.5));
+        expect(
+          widths.fold<double>(0, (sum, w) => sum + w),
+          closeTo(controlRect.width - 8, 3),
+        );
+      },
+    );
 
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,
@@ -489,6 +637,41 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Очистить'));
       expect(cleared, 1);
+    });
+
+    testWidgets('тултип крестика — плашка AppTooltip с фоном (22.65)', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: 'руб');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        testApp(AppSearchField(controller: controller, label: 'Поиск')),
+      );
+      await tester.pump();
+
+      // Сырой shadcn Tooltip рисовал голый текст без фона.
+      expect(find.byType(AppTooltip), findsOneWidget);
+
+      final scheme = AppTheme.of(tester.element(find.byType(AppSearchField)))
+          .colorScheme;
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      await gesture.moveTo(tester.getCenter(find.byIcon(shadcn.LucideIcons.x)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final surface = find.ancestor(
+        of: find.text('Очистить'),
+        matching: find.byType(DecoratedBox),
+      );
+      expect(surface, findsWidgets);
+      final decorations = tester
+          .widgetList<DecoratedBox>(surface)
+          .map((w) => w.decoration)
+          .whereType<BoxDecoration>()
+          .toList();
+      expect(decorations.any((d) => d.color == scheme.inverseSurface), isTrue);
+      await gesture.removePointer();
     });
   });
 

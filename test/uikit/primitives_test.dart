@@ -227,6 +227,20 @@ void main() {
       },
     );
 
+    testWidgets(
+      'бокс чекбокса у левого края, без внутреннего отступа (22.56)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            AppCheckbox(value: true, label: 'Основной', onChanged: (_) {}),
+          ),
+        );
+        final outerRect = tester.getRect(find.byType(AppCheckbox));
+        final checkboxRect = tester.getRect(find.byType(shadcn.Checkbox));
+        expect(checkboxRect.left - outerRect.left, closeTo(0, 0.5));
+      },
+    );
+
     testWidgets('подпись отделена от бокса зазором AppSpacing.sm', (
       tester,
     ) async {
@@ -361,6 +375,52 @@ void main() {
       );
       await tester.tap(find.text('Операции'));
       expect(index, 1);
+    });
+
+    testWidgets('активный пункт подсвечен иконкой, а не контейнером (22.59)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          AppNavigationBar(
+            selectedIndex: 1,
+            onDestinationSelected: (_) {},
+            destinations: const <AppNavigationDestination>[
+              AppNavigationDestination(
+                label: 'Главная',
+                icon: shadcn.LucideIcons.house,
+              ),
+              AppNavigationDestination(
+                label: 'Операции',
+                icon: shadcn.LucideIcons.receiptText,
+              ),
+            ],
+          ),
+        ),
+      );
+      final scheme = AppTheme.of(tester.element(find.byType(AppNavigationBar)))
+          .colorScheme;
+      final icons = tester
+          .widgetList<AppIcon>(
+            find.descendant(
+              of: find.byType(AppNavigationBar),
+              matching: find.byType(AppIcon),
+            ),
+          )
+          .toList();
+      expect(icons, hasLength(2));
+      expect(icons[0].color, isNull);
+      expect(icons[1].color, scheme.primary);
+      // Контейнер пункта без заливки: selectedStyle — ghost.
+      final items = tester
+          .widgetList<shadcn.NavigationItem>(
+            find.descendant(
+              of: find.byType(AppNavigationBar),
+              matching: find.byType(shadcn.NavigationItem),
+            ),
+          )
+          .toList();
+      expect(items[1].selectedStyle, isNotNull);
     });
   });
 }

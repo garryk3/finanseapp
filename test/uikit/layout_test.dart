@@ -414,6 +414,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('заголовок центрируется в строке шапки (22.58)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          const AppTopAppBar(
+            title: 'Инвестиция',
+            leading: SizedBox(width: 48, height: 48),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final title = tester.widget<AppText>(
+        find.ancestor(
+          of: find.text('Инвестиция'),
+          matching: find.byType(AppText),
+        ),
+      );
+      expect(title.textAlign, TextAlign.center);
+      // Центр текста — середина области после leading (48+12) на
+      // поверхности 800: ≈430 при симметричных inset'ах шапки.
+      final center = tester.getCenter(find.text('Инвестиция'));
+      expect(center.dx, closeTo(430, 20));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('длинное имя текущего пункта обрезается на 320dp (22.29)', (
       tester,
     ) async {

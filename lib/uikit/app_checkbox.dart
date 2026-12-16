@@ -8,7 +8,9 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Checkbox с кликабельной подписью — одна target ≥48dp. Disabled сохраняет
-/// читаемый label. [tristate] включает промежуточное состояние.
+/// читаемый label. [tristate] включает промежуточное состояние. Бокс и
+/// подпись идут от краёв контейнера (без внутреннего горизонтального
+/// отступа), иначе текст съезжает вправо от соседних пунктов (22.56).
 ///
 /// Экраны: GoalForm (multi-select активов цели), фильтры Аудита/Операций,
 /// подтверждения в формах.
@@ -38,11 +40,8 @@ class AppCheckbox extends StatelessWidget {
           decoration: WidgetStatePropertyAll<Decoration>(
             BoxDecoration(borderRadius: AppRadii.input),
           ),
-          padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
-            ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: AppSpacing.xs),
           ),
           child: Row(
             children: <Widget>[

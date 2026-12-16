@@ -2982,6 +2982,12 @@ abstract class AppLocalizations {
   /// **'Фильтры'**
   String get cashflowFilters;
 
+  /// Тултип крестика чипа выбранного фильтра в журнале.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр'**
+  String get cashflowFilterChipClear;
+
   /// Сброс фильтра категории.
   ///
   /// In ru, this message translates to:
@@ -3035,12 +3041,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Недвижимость'**
   String get cashflowPropertyLabel;
-
-  /// Кнопка фильтров со счётчиком.
-  ///
-  /// In ru, this message translates to:
-  /// **'Фильтры · {count}'**
-  String cashflowFiltersWithCount(int count);
 
   /// Контекст недвижимости в форме.
   ///

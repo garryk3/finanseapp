@@ -1599,6 +1599,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFilters => 'Фильтры';
 
   @override
+  String get cashflowFilterChipClear => 'Сбросить фильтр';
+
+  @override
   String get cashflowAllCategories => 'Все категории';
 
   @override
@@ -1624,11 +1627,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cashflowPropertyLabel => 'Недвижимость';
-
-  @override
-  String cashflowFiltersWithCount(int count) {
-    return 'Фильтры · $count';
-  }
 
   @override
   String cashflowPropertyContext(String name) {
