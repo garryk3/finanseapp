@@ -20,6 +20,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -400,10 +401,18 @@ void main() {
       ..setInitialCategoryId(7);
     await pump(tester, vm);
 
-    // Чипы-индикаторы унаследованных фильтров остаются, кнопки
-    // «Сбросить фильтры» в детализации больше нет.
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(find.text(l10n.analyticsDetailsCategoryFilter), findsOneWidget);
+    // Унаследованные фильтры — информационная строка, а не чипы (22.73):
+    // чипы выглядели кликабельными, но ни на что не реагировали.
+    expect(
+      find.text(
+        l10n.analyticsInheritedFilters(
+          '${l10n.analyticsCashflowExpense} · '
+          '${l10n.analyticsDetailsCategoryFilter}',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(AppChip), findsNothing);
     expect(find.text(l10n.assetsResetFilters), findsNothing);
   });
 
