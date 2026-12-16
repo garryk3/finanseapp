@@ -1099,6 +1099,26 @@ void main() {
     expect(find.text(l10n.lockedNotMarked), findsOneWidget);
     expect(find.byIcon(shadcn.LucideIcons.lock), findsNWidgets(2));
     expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsOneWidget);
+    // Resting-фон плитки заблокированной суммы (22.70):
+    // полупрозрачная заливка вокруг текста, а не только hover.
+    final lockedDecorations = tester
+        .widgetList<DecoratedBox>(
+          find.ancestor(
+            of: find.text(l10n.lockedNotMarked),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((widget) => widget.decoration)
+        .whereType<BoxDecoration>();
+    expect(
+      lockedDecorations.any(
+        (decoration) =>
+            decoration.borderRadius != null &&
+            (decoration.color?.a ?? 0) > 0.3 &&
+            (decoration.color!.a) < 0.5,
+      ),
+      isTrue,
+    );
     expect(
       tester.getTopLeft(find.text(l10n.lockedAssetsTitle)).dy,
       greaterThan(

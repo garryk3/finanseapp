@@ -574,20 +574,31 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     final title = locked == null
         ? l10n.lockedNotMarked
         : l10n.lockedAmountSubtitle(_money(locked));
-    return AppListTile(
-      title: title,
-      subtitle: currency,
-      onTap: readOnly ? null : () => _editLocked(vm, balance),
-      trailing: readOnly
-          ? null
-          : AppIconButton(
-              icon: locked == null
-                  ? shadcn.LucideIcons.lockOpen
-                  : shadcn.LucideIcons.lock,
-              tooltip: l10n.lockedEditActionFor(currency),
-              onPressed: vm.busy.value ? null : () => _editLocked(vm, balance),
-            ),
-      semanticLabel: '$currency, $title',
+    // Resting-фон блока (22.70): без заливки padding строки
+    // читался как отступ «в воздухе», фон был только при hover.
+    final scheme = AppTheme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
+      ),
+      child: AppListTile(
+        title: title,
+        subtitle: currency,
+        onTap: readOnly ? null : () => _editLocked(vm, balance),
+        trailing: readOnly
+            ? null
+            : AppIconButton(
+                icon: locked == null
+                    ? shadcn.LucideIcons.lockOpen
+                    : shadcn.LucideIcons.lock,
+                tooltip: l10n.lockedEditActionFor(currency),
+                onPressed: vm.busy.value
+                    ? null
+                    : () => _editLocked(vm, balance),
+              ),
+        semanticLabel: '$currency, $title',
+      ),
     );
   }
 
