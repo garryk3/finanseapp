@@ -1,5 +1,6 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
@@ -636,6 +637,41 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Очистить'));
       expect(cleared, 1);
+    });
+
+    testWidgets('тултип крестика — плашка AppTooltip с фоном (22.65)', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: 'руб');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        testApp(AppSearchField(controller: controller, label: 'Поиск')),
+      );
+      await tester.pump();
+
+      // Сырой shadcn Tooltip рисовал голый текст без фона.
+      expect(find.byType(AppTooltip), findsOneWidget);
+
+      final scheme = AppTheme.of(tester.element(find.byType(AppSearchField)))
+          .colorScheme;
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      await gesture.moveTo(tester.getCenter(find.byIcon(shadcn.LucideIcons.x)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final surface = find.ancestor(
+        of: find.text('Очистить'),
+        matching: find.byType(DecoratedBox),
+      );
+      expect(surface, findsWidgets);
+      final decorations = tester
+          .widgetList<DecoratedBox>(surface)
+          .map((w) => w.decoration)
+          .whereType<BoxDecoration>()
+          .toList();
+      expect(decorations.any((d) => d.color == scheme.inverseSurface), isTrue);
+      await gesture.removePointer();
     });
   });
 

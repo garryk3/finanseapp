@@ -7,6 +7,7 @@ import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
+import 'package:finanseapp/uikit/app_tooltip.dart';
 
 /// Поле поиска с иконкой поиска и кнопкой очистки (target ≥48dp).
 /// Видимость clear-кнопки синхронизируется с controller; дефолтный clear
@@ -96,8 +97,10 @@ class _AppSearchFieldState extends State<AppSearchField> {
                     Semantics(
                       label: widget.clearTooltip,
                       button: true,
-                      child: Tooltip(
-                        tooltip: (_) => Text(widget.clearTooltip),
+                      // Фирменная плашка AppTooltip (22.65): сырой shadcn
+                      // Tooltip рисовал голый текст без фона.
+                      child: AppTooltip(
+                        message: widget.clearTooltip,
                         child: IconButton(
                           icon: const Icon(LucideIcons.x),
                           variance: ButtonVariance.ghost,
