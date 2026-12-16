@@ -36,6 +36,7 @@ export 'package:finanseapp/uikit/app_error_state.dart';
 export 'package:finanseapp/uikit/app_exchange_rate_text.dart';
 export 'package:finanseapp/uikit/app_filter_bar.dart';
 export 'package:finanseapp/uikit/app_filter_chip.dart';
+export 'package:finanseapp/uikit/app_filter_field.dart';
 export 'package:finanseapp/uikit/app_floating_action_button.dart';
 export 'package:finanseapp/uikit/app_form_section.dart';
 export 'package:finanseapp/uikit/app_goal_card.dart';

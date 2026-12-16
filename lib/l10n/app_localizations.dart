@@ -2934,6 +2934,12 @@ abstract class AppLocalizations {
   /// **'Все'**
   String get cashflowFilterAll;
 
+  /// Плейсхолдер пустого общего фильтра на экране доходов и расходов (22.77).
+  ///
+  /// In ru, this message translates to:
+  /// **'Все фильтры'**
+  String get cashflowAllFilters;
+
   /// Пустой фильтр.
   ///
   /// In ru, this message translates to:

@@ -1574,6 +1574,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFilterAll => 'Все';
 
   @override
+  String get cashflowAllFilters => 'Все фильтры';
+
+  @override
   String get cashflowFilteredEmptyTitle => 'Записей не найдено';
 
   @override
