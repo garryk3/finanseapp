@@ -2153,6 +2153,10 @@
   "@cashflowFilters": {
     "description": "Открыть дополнительные фильтры."
   },
+  "cashflowFilterChipClear": "Сбросить фильтр",
+  "@cashflowFilterChipClear": {
+    "description": "Тултип крестика чипа выбранного фильтра в журнале."
+  },
   "cashflowAllCategories": "Все категории",
   "@cashflowAllCategories": {
     "description": "Сброс фильтра категории."
@@ -2188,15 +2192,6 @@
   "cashflowPropertyLabel": "Недвижимость",
   "@cashflowPropertyLabel": {
     "description": "Поле фильтра по недвижимости."
-  },
-  "cashflowFiltersWithCount": "Фильтры · {count}",
-  "@cashflowFiltersWithCount": {
-    "description": "Кнопка фильтров со счётчиком.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "cashflowPropertyContext": "Недвижимость: {name}",
   "@cashflowPropertyContext": {
