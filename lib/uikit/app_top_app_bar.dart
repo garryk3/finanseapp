@@ -83,28 +83,46 @@ class AppTopAppBar extends StatelessWidget {
     // строке заголовка). Слоты leading/header shadcn центрировали
     // стрелку по всей высоте шапки — на уровне крошек.
     final hasBreadcrumbs = breadcrumbs != null && breadcrumbs!.isNotEmpty;
-    final titleRow = Row(
-      children: <Widget>[
-        if (resolvedLeading != null) ...<Widget>[
-          resolvedLeading,
-          const SizedBox(width: AppSpacing.sm),
-        ],
-        Expanded(
-          child: AppText(
-            title,
-            style: large
-                ? tokens.textTheme.headlineSmall.copyWith(
-                    color: tokens.colorScheme.onSurface,
-                  )
-                : tokens.textTheme.titleLarge,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            softWrap: true,
-          ),
-        ),
-        ...actions,
-      ],
+    final titleText = AppText(
+      title,
+      // Заголовок по центру доступной строки шапки (22.58).
+      textAlign: TextAlign.center,
+      style: large
+          ? tokens.textTheme.headlineSmall.copyWith(
+              color: tokens.colorScheme.onSurface,
+            )
+          : tokens.textTheme.titleLarge,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      softWrap: true,
     );
+    // Корневой (таб) экран без стрелки: равные слоты слева и справа —
+    // заголовок точно по центру экрана даже при действиях справа
+    // (Главная с иконкой глаза, 22.66). Пуш-страницы со стрелкой —
+    // прежняя раскладка 22.58 (центр между leading и actions).
+    final titleRow = resolvedLeading == null && !large
+        ? Row(
+            children: <Widget>[
+              const Expanded(child: SizedBox.shrink()),
+              Expanded(child: titleText),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: actions,
+                ),
+              ),
+            ],
+          )
+        : Row(
+            children: <Widget>[
+              if (resolvedLeading != null) ...<Widget>[
+                resolvedLeading,
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Expanded(child: titleText),
+              ...actions,
+            ],
+          );
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

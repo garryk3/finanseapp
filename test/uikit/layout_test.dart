@@ -414,6 +414,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('заголовок центрируется в строке шапки (22.58)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          const AppTopAppBar(
+            title: 'Инвестиция',
+            leading: SizedBox(width: 48, height: 48),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final title = tester.widget<AppText>(
+        find.ancestor(
+          of: find.text('Инвестиция'),
+          matching: find.byType(AppText),
+        ),
+      );
+      expect(title.textAlign, TextAlign.center);
+      // Центр текста — середина области после leading (48+12) на
+      // поверхности 800: ≈430 при симметричных inset'ах шапки.
+      final center = tester.getCenter(find.text('Инвестиция'));
+      expect(center.dx, closeTo(430, 20));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('длинное имя текущего пункта обрезается на 320dp (22.29)', (
       tester,
     ) async {
@@ -461,6 +488,30 @@ void main() {
       expect(find.byType(AppBreadcrumbs), findsNothing);
       expect(find.text('Главная'), findsOneWidget);
     });
+
+    testWidgets(
+      'заголовок таб-экрана с действием справа — по центру экрана (22.66)',
+      (tester) async {
+        tester.view.physicalSize = const Size(420, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          testApp(
+            const AppTopAppBar(
+              title: 'Главная',
+              actions: [SizedBox(width: 48, height: 48)],
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // Равные слоты слева/справа: центр заголовка — центр экрана,
+        // действие справа не сдвигает заголовок влево.
+        final titleCenter = tester.getCenter(find.text('Главная'));
+        expect(titleCenter.dx, closeTo(210, 1));
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
       'стрелка по глубине: корень без стрелки, вторая страница — со стрелкой (22.46)',

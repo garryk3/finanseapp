@@ -3,6 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/uikit/app_tooltip.dart';
 
 /// Chip: подпись + опциональная иконка, selectable, опциональный delete.
 /// Delete-кнопка имеет собственный target с обязательным [deleteTooltip].
@@ -38,8 +39,8 @@ class AppChip extends StatelessWidget {
         : Icon(icon, size: 18, color: color);
     final Widget? trailing = onDeleted == null
         ? null
-        : Tooltip(
-            tooltip: (_) => Text(deleteTooltip!),
+        : AppTooltip(
+            message: deleteTooltip!,
             child: IconButton(
               icon: const Icon(LucideIcons.x, size: 18),
               onPressed: onDeleted,
