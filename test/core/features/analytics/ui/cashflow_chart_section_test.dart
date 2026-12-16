@@ -198,4 +198,46 @@ void main() {
         .where((scroll) => scroll.scrollDirection == Axis.horizontal);
     expect(horizontal, isNotEmpty);
   });
+
+  testWidgets('подпись периода в карточке не дублируется (22.74)', (
+    tester,
+  ) async {
+    // Для произвольного периода periodLabel уже равен диапазону —
+    // карточка показывала его дважды.
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: SingleChildScrollView(
+          child: CashflowChartSection(
+            summary: CashflowSummary(
+              income: _rubles(1000),
+              expense: _rubles(100),
+              net: _rubles(900),
+              currencyCode: 'RUB',
+            ),
+            points: [
+              _point(LocalDate(2026, 11, 1), 700, 100),
+              _point(LocalDate(2026, 11, 2), 300, 0),
+            ],
+            baseCurrency: _rub,
+            periodLabel: '01.11.2026 – 02.11.2026',
+            l10n: l10n,
+            formatMoney: _format,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Один диапазон и валюта, без повторного периода.
+    expect(find.text('01.11.2026 – 02.11.2026 · RUB'), findsOneWidget);
+    expect(
+      find.textContaining('01.11.2026 – 02.11.2026 · 01.11.2026'),
+      findsNothing,
+    );
+  });
 }

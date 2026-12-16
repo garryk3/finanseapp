@@ -64,7 +64,11 @@ class CashflowChartSection extends StatelessWidget {
     final monthly =
         points.length > 1 && points.every((p) => p.periodStart.day == 1);
     final rangeText = _rangeText(points, monthly: monthly);
-    final periodSubtitle = '$periodLabel · $rangeText · ${baseCurrency.code}';
+    // Подпись карточки — только фактический диапазон данных и валюта
+    // (22.74): для произвольного периода periodLabel — тот же диапазон,
+    // и он дублировался. Название пресета остаётся в семантике
+    // (`analyticsCashflowChartSummary`).
+    final periodSubtitle = '$rangeText · ${baseCurrency.code}';
     final groups = [
       for (final point in points)
         AppCashflowBarGroup(
