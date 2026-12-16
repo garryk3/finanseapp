@@ -281,9 +281,8 @@ void main() {
     expect(find.textContaining('90\u00A0000'), findsOneWidget);
   });
 
-  testWidgets('поиск сужает список, сброс возвращает все виды (22.40)', (
-    tester,
-  ) async {
+  testWidgets('поиск сужает список, очистка поиска возвращает все виды '
+      '(22.40, 22.68)', (tester) async {
     final vm = _viewModel([_account(), _investment(), _property()]);
     await _pump(tester, vm);
 
@@ -299,7 +298,15 @@ void main() {
     expect(find.text('Вклад'), findsNothing);
     expect(find.text('Дом на Ленина'), findsNothing);
 
-    await tester.tap(find.text(l10n.assetsResetFilters));
+    // Отдельной кнопки «Сбросить фильтры» в шапке нет (22.68):
+    // поиск сбрасывается крестиком самого поля.
+    expect(find.text(l10n.assetsResetFilters), findsNothing);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is shadcn.Icon && widget.icon == shadcn.LucideIcons.x,
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Вклад'), findsOneWidget);
     expect(find.text('Дом на Ленина'), findsOneWidget);
@@ -348,13 +355,22 @@ void main() {
     expect(find.text('Брокерский портфель'), findsNothing);
     expect(find.text('Дом на Ленина'), findsNothing);
 
-    // Сброс фильтров возвращает «Все» и полный список.
+    // Отдельной кнопки «Сбросить фильтры» в шапке нет (22.68):
+    // вид сбрасывается своим селектом — пунктом «Все».
+    expect(find.text(l10n.assetsResetFilters), findsNothing);
     await tester.pumpAndSettle();
-    final resetText = find.text(l10n.assetsResetFilters);
-    await tester.ensureVisible(resetText);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tapAt(tester.getCenter(resetText));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(
+      find.descendant(
+        of: kindSelect,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.assetsFilterAll).last);
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Вклад'), findsOneWidget);
     expect(find.text('Брокерский портфель'), findsOneWidget);
     expect(find.text('Дом на Ленина'), findsOneWidget);
