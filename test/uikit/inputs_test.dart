@@ -63,6 +63,32 @@ void main() {
       );
     });
 
+    testWidgets('AppSelect с placeholder: триггер не ниже 48dp (22.69)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSelect<String?>(
+              label: 'Тип актива',
+              items: const [
+                AppSelectItem<String?>(value: null, label: 'Все'),
+                AppSelectItem<String?>(value: 'a', label: 'Акция'),
+              ],
+              value: null,
+              hint: 'Все',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Select<String?>)).height,
+        greaterThanOrEqualTo(48 - 0.5),
+      );
+    });
+
     testWidgets('AppSelectField и AppMultiSelect: поля 48dp', (tester) async {
       await tester.pumpWidget(
         testApp(framed(const AppSelectField(valueText: '01.11.2026'))),

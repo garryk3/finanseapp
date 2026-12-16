@@ -376,6 +376,12 @@ class AppSelectControl<T> extends StatelessWidget {
               Select<T>(
                 value: value,
                 enabled: enabled,
+                // Триггер не ниже 48dp (22.69): высота из
+                // padding+контента в реальном шрифте может
+                // оказаться ниже стандарта полей (22.61).
+                constraints: const BoxConstraints(
+                  minHeight: AppSpacing.minTouchTarget,
+                ),
                 onChanged: enabled
                     ? (selected) {
                         // null — легитимный выбор пункта со значением
@@ -411,7 +417,8 @@ class AppSelectControl<T> extends StatelessWidget {
                     ),
                   ),
                   borderRadius: AppRadii.input,
-                  // Высота триггера ровно 48dp (дефолт темы давал 49dp, 22.61).
+                  // Padding триггера (22.61); нижняя граница высоты
+                  // 48dp — constraints выше (22.69).
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                     vertical: AppSpacing.sm - 0.5,
