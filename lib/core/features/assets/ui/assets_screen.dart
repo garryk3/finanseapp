@@ -7,7 +7,6 @@ import 'package:finanseapp/core/features/assets/ui/assets_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_asset_list_tile.dart';
-import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
@@ -157,28 +156,19 @@ class _AssetsScreenState extends State<AssetsScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       // «Только активные» — switch (22.39): ON —
                       // только активные (showArchived=false), OFF —
-                      // с архивными.
+                      // с архивными. Отдельной кнопки «Сбросить
+                      // фильтры» нет (22.68): каждый фильтр
+                      // сбрасывается своим контролом; общий сброс —
+                      // действие пустого состояния выборки ниже.
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                         ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: AppSwitch(
-                                label: l10n.assetsArchivedHide,
-                                value: !vm.showArchived.value,
-                                onChanged: (activeOnly) =>
-                                    vm.setShowArchived(!activeOnly),
-                              ),
-                            ),
-                            if (vm.filtersActive && !listEmpty)
-                              AppButton(
-                                label: l10n.assetsResetFilters,
-                                variant: AppButtonVariant.text,
-                                onPressed: _resetFilters,
-                              ),
-                          ],
+                        child: AppSwitch(
+                          label: l10n.assetsArchivedHide,
+                          value: !vm.showArchived.value,
+                          onChanged: (activeOnly) =>
+                              vm.setShowArchived(!activeOnly),
                         ),
                       ),
                     ],
