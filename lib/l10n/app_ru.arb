@@ -2555,9 +2555,19 @@
   "@analyticsDetailsTitle": {
     "description": "Ссылка на экране аналитики и заголовок страницы детализации."
   },
-  "analyticsDetailsCategoryFilter": "Фильтр по категории",
+  "analyticsDetailsCategoryFilter": "по категории",
   "@analyticsDetailsCategoryFilter": {
-    "description": "Read-only чип унаследованного фильтра по категории."
+    "description": "Унаследованный фильтр по категории в информационной строке детализации (22.73)."
+  },
+  "analyticsInheritedFilters": "Фильтры из Аналитики: {filters}",
+  "@analyticsInheritedFilters": {
+    "description": "Информационная строка унаследованных фильтров на экране детализации (22.73): значения через « · ».",
+    "placeholders": {
+      "filters": {
+        "type": "String",
+        "example": "Расходы · по категории"
+      }
+    }
   },
   "analyticsDetailsEmptyFilteredMessage": "Добавьте операцию или измените фильтры.",
   "@analyticsDetailsEmptyFilteredMessage": {

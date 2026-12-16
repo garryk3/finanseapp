@@ -1882,7 +1882,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsDetailsTitle => 'Детализация';
 
   @override
-  String get analyticsDetailsCategoryFilter => 'Фильтр по категории';
+  String get analyticsDetailsCategoryFilter => 'по категории';
+
+  @override
+  String analyticsInheritedFilters(String filters) {
+    return 'Фильтры из Аналитики: $filters';
+  }
 
   @override
   String get analyticsDetailsEmptyFilteredMessage =>

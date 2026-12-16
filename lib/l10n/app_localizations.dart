@@ -3504,11 +3504,17 @@ abstract class AppLocalizations {
   /// **'Детализация'**
   String get analyticsDetailsTitle;
 
-  /// Read-only чип унаследованного фильтра по категории.
+  /// Унаследованный фильтр по категории в информационной строке детализации (22.73).
   ///
   /// In ru, this message translates to:
-  /// **'Фильтр по категории'**
+  /// **'по категории'**
   String get analyticsDetailsCategoryFilter;
+
+  /// Информационная строка унаследованных фильтров на экране детализации (22.73): значения через « · ».
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры из Аналитики: {filters}'**
+  String analyticsInheritedFilters(String filters);
 
   /// Пояснение пустой детализации при активных унаследованных фильтрах.
   ///
