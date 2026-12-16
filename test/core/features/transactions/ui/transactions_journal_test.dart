@@ -407,6 +407,12 @@ void main() {
     expect(find.textContaining('Пополнение'), findsOneWidget);
   });
 
+  test('подпись поиска операций говорит про комментарий (22.76)', () {
+    // Поиск ходит только по комментарию (asset_transaction_repository):
+    // подпись поля должна это сообщать.
+    expect(l10n.transactionsSearchLabel.toLowerCase(), contains('комментари'));
+  });
+
   testWidgets('мультиселект активов с подгруппой фильтрует журнал (22.22)', (
     tester,
   ) async {

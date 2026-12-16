@@ -2041,10 +2041,10 @@ abstract class AppLocalizations {
   /// **'Период'**
   String get transactionsFilterPeriodLabel;
 
-  /// Поле поиска по комментарию.
+  /// Поле поиска операций: ищет только по комментарию (22.76).
   ///
   /// In ru, this message translates to:
-  /// **'Поиск операций'**
+  /// **'Поиск по комментарию'**
   String get transactionsSearchLabel;
 
   /// Подсказка поиска операций.

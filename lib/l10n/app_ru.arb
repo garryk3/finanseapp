@@ -1454,9 +1454,9 @@
   "@transactionsFilterPeriodLabel": {
     "description": "Подпись поля периода в фильтрах операций по активам."
   },
-  "transactionsSearchLabel": "Поиск операций",
+  "transactionsSearchLabel": "Поиск по комментарию",
   "@transactionsSearchLabel": {
-    "description": "Поле поиска по комментарию."
+    "description": "Поле поиска операций: ищет только по комментарию (22.76)."
   },
   "transactionsSearchHint": "Комментарий",
   "@transactionsSearchHint": {
