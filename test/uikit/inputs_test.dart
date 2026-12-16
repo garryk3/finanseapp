@@ -697,6 +697,95 @@ void main() {
     });
   });
 
+  group('AppFilterField (22.77)', () {
+    testWidgets('пусто: плейсхолдер, высота 48dp, тап открывает фильтры', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: AppFilterField(
+                  placeholder: 'Все фильтры',
+                  semanticLabel: 'Фильтры',
+                  onTap: () => taps++,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Все фильтры'), findsOneWidget);
+      final rect = tester.getRect(find.byType(AppFilterField));
+      expect(rect.height, closeTo(48, 1));
+      expect(find.bySemanticsLabel('Фильтры'), findsOneWidget);
+
+      await tester.tap(find.text('Все фильтры'));
+      await tester.pump();
+      expect(taps, 1);
+      semantics.dispose();
+    });
+
+    testWidgets('чипы в поле: блок растёт, крестик не открывает попап', (
+      tester,
+    ) async {
+      var taps = 0;
+      final labels = <String>['Продукты', 'Квартира', 'Второй счёт'];
+      await tester.pumpWidget(
+        testApp(
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(
+              width: 220,
+              child: StatefulBuilder(
+                builder: (context, setState) => AppFilterField(
+                  placeholder: 'Все фильтры',
+                  semanticLabel: 'Фильтры',
+                  onTap: () => taps++,
+                  chips: [
+                    for (final label in labels)
+                      AppChip(
+                        label: label,
+                        onDeleted: () => setState(() => labels.remove(label)),
+                        deleteTooltip: 'Сбросить фильтр',
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Чипы в две-три строки — блок выше пустого поля.
+      expect(find.text('Все фильтры'), findsNothing);
+      expect(
+        tester.getRect(find.byType(AppFilterField)).height,
+        greaterThan(48),
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppChip).first,
+          matching: find.byType(shadcn.IconButton),
+        ),
+      );
+      await tester.pump();
+      // Крестик сбрасывает фильтр и не открывает попап.
+      expect(labels, ['Квартира', 'Второй счёт']);
+      expect(taps, 0);
+    });
+  });
+
   group('AppFormSection', () {
     testWidgets('рендерит title, subtitle и error', (tester) async {
       await tester.pumpWidget(

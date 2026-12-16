@@ -21,7 +21,7 @@ import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
-import 'package:finanseapp/uikit/app_icon_button.dart';
+import 'package:finanseapp/uikit/app_filter_field.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -281,76 +281,65 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         ),
                       ],
                     ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Плашки выбранных фильтров вместо текстовой кнопки «Фильтры»
-                        // (22.64): иконка открывает попап фильтров,
-                        // выбранные значения — чипы с крестиком сброса.
-                        AppIconButton(
-                          icon: shadcn.LucideIcons.listFilter,
-                          tooltip: l10n.cashflowFilters,
-                          onPressed: _openAdvancedFilters,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Wrap(
-                            spacing: AppSpacing.xs,
-                            runSpacing: AppSpacing.xxs,
-                            children: [
-                              if (vm.categoryId.value case final categoryId?)
-                                AppChip(
-                                  label:
-                                      vm.categories.value
-                                          .where((c) => c.id == categoryId)
-                                          .firstOrNull
-                                          ?.name ??
-                                      l10n.cashflowCategoryLabel,
-                                  onDeleted: () => vm.setCategory(null),
-                                  deleteTooltip: l10n.cashflowFilterChipClear,
-                                ),
-                              if (vm.propertyId.value case final propertyId?)
-                                AppChip(
-                                  label:
-                                      vm.properties.value
-                                          .where((p) => p.id == propertyId)
-                                          .firstOrNull
-                                          ?.name ??
-                                      l10n.cashflowPropertyLabel,
-                                  onDeleted: () => vm.setProperty(null),
-                                  deleteTooltip: l10n.cashflowFilterChipClear,
-                                ),
-                              if (vm.accountId.value case final accountId?)
-                                AppChip(
-                                  label:
-                                      vm.accounts.value
-                                          .where((a) => a.id == accountId)
-                                          .firstOrNull
-                                          ?.name ??
-                                      l10n.cashflowAccountLabel,
-                                  onDeleted: () => vm.setAccount(null),
-                                  deleteTooltip: l10n.cashflowFilterChipClear,
-                                ),
-                              if (vm.currencyCode.value case final code?)
-                                AppChip(
-                                  label: code,
-                                  onDeleted: () => vm.setCurrency(null),
-                                  deleteTooltip: l10n.cashflowFilterChipClear,
-                                ),
-                              // Сброс — последним в Wrap: естественная
-                              // ширина кнопки, не отжимает чипы в ряду
-                              // (22.64).
-                              if (vm.filtersActive && !listEmpty)
-                                AppButton(
-                                  label: l10n.cashflowResetFilters,
-                                  variant: AppButtonVariant.text,
-                                  onPressed: _resetFilters,
-                                ),
-                            ],
+                    const SizedBox(height: AppSpacing.xs),
+                    // Общий фильтр — полноширинное поле как у селекта
+                    // (22.77): пусто — плейсхолдер «Все фильтры», выбрано —
+                    // чипы с крестиком, блок растёт по высоте.
+                    AppFilterField(
+                      placeholder: l10n.cashflowAllFilters,
+                      semanticLabel: l10n.cashflowFilters,
+                      onTap: _openAdvancedFilters,
+                      chips: [
+                        if (vm.categoryId.value case final categoryId?)
+                          AppChip(
+                            label:
+                                vm.categories.value
+                                    .where((c) => c.id == categoryId)
+                                    .firstOrNull
+                                    ?.name ??
+                                l10n.cashflowCategoryLabel,
+                            onDeleted: () => vm.setCategory(null),
+                            deleteTooltip: l10n.cashflowFilterChipClear,
                           ),
-                        ),
+                        if (vm.propertyId.value case final propertyId?)
+                          AppChip(
+                            label:
+                                vm.properties.value
+                                    .where((p) => p.id == propertyId)
+                                    .firstOrNull
+                                    ?.name ??
+                                l10n.cashflowPropertyLabel,
+                            onDeleted: () => vm.setProperty(null),
+                            deleteTooltip: l10n.cashflowFilterChipClear,
+                          ),
+                        if (vm.accountId.value case final accountId?)
+                          AppChip(
+                            label:
+                                vm.accounts.value
+                                    .where((a) => a.id == accountId)
+                                    .firstOrNull
+                                    ?.name ??
+                                l10n.cashflowAccountLabel,
+                            onDeleted: () => vm.setAccount(null),
+                            deleteTooltip: l10n.cashflowFilterChipClear,
+                          ),
+                        if (vm.currencyCode.value case final code?)
+                          AppChip(
+                            label: code,
+                            onDeleted: () => vm.setCurrency(null),
+                            deleteTooltip: l10n.cashflowFilterChipClear,
+                          ),
                       ],
                     ),
+                    if (vm.filtersActive && !listEmpty)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AppButton(
+                          label: l10n.cashflowResetFilters,
+                          variant: AppButtonVariant.text,
+                          onPressed: _resetFilters,
+                        ),
+                      ),
                   ],
                 ),
               );

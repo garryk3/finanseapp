@@ -2118,6 +2118,10 @@
     "description": "Очистка поиска."
   },
   "cashflowFilterAll": "Все",
+  "cashflowAllFilters": "Все фильтры",
+  "@cashflowAllFilters": {
+    "description": "Плейсхолдер пустого общего фильтра на экране доходов и расходов (22.77)."
+  },
   "@cashflowFilterAll": {
     "description": "Все виды записей."
   },
