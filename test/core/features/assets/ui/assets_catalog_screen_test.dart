@@ -336,6 +336,9 @@ void main() {
     );
     expect(selectRect.top, closeTo(searchRect.top, 1));
     expect(selectRect.height, closeTo(searchRect.height, 1));
+    // Высоты полей — стандарт 48dp (22.69).
+    expect(searchRect.height, closeTo(48, 0.5));
+    expect(selectRect.height, closeTo(48, 0.5));
 
     // Триггер → пункт «Счёт»: остаются только счета.
     await tester.tap(
