@@ -1,8 +1,6 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'dart:async';
-
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_color_scheme.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -20,189 +18,117 @@ class AppSegment<T> {
 
 /// Сегментированный контрол (single-select; пустой selected запрещён — assert).
 ///
-/// [expanded] растягивает сегменты по ширине (равномерно через `Expanded`).
-/// Не-expanded вариант нужен для узких экранов и длинных подписей: содержимое
-/// прокручивается горизонтально, показывает контрастный scrollbar, edge-fade и
-/// автоматически подводит выбранный сегмент в видимую область (inputs.md §4).
-/// Прокручивается только сама полоса, родительский вертикальный список не
-/// двигается.
+/// Всегда растягивается на всю ширину контейнера: сегменты делят её равномерно,
+/// подпись центрируется (22.71). Горизонтальной прокрутки нет — на узких
+/// экранах сегменты не должны двигать контейнер; подпись, которая не влезает,
+/// при наведении прокручивается `OverflowMarquee` (22.72), в покое — статично
+/// обрезается по центру (без постоянной анимации).
 ///
-/// [height] задаёт высоту всего контрола в expanded-режиме (сегменты
-/// получают высоту минус рамка и внутренний отступ трека) — для
-/// переключателей вровень с полями высотой 48dp (22.60). В expanded-режиме
-/// подпись сегмента обрезается эллипсисом в одну строку.
+/// [height] задаёт высоту всего контрола (сегменты получают высоту минус
+/// рамка и внутренний отступ трека) — для переключателей вровень с полями
+/// высотой 48dp (22.60).
 ///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
 /// CategoriesScreen (доходы/расходы), AuditScreen (asset tx / cashflow),
-/// SubgroupsScreen (банки/брокеры), Аналитика (периоды).
-class AppSegmentedControl<T> extends StatefulWidget {
+/// SubgroupsScreen (банки/брокеры), Аналитика (периоды, виды активов).
+class AppSegmentedControl<T> extends StatelessWidget {
   const AppSegmentedControl({
     super.key,
     required this.segments,
     required this.selected,
     required this.onSelectionChanged,
-    this.expanded = true,
     this.height,
   }) : assert(selected.length == 1, 'single-select требует ровно один segment');
 
   final List<AppSegment<T>> segments;
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
-  final bool expanded;
 
-  /// Высота всего контрола (expanded-режим, 22.60); null — интринсивная.
+  /// Высота всего контрола (22.60); null — интринсивная.
   final double? height;
 
-  @override
-  State<AppSegmentedControl<T>> createState() => _AppSegmentedControlState<T>();
-}
+  /// Рамка трека (1+1) и его внутренний отступ (3+3).
+  static const double _trackInsets = 8;
 
-class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
-  final GlobalKey _selectedKey = GlobalKey();
-  final ScrollController _controller = ScrollController();
-  bool _canScrollLeft = false;
-  bool _canScrollRight = false;
+  /// Горизонтальный отступ подписи внутри сегмента.
+  static const double _labelPadding = AppSpacing.sm;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_updateScrollEdges);
-    _scheduleScrollToSelected();
-  }
-
-  @override
-  void didUpdateWidget(covariant AppSegmentedControl<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selected.single != widget.selected.single) {
-      _scheduleScrollToSelected();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller
-      ..removeListener(_updateScrollEdges)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _scheduleScrollToSelected() {
-    if (widget.expanded) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _updateScrollEdges();
-      final context = _selectedKey.currentContext;
-      if (context == null || !_controller.hasClients) return;
-      final renderObject = context.findRenderObject();
-      if (renderObject == null) return;
-      final reduceMotion = MediaQuery.disableAnimationsOf(context);
-      unawaited(
-        _controller.position.ensureVisible(
-          renderObject,
-          alignment: 0.5,
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-        ),
-      );
-    });
-  }
-
-  void _updateScrollEdges() {
-    if (!mounted || !_controller.hasClients) return;
-    final position = _controller.position;
-    final canLeft = position.pixels > 0.5;
-    final canRight = position.pixels < position.maxScrollExtent - 0.5;
-    if (canLeft == _canScrollLeft && canRight == _canScrollRight) return;
-    setState(() {
-      _canScrollLeft = canLeft;
-      _canScrollRight = canRight;
-    });
-  }
+  /// Размер иконки сегмента.
+  static const double _iconSize = 18;
 
   @override
   Widget build(BuildContext context) {
-    final selected = widget.selected.single;
+    final selectedValue = selected.single;
     final scheme = AppTheme.of(context).colorScheme;
-    // `expands` в shadcn растягивает группу по поперечной оси (высоте для
-    // горизонтальной группы) и снимает IntrinsicHeight. Внутри вертикального
-    // скролла высота не ограничена, поэтому это даёт infinite height. Ширину
-    // растягивают сами `Expanded`-сегменты, а высоту оставляем интринсивной.
-    Widget control = ButtonGroup.horizontal(
-      expands: false,
-      children: <Widget>[
-        for (final segment in widget.segments)
-          if (widget.expanded)
-            Expanded(child: _segment(segment, selected, scheme))
-          else
-            _segment(segment, selected, scheme),
-      ],
-    );
-    // Трек группы: невыбранные сегменты не должны сливаться с фоном страницы
-    // (22.9). Заливка `surfaceContainerHighest` (muted shadcn) + граница
-    // читаются и в тёмной, и в светлой теме; выбранный сегмент — «пилюля»
-    // цвета surface.
-    control = DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: AppRadii.input,
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Padding(padding: const EdgeInsets.all(3), child: control),
-    );
-    if (widget.expanded) {
-      return AppShadcnLocalTheme(
-        child: SizedBox(
-          width: double.infinity,
-          height: widget.height,
-          child: control,
-        ),
-      );
-    }
     return AppShadcnLocalTheme(
-      child: Stack(
-        children: [
-          Scrollbar(
-            controller: _controller,
-            thumbVisibility: true,
-            trackVisibility: true,
-            thickness: 3,
-            radius: const Radius.circular(3),
-            color: scheme.primary,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: SingleChildScrollView(
-                controller: _controller,
-                scrollDirection: Axis.horizontal,
-                child: control,
+      child: SizedBox(
+        width: double.infinity,
+        height: height,
+        // Ширина сегмента известна только здесь: внутри `Expanded` до
+        // содержимого кнопки ограничения по ширине не доходят, поэтому
+        // подпись получает явный лимит (22.71).
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final segmentWidth =
+                constraints.hasBoundedWidth && segments.isNotEmpty
+                ? (constraints.maxWidth - _trackInsets) / segments.length
+                : null;
+            // `expands` в shadcn растягивает группу по поперечной оси (высоте
+            // для горизонтальной группы) и снимает IntrinsicHeight. Внутри
+            // вертикального скролла высота не ограничена — infinite height.
+            // Ширину растягивают сами `Expanded`-сегменты.
+            final control = ButtonGroup.horizontal(
+              expands: false,
+              children: <Widget>[
+                for (final segment in segments)
+                  Expanded(
+                    child: _segment(
+                      segment,
+                      selectedValue,
+                      scheme,
+                      segmentWidth == null
+                          ? null
+                          : segmentWidth -
+                                _labelPadding * 2 -
+                                (segment.icon == null
+                                    ? 0
+                                    : _iconSize + AppSpacing.xs),
+                    ),
+                  ),
+              ],
+            );
+            // Трек группы: невыбранные сегменты не должны сливаться с фоном
+            // страницы (22.9). Заливка `surfaceContainerHighest` (muted
+            // shadcn) + граница читаются в тёмной и светлой теме; выбранный
+            // сегмент — «пилюля» цвета surface.
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: AppRadii.input,
+                border: Border.all(color: scheme.outlineVariant),
               ),
-            ),
-          ),
-          if (_canScrollLeft)
-            _EdgeFade(
-              alignment: AlignmentDirectional.centerStart,
-              color: scheme.surface,
-            ),
-          if (_canScrollRight)
-            _EdgeFade(
-              alignment: AlignmentDirectional.centerEnd,
-              color: scheme.surface,
-            ),
-        ],
+              child: Padding(padding: const EdgeInsets.all(3), child: control),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _segment(AppSegment<T> segment, T selected, AppColorScheme scheme) {
+  Widget _segment(
+    AppSegment<T> segment,
+    T selected,
+    AppColorScheme scheme,
+    double? labelMaxWidth,
+  ) {
     // Высота сегмента — заданная высота контрола минус рамка трека (1+1)
     // и его внутренний отступ (3+3) (22.60).
-    final segmentHeight = widget.height == null ? null : widget.height! - 8;
+    final segmentHeight = height == null ? null : height! - _trackInsets;
     return SizedBox(
       height: segmentHeight,
       child: SelectedButton(
         value: segment.value == selected,
-        onChanged: (_) => widget.onSelectionChanged({segment.value}),
+        onChanged: (_) => onSelectionChanged({segment.value}),
         // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
         // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
         style: ButtonStyle.ghost().withForegroundColor(
@@ -221,25 +147,17 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
             ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           spacing: AppSpacing.xs,
           children: <Widget>[
-            if (segment.icon != null) Icon(segment.icon, size: 18),
-            KeyedSubtree(
-              key: !widget.expanded && segment.value == selected
-                  ? _selectedKey
-                  : null,
-              // В expanded-режиме сегмент равной ширины: длинная подпись
-              // обрезается эллипсисом, а не переполняет сегмент (22.60).
-              child: widget.expanded
-                  ? Flexible(
-                      child: Text(
-                        segment.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                  : Text(segment.label),
+            if (segment.icon != null) Icon(segment.icon, size: _iconSize),
+            // Подпись равного сегмента: по центру; не влезает — при наведении
+            // бегущая строка внутри сегмента (22.72).
+            Flexible(
+              child: _SegmentLabel(
+                label: segment.label,
+                maxWidth: labelMaxWidth,
+              ),
             ),
           ],
         ),
@@ -248,31 +166,60 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
   }
 }
 
-class _EdgeFade extends StatelessWidget {
-  const _EdgeFade({required this.alignment, required this.color});
+/// Подпись сегмента: по центру, обрезается по ширине сегмента; при наведении
+/// не влезающая подпись прокручивается `OverflowMarquee` (22.72).
+class _SegmentLabel extends StatefulWidget {
+  const _SegmentLabel({required this.label, this.maxWidth});
 
-  final AlignmentGeometry alignment;
-  final Color color;
+  final String label;
+
+  /// Ширина, доступная подписи; null — ограничения неизвестны.
+  final double? maxWidth;
+
+  @override
+  State<_SegmentLabel> createState() => _SegmentLabelState();
+}
+
+class _SegmentLabelState extends State<_SegmentLabel> {
+  bool _hovered = false;
+
+  bool _fits(BuildContext context, double maxWidth) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: widget.label,
+        style: DefaultTextStyle.of(context).style,
+      ),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final fits = painter.width <= maxWidth;
+    painter.dispose();
+    return fits;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final fromLeft = alignment == AlignmentDirectional.centerStart;
-    return PositionedDirectional(
-      start: fromLeft ? 0 : null,
-      end: fromLeft ? null : 0,
-      top: 0,
-      bottom: 6,
-      width: 20,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: fromLeft ? Alignment.centerLeft : Alignment.centerRight,
-              end: fromLeft ? Alignment.centerRight : Alignment.centerLeft,
-              colors: [color, color.withValues(alpha: 0)],
-            ),
-          ),
-        ),
+    final label = Text(
+      widget.label,
+      maxLines: 1,
+      softWrap: false,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.clip,
+    );
+    final maxWidth = widget.maxWidth;
+    if (maxWidth == null) return label;
+    final fits = _fits(context, maxWidth);
+    // Бегущая строка — только по наведению и без reduce motion: постоянная
+    // анимация в табах была бы навязчивой (22.72).
+    final marquee =
+        !fits && _hovered && !MediaQuery.disableAnimationsOf(context);
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: marquee ? OverflowMarquee(child: label) : label,
       ),
     );
   }

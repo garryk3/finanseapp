@@ -26,8 +26,8 @@ class OperationsTabs extends StatelessWidget {
         ),
         AppSegment(value: 'recurring', label: l10n.operationsRecurringTab),
       ],
-      // На всю ширину и высотой с полями поиска/селектов (22.60).
-      expanded: true,
+      // Высотой с полями поиска/селектов (22.60); ширина — на всю
+      // ширину контейнера всегда (22.71).
       height: AppSpacing.minTouchTarget,
       selected: {current},
       onSelectionChanged: (selection) => onChanged(selection.single),
