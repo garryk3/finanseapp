@@ -67,7 +67,10 @@ final class FakeAssets implements AssetRepository {
 
   @override
   Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
-      Stream.value([for (final asset in items) _snapshotOf(asset)]);
+      Stream.value([
+        for (final asset in items)
+          if (includeArchived || asset.archivedAt == null) _snapshotOf(asset),
+      ]);
 
   @override
   Stream<AssetSnapshot?> watchById(int id) =>
@@ -593,6 +596,43 @@ void main() {
       expect(draft.kind, AssetTransactionKind.deposit);
     },
   );
+
+  testWidgets('редактирование операции на архивном активе доступно (22.80)', (
+    tester,
+  ) async {
+    final archived = AccountAsset(
+      id: 1,
+      name: 'Архивный счёт',
+      currencyCode: 'RUB',
+      openingValue: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+      createdAt: DateTime.utc(2026),
+      bankId: 1,
+      annualRate: Decimal.zero,
+      startDate: LocalDate(2026, 1, 1),
+      archivedAt: DateTime.utc(2026, 3),
+    );
+    final transactions = FakeTransactions(existing: _existingTx());
+    final vm = TransactionFormViewModel(
+      assetRepository: FakeAssets([archived]),
+      transactionRepository: transactions,
+      categoryRepository: FakeCategories(),
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      today: LocalDate(2026, 1, 3),
+      editingId: 7,
+    );
+    await _pump(tester, vm);
+
+    // Архивный актив остаётся в селекте формы — без assert/«—».
+    expect(tester.takeException(), isNull);
+    expect(find.text('Архивный счёт'), findsWidgets);
+
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(transactions.revisedIds, [7]);
+    expect(transactions.revised.single.assetId, 1);
+  });
 
   testWidgets(
     'редактирование со связанной записью сохраняет классификацию (22.47)',

@@ -49,27 +49,32 @@ class AppBreadcrumbs extends StatelessWidget {
                 ),
               ),
             if (items[i].onTap != null && i < items.length - 1)
-              Clickable(
-                onPressed: items[i].onTap,
-                padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                  EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                ),
-                // Тап-цель предка — не ниже контракта 48dp (22.29):
-                // minHeight форсит высоту, Align с факторами 1.0 не даёт
-                // неограниченной ширине Row увести размер в бесконечность.
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: AppSpacing.minTouchTarget,
+              // Длинное имя промежуточного пункта тоже обрезается, а не
+              // раздувает Row за экран (22.80).
+              Flexible(
+                child: Clickable(
+                  onPressed: items[i].onTap,
+                  padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                    EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
                   ),
-                  child: Align(
-                    alignment: Alignment.center,
-                    widthFactor: 1.0,
-                    heightFactor: 1.0,
-                    child: AppText(
-                      items[i].label,
-                      style: style.copyWith(color: scheme.onSurfaceVariant),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  // Тап-цель предка — не ниже контракта 48dp (22.29):
+                  // minHeight форсит высоту, Align с факторами 1.0 не даёт
+                  // неограниченной ширине Row увести размер в бесконечность.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSpacing.minTouchTarget,
+                    ),
+                    child: Align(
+                      alignment: Alignment.center,
+                      widthFactor: 1.0,
+                      heightFactor: 1.0,
+                      child: AppText(
+                        items[i].label,
+                        style: style.copyWith(color: scheme.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        semanticsLabel: items[i].label,
+                      ),
                     ),
                   ),
                 ),

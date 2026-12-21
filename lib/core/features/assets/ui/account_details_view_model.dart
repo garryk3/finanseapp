@@ -172,7 +172,7 @@ class AccountDetailsViewModel {
     if (transactionsRepository == null) return const [];
     try {
       final transactions = await transactionsRepository
-          .watch(TransactionFilter(assetIds: [assetId], limit: 10000))
+          .watch(TransactionFilter(assetIds: [assetId]))
           .first;
       if (_disposed) return const [];
       return accountHistorySeries(
@@ -180,7 +180,8 @@ class AccountDetailsViewModel {
         startDate: accountAsset.startDate,
         transactions: transactions,
       );
-    } on Object {
+    } on Exception {
+      // Ошибка хранилища скрывает только график, страница остаётся.
       return const [];
     }
   }

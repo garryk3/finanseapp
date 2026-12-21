@@ -102,6 +102,17 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                         value: vm.effectiveRange,
                         today: vm.today,
                         earliest: vm.earliestDate.value,
+                        onSelected: (selection) {
+                          if (selection.preset == AppPeriodPreset.custom) {
+                            vm.setRange(selection.range);
+                          } else {
+                            vm.setPeriod(switch (selection.preset) {
+                              AppPeriodPreset.month => AnalyticsPeriod.month,
+                              AppPeriodPreset.year => AnalyticsPeriod.year,
+                              _ => AnalyticsPeriod.all,
+                            });
+                          }
+                        },
                         onChanged: vm.setRange,
                       ),
                       const SizedBox(height: AppSpacing.sm),

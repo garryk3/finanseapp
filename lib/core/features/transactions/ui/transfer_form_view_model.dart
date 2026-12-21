@@ -50,15 +50,20 @@ class TransferFormViewModel {
   Future<void> load() async {
     try {
       if (editingTransferId != null) {
-        // Ноги перевода — две операции с общим transferId; фильтр по нему
-        // не предусмотрен, поэтому журнал читается целиком (локальная БД).
-        final all = await transactionRepository
-            .watch(const TransactionFilter())
-            .first;
-        final legs = [
-          for (final tx in all)
-            if (tx.transferId == editingTransferId) tx,
-        ];
+        final Object source = transactionRepository;
+        final List<AssetTransaction> legs;
+        if (source is AssetTransactionTransferSource) {
+          // Один запрос по transfer_id вместо полного скана журнала (22.80).
+          legs = await source.transferLegs(editingTransferId!);
+        } else {
+          final all = await transactionRepository
+              .watch(const TransactionFilter())
+              .first;
+          legs = [
+            for (final tx in all)
+              if (tx.transferId == editingTransferId) tx,
+          ];
+        }
         final from = legs
             .where((tx) => tx.kind == AssetTransactionKind.transferOut)
             .firstOrNull;

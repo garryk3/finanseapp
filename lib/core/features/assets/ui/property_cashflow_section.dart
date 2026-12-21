@@ -60,7 +60,21 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
     start: LocalDate(widget.today.year, widget.today.month, 1),
     end: widget.today,
   );
+
+  /// Выбран ли пресет «Всё время» (22.80): диапазон считается от _earliest,
+  /// а не сохраняется как today..today до его загрузки.
+  bool _allTime = false;
   LocalDate? _earliest;
+
+  DateRange get _effectiveRange {
+    if (!_allTime) return _range;
+    final start = _earliest ?? widget.today;
+    return DateRange(
+      start: start.compareTo(widget.today) > 0 ? widget.today : start,
+      end: widget.today,
+    );
+  }
+
   List<CashflowEntry> _entries = const [];
   StreamSubscription<List<CashflowEntry>>? _subscription;
   bool _loading = true;
@@ -82,17 +96,29 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
 
   Future<void> _loadEarliest() async {
     try {
-      final entries = await widget.repository
-          .watch(CashflowFilter(propertyId: widget.propertyId))
-          .first;
-      if (!mounted || entries.isEmpty) return;
-      var earliest = entries.first.occurredOn;
-      for (final entry in entries) {
-        if (entry.occurredOn.compareTo(earliest) < 0) {
-          earliest = entry.occurredOn;
+      final Object source = widget.repository;
+      LocalDate? earliest;
+      if (source is CashflowEarliestSource) {
+        earliest = await source.earliestOccurredOn(
+          propertyId: widget.propertyId,
+        );
+      } else {
+        final entries = await widget.repository
+            .watch(CashflowFilter(propertyId: widget.propertyId))
+            .first;
+        if (entries.isEmpty) return;
+        earliest = entries.first.occurredOn;
+        for (final entry in entries) {
+          if (entry.occurredOn.compareTo(earliest!) < 0) {
+            earliest = entry.occurredOn;
+          }
         }
       }
-      if (mounted) setState(() => _earliest = earliest);
+      if (!mounted || earliest == null) return;
+      setState(() => _earliest = earliest);
+      // «Всё время» уже выбрано до прихода earliest — перечитываем
+      // операции с фактическим началом (22.80).
+      if (_allTime) _subscribe();
     } on Exception {
       // Нет ранней даты — пресет «Всё время» начинается с сегодня.
     }
@@ -181,7 +207,12 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
       _failed = false;
     });
     _subscription = widget.repository
-        .watch(CashflowFilter(period: _range, propertyId: widget.propertyId))
+        .watch(
+          CashflowFilter(
+            period: _effectiveRange,
+            propertyId: widget.propertyId,
+          ),
+        )
         .listen(
           (entries) {
             if (!mounted) return;
@@ -220,11 +251,21 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppPeriodField(
-            value: _range,
+            value: _effectiveRange,
             today: widget.today,
             earliest: _earliest,
+            onSelected: (selection) {
+              setState(() {
+                _allTime = selection.preset == AppPeriodPreset.all;
+                if (!_allTime) _range = selection.range;
+              });
+              _subscribe();
+            },
             onChanged: (range) {
-              setState(() => _range = range);
+              setState(() {
+                _allTime = false;
+                _range = range;
+              });
               _subscribe();
             },
           ),
@@ -248,8 +289,8 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
               expenseText: _rub(totals.expense),
               netText: _rub(totals.net),
               periodLabel:
-                  '${const DateFormatter().format(_range.start)}'
-                  '–${const DateFormatter().format(_range.end)}',
+                  '${const DateFormatter().format(_effectiveRange.start)}'
+                  '–${const DateFormatter().format(_effectiveRange.end)}',
               incomeLabel: l10n.cashflowTotalsIncome,
               expenseLabel: l10n.cashflowTotalsExpense,
               netLabel: l10n.cashflowTotalsNet,

@@ -1147,6 +1147,137 @@ void main() {
     });
   });
 
+  group('AppMultiSelect: высокий список (22.80)', () {
+    testWidgets('скроллится, последний пункт достижим, футер закреплён', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      Set<String> selected = <String>{};
+      final items = <AppSelectItem<String>>[
+        for (var i = 1; i <= 20; i++)
+          AppSelectItem<String>(
+            value: 'item$i',
+            label: 'Актив $i',
+            subtitle: 'RUB',
+            group: i <= 7
+                ? 'Счета'
+                : i <= 14
+                ? 'Инвестиции'
+                : 'Недвижимость',
+          ),
+      ];
+      await tester.pumpWidget(
+        testApp(
+          Center(
+            child: SizedBox(
+              width: 300,
+              child: StatefulBuilder(
+                builder: (context, setState) => AppMultiSelect<String>(
+                  items: items,
+                  values: selected,
+                  placeholder: 'Все активы',
+                  resetLabel: 'Сбросить',
+                  onChanged: (value) => setState(() => selected = value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Все активы'));
+      await tester.pumpAndSettle();
+
+      // Высокий список не переполняет попап: он прокручивается.
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Scrollable), findsWidgets);
+
+      final scrollable = find.byType(Scrollable).last;
+      await tester.scrollUntilVisible(
+        find.text('Актив 20 · RUB'),
+        120,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Актив 20 · RUB'));
+      await tester.pump();
+      expect(selected, contains('item20'));
+
+      // Футер сброса остаётся видимым и работает.
+      await tester.tap(find.text('Сбросить'));
+      await tester.pump();
+      expect(selected, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('AppMultiSelect: длинный список (22.80)', () {
+    testWidgets('360x640/1.3: попап прокручивается, последний пункт достижим', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final selected = <int>{};
+      final items = <AppSelectItem<int>>[
+        for (var i = 1; i <= 20; i++)
+          AppSelectItem<int>(
+            value: i,
+            label: 'Актив $i',
+            subtitle: 'Счёт',
+            group: i <= 10 ? 'Счета' : 'Инвестиции',
+          ),
+      ];
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: 328,
+                child: StatefulBuilder(
+                  builder: (context, setState) => AppMultiSelect<int>(
+                    items: items,
+                    values: selected,
+                    placeholder: 'Все активы',
+                    onChanged: (value) => setState(
+                      () => selected
+                        ..clear()
+                        ..addAll(value),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Все активы'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final last = find.text('Актив 20 · Счёт');
+      await tester.scrollUntilVisible(
+        last,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      expect(selected, contains(20));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('AppDatePickerField', () {
     testWidgets('календарь открывается диалогом без исключений', (
       tester,

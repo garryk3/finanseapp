@@ -13,6 +13,19 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
+/// Какой пресет выбран в диалоге периода (22.80): экранам с пресетами
+/// важно отличить «Всё время»/«Месяц»/«Год» от произвольного диапазона,
+/// даже если диапазон совпал с сегодняшним днём.
+enum AppPeriodPreset { month, year, all, custom }
+
+/// Результат выбора периода: диапазон + выбранный пресет.
+final class AppPeriodSelection {
+  const AppPeriodSelection({required this.range, required this.preset});
+
+  final DateRange range;
+  final AppPeriodPreset preset;
+}
+
 /// Поле выбора периода (22.37): показывает точный интервал
 /// «дата–дата» отображаемых данных (без словесных подписей вида
 /// «Произвольный период»); по тапу открывает диалог с календарём
@@ -31,6 +44,7 @@ class AppPeriodField extends StatelessWidget {
     required this.today,
     this.earliest,
     required this.onChanged,
+    this.onSelected,
     this.label,
     this.enabled = true,
   });
@@ -45,6 +59,9 @@ class AppPeriodField extends StatelessWidget {
   final LocalDate? earliest;
 
   final ValueChanged<DateRange> onChanged;
+
+  /// Полный выбор с пресетом (22.80); если задан, заменяет [onChanged].
+  final ValueChanged<AppPeriodSelection>? onSelected;
 
   /// Подпись над полем (как у селектов); null — без подписи.
   final String? label;
@@ -124,21 +141,27 @@ class AppPeriodField extends StatelessWidget {
       earliest: earliest,
       anchorLeft: anchorLeft,
     );
-    if (result != null) onChanged(result);
+    if (result == null) return;
+    final selected = onSelected;
+    if (selected != null) {
+      selected(result);
+    } else {
+      onChanged(result.range);
+    }
   }
 }
 
 /// Диалог выбора периода: календарь диапазона + пресеты (22.37).
 /// Возвращает выбранный интервал; отмена — null. Пресет применяется
 /// сразу и закрывает диалог.
-Future<DateRange?> showAppPeriodDialog(
+Future<AppPeriodSelection?> showAppPeriodDialog(
   BuildContext context, {
   required DateRange value,
   required LocalDate today,
   LocalDate? earliest,
   double? anchorLeft,
 }) {
-  return showAppDialog<DateRange>(
+  return showAppDialog<AppPeriodSelection>(
     context: context,
     anchorLeft: anchorLeft,
     // Два месяца календаря (280 + 20 + 280 = 580dp) + padding диалога 48.
@@ -182,7 +205,9 @@ class _PeriodDialogState extends State<_PeriodDialog> {
     );
   }
 
-  void _applyPreset(DateRange range) => Navigator.of(context).pop(range);
+  void _applyPreset(DateRange range, AppPeriodPreset preset) =>
+      Navigator.of(context)
+          .pop(AppPeriodSelection(range: range, preset: preset));
 
   @override
   Widget build(BuildContext context) {
@@ -203,17 +228,20 @@ class _PeriodDialogState extends State<_PeriodDialog> {
                 AppButton(
                   label: l10n.analyticsPeriodMonth,
                   variant: AppButtonVariant.tonal,
-                  onPressed: () => _applyPreset(_monthPreset),
+                  onPressed: () =>
+                      _applyPreset(_monthPreset, AppPeriodPreset.month),
                 ),
                 AppButton(
                   label: l10n.analyticsPeriodYear,
                   variant: AppButtonVariant.tonal,
-                  onPressed: () => _applyPreset(_yearPreset),
+                  onPressed: () =>
+                      _applyPreset(_yearPreset, AppPeriodPreset.year),
                 ),
                 AppButton(
                   label: l10n.analyticsPeriodAll,
                   variant: AppButtonVariant.tonal,
-                  onPressed: () => _applyPreset(_allPreset),
+                  onPressed: () =>
+                      _applyPreset(_allPreset, AppPeriodPreset.all),
                 ),
               ];
               if (constraints.maxWidth < 300) {
@@ -296,7 +324,9 @@ class _PeriodDialogState extends State<_PeriodDialog> {
         ),
         AppButton(
           label: l10n.commonDone,
-          onPressed: () => Navigator.of(context).pop(_draft),
+          onPressed: () => Navigator.of(context).pop(
+            AppPeriodSelection(range: _draft, preset: AppPeriodPreset.custom),
+          ),
         ),
       ],
     );

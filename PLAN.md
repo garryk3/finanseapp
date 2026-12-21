@@ -2466,6 +2466,55 @@
   на узком (<300dp) — столбцом. Тесты: узкий 320dp и широкий 1000dp
   без обрезки.
 
+### 22.80 Релиз 0.11.0: блокеры task-reviewer — [x] (2026-12-21)
+
+- **Источник:** `task-reviewer` по релизному диффу 0.11.0 — вердикт
+  DO NOT SHIP; `plan-review` — APPROVE WITH FIXES.
+- **Блокеры:**
+  1. Редактирование операции на архивном активе (`TransactionFormViewModel`
+     не включает редактируемый актив; `assert`/«—»/сохранение невозможно) —
+     включать актив редактируемой операции, как в форме перевода; тест.
+  2. Попап мультиселекта активов не скроллируется: длинный список даёт
+     `RenderFlex overflow`, нижние пункты недоступны — ограничить высоту
+     и сделать список прокручиваемым, футер закрепить; тест 360×640/1.3.
+  3. Гонка «Всё время» до загрузки `earliestDate`: выбор пресета до прихода
+     earliest сохраняет `today..today` как явный диапазон и теряет старые
+     операции — нормализовать выбор «Всё время» независимо от загрузки
+     earliest (и загружать earliest отдельно от полного скана); тест с
+     задержкой earliest.
+- **Дополнительно по ревью (до релиза):** конец периода для всех пресетов —
+  сегодня (`analyticsRange`, 22.37); договорить настройку периода/пресетов;
+  быстрый earliest-запрос/убрать полные сканы на горячих путях; починить
+  drag-handle `AppBottomSheet`; ставка налога — сохранять не на каждый
+  символ; неиспользуемые l10n-ключи; `_accountHistorySeries` не глушить
+  `Error`/лимит 10000.
+- **Files:** `transaction_form_view_model.dart`, `app_select.dart`,
+  `transactions_view_model.dart`, `cashflow_view_model.dart`,
+  `app_period_field.dart`, `analytics_periods.dart` + VM/экраны,
+  `app_bottom_sheet.dart`, `settings_view_model.dart`/экран, тесты.
+- **DoD:** все блокеры закрыты, повторный `task-reviewer` — SHIP;
+  analyze/format/tests зелёные; Linux/QA подтверждение.
+- **Итог (2026-12-21, ветка `task/22.80-release-fixes`, стек на 22.79):**
+  (1) `TransactionFormViewModel` загружает активы с `includeArchived: true`
+  и оставляет редактируемый архивный актив — правка и сохранение работают,
+  тест;
+  (2) `_MultiSelectPanel` — `Flexible` + `SingleChildScrollView` над
+  списком, футер сброса закреплён; тест 360×640/1.3 на 20 пунктов;
+  (3) `AppPeriodField` отдаёт `AppPeriodSelection` с пресетом
+  (`month/year/all/custom`), экраны вызывают `setAllTime`/`setPeriod`/
+  `selectPeriod`/`setCustomPeriod` — «Всё время» до загрузки earliest
+  больше не сохраняет `today..today`; earliest для операций/ДХ/объекта
+  читается одним запросом `ORDER BY occurred_on ASC LIMIT 1` через
+  `AssetTransactionEarliestSource`/`CashflowEarliestSource` (fallback —
+  тестовые фейки), тест гонки;
+  (4) конец всех пресетов — сегодня (`analyticsRange`, `CashflowViewModel`),
+  тесты/тексты обновлены; `AppBottomSheet` drag-handle ведёт
+  `TransitionRoute.controller`, тест свайпа; `TransferFormViewModel` читает
+  ноги перевода по `transferId` одним запросом; `AccountDetailsViewModel`
+  без молчаливого лимита 10000 и ловит только `Exception`; ставка налога
+  сохраняется по завершении ввода/потере фокуса, не на каждый символ;
+  тесты: `flutter analyze`, `dart analyze lib`, `flutter test` — зелёные.
+
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
 `dart analyze lib --fatal-infos`; `flutter test`; `flutter build apk --release`;
 `git diff --check`. Перед PR каждой задачи — вопрос владельцу про e2e

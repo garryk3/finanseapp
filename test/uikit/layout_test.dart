@@ -481,6 +481,37 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets(
+      'длинный промежуточный пункт крошек обрезается на 320dp (22.80)',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const longAncestor =
+            'Очень длинное название раздела для проверки переполнения крошек';
+        await tester.pumpWidget(
+          testApp(
+            AppTopAppBar(
+              title: 'Экран',
+              breadcrumbs: [
+                AppBreadcrumbItem(label: longAncestor, onTap: () {}),
+                const AppBreadcrumbItem(label: 'Изменить'),
+              ],
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(find.text('Изменить')).right,
+          lessThanOrEqualTo(320),
+        );
+      },
+    );
+
     testWidgets('без breadcrumbs шапка не показывает крошки', (tester) async {
       await tester.pumpWidget(testApp(const AppTopAppBar(title: 'Главная')));
       await tester.pump(const Duration(milliseconds: 300));

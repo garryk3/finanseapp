@@ -73,9 +73,9 @@ class SettingsViewModel {
     }
   }
 
-  /// Валидное значение (0..100) сохраняется сразу (как блок налога на
-  /// Главной); нечисловое/вне диапазона — только флаг ошибки поля.
-  Future<void> setTaxRatePercentRaw(String raw) async {
+  /// Ввод черновика ставки (22.80): валидация и показ без записи в БД на
+  /// каждый символ; сохранение — только по завершении ввода/потере фокуса.
+  void setTaxRateDraftRaw(String raw) {
     if (_disposed) return;
     final percent = int.tryParse(raw.trim());
     if (percent == null ||
@@ -86,11 +86,22 @@ class SettingsViewModel {
     }
     taxRateInvalid.value = false;
     taxRatePercent.value = percent;
+  }
+
+  /// Сохраняет последнее валидное значение ставки (onSubmitted/потеря фокуса).
+  Future<void> commitTaxRate() async {
+    if (_disposed || taxRateInvalid.value) return;
     try {
-      await repository.setTaxRatePercent(percent);
+      await repository.setTaxRatePercent(taxRatePercent.value);
     } on Object {
       taxRateInvalid.value = true;
     }
+  }
+
+  /// Совместимость: валидное значение сразу сохраняется.
+  Future<void> setTaxRatePercentRaw(String raw) async {
+    setTaxRateDraftRaw(raw);
+    await commitTaxRate();
   }
 
   Future<void> setAmountsHidden(bool hidden) async {

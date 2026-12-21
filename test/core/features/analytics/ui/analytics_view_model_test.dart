@@ -242,7 +242,7 @@ void main() {
 
     expect(
       queries.lastRange,
-      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 30)),
+      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
     );
     expect(queries.lastKind, isNull);
     expect(vm.state.value, isA<ViewData<void>>());
@@ -260,7 +260,7 @@ void main() {
 
     expect(
       queries.lastRange,
-      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 12, 31)),
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
   });
 
@@ -528,7 +528,7 @@ void main() {
     expect(vm.period.value, AnalyticsPeriod.year);
     expect(
       queries.lastRange,
-      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 12, 31)),
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
   });
 }

@@ -20,6 +20,7 @@ import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
@@ -44,6 +45,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late SettingsViewModel _viewModel = widget.viewModel;
   final TextEditingController _taxController = TextEditingController();
+  final FocusNode _taxFocus = FocusNode();
   EffectCleanup? _taxEffectCleanup;
 
   @override
@@ -57,6 +59,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final text = '${_viewModel.taxRatePercent.value}';
       if (_taxController.text != text) _taxController.text = text;
     });
+    _taxFocus.addListener(_onTaxFocusChanged);
+  }
+
+  void _onTaxFocusChanged() {
+    if (!_taxFocus.hasFocus) unawaited(_viewModel.commitTaxRate());
   }
 
   @override
@@ -74,6 +81,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
+    unawaited(_viewModel.commitTaxRate());
+    _taxFocus
+      ..removeListener(_onTaxFocusChanged)
+      ..dispose();
     _taxEffectCleanup?.call();
     _taxController.dispose();
     _viewModel.dispose();
@@ -148,12 +159,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: AppTextField(
                   label: l10n.settingsTaxRateLabel,
                   controller: _taxController,
+                  focusNode: _taxFocus,
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
                   errorText: _viewModel.taxRateInvalid.value
                       ? l10n.settingsTaxRateInvalid
                       : null,
-                  onChanged: (raw) =>
-                      unawaited(_viewModel.setTaxRatePercentRaw(raw)),
+                  onChanged: _viewModel.setTaxRateDraftRaw,
+                  onSubmitted: (_) => unawaited(_viewModel.commitTaxRate()),
                 ),
               ),
               BackupSection(

@@ -234,7 +234,7 @@ class AppSegmentedControl<T> extends StatefulWidget {
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
 
-  /// `false` — горизонтальный скролл, контрастный scrollbar с track,
+  /// `false` — (устаревший) горизонтальный скролл, контрастный scrollbar с track,
   /// edge-fade и автоподвод выбранного сегмента только по горизонтали
   /// (длинные подписи на узких экранах).
   final bool expanded;
@@ -275,7 +275,7 @@ class AppFormSection extends StatelessWidget {
 ```
 
 Single-select control запрещает пустой selected; multi-select используется только filters.
-При 320dp segments прокручиваются горизонтально или складываются без обрезки labels.
+При 320dp сегменты делят ширину поровну; не влезающая подпись обрезается с ellipsis и прокручивается `OverflowMarquee` по наведению (22.72/22.80).
 FilterBar использует horizontal scroll/Wrap и показывает Reset только при activeCount>0.
 FormSection задаёт 16/24dp rhythm, errors не сдвигают label за пределы viewport.
 

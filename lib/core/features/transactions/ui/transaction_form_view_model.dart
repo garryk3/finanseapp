@@ -61,15 +61,6 @@ class TransactionFormViewModel {
 
   Future<void> load() async {
     try {
-      final snapshots = await assetRepository.watchAll().first;
-      assets.value = [
-        for (final snapshot in snapshots)
-          if (snapshot.asset.kind != AssetKind.property) snapshot.asset,
-      ];
-      final currencyList = await currencyRepository.getEnabled();
-      currencies.value = {
-        for (final currency in currencyList) currency.code: currency,
-      };
       if (editingId != null) {
         final current = await transactionRepository.getById(editingId!);
         // Нога перевода напрямую не редактируется (домен запрещает):
@@ -91,6 +82,24 @@ class TransactionFormViewModel {
           }
         }
       }
+      // Редактируемая операция могла быть записана на архивный актив:
+      // такой актив обязан остаться в списке, иначе селект падает/не
+      // сохраняет правку (как в форме перевода, 22.47/22.80).
+      final keepIds = {existing.value?.assetId};
+      final snapshots = await assetRepository
+          .watchAll(includeArchived: true)
+          .first;
+      assets.value = [
+        for (final snapshot in snapshots)
+          if (snapshot.asset.kind != AssetKind.property &&
+              (snapshot.asset.archivedAt == null ||
+                  keepIds.contains(snapshot.asset.id)))
+            snapshot.asset,
+      ];
+      final currencyList = await currencyRepository.getEnabled();
+      currencies.value = {
+        for (final currency in currencyList) currency.code: currency,
+      };
       state.value = const ViewData(null);
     } on DomainException catch (error) {
       state.value = ViewError(error.code);

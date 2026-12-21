@@ -173,41 +173,63 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            // Ряд «Активы | Период» на одном уровне (22.44):
-                            // мультиселект активов с подгруппами по видам
-                            // (22.22) и поле периода (22.43).
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
+                            // «Активы | Период» в ряд на широком экране
+                            // (22.44); на компактном — столбцом во всю ширину,
+                            // иначе диапазон периода обрезается (22.80).
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final assetsField = Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    AppText(l10n.transactionsFilterAssets),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    AppMultiSelect<int>(
+                                      items: _assetItems(l10n, vm),
+                                      values: vm.assetIds.value,
+                                      placeholder: l10n
+                                          .transactionsFilterAssetsPlaceholder,
+                                      resetLabel: l10n.assetsKindsClear,
+                                      onChanged: vm.setAssetIds,
+                                    ),
+                                  ],
+                                );
+                                final periodField = AppPeriodField(
+                                  label: l10n.transactionsFilterPeriodLabel,
+                                  value: vm.effectiveRange,
+                                  today: vm.today,
+                                  earliest: vm.earliestDate.value,
+                                  onSelected: (selection) {
+                                    if (selection.preset ==
+                                        AppPeriodPreset.all) {
+                                      vm.setAllTime();
+                                    } else {
+                                      vm.setRange(selection.range);
+                                    }
+                                  },
+                                  onChanged: vm.setRange,
+                                );
+                                if (constraints.maxWidth <
+                                    AppSpacing.twoColumnBreakpoint) {
+                                  return Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      AppText(l10n.transactionsFilterAssets),
-                                      const SizedBox(height: AppSpacing.xs),
-                                      AppMultiSelect<int>(
-                                        items: _assetItems(l10n, vm),
-                                        values: vm.assetIds.value,
-                                        placeholder: l10n
-                                            .transactionsFilterAssetsPlaceholder,
-                                        resetLabel: l10n.assetsKindsClear,
-                                        onChanged: vm.setAssetIds,
-                                      ),
+                                      assetsField,
+                                      const SizedBox(height: AppSpacing.sm),
+                                      periodField,
                                     ],
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: AppPeriodField(
-                                    label: l10n.transactionsFilterPeriodLabel,
-                                    value: vm.effectiveRange,
-                                    today: vm.today,
-                                    earliest: vm.earliestDate.value,
-                                    onChanged: vm.setRange,
-                                  ),
-                                ),
-                              ],
+                                  );
+                                }
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: assetsField),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(child: periodField),
+                                  ],
+                                );
+                              },
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             AppSearchField(
