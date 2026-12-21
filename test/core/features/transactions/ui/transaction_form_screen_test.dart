@@ -177,18 +177,26 @@ final class FakeTransactions implements AssetTransactionRepository {
 }
 
 final class FakeCategories implements CategoryRepository {
+  FakeCategories({this.archived = false});
+
+  final bool archived;
+
   @override
   Stream<List<CashflowCategory>> watchByKind(
     CashflowKind kind, {
     bool includeArchived = false,
-  }) => Stream.value([
-    CashflowCategory(
+  }) {
+    final category = CashflowCategory(
       id: kind == CashflowKind.income ? 10 : 20,
       kind: kind,
       name: kind == CashflowKind.income ? 'Зарплата' : 'Продукты',
       isPreset: true,
-    ),
-  ]);
+      archivedAt: archived ? DateTime.utc(2026, 3) : null,
+    );
+    return Stream.value([
+      if (includeArchived || category.archivedAt == null) category,
+    ]);
+  }
 
   @override
   Future<int> create(CashflowCategoryDraft draft) async => 1;
@@ -594,6 +602,49 @@ void main() {
       expect(draft.comment, 'Старый комментарий');
       expect(draft.occurredOn, LocalDate(2026, 1, 2));
       expect(draft.kind, AssetTransactionKind.deposit);
+    },
+  );
+
+  testWidgets(
+    'редактирование операции с архивной категорией: категория видна (22.82)',
+    (tester) async {
+      final transactions = FakeTransactions(
+        existing: _existingTx(cashflowEntryId: 9),
+      );
+      final entry = CashflowEntry(
+        id: 9,
+        kind: CashflowKind.income,
+        categoryId: 10,
+        amount: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        occurredOn: LocalDate(2026, 1, 2),
+        rateToRub: Decimal.one,
+        amountRub: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        affectsBalance: false,
+        revisionNo: 1,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        assetTransactionId: 7,
+      );
+      final vm = TransactionFormViewModel(
+        assetRepository: FakeAssets([_account()]),
+        transactionRepository: transactions,
+        categoryRepository: FakeCategories(archived: true),
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingId: 7,
+        cashflowRepository: FakeCashflow(entry),
+      );
+      await _pump(tester, vm);
+
+      // Архивная категория классификации остаётся в списке и выбранной
+      // (BR-CAT-8); без includeArchived категория пропадала в «—».
+      expect(tester.takeException(), isNull);
+      expect(find.text('Зарплата'), findsWidgets);
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(transactions.revised, hasLength(1));
+      expect(transactions.revised.single.classification?.categoryId, 10);
     },
   );
 
