@@ -1510,19 +1510,6 @@
   "@assetOperationsLink": {
     "description": "Кнопка на странице актива: журнал операций по этому активу."
   },
-  "assetOperationsFilter": "Фильтр по активу: {name}",
-  "@assetOperationsFilter": {
-    "description": "Активный фильтр журнала по одному активу (22.21).",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "assetOperationsClearFilter": "Сбросить фильтр по активу",
-  "@assetOperationsClearFilter": {
-    "description": "Сброс фильтра журнала по активу."
-  },
   "assetHistoryChartTitle": "Динамика стоимости",
   "@assetHistoryChartTitle": {
     "description": "Заголовок графика истории актива на странице актива (22.21)."
@@ -2428,10 +2415,6 @@
   "analyticsPeriodAll": "Всё время",
   "@analyticsPeriodAll": {
     "description": "Период аналитики — всё время."
-  },
-  "analyticsFilterPeriodLabel": "Период",
-  "@analyticsFilterPeriodLabel": {
-    "description": "Подпись селекта периода на экране «Детализация»."
   },
   "analyticsKindAll": "Все активы",
   "@analyticsKindAll": {

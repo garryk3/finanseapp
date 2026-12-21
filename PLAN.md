@@ -2515,6 +2515,35 @@
   сохраняется по завершении ввода/потере фокуса, не на каждый символ;
   тесты: `flutter analyze`, `dart analyze lib`, `flutter test` — зелёные.
 
+### 22.81 Релиз 0.11.0: хвосты повторного ревью — [x] (2026-12-21)
+
+- **Источник:** повторный `task-reviewer` (DO NOT SHIP) и `design-reviewer`
+  (APPROVE WITH FIXES) по `release/0.11.0` (`aafc98e`): архивные активы в
+  формах перевода/ДХ, ставка налога при смене вкладки/жизненном цикле,
+  мёртвые l10n-ключи, слабый тест гонки.
+- **Суть:**
+  - `TransferFormViewModel` и `CashflowFormViewModel` читают активы с
+    `includeArchived: true` и сохраняют редактируемый архивный
+    счёт/инвестицию в списке (как форма операции, 22.80); тесты для
+    перевода и ДХ с архивным счётом;
+  - ставка налога сохраняется в `commitTaxRate` по `Done`, потере фокуса,
+    `dispose` и при уходе приложения в фон (`WidgetsBindingObserver`);
+    проверка `_disposed` после `await`;
+  - удалены неиспользуемые l10n-ключи `assetOperationsFilter`,
+    `assetOperationsClearFilter`, `analyticsFilterPeriodLabel`;
+  - тест гонки «Всё время» сначала выставляет явный диапазон, затем
+    сбрасывает на пресет до прихода earliest.
+- **Files:** `transfer_form_view_model.dart`, `cashflow_view_model.dart`,
+  `settings_screen.dart`, `settings_view_model.dart`, `app_ru.arb`,
+  `app_localizations*.dart`, тесты transfer/cashflow form, settings,
+  transactions VM.
+- **DoD:** формы перевода/ДХ работают с архивными активами; ставка
+  сохраняется при уходе с экрана/фоне; мёртвых ключей нет; analyze/test
+  зелёные; повторный `task-reviewer` — SHIP.
+- **Итог (2026-12-21, ветка `task/22.81-release-followups`, стек на 0.11.0):**
+  исправлено всё перечисленное, целевые тесты 32 прошли; полный прогон —
+  CI PR.
+
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
 `dart analyze lib --fatal-infos`; `flutter test`; `flutter build apk --release`;
 `git diff --check`. Перед PR каждой задачи — вопрос владельцу про e2e

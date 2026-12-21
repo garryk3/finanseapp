@@ -94,7 +94,7 @@ class SettingsViewModel {
     try {
       await repository.setTaxRatePercent(taxRatePercent.value);
     } on Object {
-      taxRateInvalid.value = true;
+      if (!_disposed) taxRateInvalid.value = true;
     }
   }
 

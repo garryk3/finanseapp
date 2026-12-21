@@ -349,7 +349,9 @@ class CashflowFormViewModel {
       } else if (kind != null) {
         await loadCategories(kind);
       }
-      final snapshots = await assetRepository.watchAll().first;
+      final snapshots = await assetRepository
+          .watchAll(includeArchived: true)
+          .first;
       accounts.value = [
         for (final snapshot in snapshots)
           if (snapshot.asset is AccountAsset &&

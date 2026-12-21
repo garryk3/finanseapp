@@ -78,7 +78,9 @@ class TransferFormViewModel {
         existingTo.value = to;
       }
       final keepIds = {existingFrom.value?.assetId, existingTo.value?.assetId};
-      final snapshots = await assetRepository.watchAll().first;
+      final snapshots = await assetRepository
+          .watchAll(includeArchived: true)
+          .first;
       assets.value = [
         for (final snapshot in snapshots)
           if (transferAssetKinds.contains(snapshot.asset.kind) &&

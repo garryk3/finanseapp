@@ -139,7 +139,9 @@ void main() {
       addTearDown(vm.dispose);
 
       vm.init();
-      // Пользователь нажал «Всё время» до прихода earliestDate.
+      // Пользователь выбрал явный диапазон, затем нажал «Всё время» до
+      // прихода earliestDate (22.80/22.81).
+      vm.setRange(DateRange(start: today, end: today));
       vm.setAllTime();
       await pumpEventQueue();
 

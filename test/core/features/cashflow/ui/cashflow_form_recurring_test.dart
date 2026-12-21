@@ -1,7 +1,9 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
+import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
@@ -71,9 +73,17 @@ final class _FakeCurrencies implements CurrencyRepository {
 }
 
 final class _FakeAssets implements AssetRepository {
+  _FakeAssets([this.assets = const []]);
+
+  final List<Asset> assets;
+
   @override
   Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
-      Stream.value(const []);
+      Stream.value([
+        for (final asset in assets)
+          if (includeArchived || asset.archivedAt == null)
+            AssetSnapshot(asset: asset, currentValue: asset.openingValue),
+      ]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -95,12 +105,22 @@ final class _FakeRates implements ExchangeRateRepository {
 }
 
 final class _FakeCashflowRepository implements CashflowRepository {
+  _FakeCashflowRepository({this.entry});
+
+  final CashflowEntry? entry;
   int createCalls = 0;
 
   @override
   Future<int> create(CashflowEntryDraft draft) async {
     createCalls++;
     return 1;
+  }
+
+  @override
+  Future<CashflowEntry> getById(int id) async {
+    final current = entry;
+    if (current == null) throw UnimplementedError();
+    return current;
   }
 
   @override
@@ -257,4 +277,55 @@ void main() {
     expect(vm.canRepeat, isFalse);
     vm.dispose();
   });
+
+  test(
+    'редактирование записи с архивным счётом сохраняет счёт в списке (22.81)',
+    () async {
+      final archived = AccountAsset(
+        id: 1,
+        name: 'Архивный счёт',
+        currencyCode: 'RUB',
+        openingValue: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+        createdAt: DateTime.utc(2026),
+        bankId: 1,
+        annualRate: Decimal.zero,
+        startDate: LocalDate(2026, 1, 1),
+        archivedAt: DateTime.utc(2026, 3),
+      );
+      final entry = CashflowEntry(
+        id: 1,
+        kind: CashflowKind.expense,
+        categoryId: 1,
+        amount: const Money(minorUnits: 5000, currencyCode: 'RUB'),
+        occurredOn: LocalDate(2026, 1, 2),
+        rateToRub: Decimal.one,
+        amountRub: const Money(minorUnits: 5000, currencyCode: 'RUB'),
+        affectsBalance: true,
+        revisionNo: 1,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        accountId: 1,
+      );
+      final repository = _FakeCashflowRepository(entry: entry);
+      final vm = CashflowFormViewModel(
+        repository: repository,
+        categoryRepository: _FakeCategories(),
+        currencyRepository: _FakeCurrencies(),
+        commands: CashflowCommands(
+          repository: repository,
+          currencyRepository: _FakeCurrencies(),
+          rateRepository: _FakeRates(),
+          today: LocalDate(2026, 11, 17),
+        ),
+        assetRepository: _FakeAssets([archived]),
+        editingId: 1,
+      );
+      addTearDown(vm.dispose);
+
+      await vm.load();
+
+      expect(vm.accounts.value.map((asset) => asset.id), contains(1));
+      expect(vm.accounts.value.single.name, 'Архивный счёт');
+    },
+  );
 }
