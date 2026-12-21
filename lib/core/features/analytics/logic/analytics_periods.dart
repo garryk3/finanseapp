@@ -5,8 +5,9 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 /// (calculations §10).
 enum AnalyticsPeriod { month, threeMonths, sixMonths, year, all }
 
-/// Строит диапазон периода. [earliest] — самая ранняя дата активов для «всё
-/// время»; без неё серия начинается с сегодня.
+/// Строит диапазон периода (22.37/22.80): конец у всех пресетов — [today];
+/// [earliest] — самая ранняя дата активов для «всё время»; без неё серия
+/// начинается с сегодня.
 DateRange analyticsRange({
   required AnalyticsPeriod period,
   required LocalDate today,
@@ -16,19 +17,16 @@ DateRange analyticsRange({
     case AnalyticsPeriod.month:
       return DateRange(
         start: LocalDate(today.year, today.month, 1),
-        end: _endOfMonth(today.year, today.month),
+        end: today,
       );
     case AnalyticsPeriod.threeMonths:
       final start = _monthsBack(today, 2);
-      return DateRange(start: start, end: _endOfMonth(today.year, today.month));
+      return DateRange(start: start, end: today);
     case AnalyticsPeriod.sixMonths:
       final start = _monthsBack(today, 5);
-      return DateRange(start: start, end: _endOfMonth(today.year, today.month));
+      return DateRange(start: start, end: today);
     case AnalyticsPeriod.year:
-      return DateRange(
-        start: LocalDate(today.year, 1, 1),
-        end: LocalDate(today.year, 12, 31),
-      );
+      return DateRange(start: LocalDate(today.year, 1, 1), end: today);
     case AnalyticsPeriod.all:
       final start = earliest ?? today;
       return DateRange(
@@ -47,6 +45,3 @@ LocalDate _monthsBack(LocalDate today, int months) {
   }
   return LocalDate(year, month, 1);
 }
-
-LocalDate _endOfMonth(int year, int month) =>
-    LocalDate(year, month, DateTime.utc(year, month + 1, 0).day);

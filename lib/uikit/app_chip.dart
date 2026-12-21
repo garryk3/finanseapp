@@ -3,6 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_tooltip.dart';
 
 /// Chip: подпись + опциональная иконка, selectable, опциональный delete.
@@ -41,11 +42,19 @@ class AppChip extends StatelessWidget {
         ? null
         : AppTooltip(
             message: deleteTooltip!,
-            child: IconButton(
-              icon: const Icon(LucideIcons.x, size: 18),
-              onPressed: onDeleted,
-              variance: ButtonVariance.ghost,
-              density: ButtonDensity.compact,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: AppSpacing.minTouchTarget,
+                minHeight: AppSpacing.minTouchTarget,
+              ),
+              child: Center(
+                child: IconButton(
+                  icon: const Icon(LucideIcons.x, size: 18),
+                  onPressed: onDeleted,
+                  variance: ButtonVariance.ghost,
+                  density: ButtonDensity.compact,
+                ),
+              ),
             ),
           );
     final Widget chip = onSelected == null

@@ -2269,7 +2269,7 @@ void main() {
     expect(find.text(vm.formatMoney(summary.income)), findsWidgets);
     expect(
       vm.cashflowRange,
-      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 30)),
+      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
     );
 
     await tester.tap(find.byType(AppCashflowSummary));

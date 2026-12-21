@@ -142,7 +142,10 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: SizedBox(
           width: double.infinity,
-          child: _AppSheetSurface(child: Builder(builder: builder)),
+          child: _AppSheetSurface(
+            controller: controller,
+            child: Builder(builder: builder),
+          ),
         ),
       ),
     );
@@ -170,9 +173,10 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
 /// Поверхность шторки: заливка `surfaceContainerLow`, скругление 24 сверху
 /// и drag-handle «пилюля» сверху — свайп вниз за него закрывает шторку.
 class _AppSheetSurface extends StatelessWidget {
-  const _AppSheetSurface({required this.child});
+  const _AppSheetSurface({required this.child, this.controller});
 
   final Widget child;
+  final AnimationController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +189,7 @@ class _AppSheetSurface extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _SheetDragHandle(color: scheme.outline),
+              _SheetDragHandle(color: scheme.outline, controller: controller),
               Flexible(child: child),
             ],
           ),
@@ -199,17 +203,22 @@ class _AppSheetSurface extends StatelessWidget {
 /// маршрута — при отпускании с достаточной скоростью или сдвиге больше
 /// трети высоты шторка закрывается, иначе анимация возвращается.
 class _SheetDragHandle extends StatelessWidget {
-  const _SheetDragHandle({required this.color});
+  const _SheetDragHandle({required this.color, this.controller});
 
   final Color color;
 
+  /// Контроллер маршрута шторки (TransitionRoute.controller): свайп ведёт
+  /// именно его; `ModalRoute.animation` — ProxyAnimation, каст к
+  /// AnimationController падал с TypeError (22.80).
+  final AnimationController? controller;
+
   @override
   Widget build(BuildContext context) {
+    final controller = this.controller;
     return GestureDetector(
+      key: const ValueKey<String>('appSheetDragHandle'),
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: (details) {
-        final controller =
-            ModalRoute.of(context)?.animation as AnimationController?;
         if (controller == null ||
             controller.status == AnimationStatus.reverse) {
           return;
@@ -221,8 +230,6 @@ class _SheetDragHandle extends StatelessWidget {
         );
       },
       onVerticalDragEnd: (details) {
-        final controller =
-            ModalRoute.of(context)?.animation as AnimationController?;
         if (controller == null) return;
         final velocity = details.primaryVelocity ?? 0;
         if (velocity > 700 || controller.value < 2 / 3) {

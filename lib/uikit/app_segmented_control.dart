@@ -210,13 +210,15 @@ class _SegmentLabelState extends State<_SegmentLabel> {
       maxLines: 1,
       softWrap: false,
       textAlign: TextAlign.center,
-      overflow: TextOverflow.clip,
+      overflow: TextOverflow.ellipsis,
+      semanticsLabel: widget.label,
     );
     final maxWidth = widget.maxWidth;
     if (maxWidth == null) return label;
     final fits = _fits(context, maxWidth);
-    // Бегущая строка — только по наведению и без reduce motion: постоянная
-    // анимация в табах была бы навязчивой (22.72).
+    // На узком экране подпись обрезается с многоточием (22.80); бегущая
+    // строка — только по наведению и без reduce motion: постоянная анимация
+    // в табах была бы навязчивой (22.72).
     final marquee =
         !fits && _hovered && !MediaQuery.disableAnimationsOf(context);
     return MouseRegion(

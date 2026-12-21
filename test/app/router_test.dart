@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
+import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
@@ -86,9 +87,15 @@ void main() {
     router.go('/more/analytics/details?period=year&kind=income&categoryId=1');
     await tester.pumpAndSettle();
 
-    // Поле периода показывает точный интервал токена year из query.
-    final year = DateTime.now().year;
-    expect(find.text('01.01.$year–31.12.$year'), findsOneWidget);
+    // Поле периода показывает точный интервал токена year из query;
+    // конец всех пресетов — сегодня (22.37/22.80).
+    final today = LocalDate.fromDateTime(DateTime.now());
+    final day = today.day.toString().padLeft(2, '0');
+    final month = today.month.toString().padLeft(2, '0');
+    expect(
+      find.text('01.01.${today.year}–$day.$month.${today.year}'),
+      findsOneWidget,
+    );
     expect(find.text(l10n.analyticsPeriodMonth), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -117,17 +124,21 @@ void main() {
     analytics.cashflowKind.value = CashflowKind.income;
     analytics.categoryId.value = 42;
     await tester.pumpAndSettle();
-    // Пресет диалога ложится в customRange: [1 января, сегодня].
+    // Пресет диалога — period.year (не customRange), конец — сегодня.
     final today = LocalDate.fromDateTime(DateTime.now());
     final yearRange = DateRange(start: LocalDate(today.year, 1, 1), end: today);
-    expect(analytics.customRange.value, yearRange);
+    expect(analytics.customRange.value, isNull);
+    expect(analytics.period.value, AnalyticsPeriod.year);
+    expect(analytics.effectiveRange, yearRange);
 
     router.push(AppRoutes.analyticsDetails);
     await tester.pumpAndSettle();
     router.pop();
     await tester.pumpAndSettle();
 
-    expect(analytics.customRange.value, yearRange);
+    expect(analytics.customRange.value, isNull);
+    expect(analytics.period.value, AnalyticsPeriod.year);
+    expect(analytics.effectiveRange, yearRange);
     expect(analytics.cashflowKind.value, CashflowKind.income);
     expect(analytics.categoryId.value, 42);
     expect(identical(locator.get<AnalyticsViewModel>(), analytics), isTrue);

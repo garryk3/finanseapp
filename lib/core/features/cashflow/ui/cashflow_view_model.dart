@@ -87,15 +87,22 @@ class CashflowViewModel {
 
   Future<void> _loadEarliest() async {
     try {
-      final entries = await repository.watch(const CashflowFilter()).first;
-      if (_disposed || entries.isEmpty) return;
-      var earliest = entries.first.occurredOn;
-      for (final entry in entries) {
-        if (entry.occurredOn.compareTo(earliest) < 0) {
-          earliest = entry.occurredOn;
+      final Object source = repository;
+      LocalDate? earliest;
+      if (source is CashflowEarliestSource) {
+        earliest = await source.earliestOccurredOn();
+      } else {
+        final entries = await repository.watch(const CashflowFilter()).first;
+        if (entries.isEmpty) return;
+        earliest = entries.first.occurredOn;
+        for (final entry in entries) {
+          if (entry.occurredOn.compareTo(earliest!) < 0) {
+            earliest = entry.occurredOn;
+          }
         }
       }
-      if (!_disposed) earliestDate.value = earliest;
+      if (_disposed || earliest == null) return;
+      earliestDate.value = earliest;
     } on Exception {
       // Нет ранней даты — пресет «Всё время» начинается с сегодня.
     }
@@ -172,15 +179,11 @@ class CashflowViewModel {
   DateRange? get _range => switch (period.value) {
     CashflowJournalPeriod.month => DateRange(
       start: LocalDate(today.year, today.month, 1),
-      end: LocalDate(
-        today.year,
-        today.month,
-        DateTime(today.year, today.month + 1, 0).day,
-      ),
+      end: today,
     ),
     CashflowJournalPeriod.year => DateRange(
       start: LocalDate(today.year, 1, 1),
-      end: LocalDate(today.year, 12, 31),
+      end: today,
     ),
     CashflowJournalPeriod.all => null,
     CashflowJournalPeriod.custom => customRange.value,

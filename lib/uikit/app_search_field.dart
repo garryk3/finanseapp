@@ -101,15 +101,23 @@ class _AppSearchFieldState extends State<AppSearchField> {
                       // Tooltip рисовал голый текст без фона.
                       child: AppTooltip(
                         message: widget.clearTooltip,
-                        child: IconButton(
-                          icon: const Icon(LucideIcons.x),
-                          variance: ButtonVariance.ghost,
-                          density: ButtonDensity.compact,
-                          onPressed: () {
-                            widget.controller.clear();
-                            widget.onChanged?.call('');
-                            widget.onClear?.call();
-                          },
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: AppSpacing.minTouchTarget,
+                            minHeight: AppSpacing.minTouchTarget,
+                          ),
+                          child: Center(
+                            child: IconButton(
+                              icon: const Icon(LucideIcons.x),
+                              variance: ButtonVariance.ghost,
+                              density: ButtonDensity.compact,
+                              onPressed: () {
+                                widget.controller.clear();
+                                widget.onChanged?.call('');
+                                widget.onClear?.call();
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),

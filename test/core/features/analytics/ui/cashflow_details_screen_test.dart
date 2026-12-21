@@ -277,10 +277,10 @@ void main() {
     await tester.pump();
 
     // Поле показывает точный интервал текущего месяца (без подписей).
-    expect(find.text('01.11.2026–30.11.2026'), findsOneWidget);
+    expect(find.text('01.11.2026–19.11.2026'), findsOneWidget);
 
     queries.series = [_point(LocalDate(2026, 3, 1), expense: 50000)];
-    await tester.tap(find.text('01.11.2026–30.11.2026'));
+    await tester.tap(find.text('01.11.2026–19.11.2026'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text(l10n.analyticsPeriodYear));
     await tester.pump(const Duration(seconds: 1));
@@ -291,8 +291,8 @@ void main() {
       queries.lastFilter?.period,
       DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
-    // Произвольный (пресетный) диапазон с одной точкой — дневные бакеты.
-    expect(find.text('01.03.2026'), findsOneWidget);
+    // Пресет «Год» — месячные бакеты (22.80: пресет не становится custom).
+    expect(find.text('Март 2026'), findsOneWidget);
     expect(find.text('01.01.2026–19.11.2026'), findsOneWidget);
   });
 
@@ -307,7 +307,7 @@ void main() {
     tester.view.physicalSize = const Size(1000, 2600);
     await tester.pump();
 
-    await tester.tap(find.text('01.01.2026–31.12.2026'));
+    await tester.tap(find.text('01.01.2026–19.11.2026'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text(l10n.periodDialogTitle), findsOneWidget);
     await tester.tap(find.text(l10n.analyticsPeriodMonth));
@@ -318,7 +318,8 @@ void main() {
       queries.lastFilter?.period,
       DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
     );
-    expect(vm.isCustomPeriod, isTrue);
+    expect(vm.isCustomPeriod, isFalse);
+    expect(vm.period.value, AnalyticsPeriod.month);
     // Поле показывает только даты; надписи «Произвольный период» нет.
     expect(find.text('01.11.2026–19.11.2026'), findsOneWidget);
     expect(find.textContaining('Произвольный период'), findsNothing);

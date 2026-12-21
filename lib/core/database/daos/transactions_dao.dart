@@ -91,6 +91,21 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
   Future<List<AssetTransactionRow>> allRows() =>
       select(assetTransactions).get();
 
+  /// Самая ранняя дата не удалённой операции (22.80): один запрос
+  /// `ORDER BY occurred_on ASC LIMIT 1` вместо чтения всего журнала.
+  Future<LocalDate?> earliestOccurredOn() async {
+    final row =
+        await (select(assetTransactions)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.occurredOn),
+                (t) => OrderingTerm.asc(t.id),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    return row?.occurredOn;
+  }
+
   /// Удалённые операции для аудита и восстановления (13.1).
   Stream<List<AssetTransactionRow>> watchDeleted() {
     final query = select(assetTransactions)
@@ -740,6 +755,10 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     }
     return row;
   }
+
+  /// Ноги перевода для формы редактирования (22.80).
+  Future<List<AssetTransactionRow>> transferLegs(int transferId) =>
+      _transferLegs(transferId);
 
   Future<List<AssetTransactionRow>> _transferLegs(
     int transferId, {

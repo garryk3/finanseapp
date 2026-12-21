@@ -124,6 +124,37 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     state is ViewData<List<AssetTransaction>> &&
                     state.value.isNotEmpty;
                 final showFilters = hasRows || vm.filtersActive;
+                // Поля фильтров собираются в фазе build (чтение сигналов
+                // подписывает SignalBuilder, включая поздний приход активов
+                // и earliestDate); LayoutBuilder только раскладывает.
+                final assetsFilter = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppText(l10n.transactionsFilterAssets),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppMultiSelect<int>(
+                      items: _assetItems(l10n, vm),
+                      values: vm.assetIds.value,
+                      placeholder: l10n.transactionsFilterAssetsPlaceholder,
+                      resetLabel: l10n.assetsKindsClear,
+                      onChanged: vm.setAssetIds,
+                    ),
+                  ],
+                );
+                final periodFilter = AppPeriodField(
+                  label: l10n.transactionsFilterPeriodLabel,
+                  value: vm.effectiveRange,
+                  today: vm.today,
+                  earliest: vm.earliestDate.value,
+                  onSelected: (selection) {
+                    if (selection.preset == AppPeriodPreset.all) {
+                      vm.setAllTime();
+                    } else {
+                      vm.setRange(selection.range);
+                    }
+                  },
+                  onChanged: vm.setRange,
+                );
                 return Column(
                   children: [
                     if (showFilters)
@@ -173,41 +204,31 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            // Ряд «Активы | Период» на одном уровне (22.44):
-                            // мультиселект активов с подгруппами по видам
-                            // (22.22) и поле периода (22.43).
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      AppText(l10n.transactionsFilterAssets),
-                                      const SizedBox(height: AppSpacing.xs),
-                                      AppMultiSelect<int>(
-                                        items: _assetItems(l10n, vm),
-                                        values: vm.assetIds.value,
-                                        placeholder: l10n
-                                            .transactionsFilterAssetsPlaceholder,
-                                        resetLabel: l10n.assetsKindsClear,
-                                        onChanged: vm.setAssetIds,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: AppPeriodField(
-                                    label: l10n.transactionsFilterPeriodLabel,
-                                    value: vm.effectiveRange,
-                                    today: vm.today,
-                                    earliest: vm.earliestDate.value,
-                                    onChanged: vm.setRange,
-                                  ),
-                                ),
-                              ],
+                            // «Активы | Период» в ряд на широком экране
+                            // (22.44); на компактном — столбцом во всю ширину,
+                            // иначе диапазон периода обрезается (22.80).
+                            LayoutBuilder(
+                              builder: (context, constraints) =>
+                                  constraints.maxWidth <
+                                      AppSpacing.twoColumnBreakpoint
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        assetsFilter,
+                                        const SizedBox(height: AppSpacing.sm),
+                                        periodFilter,
+                                      ],
+                                    )
+                                  : Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(child: assetsFilter),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Expanded(child: periodFilter),
+                                      ],
+                                    ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             AppSearchField(

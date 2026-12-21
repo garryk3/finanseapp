@@ -727,40 +727,57 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (var i = 0; i < widget.items.length; i++) ...[
-                if (widget.items[i].group != null &&
-                    (i == 0 ||
-                        widget.items[i - 1].group != widget.items[i].group))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.sm,
-                      AppSpacing.md,
-                      AppSpacing.xxs,
-                    ),
-                    child: AppText(
-                      widget.items[i].group!,
-                      style: AppTheme.of(context).textTheme.labelSmall
-                          .copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-                // Внутренний отступ попапа: сам AppCheckbox идёт от краёв (22.56).
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: AppCheckbox(
-                    value: _selected.contains(widget.items[i].value),
-                    label: widget.items[i].subtitle == null
-                        ? widget.items[i].label
-                        : '${widget.items[i].label} · ${widget.items[i].subtitle}',
-                    onChanged: widget.items[i].enabled
-                        ? (checked) =>
-                              _toggle(widget.items[i].value, checked ?? false)
-                        : null,
+              // Длинный список (много активов + группы) ограничивается
+              // высотой попапа и скроллится; футер сброса остаётся
+              // закреплённым (22.80).
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      for (var i = 0; i < widget.items.length; i++) ...[
+                        if (widget.items[i].group != null &&
+                            (i == 0 ||
+                                widget.items[i - 1].group !=
+                                    widget.items[i].group))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.sm,
+                              AppSpacing.md,
+                              AppSpacing.xxs,
+                            ),
+                            child: AppText(
+                              widget.items[i].group!,
+                              style: AppTheme.of(context).textTheme.labelSmall
+                                  .copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                          ),
+                        // Внутренний отступ попапа: сам AppCheckbox идёт от
+                        // краёв (22.56).
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          child: AppCheckbox(
+                            value: _selected.contains(widget.items[i].value),
+                            label: widget.items[i].subtitle == null
+                                ? widget.items[i].label
+                                : '${widget.items[i].label} · ${widget.items[i].subtitle}',
+                            onChanged: widget.items[i].enabled
+                                ? (checked) => _toggle(
+                                    widget.items[i].value,
+                                    checked ?? false,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,

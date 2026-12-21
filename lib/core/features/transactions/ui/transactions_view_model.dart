@@ -83,17 +83,26 @@ class TransactionsViewModel {
 
   Future<void> _loadEarliest() async {
     try {
-      final transactions = await repository
-          .watch(const TransactionFilter())
-          .first;
-      if (_disposed || transactions.isEmpty) return;
-      var earliest = transactions.first.occurredOn;
-      for (final transaction in transactions) {
-        if (transaction.occurredOn.compareTo(earliest) < 0) {
-          earliest = transaction.occurredOn;
+      final Object source = repository;
+      LocalDate? earliest;
+      if (source is AssetTransactionEarliestSource) {
+        // Один запрос ORDER BY occurred_on ASC LIMIT 1 (22.80), без скана
+        // всего журнала на каждом открытии экрана.
+        earliest = await source.earliestOccurredOn();
+      } else {
+        final transactions = await repository
+            .watch(const TransactionFilter())
+            .first;
+        if (transactions.isEmpty) return;
+        earliest = transactions.first.occurredOn;
+        for (final transaction in transactions) {
+          if (transaction.occurredOn.compareTo(earliest!) < 0) {
+            earliest = transaction.occurredOn;
+          }
         }
       }
-      if (!_disposed) earliestDate.value = earliest;
+      if (_disposed || earliest == null) return;
+      earliestDate.value = earliest;
     } on Exception {
       // Нет ранней даты — пресет «Всё время» начинается с сегодня.
     }
@@ -158,6 +167,14 @@ class TransactionsViewModel {
     periodRange.value = earliestDate.value != null && range == _allRange
         ? null
         : range;
+    _limit = pageSize;
+    hasMore.value = false;
+    _subscribe();
+  }
+
+  /// Пресет «Всё время» независимо от загрузки earliest (22.80).
+  void setAllTime() {
+    periodRange.value = null;
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();

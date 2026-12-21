@@ -218,6 +218,36 @@ void main() {
       expect(find.text('Открыть'), findsOneWidget);
     });
 
+    testWidgets('свайп вниз за drag-handle закрывает шторку (22.80)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (context) => AppButton(
+              label: 'Открыть',
+              onPressed: () => showAppBottomSheet<void>(
+                context: context,
+                builder: (_) =>
+                    const AppBottomSheet(title: 'Счёт', child: AppText('Тело')),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Открыть'));
+      await tester.pumpAndSettle();
+      expect(find.text('Тело'), findsOneWidget);
+
+      final handle = find.byKey(const ValueKey<String>('appSheetDragHandle'));
+      expect(handle, findsOneWidget);
+      await tester.fling(handle, const Offset(0, 200), 1500);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Тело'), findsNothing);
+    });
+
     testWidgets('не scroll-controlled шторка не выше 9/16 экрана', (
       tester,
     ) async {

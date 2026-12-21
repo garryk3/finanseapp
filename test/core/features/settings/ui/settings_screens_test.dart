@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/features/backup/domain/backup_service.dart';
@@ -320,6 +321,10 @@ void main() {
     );
 
     await tester.enterText(field, '20');
+    await tester.pump(const Duration(milliseconds: 50));
+    // Набор текста не пишет в БД на каждый символ (22.80).
+    expect(settings.taxRatePercent, defaultTaxRatePercent);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump(const Duration(milliseconds: 50));
     expect(settings.taxRatePercent, 20);
     expect(find.text(l10n.settingsTaxRateInvalid), findsNothing);
