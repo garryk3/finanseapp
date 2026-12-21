@@ -102,16 +102,10 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
               ),
               vertical: AppSpacing.sm,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.formMaxWidth,
-                ),
-                child: OperationsTabs(
-                  current: 'recurring',
-                  onChanged: widget.onTabChanged,
-                ),
-              ),
+            // Одиночный ряд табов — на всю ширину контейнера (22.79).
+            child: OperationsTabs(
+              current: 'recurring',
+              onChanged: widget.onTabChanged,
             ),
           ),
           Expanded(

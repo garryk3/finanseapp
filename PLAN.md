@@ -2301,6 +2301,40 @@
   семантика — кнопка «Фильтры», тесты на плейсхолдер, высоту,
   чипы и крестик.
 
+### 22.79 Фильтры: единая высота 48dp и полная ширина одиночных фильтров — [x] (2026-12-21)
+
+- **Источник:** владелец 2026-12-21: «проверь на единообразие ширину и
+  высоту фильтров на страницах; правило — фильтры (любые: табы,
+  селекты, инпуты и т.д.) должны иметь одинаковую высоту. Если фильтр
+  занимает всю строку — нет второго, то он должен тянуться на всю
+  ширину».
+- **Диагноз (замеры тестовой поверхностью):** поиск, селекты, мультиселект,
+  поле даты и общий фильтр — 48dp; `AppPeriodField` и
+  `AppSegmentedControl` по умолчанию — 44dp, `AppSwitch` — 41dp.
+  Одиночные ряды фильтров (табы «Операций» на трёх экранах, сегменты
+  «Видов операций», табы «Брокеры/Банки») были зажаты в
+  `Center` + `ConstrainedBox(maxWidth: formMaxWidth)` — не на всю
+  ширину контейнера.
+- **Суть:** `AppPeriodField` и `AppSwitch` получили `minHeight` 48dp;
+  `AppSegmentedControl` по умолчанию имеет высоту 48dp (как поля);
+  убраны ограничения `formMaxWidth` у одиночных рядов табов/сегментов
+  (`OperationsTabs` в доходах/расходах, операциях по активам,
+  регулярных; вид операций; табы подгрупп) — растягиваются на всю
+  ширину контейнера.
+- **Files:** `app_period_field.dart`, `app_segmented_control.dart`,
+  `app_switch.dart`, `operations_tabs.dart`, `cashflow_screen.dart`,
+  `transactions_screen.dart`, `recurring_rules_screen.dart`,
+  `subgroups_screen.dart`, тесты `inputs_test.dart`,
+  `transactions_journal_test.dart`.
+- **DoD:** все фильтры на страницах высотой 48dp (в состоянии покоя),
+  одиночные фильтры растянуты на всю ширину контейнера;
+  `flutter analyze --fatal-infos`, `dart analyze lib --fatal-infos`,
+  `flutter test` зелёные.
+- **Итог (2026-12-21, ветка `task/22.79-filter-uniform-size`):**
+  замеры 48dp у `AppPeriodField`/`AppSwitch`/`AppSegmentedControl` по
+  умолчанию; одиночные табы и сегменты — на всю ширину контейнера;
+  `flutter test` — 1132.
+
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
 `dart analyze lib --fatal-infos`; `flutter test`; `flutter build apk --release`;
 `git diff --check`. Перед PR каждой задачи — вопрос владельцу про e2e

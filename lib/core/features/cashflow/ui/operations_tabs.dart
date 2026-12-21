@@ -1,4 +1,3 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter/widgets.dart';
@@ -26,9 +25,8 @@ class OperationsTabs extends StatelessWidget {
         ),
         AppSegment(value: 'recurring', label: l10n.operationsRecurringTab),
       ],
-      // Высотой с полями поиска/селектов (22.60); ширина — на всю
-      // ширину контейнера всегда (22.71).
-      height: AppSpacing.minTouchTarget,
+      // Высота по умолчанию — 48dp, как у полей фильтров (22.79); ширина —
+      // на всю ширину контейнера всегда (22.71).
       selected: {current},
       onSelectionChanged: (selection) => onChanged(selection.single),
     );

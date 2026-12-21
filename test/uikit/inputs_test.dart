@@ -117,6 +117,56 @@ void main() {
         closeTo(48, 0.5),
       );
     });
+
+    testWidgets('AppSearchField и AppPeriodField: поля 48dp (22.79)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSearchField(controller: TextEditingController(), label: 'Поиск'),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.TextField)).height,
+        closeTo(48, 0.5),
+      );
+
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppPeriodField(
+              label: 'Период',
+              value: DateRange(
+                start: LocalDate(2026, 12, 1),
+                end: LocalDate(2026, 12, 15),
+              ),
+              today: LocalDate(2026, 12, 15),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+    });
+
+    testWidgets('AppSwitch: строка фильтра 48dp (22.79)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSwitch(label: 'Только активные', value: true, onChanged: (_) {}),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.getRect(find.byType(AppSwitch)).height, closeTo(48, 0.5));
+    });
   });
 
   group('AppAmountInputFormatter', () {
@@ -513,6 +563,35 @@ void main() {
         expect(find.byType(shadcn.OverflowMarquee), findsNothing);
       },
     );
+
+    testWidgets('высота по умолчанию 48dp без явного height (22.79)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              child: AppSegmentedControl<String>(
+                segments: const <AppSegment<String>>[
+                  AppSegment<String>(value: 'a', label: 'Расход'),
+                  AppSegment<String>(value: 'b', label: 'Доход'),
+                ],
+                selected: const <String>{'a'},
+                onSelectionChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final controlRect = tester.getRect(
+        find.byType(AppSegmentedControl<String>),
+      );
+      expect(controlRect.height, closeTo(48, 0.5));
+      expect(controlRect.width, closeTo(360, 0.5));
+    });
 
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,

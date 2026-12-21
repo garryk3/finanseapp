@@ -206,16 +206,10 @@ class _CashflowScreenState extends State<CashflowScreen> {
               ),
               vertical: AppSpacing.sm,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.formMaxWidth,
-                ),
-                child: OperationsTabs(
-                  current: 'cashflow',
-                  onChanged: widget.onTabChanged,
-                ),
-              ),
+            // Одиночный ряд табов — на всю ширину контейнера (22.79).
+            child: OperationsTabs(
+              current: 'cashflow',
+              onChanged: widget.onTabChanged,
             ),
           ),
           SignalBuilder(

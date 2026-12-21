@@ -10,7 +10,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 /// Switch с кликабельной подписью — одна target ≥48dp. Подпись и
 /// переключатель идут от краёв контейнера (без внутреннего
 /// горизонтального отступа), иначе текст съезжает вправо от
-/// соседних элементов (22.52).
+/// соседних элементов (22.52). Высота — 48dp, как у остальных
+/// фильтров/полей (22.79).
 ///
 /// Экраны: Настройки (опции), CashflowForm (явная опция «влияет на баланс»),
 /// формы с булевыми флагами.
@@ -33,24 +34,29 @@ class AppSwitch extends StatelessWidget {
         label: label,
         toggled: value,
         enabled: onChanged != null,
-        child: Clickable(
-          onPressed: onChanged == null ? null : () => onChanged!(!value),
-          decoration: WidgetStatePropertyAll<Decoration>(
-            BoxDecoration(borderRadius: AppRadii.input),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
           ),
-          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: AppText(
-                  label,
-                  style: AppTheme.of(context).textTheme.bodyLarge,
+          child: Clickable(
+            onPressed: onChanged == null ? null : () => onChanged!(!value),
+            decoration: WidgetStatePropertyAll<Decoration>(
+              BoxDecoration(borderRadius: AppRadii.input),
+            ),
+            padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+              EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: AppText(
+                    label,
+                    style: AppTheme.of(context).textTheme.bodyLarge,
+                  ),
                 ),
-              ),
-              Switch(value: value, onChanged: onChanged),
-            ],
+                Switch(value: value, onChanged: onChanged),
+              ],
+            ),
           ),
         ),
       ),

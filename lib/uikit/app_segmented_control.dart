@@ -24,9 +24,10 @@ class AppSegment<T> {
 /// при наведении прокручивается `OverflowMarquee` (22.72), в покое — статично
 /// обрезается по центру (без постоянной анимации).
 ///
-/// [height] задаёт высоту всего контрола (сегменты получают высоту минус
-/// рамка и внутренний отступ трека) — для переключателей вровень с полями
-/// высотой 48dp (22.60).
+/// [height] задаёт высоту всего контрола (по умолчанию
+/// `AppSpacing.minTouchTarget` 48dp — вровень с полями поиска/селектов,
+/// 22.60/22.79; сегменты получают высоту минус рамка и внутренний отступ
+/// трека).
 ///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
 /// CategoriesScreen (доходы/расходы), AuditScreen (asset tx / cashflow),
@@ -44,7 +45,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
 
-  /// Высота всего контрола (22.60); null — интринсивная.
+  /// Высота всего контрола; null — стандартная 48dp (22.79).
   final double? height;
 
   /// Рамка трека (1+1) и его внутренний отступ (3+3).
@@ -60,10 +61,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectedValue = selected.single;
     final scheme = AppTheme.of(context).colorScheme;
+    // Все переключатели — высотой с фильтры 48dp (22.79), а не интринсивные.
+    final controlHeight = height ?? AppSpacing.minTouchTarget;
     return AppShadcnLocalTheme(
       child: SizedBox(
         width: double.infinity,
-        height: height,
+        height: controlHeight,
         // Ширина сегмента известна только здесь: внутри `Expanded` до
         // содержимого кнопки ограничения по ширине не доходят, поэтому
         // подпись получает явный лимит (22.71).
@@ -86,6 +89,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                       segment,
                       selectedValue,
                       scheme,
+                      controlHeight,
                       segmentWidth == null
                           ? null
                           : segmentWidth -
@@ -119,11 +123,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
     AppSegment<T> segment,
     T selected,
     AppColorScheme scheme,
+    double controlHeight,
     double? labelMaxWidth,
   ) {
     // Высота сегмента — заданная высота контрола минус рамка трека (1+1)
-    // и его внутренний отступ (3+3) (22.60).
-    final segmentHeight = height == null ? null : height! - _trackInsets;
+    // и его внутренний отступ (3+3) (22.60/22.79).
+    final segmentHeight = controlHeight - _trackInsets;
     return SizedBox(
       height: segmentHeight,
       child: SelectedButton(

@@ -57,38 +57,42 @@ class AppPeriodField extends StatelessWidget {
     const formatter = DateFormatter();
     final text =
         '${formatter.format(value.start)}–${formatter.format(value.end)}';
-    final field = Clickable(
-      onPressed: enabled ? () => _open(context) : null,
-      decoration: WidgetStatePropertyAll<Decoration>(
-        BoxDecoration(
-          color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-          border: Border.all(color: scheme.outline),
-          borderRadius: AppRadii.input,
+    final field = ConstrainedBox(
+      // Высота фильтра = 48dp, как у остальных фильтров/полей (22.79).
+      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+      child: Clickable(
+        onPressed: enabled ? () => _open(context) : null,
+        decoration: WidgetStatePropertyAll<Decoration>(
+          BoxDecoration(
+            color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+            border: Border.all(color: scheme.outline),
+            borderRadius: AppRadii.input,
+          ),
         ),
-      ),
-      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-        EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.sm,
+        padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+          EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
         ),
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: AppText(
-              text,
-              style: theme.textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: AppText(
+                text,
+                style: theme.textTheme.bodyLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Icon(
-            LucideIcons.calendarRange,
-            size: 18,
-            color: scheme.onSurfaceVariant,
-          ),
-        ],
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              LucideIcons.calendarRange,
+              size: 18,
+              color: scheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
     return AppShadcnLocalTheme(
