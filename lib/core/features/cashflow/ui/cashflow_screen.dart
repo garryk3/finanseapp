@@ -221,6 +221,46 @@ class _CashflowScreenState extends State<CashflowScreen> {
                 return const SizedBox.shrink();
               }
               final listEmpty = state.value.isEmpty;
+              // Поля фильтров собираются в фазе build (чтение сигналов
+              // подписывает SignalBuilder); LayoutBuilder только раскладывает.
+              final kindField = AppSelect<CashflowKind?>(
+                label: l10n.cashflowFilterKindLabel,
+                value: vm.kind.value,
+                hint: l10n.cashflowFilterAll,
+                items: [
+                  AppSelectItem<CashflowKind?>(
+                    value: null,
+                    label: l10n.cashflowFilterAll,
+                  ),
+                  AppSelectItem<CashflowKind?>(
+                    value: CashflowKind.income,
+                    label: l10n.cashflowIncome,
+                  ),
+                  AppSelectItem<CashflowKind?>(
+                    value: CashflowKind.expense,
+                    label: l10n.cashflowExpense,
+                  ),
+                ],
+                onChanged: vm.setKind,
+              );
+              final periodField = AppPeriodField(
+                label: l10n.cashflowFilterPeriodLabel,
+                value: vm.effectiveRange,
+                today: vm.today,
+                earliest: vm.earliestDate.value,
+                onSelected: (selection) {
+                  if (selection.preset == AppPeriodPreset.custom) {
+                    vm.setCustomPeriod(selection.range);
+                  } else {
+                    vm.setPeriod(switch (selection.preset) {
+                      AppPeriodPreset.month => CashflowJournalPeriod.month,
+                      AppPeriodPreset.year => CashflowJournalPeriod.year,
+                      _ => CashflowJournalPeriod.all,
+                    });
+                  }
+                },
+                onChanged: vm.setCustomPeriod,
+              );
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Column(
@@ -236,70 +276,26 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     // Селект вида и период: в ряд на широком экране, на
-                    // компактном — столбцом во всю ширину, чтобы диапазон
-                    // периода не обрезался (22.15/22.80).
+                    // компактном — столбцом во всю ширину (22.80).
                     LayoutBuilder(
-                      builder: (context, constraints) {
-                        final kindField = AppSelect<CashflowKind?>(
-                          label: l10n.cashflowFilterKindLabel,
-                          value: vm.kind.value,
-                          hint: l10n.cashflowFilterAll,
-                          items: [
-                            AppSelectItem<CashflowKind?>(
-                              value: null,
-                              label: l10n.cashflowFilterAll,
+                      builder: (context, constraints) =>
+                          constraints.maxWidth < AppSpacing.twoColumnBreakpoint
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                kindField,
+                                const SizedBox(height: AppSpacing.sm),
+                                periodField,
+                              ],
+                            )
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: kindField),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(child: periodField),
+                              ],
                             ),
-                            AppSelectItem<CashflowKind?>(
-                              value: CashflowKind.income,
-                              label: l10n.cashflowIncome,
-                            ),
-                            AppSelectItem<CashflowKind?>(
-                              value: CashflowKind.expense,
-                              label: l10n.cashflowExpense,
-                            ),
-                          ],
-                          onChanged: vm.setKind,
-                        );
-                        final periodField = AppPeriodField(
-                          label: l10n.cashflowFilterPeriodLabel,
-                          value: vm.effectiveRange,
-                          today: vm.today,
-                          earliest: vm.earliestDate.value,
-                          onSelected: (selection) {
-                            if (selection.preset == AppPeriodPreset.custom) {
-                              vm.setCustomPeriod(selection.range);
-                            } else {
-                              vm.setPeriod(switch (selection.preset) {
-                                AppPeriodPreset.month =>
-                                  CashflowJournalPeriod.month,
-                                AppPeriodPreset.year =>
-                                  CashflowJournalPeriod.year,
-                                _ => CashflowJournalPeriod.all,
-                              });
-                            }
-                          },
-                          onChanged: vm.setCustomPeriod,
-                        );
-                        if (constraints.maxWidth <
-                            AppSpacing.twoColumnBreakpoint) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              kindField,
-                              const SizedBox(height: AppSpacing.sm),
-                              periodField,
-                            ],
-                          );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: kindField),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(child: periodField),
-                          ],
-                        );
-                      },
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     // Общий фильтр — полноширинное поле как у селекта
