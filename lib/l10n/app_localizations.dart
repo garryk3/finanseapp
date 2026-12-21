@@ -2125,18 +2125,6 @@ abstract class AppLocalizations {
   /// **'Операции по активу'**
   String get assetOperationsLink;
 
-  /// Активный фильтр журнала по одному активу (22.21).
-  ///
-  /// In ru, this message translates to:
-  /// **'Фильтр по активу: {name}'**
-  String assetOperationsFilter(String name);
-
-  /// Сброс фильтра журнала по активу.
-  ///
-  /// In ru, this message translates to:
-  /// **'Сбросить фильтр по активу'**
-  String get assetOperationsClearFilter;
-
   /// Заголовок графика истории актива на странице актива (22.21).
   ///
   /// In ru, this message translates to:
@@ -3353,12 +3341,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Всё время'**
   String get analyticsPeriodAll;
-
-  /// Подпись селекта периода на экране «Детализация».
-  ///
-  /// In ru, this message translates to:
-  /// **'Период'**
-  String get analyticsFilterPeriodLabel;
 
   /// Фильтр видов активов — все.
   ///

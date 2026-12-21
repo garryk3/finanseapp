@@ -37,17 +37,22 @@ const _usd = Currency(
   isEnabled: true,
 );
 
-AccountAsset _account(int id, String code, {int opening = 1000000}) =>
-    AccountAsset(
-      id: id,
-      name: 'Счёт $id',
-      currencyCode: code,
-      openingValue: Money(minorUnits: opening, currencyCode: code),
-      createdAt: DateTime.utc(2026),
-      bankId: 1,
-      annualRate: Decimal.zero,
-      startDate: LocalDate(2026, 1, 1),
-    );
+AccountAsset _account(
+  int id,
+  String code, {
+  int opening = 1000000,
+  DateTime? archivedAt,
+}) => AccountAsset(
+  id: id,
+  name: 'Счёт $id',
+  currencyCode: code,
+  openingValue: Money(minorUnits: opening, currencyCode: code),
+  createdAt: DateTime.utc(2026),
+  bankId: 1,
+  annualRate: Decimal.zero,
+  startDate: LocalDate(2026, 1, 1),
+  archivedAt: archivedAt,
+);
 
 InvestmentAsset _investment(int id, String code, {int opening = 0}) =>
     InvestmentAsset(
@@ -68,7 +73,8 @@ final class FakeAssets implements AssetRepository {
   Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
       Stream.value([
         for (final asset in assets)
-          AssetSnapshot(asset: asset, currentValue: asset.openingValue),
+          if (includeArchived || asset.archivedAt == null)
+            AssetSnapshot(asset: asset, currentValue: asset.openingValue),
       ]);
 
   @override
@@ -542,4 +548,50 @@ void main() {
       expect(draft.occurredOn, LocalDate(2026, 1, 2));
     },
   );
+
+  testWidgets('редактирование перевода с архивным счётом доступно (22.81)', (
+    tester,
+  ) async {
+    AssetTransaction leg(int id, int assetId, AssetTransactionKind kind) =>
+        AssetTransaction(
+          id: id,
+          assetId: assetId,
+          kind: kind,
+          amount: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+          occurredOn: LocalDate(2026, 1, 2),
+          rateToRub: Decimal.one,
+          amountRub: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+          revisionNo: 1,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+          comment: 'Перевод со старого счёта',
+          transferId: 5,
+        );
+    final transactions = FakeTransactions(
+      legs: [
+        leg(11, 1, AssetTransactionKind.transferOut),
+        leg(12, 2, AssetTransactionKind.transferIn),
+      ],
+    );
+    final vm = TransferFormViewModel(
+      assetRepository: FakeAssets([
+        _account(1, 'RUB', archivedAt: DateTime.utc(2026, 3)),
+        _account(2, 'RUB'),
+      ]),
+      transactionRepository: transactions,
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      today: LocalDate(2026, 1, 3),
+      editingTransferId: 5,
+    );
+    await _pump(tester, vm);
+
+    // Архивный счёт-источник остаётся в селекте, сохранение работает.
+    expect(tester.takeException(), isNull);
+    expect(vm.assetById(1), isNotNull);
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(transactions.revisedTransferIds, [5]);
+    expect(transactions.revisedTransfers.single.fromAccountId, 1);
+  });
 }

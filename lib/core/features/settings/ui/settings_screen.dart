@@ -42,7 +42,8 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
   late SettingsViewModel _viewModel = widget.viewModel;
   final TextEditingController _taxController = TextEditingController();
   final FocusNode _taxFocus = FocusNode();
@@ -51,6 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _viewModel.init();
     widget.updateViewModel.init();
     // Поле ставки синхронизируется с загруженной VM-ставкой (22.19);
@@ -64,6 +66,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _onTaxFocusChanged() {
     if (!_taxFocus.hasFocus) unawaited(_viewModel.commitTaxRate());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      unawaited(_viewModel.commitTaxRate());
+    }
   }
 
   @override
@@ -81,6 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_viewModel.commitTaxRate());
     _taxFocus
       ..removeListener(_onTaxFocusChanged)

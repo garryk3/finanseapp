@@ -1125,14 +1125,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assetOperationsLink => 'Операции по активу';
 
   @override
-  String assetOperationsFilter(String name) {
-    return 'Фильтр по активу: $name';
-  }
-
-  @override
-  String get assetOperationsClearFilter => 'Сбросить фильтр по активу';
-
-  @override
   String get assetHistoryChartTitle => 'Динамика стоимости';
 
   @override
@@ -1794,9 +1786,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get analyticsPeriodAll => 'Всё время';
-
-  @override
-  String get analyticsFilterPeriodLabel => 'Период';
 
   @override
   String get analyticsKindAll => 'Все активы';
