@@ -4,7 +4,6 @@
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_tooltip.dart';
 
 /// Chip: подпись + опциональная иконка, selectable, опциональный delete.
