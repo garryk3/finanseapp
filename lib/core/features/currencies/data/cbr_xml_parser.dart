@@ -13,8 +13,12 @@ final class CbrRateQuote {
 
 /// Парсер `XML_daily.asp` ЦБ РФ (BR-C-1/2).
 ///
-/// `rateToRub = Value / Nominal`; дата документа обязана совпадать с
-/// запрошенной, иначе курс считается недоступным (никаких «ближайших» дат).
+/// `rateToRub = Value / Nominal`. ЦБ возвращает документ последнего
+/// установленного курса: для выходных, праздников и до публикации на
+/// запрошенную дату `date_req` приходит документ предыдущего рабочего
+/// дня. Такой документ — официальный курс, действующий на запрошенную
+/// дату, поэтому принимается (`documentDate <= requestedDate`).
+/// Документ с более поздней датой — ошибка источника (`rateUnavailable`).
 final class CbrXmlParser {
   const CbrXmlParser();
 
@@ -27,7 +31,10 @@ final class CbrXmlParser {
     final documentDate = _parseDate(
       document.rootElement.getAttribute('Date') ?? '',
     );
-    if (documentDate == null || documentDate != requestedDate) {
+    // ЦБ может вернуть документ предыдущего рабочего дня — это курс,
+    // действующий на запрошенную дату. Более поздний документ не может
+    // относиться к запрошенной дате — отвергаем.
+    if (documentDate == null || documentDate.compareTo(requestedDate) > 0) {
       throw const DomainException(
         DomainErrorCode.rateUnavailable,
         fieldErrors: {'date': 'validationRateUnavailable'},
