@@ -33,7 +33,7 @@ void main() {
     expect(quote.rateToRub, Decimal.parse('1.199'));
   });
 
-  test('дата документа не совпадает с запрошенной → rateUnavailable', () {
+  test('дата документа позже запрошенной → rateUnavailable', () {
     expect(
       () => parser.parse(
         fixture('cbr_daily_wrong_date.xml'),
@@ -49,6 +49,22 @@ void main() {
       ),
     );
   });
+
+  test(
+    'документ предыдущего рабочего дня принимается (выходные/праздники)',
+    () {
+      // ЦБ на выходные и до публикации отдаёт документ прошлого рабочего
+      // дня — это официальный курс, действующий на запрошенную дату (22.78).
+      final quote = parser.parse(
+        fixture('cbr_daily_earlier_date.xml'),
+        currencyCode: 'USD',
+        requestedDate: date,
+      );
+
+      expect(quote.date, LocalDate(2026, 11, 17));
+      expect(quote.rateToRub, Decimal.parse('93.4567'));
+    },
+  );
 
   test('неизвестный код валюты → rateUnavailable', () {
     expect(

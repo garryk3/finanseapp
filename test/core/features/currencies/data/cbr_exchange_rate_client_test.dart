@@ -28,7 +28,7 @@ void main() {
     expect(quote.rateToRub.toString(), '93.4567');
   });
 
-  test('ответ ЦБ другой даты → rateUnavailable', () async {
+  test('ответ ЦБ более поздней даты → rateUnavailable', () async {
     final client = CbrExchangeRateClient(
       client: MockClient(
         (_) async => http.Response.bytes(
