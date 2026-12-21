@@ -2363,7 +2363,8 @@
 - **Итог (2026-12-21, ветка `task/22.79-filter-uniform-size`):**
   замеры 48dp у `AppPeriodField`/`AppSwitch`/`AppSegmentedControl` по
   умолчанию; одиночные табы и сегменты — на всю ширину контейнера;
-  `flutter test` — 1132.
+  верхние табы «Операций» выровнены по левому краю с фильтрами ниже
+  (отступ md вместо screenPadding); `flutter test` — 1132.
 
 **Общий DoD этапа:** format; `flutter analyze --fatal-infos`;
 `dart analyze lib --fatal-infos`; `flutter test`; `flutter build apk --release`;

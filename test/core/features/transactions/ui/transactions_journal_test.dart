@@ -431,10 +431,10 @@ void main() {
       TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
     );
 
-    // Ширина экрана в _pump — 1000dp: табы у края screenPadding (lg),
-    // фильтры — по md-полям; одиночные ряды тянутся на всю ширину.
+    // Ширина экрана в _pump — 1000dp: табы и фильтры по md-полям;
+    // одиночные ряды тянутся на всю ширину и совпадают по левому краю.
     final tabs = tester.getRect(find.byType(OperationsTabs));
-    expect(tabs.width, closeTo(1000 - AppSpacing.lg * 2, 1));
+    expect(tabs.width, closeTo(1000 - AppSpacing.md * 2, 1));
     expect(tabs.height, closeTo(48, 0.5));
 
     final kind = find.byType(AppSegmentedControl<AssetTransactionKind?>);

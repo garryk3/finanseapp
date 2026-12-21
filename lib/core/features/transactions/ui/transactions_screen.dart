@@ -103,10 +103,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenPadding(
-                MediaQuery.sizeOf(context).width,
-              ),
+            // Горизонтальный отступ как у фильтров ниже (md), чтобы
+            // левый край табов совпадал с поиском и селектами (22.79).
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),
             // Одиночный ряд табов — на всю ширину контейнера (22.79).
