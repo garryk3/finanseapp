@@ -228,6 +228,37 @@ void main() {
   });
 
   test(
+    'пользовательская валюта не из списка ЦБ пропускается без ошибки',
+    () async {
+      final rates = _FakeRateRepository()
+        ..failures['TES'] = const DomainException(
+          DomainErrorCode.rateUnavailable,
+          fieldErrors: {'currencyCode': 'validationRateUnavailable'},
+        );
+      final service = build(
+        currencies: _FakeCurrencyRepository(const [
+          _rub,
+          _usd,
+          Currency(
+            code: 'TES',
+            name: 'тест',
+            fractionDigits: 2,
+            isPreset: false,
+            isEnabled: true,
+          ),
+        ]),
+        rates: rates,
+      );
+
+      final report = await service.refreshToday();
+
+      expect(report.refreshed, 1);
+      expect(report.skipped, 1);
+      expect(report.failures, isEmpty);
+    },
+  );
+
+  test(
     'успешное обновление инкрементит revision (дашборд пересчитается)',
     () async {
       final db = openTestDatabase();
