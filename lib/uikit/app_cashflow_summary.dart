@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_card.dart';
@@ -36,8 +37,8 @@ class AppCashflowSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final metrics = <AppMetric>[
       AppMetric(
         label: incomeLabel,
@@ -62,7 +63,7 @@ class AppCashflowSummary extends StatelessWidget {
             children: <Widget>[
               AppText(
                 periodLabel,
-                style: textTheme.titleSmall?.copyWith(
+                style: textTheme.titleSmall.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
                 maxLines: 2,

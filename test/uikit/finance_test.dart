@@ -1,22 +1,31 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
-Widget testApp(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light(),
-    home: Scaffold(body: child),
+Widget testApp(Widget child, {bool dark = false}) {
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
+    supportedLocales: const [Locale('ru')],
+    home: shadcn.Scaffold(child: child),
   );
 }
 
 void main() {
   group('AppMoneyText', () {
     testWidgets('expense использует tertiary, не error', (tester) async {
-      final scheme = AppTheme.light().colorScheme;
+      final scheme = AppThemeTokens.fromShadcn(AppShadcnTheme.light())
+          .colorScheme;
       await tester.pumpWidget(
         testApp(const AppMoneyText('−1 000,00 ₽', tone: AppMoneyTone.expense)),
       );
@@ -26,7 +35,7 @@ void main() {
     });
 
     testWidgets('смысловой тон сильнее цвета textTheme', (tester) async {
-      final theme = AppTheme.light();
+      final theme = AppThemeTokens.fromShadcn(AppShadcnTheme.light());
       await tester.pumpWidget(
         testApp(
           AppMoneyText(
@@ -34,7 +43,6 @@ void main() {
             tone: AppMoneyTone.expense,
             style: theme.textTheme.headlineSmall,
           ),
-          theme: theme,
         ),
       );
       final context = tester.element(find.byType(AppMoneyText));
@@ -99,7 +107,7 @@ void main() {
           const AppOperationListTile(
             title: 'Продукты',
             typeLabel: 'Расход',
-            icon: Icons.arrow_downward,
+            icon: shadcn.LucideIcons.arrowDown,
             amountText: '−1 250,00 ₽',
             dateText: '15 ноября 2026',
             tone: AppMoneyTone.expense,
@@ -122,7 +130,7 @@ void main() {
           const AppOperationListTile(
             title: 'Продукты',
             typeLabel: 'Расход',
-            icon: Icons.arrow_downward,
+            icon: shadcn.LucideIcons.arrowDown,
             amountText: '−1 250,00 ₽',
             dateText: '',
             tone: AppMoneyTone.expense,
@@ -139,7 +147,7 @@ void main() {
         () => AppOperationListTile(
           title: 't',
           typeLabel: 'Расход',
-          icon: Icons.arrow_downward,
+          icon: shadcn.LucideIcons.arrowDown,
           amountText: '1 ₽',
           dateText: 'd',
           tone: AppMoneyTone.expense,
@@ -161,7 +169,7 @@ void main() {
             AppOperationListTile(
               title: 'Операция',
               typeLabel: 'Тип',
-              icon: Icons.swap_horiz,
+              icon: shadcn.LucideIcons.arrowLeftRight,
               amountText: '1 000,00 ₽',
               dateText: '',
               tone: tone,
@@ -188,7 +196,7 @@ void main() {
           const AppOperationListTile(
             title: 'Операция',
             typeLabel: 'Расход',
-            icon: Icons.arrow_downward,
+            icon: shadcn.LucideIcons.arrowDown,
             amountText: '−1 000,00 ₽',
             dateText: '',
             tone: AppMoneyTone.expense,
@@ -199,7 +207,10 @@ void main() {
       );
       final context = tester.element(find.byType(AppOperationListTile));
       final text = tester.widget<Text>(find.text('−1 000,00 ₽'));
-      expect(text.style?.color, Theme.of(context).colorScheme.onSurfaceVariant);
+      expect(
+        text.style?.color,
+        AppTheme.of(context).colorScheme.onSurfaceVariant,
+      );
       expect(
         text.style?.color,
         isNot(resolveMoneyToneColor(context, AppMoneyTone.expense)),
@@ -264,7 +275,7 @@ void main() {
               value: '−123 456 789 012,34 ₽',
             ),
           ),
-          theme: AppTheme.dark(),
+          dark: true,
         ),
       );
       await tester.pump();

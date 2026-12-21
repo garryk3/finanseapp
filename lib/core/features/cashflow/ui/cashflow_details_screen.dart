@@ -1,6 +1,7 @@
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -26,7 +27,8 @@ import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детали дохода/расхода: сумма, ревизии, edit/delete (7.1).
@@ -79,7 +81,7 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
               return AppListView(
                 children: [
                   AppEmptyState(
-                    icon: Icons.search_off,
+                    icon: shadcn.LucideIcons.searchX,
                     title: l10n.notFoundTitle,
                     message: l10n.notFoundMessage,
                     actionLabel: l10n.notFoundHome,
@@ -163,7 +165,7 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                       AppText(
                         l10n.cashflowDeleteError,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                          color: AppTheme.of(context).colorScheme.error,
                         ),
                       ),
                     const SizedBox(height: AppSpacing.lg),
@@ -203,12 +205,12 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                             AppText(
                               '${l10n.revisionLabel(vm.revisions.value[i].revisionNo)} · '
                               '${_action(l10n, vm.revisions.value[i].action)}',
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: AppTheme.of(context).textTheme.titleSmall,
                             ),
                             AppText(
                               '${const DateFormatter().format(LocalDate.fromDateTime(vm.revisions.value[i].changedAt.toLocal()))} · '
                               '${_money(vm.revisions.value[i].snapshot.amountRub)}',
-                              style: Theme.of(context).textTheme.bodySmall,
+                              style: AppTheme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ],

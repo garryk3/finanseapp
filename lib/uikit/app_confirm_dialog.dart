@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 
@@ -33,7 +34,7 @@ class AppConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final textTheme = AppTheme.of(context).textTheme;
     final callback = pending ? null : onConfirm;
     return PopScope(
       canPop: !pending,

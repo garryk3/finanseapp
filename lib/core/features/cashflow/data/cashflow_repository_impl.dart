@@ -2,6 +2,7 @@ import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
 import 'package:finanseapp/core/database/daos/currencies_dao.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -10,7 +11,8 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 
 /// Доходы и расходы: original+RUB snapshot, ревизии и поиск (7.1).
-final class CashflowRepositoryImpl implements CashflowRepository {
+final class CashflowRepositoryImpl
+    implements CashflowRepository, CashflowEarliestSource {
   const CashflowRepositoryImpl(this._dao, this._currenciesDao, this._db);
 
   final CashflowDao _dao;
@@ -40,6 +42,10 @@ final class CashflowRepositoryImpl implements CashflowRepository {
           ],
         );
   }
+
+  @override
+  Future<LocalDate?> earliestOccurredOn({int? propertyId}) =>
+      _dao.earliestOccurredOn(propertyId: propertyId);
 
   @override
   Stream<List<CashflowEntry>> watchDeleted() =>

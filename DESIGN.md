@@ -1,6 +1,7 @@
 # DESIGN.md — FinanseApp
 
-Единый визуальный контракт Android/Linux Flutter-приложения, Material 3, русская локаль.
+Единый визуальный контракт Android/Linux Flutter-приложения на дизайн-системе
+shadcn_flutter (ядро `ShadcnApp`), русская локаль.
 Исполнимые API и тесты компонентов находятся в `lib/uikit/design/`. Продуктовый контекст —
 `PRODUCT.md`.
 
@@ -12,16 +13,22 @@
    accent; никаких градиентных CTA, glassmorphism, glow, confetti и декоративных shadows.
 3. **Смысл не только цветом.** Доход/расход/перевод имеют знак, подпись и/или icon;
    статусы имеют текст; графики — legend, markers и text alternative.
-4. **Один источник токенов.** Feature UI использует ColorScheme/AppSemanticColors,
-   AppSpacing/AppRadii и Material type scale. Новые hex и одноразовые размеры запрещены.
+4. **Один источник токенов.** Feature UI читает тему только через `AppTheme.of`
+   (роли `AppColorScheme`/`AppTextTheme` поверх shadcn-темы), семантику — через
+   `AppSemanticColors.of`, пространство — `AppSpacing`/`AppRadii`. Новые hex и
+   одноразовые размеры запрещены.
 5. **Постепенное раскрытие.** Частые действия доступны сразу, курс/аудит/связи раскрываются
    в details и advanced sections без перегрузки списка.
 
 ## 2. Цветовая система
 
-Provisional seed `#2E7D32` сохраняется до отдельного решения владельца. Light/dark
-ColorScheme генерируются `ColorScheme.fromSeed`; полную палитру не угадывать и не
-копировать вручную. Единственный brand literal находится в `lib/app/theme/app_theme.dart`.
+Provisional seed `#2E7D32` сохраняется до отдельного решения владельца; единственный
+brand literal — `AppTheme.seedColor` в `lib/app/theme/app_theme.dart`. Light/dark темы —
+пресеты Zinc пакета shadcn (`lightZinc`/`darkZinc` в `AppShadcnTheme`) с
+`primary` = seed. Роли приложения (`AppColorScheme`, M3-имена): нейтрали берутся из
+shadcn `ColorScheme`, акценты (primary/secondary/tertiary/error и контейнеры) —
+утверждённая палитра приложения в `lib/app/theme/app_color_scheme.dart`; полную палитру
+не угадывать и не копировать вручную.
 
 Semantic mapping:
 
@@ -40,7 +47,10 @@ destructive и не окрашиваются error. Контраст текст 
 
 ## 3. Типографика и числа
 
-Системный Material font, никакого обязательного custom font. Заголовок страницы —
+Типографика shadcn (дефолты пакета, без обязательного custom font); роли
+собираются в `AppTextTheme` из примитивов shadcn `Typography` под прежними
+M3-именами (`headlineSmall`, `bodyMedium`, … — см. `foundations.md` §3).
+Заголовок страницы —
 headlineSmall/large top bar, секции — titleMedium, основной текст — bodyMedium, meta —
 bodySmall. Главная сумма headlineSmall с tabular figures, сумма списка titleSmall.
 
@@ -78,7 +88,8 @@ bodySmall. Главная сумма headlineSmall с tabular figures, сумм�
 - **Dialogs/sheets:** конкретный title, последствие и named action. Import/destructive delete
   нельзя подтвердить случайным tap по barrier. Blocking restore не закрывается.
 - **Feedback:** первичный loading skeleton, локальный error+retry, пустое состояние с одним
-  CTA. SnackBar только как дополнительное подтверждение, не единственная ошибка.
+  CTA. Тост (`showAppSnackBar` на shadcn `showToast`) — только дополнительное
+  подтверждение, не единственная ошибка.
 
 Полные сигнатуры — `primitives.md`, `inputs.md`, `finance.md`, `patterns.md`.
 
@@ -86,11 +97,20 @@ bodySmall. Главная сумма headlineSmall с tabular figures, сумм�
 
 ### Dashboard
 
-Порядок: Net worth + базовая валюта/дата → заблокированные активы (если есть отметки;
-сумма и доля от инвестиций с тултипом) → quick add → просроченные счета (если есть) →
-подушка безопасности (если есть) → cashflow месяца → цели → последние операции. Нули при
+Порядок: баннер устаревших курсов (если есть; с действием обновления) → Net worth +
+базовая валюта/дата → quick add → cashflow месяца (недоступный курс — inline-состояние
+вместо блока) → заблокированные активы (если есть отметки; сумма и доля от инвестиций
+с тултипом) → просроченные счета (если есть) → подушка безопасности (если есть) →
+предполагаемый налог (если есть неархивные счета и ненулевая база процентов по вкладам
+за текущий год: сумма налога по редактируемой ставке и база под ней; инфо-кнопка
+открывает формулу, недоступный курс — inline-состояние вместо блока) → цели →
+последние операции. На широкой компоновке (masonry, ≥600dp) блоки визуально
+распределяются по колонкам по высоте; порядок выше — логический порядок списка,
+в нём же блоки обходит TalkBack (см. принятое отступление в §8). Нули при
 пустой БД честны и не заменяются декоративной демо-статистикой. Cards ведут к уже
-отфильтрованным данным.
+отфильтрованным данным. Тумблер скрытия сумм в шапке: иконка показывает действие
+(eyeOff — «скрыть», eye — «показать», как у остальных тумблеров), тултип ему соответствует;
+состояние сессионное и не персистится.
 
 ### Активы
 
@@ -101,8 +121,9 @@ bodySmall. Главная сумма headlineSmall с tabular figures, сумм�
 ### Операции
 
 Переключатель «Доходы и расходы / Операции по активам / Регулярные» внутри раздела;
-на узких экранах он прокручивается горизонтально, показывает контрастный scrollbar
-с track и edge-fade и подводит выбранную вкладку в видимую область. Группировка по датам,
+на узких экранах сегменты делят ширину поровну без горизонтального скролла, подписи
+центрируются и обрезаются с ellipsis (по наведению — `OverflowMarquee`, 22.71–22.72/22.80).
+Группировка по датам,
 filter chips сверху, amount alignment по цифрам. Связанная операция имеет badge, но один
 журнал не превращается в двойной итог другого. Transfer использует двунаправленную icon.
 
@@ -113,7 +134,9 @@ Progress bar + exact current/target/status. При >100% bar полон, тек�
 
 ### Настройки
 
-Секции «Отчёты», «Резервная копия», «О приложении». Backup actions — три равноправные
+Секции «Отчёты», «Отображение», «Резервная копия», «О приложении». «Отображение» —
+переключатель «Скрывать суммы при входе»: начальное состояние блюра сумм на Главной
+(D21.4). Backup actions — три равноправные
 кнопки с upload/save/download icons, при узком экране vertical/full width. Предупреждение
 о незашифрованном финансовом файле и замене данных видно до действия. Версия и статус
 проверки обновления не имеют ложного зелёного success до ответа.
@@ -129,7 +152,11 @@ Empty/single/zero range обрабатываются без бесконечны
 ## 8. Accessibility и platform
 
 - WCAG 2.2 AA, Semantics labels/values, keyboard focus и activation, TalkBack порядок совпадает
-  с визуальным. Icon-only actions имеют tooltip; errors связаны с полем.
+  с визуальным. Единственное принятое отступление — `AppMasonryGrid` на Главной при ≥600dp:
+  блоки визуально распределяются по колонкам по высоте, а обход TalkBack остаётся логическим
+  порядком списка (§6); при <600dp — одна колонка, порядки совпадают. Icon-only actions имеют tooltip; плашка — нейтральная
+  `inverseSurface`, компактная, над целью у FAB и без визуальной плашки у кнопки
+  «назад» (только семантика); errors связаны с полем.
 - Обязательные проверки light/dark, 320dp, font scale 1.3, длинный русский текст, keyboard,
   system insets, Android Back и Remove animations.
 - Charts/import warning/destructive confirmations/form errors дополнительно проходят manual
@@ -139,6 +166,8 @@ Empty/single/zero range обрабатываются без бесконечны
 
 - Использованы существующие UIKit contracts; новый primitive добавлен через отдельный
   контракт и тест, а не скопирован локально.
-- Нет raw Material/hex/gradient/glass в feature UI, нет error-color для обычного расхода.
+- Нет сырых виджетов дизайн-систем (`package:flutter/`, `package:shadcn_flutter/`)
+  вне `lib/uikit` и theme-зон, нет hex/gradient/glass в feature UI, нет
+  error-color для обычного расхода.
 - Все states и accessibility matrix из `patterns.md` проверены; design-reviewer получил
   только diff UI/docs и не выдал REDESIGN REQUIRED.

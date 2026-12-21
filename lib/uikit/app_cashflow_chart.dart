@@ -4,7 +4,8 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/uikit/app_chart_data.dart';
 
@@ -33,7 +34,7 @@ class AppCashflowChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final semantic = AppSemanticColors.of(context);
     final disableAnimations = MediaQuery.of(context).disableAnimations;
 
@@ -57,8 +58,8 @@ class AppCashflowChart extends StatelessWidget {
             // Шаг подписей считаем по фактической ширине текста и слоту:
             // fl_chart для BarChart рисует подпись на каждую группу и interval
             // не фильтрует, поэтому пропуск делается в getTitlesWidget.
-            final labelStyle = Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: scheme.onSurfaceVariant);
+            final labelStyle = AppTheme.of(context).textTheme.labelSmall
+                .copyWith(color: scheme.onSurfaceVariant);
             final textScaler = MediaQuery.textScalerOf(context);
             var labelWidth = 0.0;
             for (final group in groups) {
@@ -123,6 +124,11 @@ class AppCashflowChart extends StatelessWidget {
                   ),
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
+                      // Tooltip крайнего верхнего столбца иначе выходит
+                      // за верхний край чарта и виден пустой обрезанной
+                      // плашкой (22.38) — держать его внутри области.
+                      fitInsideHorizontally: true,
+                      fitInsideVertically: true,
                       getTooltipColor: (_) => scheme.inverseSurface,
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final g = groups[groupIndex];
@@ -134,7 +140,7 @@ class AppCashflowChart extends StatelessWidget {
                         return BarTooltipItem(
                           '${g.label}\n$text',
                           TextStyle(
-                            color: Theme.of(context)
+                            color: AppTheme.of(context)
                                 .colorScheme
                                 .onInverseSurface,
                             fontSize: 12,

@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
@@ -7,14 +8,20 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
-/// Карточка «Подушка безопасности»: runway по расходам, цель 6 месяцев и
-/// срок достижения цели при текущем профиците (задача 19.2, формула C).
+/// Карточка «Подушка безопасности» (19.2, формула C; вид — 22.20):
+/// «При текущих тратах хватит на …» (годы+месяцы при сроке больше года,
+/// иначе месяцы), средний ежемесячный расход, статус цели: достигнута —
+/// иконка успеха, не достигнута — иконка и недостача в базовой валюте.
+/// Иконка «i» — тултип с формулой и цифрами пользователя.
 ///
 /// При неустранимой ошибке курса карточка остаётся видимой с inline-состоянием
 /// «Курс недоступен» и повтором (D21.5/S5), а не исчезает.
@@ -42,8 +49,8 @@ class DashboardSafetyCushion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final cushion = this.cushion;
     if (cushion == null) {
       return AppSection(
@@ -57,7 +64,7 @@ class DashboardSafetyCushion extends StatelessWidget {
                 error == DomainErrorCode.rateUnavailable
                     ? l10n.assetBaseUnavailable
                     : l10n.dashboardNetWorthUnavailable,
-                style: textTheme.titleMedium?.copyWith(
+                style: textTheme.titleMedium.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -74,96 +81,91 @@ class DashboardSafetyCushion extends StatelessWidget {
         ),
       );
     }
-    final secondary = textTheme.bodySmall?.copyWith(
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final success = resolveStatusToneColor(context, AppStatusTone.success);
+    final failure = resolveStatusToneColor(context, AppStatusTone.error);
 
     final months = cushion.months;
-    final String valueText;
-    String? yearsText;
+    final String phrase;
     final bool showRunwayLabel;
     if (months == 0) {
-      valueText = cushion.cash.isZero
+      phrase = cushion.cash.isZero
           ? l10n.dashboardSafetyNoReserve
           : l10n.dashboardSafetyLessThanMonth;
       showRunwayLabel = false;
     } else if (months > 1200) {
-      valueText = l10n.dashboardSafetyMoreThan100Years;
+      phrase = l10n.dashboardSafetyMoreThan100Years;
       showRunwayLabel = false;
-    } else {
-      valueText = l10n.dashboardSafetyMonths(months);
-      showRunwayLabel = true;
+    } else if (months >= 12) {
       final years = months ~/ 12;
       final restMonths = months % 12;
-      if (years > 0) {
-        yearsText = restMonths == 0
-            ? l10n.dashboardSafetyYears(years)
-            : l10n.dashboardSafetyYearsMonths(
-                l10n.dashboardSafetyYears(years),
-                restMonths,
-              );
-      }
+      phrase = restMonths == 0
+          ? l10n.dashboardSafetyYears(years)
+          : l10n.dashboardSafetyYearsMonths(
+              l10n.dashboardSafetyYears(years),
+              restMonths,
+            );
+      showRunwayLabel = true;
+    } else {
+      phrase = l10n.dashboardSafetyMonths(months);
+      showRunwayLabel = true;
     }
 
     final hidden = AppMoneyVisibility.of(context);
-    final targetAmount = formatMoney(cushion.target);
-    final targetText = l10n.dashboardSafetyTarget(targetAmount);
-    final monthsToTarget = cushion.monthsToTarget;
+    final avgAmount = formatMoney(cushion.avgExpenses);
+    final shortfallAmount = formatMoney(cushion.shortfall);
+    final tooltip = l10n.dashboardSafetyTooltip(
+      formatMoney(cushion.cash),
+      avgAmount,
+      formatMoney(cushion.target),
+    );
+
     final String statusText;
     final Widget status;
-    if (monthsToTarget == 0) {
+    final double iconSize = MediaQuery.textScalerOf(context).scale(18);
+    if (cushion.reached) {
       statusText = l10n.dashboardSafetyReached;
       status = Row(
         children: [
           AppIcon(
-            Icons.check_circle_outline,
+            shadcn.LucideIcons.circleCheck,
             color: success,
-            size: MediaQuery.textScalerOf(context).scale(18),
+            size: iconSize,
           ),
           const SizedBox(width: AppSpacing.xs),
-          AppText(statusText, style: secondary?.copyWith(color: success)),
+          AppText(statusText, style: secondary.copyWith(color: success)),
         ],
       );
-    } else if (monthsToTarget != null) {
-      final profitAmount = formatMoney(cushion.monthlyProfit);
-      statusText = monthsToTarget > 120
-          ? l10n.dashboardSafetyEtaMoreThan10Years(profitAmount)
-          : l10n.dashboardSafetyEta(monthsToTarget, profitAmount);
-      // D21.4/H3: неденежная часть («N мес») остаётся читаемой — блюрится
-      // только сумма профицита.
-      status = Wrap(
-        spacing: AppSpacing.xxs,
-        crossAxisAlignment: WrapCrossAlignment.center,
+    } else {
+      statusText = '${l10n.dashboardSafetyShortfallPrefix} $shortfallAmount';
+      status = Row(
         children: [
-          AppText(
-            monthsToTarget > 120
-                ? l10n.dashboardSafetyEtaMoreThan10YearsPrefix
-                : l10n.dashboardSafetyEtaPrefix(monthsToTarget),
-            style: secondary,
-          ),
-          AppAmountBlur(
-            child: AppText(
-              '$profitAmount${l10n.dashboardSafetyEtaSuffix}',
-              style: secondary,
+          AppIcon(shadcn.LucideIcons.circleX, color: failure, size: iconSize),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Wrap(
+              spacing: AppSpacing.xxs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AppText(l10n.dashboardSafetyShortfallPrefix, style: secondary),
+                AppAmountBlur(
+                  child: AppText(shortfallAmount, style: secondary),
+                ),
+              ],
             ),
           ),
         ],
       );
-    } else {
-      statusText = l10n.dashboardSafetyNoProfit;
-      status = AppText(statusText, style: secondary);
     }
 
-    // D21.4: суммы (цель и профицит) прячутся и не читаются TalkBack'ом;
-    // неденежные строки (сроки, «Достигнута») остаются.
-    final statusHasMoney = monthsToTarget != null && monthsToTarget != 0;
-    final phrase = yearsText ?? valueText;
+    // D21.4: суммы (средний расход, недостача) прячутся и не читаются
+    // TalkBack'ом; неденежные строки (сроки, «Достигнута») остаются.
     final semanticsLabel = [
       if (showRunwayLabel) '${l10n.dashboardSafetyRunway} $phrase' else phrase,
-      l10n.dashboardSafetyPeriod,
-      if (!hidden) targetText,
-      if (!(hidden && statusHasMoney)) statusText,
+      if (!hidden) '${l10n.dashboardSafetyAvgExpensesLabel} $avgAmount',
+      if (!hidden || cushion.reached) statusText,
     ].join('. ');
 
     return AppSection(
@@ -174,55 +176,94 @@ class DashboardSafetyCushion extends StatelessWidget {
         excludeSemantics: true,
         label: semanticsLabel,
         child: AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          // Иконка «i» — в углу карточки (22.51), а не в ряду текста:
+          // touch target 48dp в ряду ставил глиф ниже строки.
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              if (showRunwayLabel) ...[
-                AppText(l10n.dashboardSafetyRunway, style: secondary),
-                const SizedBox(height: AppSpacing.xs),
-              ],
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Positioned(
+                top: -AppSpacing.md,
+                right: -AppSpacing.md,
+                child: AppIconButton(
+                  icon: shadcn.LucideIcons.info,
+                  tooltip: tooltip,
+                  // Кнопка активна (не disabled): тот же вид и hover,
+                  // что у иконки заблокированных активов (22.63);
+                  // тап открывает диалог с формулой.
+                  onPressed: () => _showInfo(context, tooltip),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: AppText(
-                        valueText,
-                        style: textTheme.headlineSmall,
-                        maxLines: 1,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showRunwayLabel)
+                        Expanded(
+                          child: AppText(
+                            l10n.dashboardSafetyRunway,
+                            style: secondary,
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      // Резерв места под угловую иконку (22.51).
+                      const SizedBox(
+                        width: AppSpacing.minTouchTarget,
+                        height: AppSpacing.minTouchTarget,
                       ),
-                    ),
+                    ],
                   ),
-                  if (yearsText != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    Flexible(
-                      child: AppText(yearsText, style: secondary, maxLines: 2),
-                    ),
-                  ],
+                  const SizedBox(height: AppSpacing.xxs),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: AppText(phrase, style: textTheme.headlineSmall),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  // D21.4/H3: подпись среднего расхода остаётся читаемой —
+                  // блюрится только сумма.
+                  Wrap(
+                    spacing: AppSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppText(
+                        l10n.dashboardSafetyAvgExpensesLabel,
+                        style: secondary,
+                      ),
+                      AppAmountBlur(
+                        child: AppText(avgAmount, style: secondary),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  status,
                 ],
               ),
-              const SizedBox(height: AppSpacing.xxs),
-              AppText(l10n.dashboardSafetyPeriod, style: secondary),
-              const SizedBox(height: AppSpacing.sm),
-              // D21.4/H3: подпись цели остаётся читаемой — блюрится только сумма.
-              Wrap(
-                spacing: AppSpacing.xxs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  AppText(l10n.dashboardSafetyTargetLabel, style: secondary),
-                  AppAmountBlur(
-                    child: AppText('($targetAmount)', style: secondary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              status,
             ],
           ),
         ),
       ),
     );
   }
+
+  /// Диалог с формулой подушки по тапу на «i» — как у заблокированных
+  /// активов (22.63); тот же текст, что у hover-тултипа.
+  Future<void> _showInfo(BuildContext context, String tooltip) =>
+      showAppDialog<void>(
+        context: context,
+        builder: (context) => AppDialog(
+          title: AppText(l10n.dashboardSafetyTitle),
+          content: AppText(tooltip),
+          scrollable: true,
+          actions: [
+            AppButton(
+              label: l10n.commonDone,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      );
 }

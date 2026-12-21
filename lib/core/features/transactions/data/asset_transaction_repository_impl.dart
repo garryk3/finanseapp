@@ -3,6 +3,7 @@ import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
 import 'package:finanseapp/core/database/daos/transactions_dao.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -16,7 +17,10 @@ import 'package:finanseapp/core/features/transactions/domain/transaction_filter.
 
 /// Операции по активам: amountRub и связанная классификация — одной транзакцией.
 final class AssetTransactionRepositoryImpl
-    implements AssetTransactionRepository {
+    implements
+        AssetTransactionRepository,
+        AssetTransactionEarliestSource,
+        AssetTransactionTransferSource {
   const AssetTransactionRepositoryImpl(this._db);
 
   final AppDatabase _db;
@@ -28,7 +32,7 @@ final class AssetTransactionRepositoryImpl
         .watchFiltered(
           TransactionFilter(
             period: filter.period,
-            assetId: filter.assetId,
+            assetIds: filter.assetIds,
             kind: filter.kind,
             assetKind: filter.assetKind,
             currencyCode: filter.currencyCode,
@@ -39,6 +43,16 @@ final class AssetTransactionRepositoryImpl
         )
         .asyncMap((rows) => _mapRows(rows, search: search));
   }
+
+  @override
+  Future<List<AssetTransaction>> transferLegs(int transferId) async {
+    final rows = await _db.transactionsDao.transferLegs(transferId);
+    return _mapRows(rows);
+  }
+
+  @override
+  Future<LocalDate?> earliestOccurredOn() =>
+      _db.transactionsDao.earliestOccurredOn();
 
   @override
   Stream<List<AssetTransaction>> watchDeleted() =>

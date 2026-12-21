@@ -14,7 +14,8 @@ import 'package:finanseapp/uikit/app_chart_data.dart';
 import 'package:finanseapp/uikit/app_chart_frame.dart';
 import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Cashflow summary + grouped bars + легенда (9.3).
 ///
@@ -44,7 +45,7 @@ class CashflowChartSection extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         child: AppEmptyState(
-          icon: Icons.bar_chart,
+          icon: shadcn.LucideIcons.chartColumn,
           title: l10n.analyticsCashflowEmptyTitle,
           message: l10n.analyticsCashflowEmptyMessage,
         ),
@@ -63,7 +64,11 @@ class CashflowChartSection extends StatelessWidget {
     final monthly =
         points.length > 1 && points.every((p) => p.periodStart.day == 1);
     final rangeText = _rangeText(points, monthly: monthly);
-    final periodSubtitle = '$periodLabel · $rangeText · ${baseCurrency.code}';
+    // Подпись карточки — только фактический диапазон данных и валюта
+    // (22.74): для произвольного периода periodLabel — тот же диапазон,
+    // и он дублировался. Название пресета остаётся в семантике
+    // (`analyticsCashflowChartSummary`).
+    final periodSubtitle = '$rangeText · ${baseCurrency.code}';
     final groups = [
       for (final point in points)
         AppCashflowBarGroup(

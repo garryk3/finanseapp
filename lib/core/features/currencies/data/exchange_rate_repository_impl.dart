@@ -64,6 +64,20 @@ final class ExchangeRateRepositoryImpl implements ExchangeRateRepository {
     return _map(row);
   }
 
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async {
+    final rows = await _dao.historyPage(
+      limit: limit,
+      beforeDate: beforeDate,
+      beforeId: beforeId,
+    );
+    return [for (final row in rows) _map(row)];
+  }
+
   static ExchangeRate _map(ExchangeRateRow row) => ExchangeRate(
     id: row.id,
     currencyCode: row.currencyCode,

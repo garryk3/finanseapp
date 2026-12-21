@@ -1,7 +1,8 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 
@@ -26,7 +27,9 @@ import 'package:finanseapp/core/features/categories/domain/category_repository.d
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
@@ -46,7 +49,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_warning_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -384,6 +388,18 @@ final class _DisplaySettings implements DisplaySettingsRepository {
     hidden = value;
     controller?.add(value);
   }
+
+  AppThemePreference theme = AppThemePreference.system;
+
+  @override
+  Stream<AppThemePreference> watchThemePreference() => Stream.value(theme);
+
+  @override
+  Future<AppThemePreference> getThemePreference() async => theme;
+
+  @override
+  Future<void> setThemePreference(AppThemePreference preference) async =>
+      theme = preference;
 }
 
 final class _Currencies implements CurrencyRepository {
@@ -429,6 +445,9 @@ final class _Categories implements CategoryRepository {
       kind == CashflowKind.income ? depositInterestId : null;
 
   @override
+  Future<int?> findActiveDepositInterestCategoryId() async => depositInterestId;
+
+  @override
   Stream<List<CashflowCategory>> watchByKind(
     CashflowKind kind, {
     bool includeArchived = false,
@@ -455,10 +474,25 @@ final class _Categories implements CategoryRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   _Rates([this.rates = const {}, this.latest = const {}]);
 
   Map<String, Decimal> rates;
   Map<String, Decimal> latest;
+
+  /// Ручное обновление курсов с плашки (22.26): журнал загрузок, флаг
+  /// ошибки сети, гейт для pending-проверки и колбэк успеха (сброс
+  /// stale-даты запросов в тестах).
+  final List<String> fetched = [];
+  bool failFetch = false;
+  Completer<void>? fetchGate;
+  void Function()? onFetched;
 
   @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async {
@@ -492,8 +526,25 @@ final class _Rates implements ExchangeRateRepository {
   }
 
   @override
-  Future<ExchangeRate> fetchFromCbr(String currencyCode, LocalDate date) =>
-      throw UnimplementedError();
+  Future<ExchangeRate> fetchFromCbr(String currencyCode, LocalDate date) async {
+    fetched.add(currencyCode);
+    final gate = fetchGate;
+    if (gate != null) await gate.future;
+    if (failFetch) {
+      throw const DomainException(DomainErrorCode.rateUnavailable);
+    }
+    onFetched?.call();
+    // Как настоящий репозиторий: успешная запись инвалидирует пересчёты.
+    markExchangeRateChanged();
+    return ExchangeRate(
+      id: 3,
+      currencyCode: currencyCode,
+      date: date,
+      rateToRub: Decimal.parse('90'),
+      source: ExchangeRateSource.cbr,
+      fetchedAt: DateTime.utc(2026, 1, 1),
+    );
+  }
 
   @override
   Future<ExchangeRate> saveManual(
@@ -606,6 +657,7 @@ void main() {
     StreamController<bool>? amountsController,
     int? depositInterestId = 1,
     int taxRatePercent = defaultTaxRatePercent,
+    RateRefreshService? rateRefreshService,
   }) => DashboardViewModel(
     queries:
         queries ??
@@ -643,6 +695,7 @@ void main() {
     rateRepository: _Rates(rates, latestRates),
     categoryRepository: _Categories(depositInterestId: depositInterestId),
     now: () => _today,
+    rateRefreshService: rateRefreshService,
   );
 
   Future<DashboardViewModel> pump(
@@ -666,6 +719,7 @@ void main() {
     StreamController<bool>? amountsController,
     int? depositInterestId = 1,
     int taxRatePercent = defaultTaxRatePercent,
+    RateRefreshService? rateRefreshService,
   }) async {
     final vm = viewModel(
       total: total,
@@ -684,18 +738,18 @@ void main() {
       amountsController: amountsController,
       depositInterestId: depositInterestId,
       taxRatePercent: taxRatePercent,
+      rateRefreshService: rateRefreshService,
     );
     tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: dark ? AppTheme.dark() : AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: largeText
             ? (context, child) => MediaQuery(
@@ -729,35 +783,39 @@ void main() {
   testWidgets('иконка скрывает суммы, затем возвращает их', (tester) async {
     await pump(tester, total: _rubles(1234));
 
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    // 22.10: иконка = действие. Суммы видны → действие «скрыть» (eyeOff).
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.visibility));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    // Суммы скрыты → действие «показать» (eye).
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
-    expect(find.byType(ImageFiltered), findsWidgets);
+    // 22.25: скрытые суммы — крупные точки, не размытие.
+    expect(find.byType(ImageFiltered), findsNothing);
+    expect(find.text('••••••'), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.visibility_off));
+    await tester.tap(find.byIcon(shadcn.LucideIcons.eye));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eyeOff), findsOneWidget);
     expect(find.byType(ImageFiltered), findsNothing);
   });
 
   testWidgets('начальное состояние блюра берётся из настройки', (tester) async {
     await pump(tester, total: _rubles(100), amountsHidden: true);
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.eye), findsOneWidget);
     expect(
       tester.widget<AppMoneyVisibility>(find.byType(AppMoneyVisibility)).hidden,
       isTrue,
     );
-    expect(find.byType(ImageFiltered), findsWidgets);
+    expect(find.text('••••••'), findsWidgets);
   });
 
   testWidgets('суммы скрыты: значение помечено hidden в семантике', (
@@ -845,8 +903,8 @@ void main() {
       );
 
       for (final label in [
-        l10n.dashboardSafetyTargetLabel,
-        l10n.dashboardSafetyEtaPrefix(15),
+        l10n.dashboardSafetyAvgExpensesLabel,
+        l10n.dashboardSafetyShortfallPrefix,
         l10n.dashboardTaxBaseLabel,
       ]) {
         expect(
@@ -858,21 +916,10 @@ void main() {
           reason: label,
         );
       }
-      // Суммы при этом размыты.
-      expect(
-        find.ancestor(
-          of: find.text('(${vm.formatMoney(_rubles(6000))})'),
-          matching: find.byType(ImageFiltered),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.ancestor(
-          of: find.text(vm.formatMoney(_rubles(10000))),
-          matching: find.byType(ImageFiltered),
-        ),
-        findsOneWidget,
-      );
+      // Суммы при этом скрыты точками (22.25): значений в дереве нет.
+      expect(find.text('(${vm.formatMoney(_rubles(6000))})'), findsNothing);
+      expect(find.text(vm.formatMoney(_rubles(10000))), findsNothing);
+      expect(find.text('••••••'), findsWidgets);
     },
   );
 
@@ -968,12 +1015,11 @@ void main() {
     final vm = viewModel(total: _rubles(100), assetController: controller);
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),
@@ -1022,12 +1068,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -1234,6 +1279,119 @@ void main() {
 
     expect(vm.staleRateDate.value, stale);
     expect(find.byType(AppWarningBanner), findsOneWidget);
+  });
+
+  // 22.26: кнопка обновления курсов на плашке резервного курса.
+  RateRefreshService refreshServiceFor(_Rates rates) => RateRefreshService(
+    currencyRepository: _Currencies(),
+    rateRepository: rates,
+  );
+
+  testWidgets('плашка: рефреш обновляет курсы, плашка уходит (22.26)', (
+    tester,
+  ) async {
+    final stale = LocalDate(2026, 11, 14);
+    final queries = _Queries(_rubles(1000), staleRateDate: stale);
+    final rates = _Rates()..onFetched = () => queries.staleRateDate = null;
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      rateRefreshService: refreshServiceFor(rates),
+    );
+
+    expect(find.byType(AppWarningBanner), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.refreshCw), findsOneWidget);
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.refreshCw));
+    await tester.pumpAndSettle();
+
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(find.text(l10n.currenciesRefreshDone(2)), findsOneWidget);
+    // Свежие курсы пересчитали staleRateDate — плашка исчезла.
+    expect(vm.staleRateDate.value, isNull);
+    expect(find.byType(AppWarningBanner), findsNothing);
+
+    // Прожечь таймер тоста (4 c), иначе invariant pending-timer.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('плашка: ошибка рефреша оставляет плашку и тост (22.26)', (
+    tester,
+  ) async {
+    final stale = LocalDate(2026, 11, 14);
+    final rates = _Rates()..failFetch = true;
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: _Queries(_rubles(1000), staleRateDate: stale),
+      rateRefreshService: refreshServiceFor(rates),
+    );
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.refreshCw));
+    await tester.pumpAndSettle();
+
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(find.text(l10n.currenciesRefreshFailed(2)), findsOneWidget);
+    expect(vm.staleRateDate.value, stale);
+    expect(find.byType(AppWarningBanner), findsOneWidget);
+    expect(vm.refreshingRates.value, isFalse);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('плашка: pending блокирует повторный рефреш (22.26)', (
+    tester,
+  ) async {
+    final stale = LocalDate(2026, 11, 14);
+    final queries = _Queries(_rubles(1000), staleRateDate: stale);
+    final gate = Completer<void>();
+    final rates = _Rates();
+    rates
+      ..onFetched = () {
+        queries.staleRateDate = null;
+      }
+      ..fetchGate = gate;
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      rateRefreshService: refreshServiceFor(rates),
+    );
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.refreshCw));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(vm.refreshingRates.value, isTrue);
+    // VM-гард: второй запуск в полёте отклоняется без сети.
+    expect(await vm.refreshRates(), isNull);
+    expect(rates.fetched, ['USD']);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(vm.refreshingRates.value, isFalse);
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(find.text(l10n.currenciesRefreshDone(2)), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('заблокированные: без отметок блок не выводится (22.13)', (
+    tester,
+  ) async {
+    final vm = await pump(
+      tester,
+      width: 427,
+      snapshots: [_snapshot(1, _rubles(3000))],
+    );
+
+    expect(vm.hasLockedAssets.value, isFalse);
+    expect(find.byType(DashboardLockedAssets), findsNothing);
+    expect(find.text(l10n.dashboardLockedTitle), findsNothing);
   });
 
   testWidgets('заблокированные: резервный курс даёт сумму и дату (BR-C-9)', (
@@ -1466,10 +1624,13 @@ void main() {
     expect(find.text(l10n.dashboardLockedTitle), findsOneWidget);
     expect(find.text(vm.formatMoney(_rubles(9108))), findsOneWidget);
     expect(find.text(l10n.dashboardLockedShare('8,2')), findsOneWidget);
-    expect(find.byTooltip(l10n.dashboardLockedInfoLabel), findsOneWidget);
-    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.dashboardLockedInfoLabel),
+      findsOneWidget,
+    );
+    expect(find.byIcon(shadcn.LucideIcons.info), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.tap(find.bySemanticsLabel(l10n.dashboardLockedInfoLabel));
     await tester.pumpAndSettle();
     expect(find.text(l10n.dashboardLockedTooltip), findsOneWidget);
     await tester.tap(find.text(l10n.commonDone));
@@ -1497,7 +1658,10 @@ void main() {
 
     expect(find.text(l10n.dashboardLockedTitle), findsOneWidget);
     expect(find.text(l10n.assetBaseUnavailable), findsOneWidget);
-    expect(find.byTooltip(l10n.dashboardLockedInfoLabel), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(l10n.dashboardLockedInfoLabel),
+      findsOneWidget,
+    );
     expect(find.textContaining('от инвестиций'), findsNothing);
   });
 
@@ -1570,12 +1734,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -1615,7 +1778,9 @@ void main() {
     expect(find.text(l10n.dashboardLockedShare('8,2')), findsOneWidget);
   });
 
-  testWidgets('подушка: runway, цель и срок при прибыли', (tester) async {
+  testWidgets('подушка: runway, средний расход и недостача (22.20)', (
+    tester,
+  ) async {
     final queries = _Queries(
       _rubles(3000),
       safetyResult: CashflowSummary(
@@ -1634,15 +1799,11 @@ void main() {
 
     expect(find.text(l10n.dashboardSafetyTitle), findsOneWidget);
     expect(find.text(l10n.dashboardSafetyMonths(3)), findsOneWidget);
-    expect(find.text(l10n.dashboardSafetyTargetLabel), findsOneWidget);
-    expect(find.text('(${vm.formatMoney(_rubles(6000))})'), findsOneWidget);
-    expect(find.text(l10n.dashboardSafetyEtaPrefix(15)), findsOneWidget);
-    expect(
-      find.text(
-        '${vm.formatMoney(_rubles(200))}${l10n.dashboardSafetyEtaSuffix}',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.dashboardSafetyAvgExpensesLabel), findsOneWidget);
+    expect(find.text(vm.formatMoney(_rubles(1000))), findsOneWidget);
+    expect(find.text(l10n.dashboardSafetyShortfallPrefix), findsOneWidget);
+    // Недостача: цель 6000 − наличные 3000.
+    expect(find.text(vm.formatMoney(_rubles(3000))), findsWidgets);
     expect(queries.lastSafetyFilter?.period?.start, LocalDate(2026, 8, 1));
     expect(queries.lastSafetyFilter?.period?.end, LocalDate(2026, 10, 31));
   });
@@ -1978,12 +2139,11 @@ void main() {
     );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),
@@ -2032,12 +2192,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -2095,12 +2254,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -2111,7 +2269,7 @@ void main() {
     expect(find.text(vm.formatMoney(summary.income)), findsWidgets);
     expect(
       vm.cashflowRange,
-      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 30)),
+      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
     );
 
     await tester.tap(find.byType(AppCashflowSummary));
@@ -2138,12 +2296,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -2206,12 +2363,11 @@ void main() {
     );
     addTearDown(vm.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),
@@ -2286,7 +2442,9 @@ void main() {
     );
   });
 
-  testWidgets('налог: нет категории — нулевая база', (tester) async {
+  testWidgets('налог: нет категории — блок скрыт (нулевая база)', (
+    tester,
+  ) async {
     final queries = _Queries(_rubles(3000), taxBase: _rubles(10000));
     final vm = await pump(
       tester,
@@ -2296,11 +2454,26 @@ void main() {
       depositInterestId: null,
     );
 
-    expect(
-      vm.taxEstimate.value?.base,
-      const Money(minorUnits: 0, currencyCode: 'RUB'),
-    );
+    // 22.10: при нулевой базе блок не показывает «0 ₽», а скрывается.
+    expect(vm.taxEstimate.value, isNull);
+    expect(find.text(l10n.dashboardTaxTitle), findsNothing);
     expect(queries.taxQueries, 0);
+  });
+
+  testWidgets('налог: нулевая база при активных счетах — блок скрыт', (
+    tester,
+  ) async {
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(0));
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      snapshots: [_snapshot(1, _rubles(3000))],
+    );
+
+    expect(vm.taxEstimate.value, isNull);
+    expect(find.text(l10n.dashboardTaxTitle), findsNothing);
+    expect(find.text(l10n.dashboardTaxBaseLabel), findsNothing);
   });
 
   testWidgets('налог: изменение ставки пересчитывает', (tester) async {
@@ -2313,7 +2486,7 @@ void main() {
     );
     expect(vm.taxEstimate.value?.tax, _rubles(1300));
 
-    await tester.enterText(find.byType(TextField), '20');
+    await tester.enterText(find.byType(shadcn.TextField), '20');
     await tester.pump();
 
     expect(vm.taxRatePercent.value, 20);

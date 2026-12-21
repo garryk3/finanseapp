@@ -2,8 +2,10 @@
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Фильтр денежного ввода: цифры и один decimal separator (`.` или `,`),
@@ -86,31 +88,50 @@ class AppAmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppText(label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        TextField(
-          controller: controller,
-          enabled: enabled,
-          autofocus: autofocus,
-          onChanged: onChanged,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: <TextInputFormatter>[
-            AppAmountInputFormatter(maxFractionDigits: maxFractionDigits),
-          ],
-          decoration: InputDecoration(
+    final theme = AppTheme.of(context);
+    final textTheme = theme.textTheme;
+    final below = errorText ?? helperText;
+    return AppShadcnLocalTheme(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppText(label, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.labelGap),
+          TextField(
+            // См. AppTextField: ключ по контроллеру защищает от
+            // `onChanged` из shadcn-`didUpdateWidget` во время build.
+            key: ObjectKey(controller),
+            // Единый радиус полей форм (22.41) — как у селектов.
+            borderRadius: AppRadii.input,
+            controller: controller,
+            enabled: enabled,
+            autofocus: autofocus,
+            onChanged: onChanged,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: <TextInputFormatter>[
+              AppAmountInputFormatter(maxFractionDigits: maxFractionDigits),
+            ],
             hintText: '0',
-            helperText: helperText,
-            errorText: errorText,
-            suffixText: currencySuffix,
-            suffixStyle: textTheme.bodyMedium,
+            features: <InputFeature>[
+              InputTrailingFeature(
+                AppText(currencySuffix, style: textTheme.bodyMedium),
+              ),
+              if (below != null)
+                InputAboveBelowFeature.below(
+                  AppText(
+                    below,
+                    style: errorText == null
+                        ? textTheme.bodySmall
+                        : textTheme.bodySmall.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                  ),
+                ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

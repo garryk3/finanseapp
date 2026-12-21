@@ -76,7 +76,7 @@ class _BanColorVisitor extends SimpleAstVisitor<void> {
 
     if (element is ClassElement && element.name == 'Color') {
       final libraryUri = element.library.identifier;
-      // Color is in dart:ui (re-exported by flutter/material and material_ui).
+      // Color is in dart:ui (re-exported by flutter/widgets and shadcn_flutter).
       if (libraryUri.startsWith('dart:ui') ||
           isRestrictedLibraryUri(libraryUri)) {
         rule.reportAtNode(node);

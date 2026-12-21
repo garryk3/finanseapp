@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -24,9 +24,10 @@ import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -236,6 +237,13 @@ final class FakeSettings implements SettingsRepository {
 }
 
 final class FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   FakeRates({this.rate});
 
   final Decimal? rate;
@@ -321,13 +329,12 @@ Widget _investmentFormApp(
       ),
     ],
   );
-  return MaterialApp.router(
-    theme: AppTheme.light(),
+  return shadcn.ShadcnApp.router(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
     routerConfig: _router,
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
   );
 }
@@ -337,12 +344,11 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -369,7 +375,7 @@ void main() {
     await _pump(tester, InvestmentFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(0), 'Инвестиция');
     await tester.enterText(fields.at(1), '1000');
     await tester.ensureVisible(find.text(l10n.commonSave));
@@ -394,7 +400,7 @@ void main() {
     await _pump(tester, InvestmentFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextField).at(0), 'Инвестиция');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), 'Инвестиция');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -424,7 +430,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       isEmpty,
     );
   });
@@ -443,7 +452,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       '1000',
     );
   });
@@ -561,7 +573,7 @@ void main() {
     await _pump(tester, ValuationFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextField).first, '1500');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1500');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -614,8 +626,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Доллар'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '120');
-    await tester.enterText(find.byType(TextField).at(1), '92');
+    await tester.enterText(find.byType(shadcn.TextField).first, '120');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '92');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -667,8 +679,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Доллар (USD)'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField).first, '120');
-      await tester.enterText(find.byType(TextField).at(1), '90');
+      await tester.enterText(find.byType(shadcn.TextField).first, '120');
+      await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
       await tester.ensureVisible(find.text(l10n.commonSave));
       await tester.tap(find.text(l10n.commonSave));
       await tester.pump(const Duration(milliseconds: 300));
@@ -706,7 +718,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.valuationCurrencyLabel), findsNothing);
-    await tester.enterText(find.byType(TextField).first, '1500');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1500');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -833,7 +845,7 @@ void main() {
     await _pump(tester, ValuationFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.enterText(find.byType(TextField).first, '-5');
+    await tester.enterText(find.byType(shadcn.TextField).first, '-5');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -1085,8 +1097,28 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.lockedNotMarked), findsOneWidget);
-    expect(find.byIcon(Icons.lock), findsNWidgets(2));
-    expect(find.byIcon(Icons.lock_open), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.lock), findsNWidgets(2));
+    expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsOneWidget);
+    // Resting-фон плитки заблокированной суммы (22.70):
+    // полупрозрачная заливка вокруг текста, а не только hover.
+    final lockedDecorations = tester
+        .widgetList<DecoratedBox>(
+          find.ancestor(
+            of: find.text(l10n.lockedNotMarked),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((widget) => widget.decoration)
+        .whereType<BoxDecoration>();
+    expect(
+      lockedDecorations.any(
+        (decoration) =>
+            decoration.borderRadius != null &&
+            (decoration.color?.a ?? 0) > 0.3 &&
+            (decoration.color!.a) < 0.5,
+      ),
+      isTrue,
+    );
     expect(
       tester.getTopLeft(find.text(l10n.lockedAssetsTitle)).dy,
       greaterThan(
@@ -1126,7 +1158,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(find.byType(TextField).last, '99');
+    await tester.enterText(find.byType(shadcn.TextField).last, '99');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
@@ -1135,6 +1167,8 @@ void main() {
       const Money(minorUnits: 9900, currencyCode: 'USD'),
     );
     expect(find.text(l10n.lockedSaved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('превышение баланса показывается под полем диалога', (
@@ -1154,7 +1188,7 @@ void main() {
 
     await tester.tap(find.text('Доллар (USD)').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, '121');
+    await tester.enterText(find.byType(shadcn.TextField).last, '121');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
@@ -1194,15 +1228,19 @@ void main() {
 
     await tester.tap(find.text('Доллар (USD)').last);
     await tester.pumpAndSettle();
-    final field = tester.widget<TextField>(find.byType(TextField).last);
+    final field = tester.widget<shadcn.TextField>(
+      find.byType(shadcn.TextField).last,
+    );
     expect(field.controller!.text, '99');
 
-    await tester.enterText(find.byType(TextField).last, '');
+    await tester.enterText(find.byType(shadcn.TextField).last, '');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
 
     expect(repository.savedLocked.single.isZero, isTrue);
     expect(find.text(l10n.lockedRemoved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('отметка валюты вне breakdown видна и открывается', (
@@ -1260,12 +1298,11 @@ void main() {
       rateRepository: FakeRates(rate: Decimal.fromInt(92)),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.dark,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -1313,8 +1350,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.lock), findsNothing);
-    expect(find.byIcon(Icons.lock_open), findsNothing);
+    expect(find.byIcon(shadcn.LucideIcons.lock), findsNothing);
+    expect(find.byIcon(shadcn.LucideIcons.lockOpen), findsNothing);
   });
 }
 

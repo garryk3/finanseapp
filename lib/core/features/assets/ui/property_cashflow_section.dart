@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
@@ -17,13 +18,13 @@ import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_cashflow_summary.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/core/presentation/date_formatter.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_metric.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 /// Денежный поток квартиры за период + создание дохода/расхода (5.4).
@@ -52,10 +53,28 @@ class PropertyCashflowSection extends StatefulWidget {
       _PropertyCashflowSectionState();
 }
 
-enum _Period { month, year, all }
-
 class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
-  _Period _period = _Period.month;
+  /// Текущий период (22.37): начальное значение — текущий месяц к
+  /// сегодняшнему дню; дальше поле периода задаёт диапазон целиком.
+  late DateRange _range = DateRange(
+    start: LocalDate(widget.today.year, widget.today.month, 1),
+    end: widget.today,
+  );
+
+  /// Выбран ли пресет «Всё время» (22.80): диапазон считается от _earliest,
+  /// а не сохраняется как today..today до его загрузки.
+  bool _allTime = false;
+  LocalDate? _earliest;
+
+  DateRange get _effectiveRange {
+    if (!_allTime) return _range;
+    final start = _earliest ?? widget.today;
+    return DateRange(
+      start: start.compareTo(widget.today) > 0 ? widget.today : start,
+      end: widget.today,
+    );
+  }
+
   List<CashflowEntry> _entries = const [];
   StreamSubscription<List<CashflowEntry>>? _subscription;
   bool _loading = true;
@@ -72,6 +91,37 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
     super.initState();
     _subscribe();
     _loadYield();
+    _loadEarliest();
+  }
+
+  Future<void> _loadEarliest() async {
+    try {
+      final Object source = widget.repository;
+      LocalDate? earliest;
+      if (source is CashflowEarliestSource) {
+        earliest = await source.earliestOccurredOn(
+          propertyId: widget.propertyId,
+        );
+      } else {
+        final entries = await widget.repository
+            .watch(CashflowFilter(propertyId: widget.propertyId))
+            .first;
+        if (entries.isEmpty) return;
+        earliest = entries.first.occurredOn;
+        for (final entry in entries) {
+          if (entry.occurredOn.compareTo(earliest!) < 0) {
+            earliest = entry.occurredOn;
+          }
+        }
+      }
+      if (!mounted || earliest == null) return;
+      setState(() => _earliest = earliest);
+      // «Всё время» уже выбрано до прихода earliest — перечитываем
+      // операции с фактическим началом (22.80).
+      if (_allTime) _subscribe();
+    } on Exception {
+      // Нет ранней даты — пресет «Всё время» начинается с сегодня.
+    }
   }
 
   @override
@@ -80,6 +130,7 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
     if (oldWidget.propertyId != widget.propertyId ||
         !identical(oldWidget.repository, widget.repository)) {
       _subscribe();
+      _loadEarliest();
     }
     if (oldWidget.propertyId != widget.propertyId ||
         !identical(oldWidget.assetRepository, widget.assetRepository) ||
@@ -95,22 +146,6 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
     _yieldSubscription?.cancel();
     super.dispose();
   }
-
-  DateRange? get _range => switch (_period) {
-    _Period.month => DateRange(
-      start: LocalDate(widget.today.year, widget.today.month, 1),
-      end: LocalDate(
-        widget.today.year,
-        widget.today.month,
-        DateTime(widget.today.year, widget.today.month + 1, 0).day,
-      ),
-    ),
-    _Period.year => DateRange(
-      start: LocalDate(widget.today.year, 1, 1),
-      end: LocalDate(widget.today.year, 12, 31),
-    ),
-    _Period.all => null,
-  };
 
   void _loadYield() {
     _yieldSubscription?.cancel();
@@ -172,7 +207,12 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
       _failed = false;
     });
     _subscription = widget.repository
-        .watch(CashflowFilter(period: _range, propertyId: widget.propertyId))
+        .watch(
+          CashflowFilter(
+            period: _effectiveRange,
+            propertyId: widget.propertyId,
+          ),
+        )
         .listen(
           (entries) {
             if (!mounted) return;
@@ -210,34 +250,24 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppFilterBar(
-            activeCount: _period == _Period.all ? 1 : 0,
-            children: [
-              AppFilterChip(
-                label: l10n.cashflowPeriodMonth,
-                selected: _period == _Period.month,
-                onSelected: (_) {
-                  setState(() => _period = _Period.month);
-                  _subscribe();
-                },
-              ),
-              AppFilterChip(
-                label: l10n.cashflowPeriodYear,
-                selected: _period == _Period.year,
-                onSelected: (_) {
-                  setState(() => _period = _Period.year);
-                  _subscribe();
-                },
-              ),
-              AppFilterChip(
-                label: l10n.cashflowPeriodAll,
-                selected: _period == _Period.all,
-                onSelected: (_) {
-                  setState(() => _period = _Period.all);
-                  _subscribe();
-                },
-              ),
-            ],
+          AppPeriodField(
+            value: _effectiveRange,
+            today: widget.today,
+            earliest: _earliest,
+            onSelected: (selection) {
+              setState(() {
+                _allTime = selection.preset == AppPeriodPreset.all;
+                if (!_allTime) _range = selection.range;
+              });
+              _subscribe();
+            },
+            onChanged: (range) {
+              setState(() {
+                _allTime = false;
+                _range = range;
+              });
+              _subscribe();
+            },
           ),
           const SizedBox(height: AppSpacing.sm),
           if (_loading && !_hasLoaded)
@@ -258,14 +288,9 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
               incomeText: _rub(totals.income),
               expenseText: _rub(totals.expense),
               netText: _rub(totals.net),
-              periodLabel: switch (_period) {
-                _Period.month =>
-                  MaterialLocalizations.of(context).formatMonthYear(
-                    DateTime(widget.today.year, widget.today.month),
-                  ),
-                _Period.year => '${widget.today.year}',
-                _Period.all => l10n.cashflowPeriodAll,
-              },
+              periodLabel:
+                  '${const DateFormatter().format(_effectiveRange.start)}'
+                  '–${const DateFormatter().format(_effectiveRange.end)}',
               incomeLabel: l10n.cashflowTotalsIncome,
               expenseLabel: l10n.cashflowTotalsExpense,
               netLabel: l10n.cashflowTotalsNet,
@@ -273,7 +298,7 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
           const SizedBox(height: AppSpacing.md),
           AppText(
             l10n.propertyYieldTitle,
-            style: Theme.of(context).textTheme.titleSmall,
+            style: AppTheme.of(context).textTheme.titleSmall,
           ),
           if (_yieldLoading)
             _metaText(context, l10n.commonLoading)
@@ -333,8 +358,8 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
 
   static Widget _metaText(BuildContext context, String text) => AppText(
     text,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    style: AppTheme.of(context).textTheme.bodySmall
+        .copyWith(color: AppTheme.of(context).colorScheme.onSurfaceVariant),
   );
 
   static String _percent(Decimal value) =>

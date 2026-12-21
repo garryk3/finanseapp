@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -19,7 +19,8 @@ import 'package:finanseapp/core/features/transactions/ui/transfer_form_view_mode
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_asset_select.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -36,17 +37,22 @@ const _usd = Currency(
   isEnabled: true,
 );
 
-AccountAsset _account(int id, String code, {int opening = 1000000}) =>
-    AccountAsset(
-      id: id,
-      name: 'Счёт $id',
-      currencyCode: code,
-      openingValue: Money(minorUnits: opening, currencyCode: code),
-      createdAt: DateTime.utc(2026),
-      bankId: 1,
-      annualRate: Decimal.zero,
-      startDate: LocalDate(2026, 1, 1),
-    );
+AccountAsset _account(
+  int id,
+  String code, {
+  int opening = 1000000,
+  DateTime? archivedAt,
+}) => AccountAsset(
+  id: id,
+  name: 'Счёт $id',
+  currencyCode: code,
+  openingValue: Money(minorUnits: opening, currencyCode: code),
+  createdAt: DateTime.utc(2026),
+  bankId: 1,
+  annualRate: Decimal.zero,
+  startDate: LocalDate(2026, 1, 1),
+  archivedAt: archivedAt,
+);
 
 InvestmentAsset _investment(int id, String code, {int opening = 0}) =>
     InvestmentAsset(
@@ -67,7 +73,8 @@ final class FakeAssets implements AssetRepository {
   Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
       Stream.value([
         for (final asset in assets)
-          AssetSnapshot(asset: asset, currentValue: asset.openingValue),
+          if (includeArchived || asset.archivedAt == null)
+            AssetSnapshot(asset: asset, currentValue: asset.openingValue),
       ]);
 
   @override
@@ -113,10 +120,13 @@ final class FakeTransactions implements AssetTransactionRepository {
   @override
   Stream<List<AssetTransaction>> watchDeleted() => const Stream.empty();
 
-  FakeTransactions({this.failure});
+  FakeTransactions({this.failure, this.legs = const []});
 
   final DomainException? failure;
+  final List<AssetTransaction> legs;
   final List<TransferDraft> transfers = [];
+  final List<TransferDraft> revisedTransfers = [];
+  final List<int> revisedTransferIds = [];
 
   @override
   Future<int> transfer(TransferDraft draft) async {
@@ -127,7 +137,7 @@ final class FakeTransactions implements AssetTransactionRepository {
 
   @override
   Stream<List<AssetTransaction>> watch(TransactionFilter filter) =>
-      const Stream.empty();
+      Stream.value(legs);
 
   @override
   Future<AssetTransaction> getById(int id) => throw UnimplementedError();
@@ -145,7 +155,10 @@ final class FakeTransactions implements AssetTransactionRepository {
   Future<void> restore(int id) async {}
 
   @override
-  Future<void> reviseTransfer(int transferId, TransferDraft draft) async {}
+  Future<void> reviseTransfer(int transferId, TransferDraft draft) async {
+    revisedTransferIds.add(transferId);
+    revisedTransfers.add(draft);
+  }
 
   @override
   Future<void> softDeleteTransfer(int transferId) async {}
@@ -182,6 +195,13 @@ final class FakeCurrencies implements CurrencyRepository {
 }
 
 final class FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async {
     if (currencyCode != 'USD') return null;
@@ -232,12 +252,11 @@ Future<void> _pump(WidgetTester tester, TransferFormViewModel vm) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: TransferFormScreen(viewModel: vm),
     ),
@@ -358,8 +377,8 @@ void main() {
     );
     await _pump(tester, vm);
 
-    await tester.enterText(find.byType(TextField).at(0), '90000');
-    await tester.enterText(find.byType(TextField).at(1), '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), '90000');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '1000');
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
@@ -373,8 +392,8 @@ void main() {
     );
     await _pump(tester, vm);
 
-    await tester.enterText(find.byType(TextField).at(0), '1000');
-    await tester.enterText(find.byType(TextField).at(1), '90000');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '90000');
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(tester.takeException(), isNull);
@@ -415,7 +434,7 @@ void main() {
     final transactions = FakeTransactions();
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -463,10 +482,116 @@ void main() {
     expect(investment.kindLabel, l10n.assetKindInvestment);
     expect(investment.currencyCode, 'RUB');
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(transactions.transfers.single.toAccountId, 2);
+  });
+
+  testWidgets(
+    'редактирование предзаполняет ноги и пишет reviseTransfer (22.47)',
+    (tester) async {
+      AssetTransaction leg(int id, int assetId, AssetTransactionKind kind) =>
+          AssetTransaction(
+            id: id,
+            assetId: assetId,
+            kind: kind,
+            amount: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+            occurredOn: LocalDate(2026, 1, 2),
+            rateToRub: Decimal.one,
+            amountRub: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+            revisionNo: 1,
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+            comment: 'Перевод на отпуск',
+            transferId: 5,
+          );
+      final transactions = FakeTransactions(
+        legs: [
+          leg(11, 1, AssetTransactionKind.transferOut),
+          leg(12, 2, AssetTransactionKind.transferIn),
+        ],
+      );
+      final vm = TransferFormViewModel(
+        assetRepository: FakeAssets([_account(1, 'RUB'), _account(2, 'RUB')]),
+        transactionRepository: transactions,
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingTransferId: 5,
+      );
+      await _pump(tester, vm);
+
+      // Заголовок редактирования (шапка + текущий пункт крошек).
+      expect(find.text(l10n.transferFormEdit), findsWidgets);
+      expect(
+        tester
+            .widget<shadcn.TextField>(find.byType(shadcn.TextField).first)
+            .controller!
+            .text,
+        '1000',
+      );
+
+      await tester.enterText(find.byType(shadcn.TextField).first, '1500');
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(transactions.transfers, isEmpty);
+      expect(transactions.revisedTransferIds, [5]);
+      final draft = transactions.revisedTransfers.single;
+      expect(draft.fromAccountId, 1);
+      expect(draft.toAccountId, 2);
+      expect(draft.amount.minorUnits, 150000);
+      expect(draft.destinationAmount.minorUnits, 150000);
+      expect(draft.comment, 'Перевод на отпуск');
+      expect(draft.occurredOn, LocalDate(2026, 1, 2));
+    },
+  );
+
+  testWidgets('редактирование перевода с архивным счётом доступно (22.81)', (
+    tester,
+  ) async {
+    AssetTransaction leg(int id, int assetId, AssetTransactionKind kind) =>
+        AssetTransaction(
+          id: id,
+          assetId: assetId,
+          kind: kind,
+          amount: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+          occurredOn: LocalDate(2026, 1, 2),
+          rateToRub: Decimal.one,
+          amountRub: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+          revisionNo: 1,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+          comment: 'Перевод со старого счёта',
+          transferId: 5,
+        );
+    final transactions = FakeTransactions(
+      legs: [
+        leg(11, 1, AssetTransactionKind.transferOut),
+        leg(12, 2, AssetTransactionKind.transferIn),
+      ],
+    );
+    final vm = TransferFormViewModel(
+      assetRepository: FakeAssets([
+        _account(1, 'RUB', archivedAt: DateTime.utc(2026, 3)),
+        _account(2, 'RUB'),
+      ]),
+      transactionRepository: transactions,
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      today: LocalDate(2026, 1, 3),
+      editingTransferId: 5,
+    );
+    await _pump(tester, vm);
+
+    // Архивный счёт-источник остаётся в селекте, сохранение работает.
+    expect(tester.takeException(), isNull);
+    expect(vm.assetById(1), isNotNull);
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(transactions.revisedTransferIds, [5]);
+    expect(transactions.revisedTransfers.single.fromAccountId, 1);
   });
 }

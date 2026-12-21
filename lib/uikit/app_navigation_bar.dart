@@ -1,7 +1,8 @@
-// ignore_for_file: type=lint
-// uikit: единственное место, где разрешены сырые Material-виджеты
-// (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Destination адаптивной навигации (label + icon, опционально selectedIcon).
 class AppNavigationDestination {
@@ -35,36 +36,62 @@ class AppNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(selectedIndex < destinations.length);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
-        // Высота M3-бара фиксирована: при увеличенном шрифте подпись есть
-        // только у выбранного раздела, а на 320dp дополнительно ограничиваем
-        // масштаб до 1.0, чтобы даже «Операции» оставались в одну строку.
-        final compact = textScale > 1.15;
-        final maxScale = constraints.maxWidth < 340 ? 1.0 : 1.1;
-        return MediaQuery.withClampedTextScaling(
-          maxScaleFactor: maxScale,
-          child: NavigationBar(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: onDestinationSelected,
-            labelBehavior: compact
-                ? NavigationDestinationLabelBehavior.onlyShowSelected
-                : NavigationDestinationLabelBehavior.alwaysShow,
-            destinations: <Widget>[
-              for (final destination in destinations)
-                NavigationDestination(
-                  icon: Icon(destination.icon),
-                  selectedIcon: Icon(
-                    destination.selectedIcon ?? destination.icon,
+    // Под material-`MaterialApp` в тестах shadcn-темы может не быть —
+    // локальная обёртка ставит её точечно; под `ShadcnApp` проходит насквозь.
+    return AppShadcnLocalTheme(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
+          // При увеличенном шрифте подпись оставляем только у выбранного
+          // раздела, а на 320dp дополнительно ограничиваем масштаб до 1.0,
+          // чтобы даже «Операции» оставались в одну строку.
+          final compact = textScale > 1.15;
+          final maxScale = constraints.maxWidth < 340 ? 1.0 : 1.1;
+          final tokens = AppTheme.of(context);
+          final textTheme = tokens.textTheme;
+          return MediaQuery.withClampedTextScaling(
+            maxScaleFactor: maxScale,
+            child: NavigationBar(
+              // Равномерное распределение по ширине (22.14): без alignment
+              // shadcn берёт start — пункты жались к левому краю.
+              alignment: NavigationBarAlignment.spaceEvenly,
+              selectedKey: ValueKey<int>(selectedIndex),
+              labelType: compact
+                  ? NavigationLabelType.selected
+                  : NavigationLabelType.all,
+              onSelected: (key) {
+                if (key is ValueKey<int>) onDestinationSelected(key.value);
+              },
+              children: <Widget>[
+                for (var i = 0; i < destinations.length; i++)
+                  NavigationItem(
+                    key: ValueKey<int>(i),
+                    // Без заливки контейнера (22.59): активный пункт
+                    // выделяется цветом иконки, а не «пилюлей» вокруг.
+                    selectedStyle: const ButtonStyle.ghost(
+                      density: ButtonDensity.icon,
+                    ),
+                    label: AppText(
+                      destinations[i].label,
+                      style: textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    child: AppIcon(
+                      i == selectedIndex
+                          ? (destinations[i].selectedIcon ??
+                                destinations[i].icon)
+                          : destinations[i].icon,
+                      color: i == selectedIndex
+                          ? tokens.colorScheme.primary
+                          : null,
+                    ),
                   ),
-                  label: destination.label,
-                  tooltip: destination.label,
-                ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

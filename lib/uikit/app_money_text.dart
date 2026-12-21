@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -32,7 +33,7 @@ class AppMoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = style ?? Theme.of(context).textTheme.titleSmall;
+    final base = style ?? AppTheme.of(context).textTheme.titleSmall;
     // Для neutral сохраняется цвет стиля (deleted/archived приглушение);
     // смысловой тон всегда сильнее цвета стиля — иначе цвет textTheme,
     // который M3 проставляет всем стилям, молча перебивал бы тон
@@ -40,7 +41,7 @@ class AppMoneyText extends StatelessWidget {
     final resolvedColor = tone == AppMoneyTone.neutral
         ? style?.color
         : resolveMoneyToneColor(context, tone);
-    final effectiveStyle = base?.copyWith(
+    final effectiveStyle = base.copyWith(
       color: resolvedColor,
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );

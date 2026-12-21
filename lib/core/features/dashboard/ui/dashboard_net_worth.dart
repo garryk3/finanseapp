@@ -1,9 +1,10 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Одна строка разбивки чистого капитала (label + уже отформатированная сумма).
 final class DashboardNetWorthPart {
@@ -31,9 +32,9 @@ class DashboardNetWorth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final secondaryStyle = textTheme.bodySmall?.copyWith(
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
+    final secondaryStyle = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     // D21.4: при скрытых суммах разбивка читается только подписями.

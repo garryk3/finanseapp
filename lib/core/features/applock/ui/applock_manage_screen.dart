@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_settings_view_model.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_dots.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
@@ -11,7 +12,7 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Управление защитой (BR-Sec-3…6): включение/смена/отключение PIN,
@@ -93,7 +94,7 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
         AppText(
           enabled ? l10n.appLockStatusOn : l10n.appLockStatusOff,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
+          style: AppTheme.of(context).textTheme.titleMedium,
         ),
         const AppBox(height: 16),
         Padding(
@@ -128,7 +129,7 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
                 const AppBox(height: 24),
                 AppText(
                   l10n.appLockAutoLock,
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: AppTheme.of(context).textTheme.bodyLarge,
                 ),
                 const AppBox(height: 8),
                 AppSegmentedControl<int>(
@@ -153,7 +154,6 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
                   selected: <int>{viewModel.autoLockMinutes.value},
                   onSelectionChanged: (selection) =>
                       unawaited(viewModel.setAutoLockMinutes(selection.first)),
-                  expanded: false,
                 ),
               ],
             ],
@@ -164,8 +164,8 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
           AppText(
             _errorText(l10n, error),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.error),
+            style: AppTheme.of(context).textTheme.bodyMedium
+                .copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ],
       ],
@@ -209,8 +209,8 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
           child: AppText(
             _inputErrorText(l10n),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.error),
+            style: AppTheme.of(context).textTheme.bodyMedium
+                .copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ),
         const Spacer(),

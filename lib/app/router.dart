@@ -67,6 +67,8 @@ import 'package:finanseapp/core/features/currencies/ui/currencies_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/currencies_view_model.dart';
 import 'package:finanseapp/core/features/currencies/ui/currency_form_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/currency_form_view_model.dart';
+import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_screen.dart';
+import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
 import 'package:finanseapp/core/features/assets/ui/assets_view_model.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/cashflow/logic/cashflow_commands.dart';
@@ -99,7 +101,8 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_view_model
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Единая точка маршрутизации приложения (go_router).
 ///
@@ -197,6 +200,8 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                                     .get<ExchangeRateRepository>(),
                                 cashflowRepository: locator
                                     .get<CashflowRepository>(),
+                                transactionRepository: locator
+                                    .get<AssetTransactionRepository>(),
                                 recurringRepository: locator
                                     .get<RecurringRepository>(),
                                 categoryRepository: locator
@@ -470,6 +475,13 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                     ),
                   ),
                   GoRoute(
+                    path: 'currencies/rates-history',
+                    name: 'rates-history',
+                    builder: (context, state) => ExchangeRateHistoryScreen(
+                      viewModel: locator.get<ExchangeRateHistoryViewModel>(),
+                    ),
+                  ),
+                  GoRoute(
                     path: 'compare',
                     name: 'comparison',
                     builder: (context, state) => AssetComparisonScreen(
@@ -647,8 +659,18 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           final id = AppRoutes.parseId(state.pathParameters['id']);
           return id == null
               ? _notFound(locator)
-              : ComingSoonScreen(
-                  title: l10nOf(context).operationsTransactionsTab,
+              : TransactionFormScreen(
+                  viewModel: TransactionFormViewModel(
+                    assetRepository: locator.get<AssetRepository>(),
+                    transactionRepository: locator
+                        .get<AssetTransactionRepository>(),
+                    categoryRepository: locator.get<CategoryRepository>(),
+                    currencyRepository: locator.get<CurrencyRepository>(),
+                    rateRepository: locator.get<ExchangeRateRepository>(),
+                    today: LocalDate.fromDateTime(DateTime.now()),
+                    editingId: id,
+                    cashflowRepository: locator.get<CashflowRepository>(),
+                  ),
                 );
         },
       ),
@@ -659,8 +681,16 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           final id = AppRoutes.parseId(state.pathParameters['transferId']);
           return id == null
               ? _notFound(locator)
-              : ComingSoonScreen(
-                  title: l10nOf(context).operationsTransactionsTab,
+              : TransferFormScreen(
+                  viewModel: TransferFormViewModel(
+                    assetRepository: locator.get<AssetRepository>(),
+                    transactionRepository: locator
+                        .get<AssetTransactionRepository>(),
+                    currencyRepository: locator.get<CurrencyRepository>(),
+                    rateRepository: locator.get<ExchangeRateRepository>(),
+                    today: LocalDate.fromDateTime(DateTime.now()),
+                    editingTransferId: id,
+                  ),
                 );
         },
       ),
@@ -838,10 +868,12 @@ Widget _operationsScreen(
   final tab = AppRoutes.parseOperationsTab(state.uri.queryParameters['tab']);
   void changeTab(String next) => context.go(AppRoutes.operationsTab(tab: next));
   if (tab == 'transactions') {
-    return TransactionsScreen(
-      viewModel: locator.get<TransactionsViewModel>(),
-      onTabChanged: changeTab,
-    );
+    final viewModel = locator.get<TransactionsViewModel>();
+    // Фильтр по активу из ссылки со страницы актива (22.21) ставится до
+    // init() экрана; мусорный assetId игнорируется.
+    final assetId = AppRoutes.parseId(state.uri.queryParameters['assetId']);
+    if (assetId != null) viewModel.setAssetIds({assetId});
+    return TransactionsScreen(viewModel: viewModel, onTabChanged: changeTab);
   }
   if (tab == 'recurring') {
     return RecurringRulesScreen(
@@ -863,18 +895,24 @@ List<AppNavigationDestination> _destinations(BuildContext context) {
   return [
     AppNavigationDestination(
       label: l10n.navDashboard,
-      icon: Icons.dashboard_outlined,
+      icon: shadcn.LucideIcons.layoutDashboard,
     ),
     AppNavigationDestination(
       label: l10n.navOperations,
-      icon: Icons.receipt_long_outlined,
+      icon: shadcn.LucideIcons.receiptText,
     ),
     AppNavigationDestination(
       label: l10n.navAssets,
-      icon: Icons.account_balance_wallet_outlined,
+      icon: shadcn.LucideIcons.wallet,
     ),
-    AppNavigationDestination(label: l10n.navGoals, icon: Icons.flag_outlined),
-    AppNavigationDestination(label: l10n.navMore, icon: Icons.more_horiz),
+    AppNavigationDestination(
+      label: l10n.navGoals,
+      icon: shadcn.LucideIcons.flag,
+    ),
+    AppNavigationDestination(
+      label: l10n.navMore,
+      icon: shadcn.LucideIcons.ellipsis,
+    ),
   ];
 }
 

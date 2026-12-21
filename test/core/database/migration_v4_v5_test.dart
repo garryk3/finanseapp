@@ -12,10 +12,10 @@ import '../../generated_migrations/schema_v4.dart' as v4;
 ///
 /// v4 создаётся сгенерированной моделью `DatabaseAtV4`; затем файл открывается
 /// как [AppDatabase], и drift выполняет onUpgrade. Проверяются ослабленный CHECK
-/// `goals.category` (`mixed`), `user_version = 5`, сохранность старых строк и
+/// `goals.category` (`mixed`), `user_version = 6`, сохранность старых строк и
 /// связей, а также запись смешанной цели через DAO после апгрейда.
 void main() {
-  test('v4→v5: CHECK goals ослаблен, user_version=5, данные целы', () async {
+  test('v4→v5: CHECK goals ослаблен, user_version=6, данные целы', () async {
     final directory = await Directory.systemTemp.createTemp(
       'finanseapp_migration_',
     );
@@ -31,7 +31,7 @@ void main() {
     await db.customSelect('SELECT 1').get();
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 5);
+    expect(version.read<int>('user_version'), 6);
 
     final goalsSql = await db
         .customSelect(

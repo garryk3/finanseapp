@@ -1,13 +1,20 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
-/// Поле выбора даты: read-only инпут с иконкой календаря, открывает Material
+/// Поле выбора даты: read-only инпут с иконкой календаря, открывает shadcn
 /// date picker (RU-локаль из MaterialApp). Возвращает DateTime без
 /// бизнес-конвертации — ViewModel преобразует LocalDate (inputs.md §2).
+///
+/// Отображаемое значение — [valueText] (подпись приходит готовой из feature,
+/// K1: сигнатура без DateTime value — поле показывает placeholder, пока
+/// значение не выбрано). Диапазон [firstDate]..[lastDate] кладётся в
+/// `stateBuilder` календаря (вне диапазона даты disabled).
 ///
 /// Экраны: TransactionForm, TransferForm, CashflowForm (дата операции),
 /// ValuationForm (дата оценки), GoalForm (targetDate), фильтры периода
@@ -31,52 +38,48 @@ class AppDatePickerField extends StatelessWidget {
   final String? errorText, helperText;
   final bool enabled;
 
-  Future<void> _pickDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now().clamp(firstDate, lastDate),
-      firstDate: firstDate,
-      lastDate: lastDate,
-    );
-    if (picked != null) onChanged(picked);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppText(label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        InkWell(
-          onTap: enabled ? () => _pickDate(context) : null,
-          borderRadius: AppRadii.input,
-          child: InputDecorator(
-            decoration: InputDecoration(
-              helperText: helperText,
-              errorText: errorText,
-              suffixIcon: const Icon(Icons.calendar_today),
-            ),
-            isEmpty: false,
-            child: AppText(
+    final theme = AppTheme.of(context);
+    final textTheme = theme.textTheme;
+    final below = errorText ?? helperText;
+    return AppShadcnLocalTheme(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppText(label, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.labelGap),
+          DatePicker(
+            value: null,
+            enabled: enabled,
+            placeholder: AppText(
               valueText,
               style: textTheme.bodyLarge,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            stateBuilder: (DateTime date) =>
+                (date.isBefore(firstDate) || date.isAfter(lastDate))
+                ? DateState.disabled
+                : DateState.enabled,
+            onChanged: (DateTime? picked) {
+              if (picked != null) onChanged(picked);
+            },
           ),
-        ),
-      ],
+          if (below != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.xxs),
+            AppText(
+              below,
+              style: errorText == null
+                  ? textTheme.bodySmall
+                  : textTheme.bodySmall.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+            ),
+          ],
+        ],
+      ),
     );
-  }
-}
-
-extension on DateTime {
-  DateTime clamp(DateTime min, DateTime max) {
-    if (isBefore(min)) return min;
-    if (isAfter(max)) return max;
-    return this;
   }
 }

@@ -11,7 +11,6 @@ import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/cashflow/logic/cashflow_commands.dart';
 import 'package:finanseapp/core/features/cashflow/logic/linked_cashflow_writer.dart';
-import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/recurring/domain/recurring_rule.dart';
@@ -181,7 +180,10 @@ final class RecurringGenerator {
     Map<int, AccountDetailRow> details,
     List<RecurringPending> pending,
   ) async {
-    final categoryId = await _activeCategoryId('Проценты по вкладу');
+    // Категория находится по системному флагу (22.10), а не по имени:
+    // переименование пользователем автоначисления не останавливает.
+    final categoryId = await db.referencesDao
+        .findActiveDepositInterestCategoryId();
     for (final detail in details.values) {
       final asset = assets[detail.assetId];
       if (asset == null) continue;
@@ -200,7 +202,7 @@ final class RecurringGenerator {
         continue;
       }
       if (categoryId == null) {
-        // Категория переименована/архивирована: останавливаем существующее
+        // Категория архивирована или отсутствует: останавливаем существующее
         // правило, чтобы оно не начисляло по устаревшим зеркальным полям
         // (например, после endDate). Маркер сохраняется для восстановления.
         try {
@@ -251,9 +253,6 @@ final class RecurringGenerator {
       }
     }
   }
-
-  Future<int?> _activeCategoryId(String name) =>
-      db.referencesDao.findActiveIdByName(name, CashflowKind.income);
 
   /// Возвращает причину отложенного периода или null, если он создан/пропущен.
   Future<_PeriodResult> _generatePeriod({

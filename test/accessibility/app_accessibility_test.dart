@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
@@ -32,7 +33,6 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dar
 import 'package:finanseapp/core/features/transactions/ui/transfer_form_screen.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/test_app_locator.dart';
@@ -179,8 +179,13 @@ void main() {
     router.go(AppRoutes.settings);
     await tester.pumpAndSettle();
     // Секции «Резервная копия»/«Обновление» ниже вьюпорта при 320dp/1.3 —
-    // доскроллим, иначе ленивый ListView их не строит.
-    await tester.scrollUntilVisible(find.text(l10n.updateCheck), 100);
+    // доскроллим, иначе ленивый ListView их не строит. Scrollable списка —
+    // первый: у поля ставки (22.19) есть собственный внутренний скролл.
+    await tester.scrollUntilVisible(
+      find.text(l10n.updateCheck),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text(l10n.backupImport), findsOneWidget);
     expect(find.text(l10n.updateCheck), findsOneWidget);
 

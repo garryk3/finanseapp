@@ -9,6 +9,7 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/currencies/logic/resolve_exchange_rate.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
+import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
 import 'package:finanseapp/core/features/transactions/domain/transfer_asset_kinds.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:signals/signals.dart';
@@ -22,6 +23,7 @@ class TransferFormViewModel {
     required this.rateRepository,
     required this.today,
     this.initialFromId,
+    this.editingTransferId,
   });
 
   final AssetRepository assetRepository;
@@ -31,18 +33,59 @@ class TransferFormViewModel {
   final LocalDate today;
   final int? initialFromId;
 
+  /// Редактирование существующего перевода (22.47); null — создание.
+  final int? editingTransferId;
+
   final Signal<ViewState<void>> state = signal(const ViewLoading());
   final Signal<List<Asset>> assets = signal(const []);
   final Signal<Map<String, Currency>> currencies = signal(const {});
   final Signal<bool> busy = signal(false);
 
+  /// Ноги редактируемого перевода (списание/зачисление).
+  final Signal<AssetTransaction?> existingFrom = signal(null);
+  final Signal<AssetTransaction?> existingTo = signal(null);
+
+  bool get isEditing => editingTransferId != null;
+
   Future<void> load() async {
     try {
-      final snapshots = await assetRepository.watchAll().first;
+      if (editingTransferId != null) {
+        final Object source = transactionRepository;
+        final List<AssetTransaction> legs;
+        if (source is AssetTransactionTransferSource) {
+          // Один запрос по transfer_id вместо полного скана журнала (22.80).
+          legs = await source.transferLegs(editingTransferId!);
+        } else {
+          final all = await transactionRepository
+              .watch(const TransactionFilter())
+              .first;
+          legs = [
+            for (final tx in all)
+              if (tx.transferId == editingTransferId) tx,
+          ];
+        }
+        final from = legs
+            .where((tx) => tx.kind == AssetTransactionKind.transferOut)
+            .firstOrNull;
+        final to = legs
+            .where((tx) => tx.kind == AssetTransactionKind.transferIn)
+            .firstOrNull;
+        if (from == null || to == null) {
+          state.value = const ViewError(DomainErrorCode.notFound);
+          return;
+        }
+        existingFrom.value = from;
+        existingTo.value = to;
+      }
+      final keepIds = {existingFrom.value?.assetId, existingTo.value?.assetId};
+      final snapshots = await assetRepository
+          .watchAll(includeArchived: true)
+          .first;
       assets.value = [
         for (final snapshot in snapshots)
           if (transferAssetKinds.contains(snapshot.asset.kind) &&
-              snapshot.asset.archivedAt == null)
+              (snapshot.asset.archivedAt == null ||
+                  keepIds.contains(snapshot.asset.id)))
             snapshot.asset,
       ];
       final list = await currencyRepository.getEnabled();
@@ -159,18 +202,21 @@ class TransferFormViewModel {
       final destination =
           destinationAmount ??
           Money(minorUnits: amount.minorUnits, currencyCode: from.currencyCode);
-      final id = await transactionRepository.transfer(
-        TransferDraft(
-          fromAccountId: from.id,
-          toAccountId: to.id,
-          amount: amount,
-          destinationAmount: destination,
-          occurredOn: occurredOn,
-          fromRateToRub: fromRate.rateToRub,
-          toRateToRub: toRate.rateToRub,
-          comment: (comment?.trim().isEmpty ?? true) ? null : comment!.trim(),
-        ),
+      final draft = TransferDraft(
+        fromAccountId: from.id,
+        toAccountId: to.id,
+        amount: amount,
+        destinationAmount: destination,
+        occurredOn: occurredOn,
+        fromRateToRub: fromRate.rateToRub,
+        toRateToRub: toRate.rateToRub,
+        comment: (comment?.trim().isEmpty ?? true) ? null : comment!.trim(),
       );
+      if (editingTransferId != null) {
+        await transactionRepository.reviseTransfer(editingTransferId!, draft);
+        return Success(editingTransferId!);
+      }
+      final id = await transactionRepository.transfer(draft);
       return Success(id);
     } on DomainException catch (error) {
       return Failure(error);

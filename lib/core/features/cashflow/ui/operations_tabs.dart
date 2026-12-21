@@ -1,6 +1,6 @@
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Переключатель вкладок журнала операций (`/operations?tab=`).
 class OperationsTabs extends StatelessWidget {
@@ -25,7 +25,8 @@ class OperationsTabs extends StatelessWidget {
         ),
         AppSegment(value: 'recurring', label: l10n.operationsRecurringTab),
       ],
-      expanded: false,
+      // Высота по умолчанию — 48dp, как у полей фильтров (22.79); ширина —
+      // на всю ширину контейнера всегда (22.71).
       selected: {current},
       onSelectionChanged: (selection) => onChanged(selection.single),
     );

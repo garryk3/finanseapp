@@ -51,10 +51,29 @@ class CashflowViewModel {
   final Signal<CashflowJournalPeriod> period = signal(
     CashflowJournalPeriod.all,
   );
+
+  /// Произвольный диапазон календаря (22.15); действует при
+  /// `period == CashflowJournalPeriod.custom`.
+  final Signal<DateRange?> customRange = signal(null);
   final Signal<int?> categoryId = signal(null);
   final Signal<int?> accountId = signal(null);
   final Signal<String?> currencyCode = signal(null);
   final Signal<int?> propertyId = signal(null);
+
+  /// Первая операция в БД — начало пресета «Всё время» (22.37).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// Эффективный отображаемый интервал поля периода (22.37); для
+  /// «всего времени» — от первой записи до сегодня.
+  DateRange get effectiveRange {
+    final preset = _range;
+    if (preset != null) return preset;
+    final start = earliestDate.value ?? today;
+    return DateRange(
+      start: start.compareTo(today) > 0 ? today : start,
+      end: today,
+    );
+  }
 
   StreamSubscription<List<CashflowEntry>>? _subscription;
   bool _disposed = false;
@@ -63,6 +82,30 @@ class CashflowViewModel {
     state.value = const ViewLoading();
     _loadReferences();
     _subscribe();
+    _loadEarliest();
+  }
+
+  Future<void> _loadEarliest() async {
+    try {
+      final Object source = repository;
+      LocalDate? earliest;
+      if (source is CashflowEarliestSource) {
+        earliest = await source.earliestOccurredOn();
+      } else {
+        final entries = await repository.watch(const CashflowFilter()).first;
+        if (entries.isEmpty) return;
+        earliest = entries.first.occurredOn;
+        for (final entry in entries) {
+          if (entry.occurredOn.compareTo(earliest!) < 0) {
+            earliest = entry.occurredOn;
+          }
+        }
+      }
+      if (_disposed || earliest == null) return;
+      earliestDate.value = earliest;
+    } on Exception {
+      // Нет ранней даты — пресет «Всё время» начинается с сегодня.
+    }
   }
 
   void reload() => _subscribe();
@@ -88,6 +131,16 @@ class CashflowViewModel {
 
   void setPeriod(CashflowJournalPeriod value) {
     period.value = value;
+    if (value != CashflowJournalPeriod.custom) {
+      customRange.value = null;
+    }
+    _subscribe();
+  }
+
+  /// Произвольный период из календаря (22.15).
+  void setCustomPeriod(DateRange range) {
+    customRange.value = range;
+    period.value = CashflowJournalPeriod.custom;
     _subscribe();
   }
 
@@ -115,6 +168,7 @@ class CashflowViewModel {
     query.value = '';
     kind.value = null;
     period.value = CashflowJournalPeriod.all;
+    customRange.value = null;
     categoryId.value = null;
     accountId.value = null;
     currencyCode.value = null;
@@ -125,17 +179,14 @@ class CashflowViewModel {
   DateRange? get _range => switch (period.value) {
     CashflowJournalPeriod.month => DateRange(
       start: LocalDate(today.year, today.month, 1),
-      end: LocalDate(
-        today.year,
-        today.month,
-        DateTime(today.year, today.month + 1, 0).day,
-      ),
+      end: today,
     ),
     CashflowJournalPeriod.year => DateRange(
       start: LocalDate(today.year, 1, 1),
-      end: LocalDate(today.year, 12, 31),
+      end: today,
     ),
     CashflowJournalPeriod.all => null,
+    CashflowJournalPeriod.custom => customRange.value,
   };
 
   void _subscribe() {
@@ -221,7 +272,7 @@ class CashflowViewModel {
 }
 
 /// Период журнала денежного потока.
-enum CashflowJournalPeriod { month, year, all }
+enum CashflowJournalPeriod { month, year, all, custom }
 
 /// ViewModel формы дохода/расхода (7.1).
 class CashflowFormViewModel {
@@ -298,7 +349,9 @@ class CashflowFormViewModel {
       } else if (kind != null) {
         await loadCategories(kind);
       }
-      final snapshots = await assetRepository.watchAll().first;
+      final snapshots = await assetRepository
+          .watchAll(includeArchived: true)
+          .first;
       accounts.value = [
         for (final snapshot in snapshots)
           if (snapshot.asset is AccountAsset &&

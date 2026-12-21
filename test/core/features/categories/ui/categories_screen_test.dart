@@ -1,6 +1,7 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
@@ -11,7 +12,8 @@ import 'package:finanseapp/core/features/categories/ui/category_form_screen.dart
 import 'package:finanseapp/core/features/categories/ui/category_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class FakeCategoryRepository implements CategoryRepository {
   final StreamController<List<CashflowCategory>> _controller =
@@ -118,6 +120,9 @@ final class FakeCategoryRepository implements CategoryRepository {
 
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 void main() {
@@ -129,12 +134,11 @@ void main() {
 
   Future<void> pump(WidgetTester tester, Widget child) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: child,
       ),
@@ -174,7 +178,7 @@ void main() {
     );
 
     await pump(tester, CategoryFormScreen(viewModel: vm));
-    await tester.enterText(find.byType(TextField), 'питание');
+    await tester.enterText(find.byType(shadcn.TextField), 'питание');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -189,12 +193,11 @@ void main() {
       ..seed(CashflowKind.expense, 'Питание')
       ..seed(CashflowKind.income, 'Зарплата');
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: _KindHost(repository: repository),
       ),

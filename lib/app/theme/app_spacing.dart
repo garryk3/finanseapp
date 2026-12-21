@@ -1,6 +1,6 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: spacing/shape scale приложения (см. DESIGN.md §4).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Единый spacing scale (4/8/12/16/24/32/48) и layout-константы.
 ///
@@ -13,6 +13,10 @@ abstract final class AppSpacing {
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;
+
+  /// Единый зазор «подпись поля → элемент формы» (22.16): xxs=4 читался
+  /// как отсутствие отступа, поэтому подпись отделяется шагом xs.
+  static const double labelGap = xs;
 
   /// Минимальный touch target (WCAG 2.2 AA).
   static const double minTouchTarget = 48;

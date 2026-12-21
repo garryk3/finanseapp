@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
@@ -20,8 +20,11 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -143,6 +146,13 @@ final class _Currencies implements CurrencyRepository {
 
 final class _Rates implements ExchangeRateRepository {
   @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
   @override
@@ -171,6 +181,9 @@ final class _Rates implements ExchangeRateRepository {
 }
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('ru');
+  });
   late AppLocalizations l10n;
 
   setUp(() async {
@@ -191,12 +204,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: CashflowDetailsScreen(viewModel: vm),
       ),
@@ -217,7 +229,8 @@ void main() {
     );
     await pump(tester, viewModel(queries));
 
-    expect(find.text(l10n.analyticsDetailsTitle), findsOneWidget);
+    // Заголовок шапки + текущий пункт крошек «Детализация» (22.46).
+    expect(find.text(l10n.analyticsDetailsTitle), findsNWidgets(2));
     expect(find.text('01.11.2026'), findsOneWidget);
     expect(find.text('01.10.2026'), findsOneWidget);
     expect(find.text('02.11.2026'), findsNothing);
@@ -253,25 +266,96 @@ void main() {
     expect(find.text(l10n.analyticsCashflowEmptyMonthTitle), findsNothing);
   });
 
-  testWidgets('чип периода перезагружает серию', (tester) async {
+  testWidgets('поле периода: пресет Год перезагружает серию (22.37)', (
+    tester,
+  ) async {
     final queries = _Queries(
       series: [_point(LocalDate(2026, 11, 1), income: 100000)],
     );
     await pump(tester, viewModel(queries));
+    tester.view.physicalSize = const Size(1000, 2600);
+    await tester.pump();
+
+    // Поле показывает точный интервал текущего месяца (без подписей).
+    expect(find.text('01.11.2026–19.11.2026'), findsOneWidget);
 
     queries.series = [_point(LocalDate(2026, 3, 1), expense: 50000)];
+    await tester.tap(find.text('01.11.2026–19.11.2026'));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text(l10n.analyticsPeriodYear));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Пресет «Год»: [1 января, сегодня].
+    expect(
+      queries.lastFilter?.period,
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
+    );
+    // Пресет «Год» — месячные бакеты (22.80: пресет не становится custom).
+    expect(find.text('Март 2026'), findsOneWidget);
+    expect(find.text('01.01.2026–19.11.2026'), findsOneWidget);
+  });
+
+  testWidgets('пресет Месяц из диалога меняет выборку; без «Произвольный»', (
+    tester,
+  ) async {
+    final queries = _Queries(
+      series: [_point(LocalDate(2026, 11, 1), income: 100000)],
+    );
+    final vm = viewModel(queries)..setInitialPeriod(AnalyticsPeriod.year);
+    await pump(tester, vm);
+    tester.view.physicalSize = const Size(1000, 2600);
     await tester.pump();
+
+    await tester.tap(find.text('01.01.2026–19.11.2026'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(l10n.periodDialogTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.analyticsPeriodMonth));
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(
       queries.lastFilter?.period,
+      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
+    );
+    expect(vm.isCustomPeriod, isFalse);
+    expect(vm.period.value, AnalyticsPeriod.month);
+    // Поле показывает только даты; надписи «Произвольный период» нет.
+    expect(find.text('01.11.2026–19.11.2026'), findsOneWidget);
+    expect(find.textContaining('Произвольный период'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('VM: setCustomPeriod и сброс в пресет', (tester) async {
+    final queries = _Queries(
+      series: [_point(LocalDate(2026, 11, 1), income: 100000)],
+    );
+    final vm = viewModel(queries);
+    await pump(tester, vm);
+
+    final range = DateRange(
+      start: LocalDate(2026, 1, 10),
+      end: LocalDate(2026, 2, 20),
+    );
+    vm.setCustomPeriod(range);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(queries.lastFilter?.period, range);
+    expect(vm.isCustomPeriod, isTrue);
+
+    vm.selectPeriod(AnalyticsPeriod.month);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(vm.isCustomPeriod, isFalse);
+    expect(
+      queries.lastFilter?.period,
       analyticsRange(
-        period: AnalyticsPeriod.year,
+        period: AnalyticsPeriod.month,
         today: LocalDate(2026, 11, 19),
       ),
     );
-    expect(find.text('Март 2026'), findsOneWidget);
   });
 
   testWidgets('«Всё время» с коротким диапазоном — дневные подписи', (
@@ -307,7 +391,9 @@ void main() {
     expect(find.text('Ноябрь 2026'), findsOneWidget);
   });
 
-  testWidgets('унаследованные фильтры видны и сбрасываются', (tester) async {
+  testWidgets('унаследованные фильтры видны, кнопки сброса нет (22.67)', (
+    tester,
+  ) async {
     final queries = _Queries(
       series: [_point(LocalDate(2026, 11, 1), expense: 50000)],
     );
@@ -316,18 +402,19 @@ void main() {
       ..setInitialCategoryId(7);
     await pump(tester, vm);
 
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(find.text(l10n.analyticsDetailsCategoryFilter), findsOneWidget);
-
-    await tester.tap(find.text(l10n.assetsResetFilters));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    expect(find.text(l10n.analyticsDetailsCategoryFilter), findsNothing);
-    expect(vm.cashflowKind.value, isNull);
-    expect(vm.categoryId.value, isNull);
-    expect(queries.lastFilter?.kind, isNull);
-    expect(queries.lastFilter?.categoryId, isNull);
+    // Унаследованные фильтры — информационная строка, а не чипы (22.73):
+    // чипы выглядели кликабельными, но ни на что не реагировали.
+    expect(
+      find.text(
+        l10n.analyticsInheritedFilters(
+          '${l10n.analyticsCashflowExpense} · '
+          '${l10n.analyticsDetailsCategoryFilter}',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(AppChip), findsNothing);
+    expect(find.text(l10n.assetsResetFilters), findsNothing);
   });
 
   testWidgets('пусто при унаследованном фильтре — подсказка про фильтры', (

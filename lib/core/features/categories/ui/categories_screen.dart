@@ -28,7 +28,8 @@ import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 enum _CategoryAction { rename, archive, delete }
@@ -84,7 +85,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return AppScaffold(
       title: l10n.categoriesTitle,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.categoryAdd,
         onPressed: () => context.push(AppRoutes.categoryNewFor(_kindValue)),
       ),
@@ -136,7 +137,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ViewData(:final value) =>
                   value.isEmpty
                       ? AppEmptyState(
-                          icon: Icons.category_outlined,
+                          icon: shadcn.LucideIcons.shapes,
                           title: l10n.categoryEmptyTitle,
                           message: l10n.categoryEmptyMessage,
                           actionLabel: l10n.categoryAdd,
@@ -176,8 +177,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 : '${category.name}, $badges',
             leading: AppIcon(
               category.kind == CashflowKind.income
-                  ? Icons.trending_up
-                  : Icons.trending_down,
+                  ? shadcn.LucideIcons.trendingUp
+                  : shadcn.LucideIcons.trendingDown,
             ),
             trailing: AppPopupMenu<_CategoryAction>(
               tooltip: l10n.categoryActionsTooltip,
@@ -185,18 +186,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 AppPopupMenuItem(
                   value: _CategoryAction.rename,
                   label: l10n.commonRename,
-                  icon: Icons.edit_outlined,
+                  icon: shadcn.LucideIcons.pencil,
                 ),
                 if (category.archivedAt == null)
                   AppPopupMenuItem(
                     value: _CategoryAction.archive,
                     label: l10n.categoryArchiveAction,
-                    icon: Icons.archive_outlined,
+                    icon: shadcn.LucideIcons.archive,
                   ),
                 AppPopupMenuItem(
                   value: _CategoryAction.delete,
                   label: l10n.commonDelete,
-                  icon: Icons.delete_outline,
+                  icon: shadcn.LucideIcons.trash2,
                 ),
               ],
               onSelected: (action) => switch (action) {

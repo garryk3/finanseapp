@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
@@ -29,8 +30,8 @@ class AppMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final captionColor = scheme.onSurfaceVariant;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -45,7 +46,7 @@ class AppMetric extends StatelessWidget {
             Flexible(
               child: AppText(
                 label,
-                style: textTheme.bodySmall?.copyWith(color: captionColor),
+                style: textTheme.bodySmall.copyWith(color: captionColor),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 softWrap: true,
@@ -65,7 +66,7 @@ class AppMetric extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             caption!,
-            style: textTheme.bodySmall?.copyWith(color: captionColor),
+            style: textTheme.bodySmall.copyWith(color: captionColor),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             softWrap: true,

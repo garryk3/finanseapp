@@ -26,7 +26,8 @@ import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детали финансовой цели (8.1–8.2).
@@ -87,7 +88,7 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
     if (vm.state.value is ViewError) {
       if (vm.state.value case ViewError(errorCode: DomainErrorCode.notFound)) {
         return AppEmptyState(
-          icon: Icons.search_off,
+          icon: shadcn.LucideIcons.searchX,
           title: l10n.notFoundTitle,
           message: l10n.notFoundMessage,
           actionLabel: l10n.notFoundHome,

@@ -1,6 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/onboarding/data/onboarding_repository_impl.dart';
@@ -10,8 +10,10 @@ import 'package:finanseapp/core/features/onboarding/ui/onboarding_screen.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../database/database_fixtures.dart';
 import '../../../app/test_app_locator.dart';
@@ -57,12 +59,11 @@ void main() {
     final onboarding = _Onboarding();
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         // Гейт стоит в builder, как в app.dart: Navigator у экрана только свой.
         builder: (context, child) => OnboardingGate(
@@ -90,14 +91,18 @@ void main() {
   testWidgets('онбординг: системный BACK закрывает выбор валюты', (
     tester,
   ) async {
+    // На мобильной платформе попап Select превращается в drawer с
+    // PopScope (BACK сначала закрывает его); в тестовой VM платформа
+    // linux, поэтому включаем android явно.
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final settings = _Settings();
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => OnboardingGate(
           repository: _Onboarding(),
@@ -125,12 +130,11 @@ void main() {
   ) async {
     final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => OnboardingGate(
           repository: _FailingOnboarding(),
@@ -160,12 +164,11 @@ void main() {
   ) async {
     final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: OnboardingScreen(
           repository: _Onboarding(),

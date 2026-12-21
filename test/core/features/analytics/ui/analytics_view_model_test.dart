@@ -133,6 +133,13 @@ final class _Currencies implements CurrencyRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   final List<(String, LocalDate, Decimal)> saved = [];
 
   @override
@@ -201,6 +208,9 @@ final class _Categories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) => throw UnimplementedError();
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 void main() {
@@ -232,7 +242,7 @@ void main() {
 
     expect(
       queries.lastRange,
-      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 30)),
+      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
     );
     expect(queries.lastKind, isNull);
     expect(vm.state.value, isA<ViewData<void>>());
@@ -250,7 +260,7 @@ void main() {
 
     expect(
       queries.lastRange,
-      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 12, 31)),
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
   });
 
@@ -518,7 +528,7 @@ void main() {
     expect(vm.period.value, AnalyticsPeriod.year);
     expect(
       queries.lastRange,
-      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 12, 31)),
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
   });
 }

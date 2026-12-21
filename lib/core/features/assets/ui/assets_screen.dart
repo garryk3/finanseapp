@@ -7,21 +7,19 @@ import 'package:finanseapp/core/features/assets/ui/assets_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_asset_list_tile.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
+import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
-import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Активы: единый каталог с поиском, видом, архивом и созданием (5.3).
@@ -37,6 +35,7 @@ class AssetsScreen extends StatefulWidget {
 class _AssetsScreenState extends State<AssetsScreen> {
   late AssetsViewModel _viewModel = widget.viewModel;
   final _search = TextEditingController();
+  final GlobalKey _fabKey = GlobalKey();
 
   @override
   void initState() {
@@ -66,9 +65,12 @@ class _AssetsScreenState extends State<AssetsScreen> {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.navAssets,
+      // FAB с подписью «Актив» открывает меню выбора типа (22.13).
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        key: _fabKey,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.assetsAddAsset,
+        label: l10n.assetsFabLabel,
         onPressed: _addAsset,
       ),
       body: SignalBuilder(
@@ -92,64 +94,82 @@ class _AssetsScreenState extends State<AssetsScreen> {
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                         ),
-                        child: AppSearchField(
-                          controller: _search,
-                          label: l10n.assetsSearchLabel,
-                          hint: l10n.assetsSearchHint,
-                          onChanged: vm.setQuery,
-                          onClear: () => vm.setQuery(''),
-                          clearTooltip: l10n.assetsSearchClear,
+                        // Поиск и селект вида актива на одном уровне
+                        // (22.45): широкая ширина — в ряд (поиск шире
+                        // селекта), узкая — друг под другом во всю ширину.
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final searchField = AppSearchField(
+                              controller: _search,
+                              label: l10n.assetsSearchLabel,
+                              hint: l10n.assetsSearchHint,
+                              onChanged: vm.setQuery,
+                              onClear: () => vm.setQuery(''),
+                              clearTooltip: l10n.assetsSearchClear,
+                            );
+                            final kindSelect = AppSelect<AssetKind?>(
+                              label: l10n.assetsFilterKindLabel,
+                              value: vm.kind.value,
+                              hint: l10n.assetsFilterAll,
+                              items: [
+                                AppSelectItem<AssetKind?>(
+                                  value: null,
+                                  label: l10n.assetsFilterAll,
+                                ),
+                                AppSelectItem<AssetKind?>(
+                                  value: AssetKind.account,
+                                  label: l10n.assetKindAccount,
+                                ),
+                                AppSelectItem<AssetKind?>(
+                                  value: AssetKind.investment,
+                                  label: l10n.assetKindInvestment,
+                                ),
+                                AppSelectItem<AssetKind?>(
+                                  value: AssetKind.property,
+                                  label: l10n.assetKindProperty,
+                                ),
+                              ],
+                              onChanged: vm.setKind,
+                            );
+                            if (constraints.maxWidth <
+                                AppSpacing.twoColumnBreakpoint) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  searchField,
+                                  const SizedBox(height: AppSpacing.sm),
+                                  kindSelect,
+                                ],
+                              );
+                            }
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 2, child: searchField),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(child: kindSelect),
+                              ],
+                            );
+                          },
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
+                      // «Только активные» — switch (22.39): ON —
+                      // только активные (showArchived=false), OFF —
+                      // с архивными. Отдельной кнопки «Сбросить
+                      // фильтры» нет (22.68): каждый фильтр
+                      // сбрасывается своим контролом; общий сброс —
+                      // действие пустого состояния выборки ниже.
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                         ),
-                        child: AppFilterBar(
-                          activeCount:
-                              (vm.query.value.trim().isEmpty ? 0 : 1) +
-                              (vm.kind.value == null ? 0 : 1) +
-                              (vm.showArchived.value ? 1 : 0),
-                          onReset: vm.filtersActive && !listEmpty
-                              ? _resetFilters
-                              : null,
-                          resetLabel: l10n.assetsResetFilters,
-                          children: [
-                            AppFilterChip(
-                              label: l10n.assetsFilterAll,
-                              selected: vm.kind.value == null,
-                              onSelected: (_) => vm.setKind(null),
-                            ),
-                            AppFilterChip(
-                              label: l10n.assetKindAccount,
-                              selected: vm.kind.value == AssetKind.account,
-                              icon: Icons.account_balance_wallet_outlined,
-                              count: vm.kindCounts.value[AssetKind.account],
-                              onSelected: (_) => vm.setKind(AssetKind.account),
-                            ),
-                            AppFilterChip(
-                              label: l10n.assetKindInvestment,
-                              selected: vm.kind.value == AssetKind.investment,
-                              icon: Icons.trending_up,
-                              count: vm.kindCounts.value[AssetKind.investment],
-                              onSelected: (_) =>
-                                  vm.setKind(AssetKind.investment),
-                            ),
-                            AppFilterChip(
-                              label: l10n.assetKindProperty,
-                              selected: vm.kind.value == AssetKind.property,
-                              icon: Icons.home_outlined,
-                              count: vm.kindCounts.value[AssetKind.property],
-                              onSelected: (_) => vm.setKind(AssetKind.property),
-                            ),
-                          ],
+                        child: AppSwitch(
+                          label: l10n.assetsArchivedHide,
+                          value: !vm.showArchived.value,
+                          onChanged: (activeOnly) =>
+                              vm.setShowArchived(!activeOnly),
                         ),
-                      ),
-                      AppSwitch(
-                        value: vm.showArchived.value,
-                        label: l10n.assetsFilterArchived,
-                        onChanged: vm.setShowArchived,
                       ),
                     ],
                   ),
@@ -178,7 +198,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     value.isEmpty
                         ? (vm.filtersActive
                               ? AppEmptyState(
-                                  icon: Icons.search_off,
+                                  icon: shadcn.LucideIcons.searchX,
                                   title: l10n.assetsFilteredEmptyTitle,
                                   message: l10n.assetsFilteredEmptyMessage,
                                   actionLabel: l10n.assetsResetFilters,
@@ -186,18 +206,18 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                 )
                               : archivedOnly
                               ? AppEmptyState(
-                                  icon: Icons.archive_outlined,
+                                  icon: shadcn.LucideIcons.archive,
                                   title: l10n.assetsAllArchivedTitle,
                                   message: l10n.assetsAllArchivedMessage,
                                   actionLabel: l10n.assetsShowArchivedAction,
                                   onAction: () => vm.setShowArchived(true),
                                 )
+                              // 22.13: кнопки «Добавить актив» в пустом
+                              // состоянии нет — создание только FAB «Актив».
                               : AppEmptyState(
-                                  icon: Icons.account_balance_wallet_outlined,
+                                  icon: shadcn.LucideIcons.wallet,
                                   title: l10n.assetsEmptyTitle,
                                   message: l10n.assetsEmptyMessage,
-                                  actionLabel: l10n.assetsAddAsset,
-                                  onAction: _addAsset,
                                 ))
                         : AppListView.builder(
                             padding: const EdgeInsets.only(bottom: 88),
@@ -242,32 +262,29 @@ class _AssetsScreenState extends State<AssetsScreen> {
     _viewModel.resetFilters();
   }
 
+  /// Меню выбора типа актива у FAB (22.13): якорный попап вместо диалога.
   Future<void> _addAsset() async {
     final l10n = AppLocalizations.of(context);
-    final kind = await showAppDialog<String>(
+    final kind = await showAppPopupMenuFrom<String>(
       context: context,
-      builder: (context) => AppDialog(
-        title: AppText(l10n.assetsAddTitle),
-        actions: [
-          AppButton(
-            label: l10n.commonCancel,
-            variant: AppButtonVariant.text,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          AppButton(
-            label: l10n.assetsAddAccount,
-            onPressed: () => Navigator.of(context).pop('account'),
-          ),
-          AppButton(
-            label: l10n.assetsAddInvestment,
-            onPressed: () => Navigator.of(context).pop('investment'),
-          ),
-          AppButton(
-            label: l10n.assetsAddProperty,
-            onPressed: () => Navigator.of(context).pop('property'),
-          ),
-        ],
-      ),
+      anchorKey: _fabKey,
+      items: [
+        AppPopupMenuItem(
+          value: 'account',
+          label: l10n.assetsAddAccount,
+          icon: shadcn.LucideIcons.wallet,
+        ),
+        AppPopupMenuItem(
+          value: 'investment',
+          label: l10n.assetsAddInvestment,
+          icon: shadcn.LucideIcons.trendingUp,
+        ),
+        AppPopupMenuItem(
+          value: 'property',
+          label: l10n.assetsAddProperty,
+          icon: shadcn.LucideIcons.house,
+        ),
+      ],
     );
     if (!mounted || kind == null) return;
     context.push(switch (kind) {
@@ -285,8 +302,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
       };
 
   static IconData _kindIcon(AssetKind kind) => switch (kind) {
-    AssetKind.account => Icons.account_balance_wallet_outlined,
-    AssetKind.investment => Icons.trending_up,
-    AssetKind.property => Icons.home_outlined,
+    AssetKind.account => shadcn.LucideIcons.wallet,
+    AssetKind.investment => shadcn.LucideIcons.trendingUp,
+    AssetKind.property => shadcn.LucideIcons.house,
   };
 }

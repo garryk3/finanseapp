@@ -13,6 +13,7 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
 import 'package:finanseapp/uikit/app_asset_select.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_date_picker_field.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -23,7 +24,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:rational/rational.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -57,11 +59,31 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
     super.initState();
     widget.viewModel.load().then((_) {
       if (!mounted) return;
+      final from = widget.viewModel.existingFrom.value;
+      final to = widget.viewModel.existingTo.value;
       setState(() {
-        final assets = widget.viewModel.assets.value;
-        _fromId = _preferredFrom(assets, widget.viewModel.initialFromId);
-        _toId = assets.where((asset) => asset.id != _fromId).firstOrNull?.id;
-        _date = widget.viewModel.today;
+        if (from != null && to != null) {
+          // Редактирование (22.47): предзаполнение из ног перевода.
+          _fromId = from.assetId;
+          _toId = to.assetId;
+          _amount.text = MoneyMath.toDecimal(
+            from.amount,
+            widget.viewModel.currencyOf(from.amount.currencyCode),
+          ).toString();
+          if (from.amount.currencyCode != to.amount.currencyCode) {
+            _destination.text = MoneyMath.toDecimal(
+              to.amount,
+              widget.viewModel.currencyOf(to.amount.currencyCode),
+            ).toString();
+          }
+          _date = from.occurredOn;
+          _comment.text = from.comment ?? '';
+        } else {
+          final assets = widget.viewModel.assets.value;
+          _fromId = _preferredFrom(assets, widget.viewModel.initialFromId);
+          _toId = assets.where((asset) => asset.id != _fromId).firstOrNull?.id;
+          _date = widget.viewModel.today;
+        }
         _loaded = true;
       });
     });
@@ -225,7 +247,25 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = widget.viewModel;
     return AppScaffold(
-      title: l10n.transferFormTitle,
+      title: vm.isEditing ? l10n.transferFormEdit : l10n.transferFormTitle,
+      // Редактирование — L3 под деталями перевода: крошки (22.46/22.47).
+      breadcrumbs: vm.isEditing
+          ? [
+              AppBreadcrumbItem(
+                label: l10n.navOperations,
+                onTap: () => context.go(AppRoutes.operations),
+              ),
+              AppBreadcrumbItem(
+                label: l10n.transactionDetailsTitle,
+                onTap: () => context.go(
+                  AppRoutes.transactionDetailsPath(
+                    vm.existingFrom.value?.id ?? vm.editingTransferId!,
+                  ),
+                ),
+              ),
+              AppBreadcrumbItem(label: l10n.transferFormEdit),
+            ]
+          : null,
       body: SignalBuilder(
         builder: (context) {
           if (vm.state.value is ViewError) {
@@ -242,7 +282,7 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
           }
           if (vm.assets.value.length < 2) {
             return AppEmptyState(
-              icon: Icons.account_balance_wallet_outlined,
+              icon: shadcn.LucideIcons.wallet,
               title: l10n.transferNoAccounts,
               message: l10n.transferNeedAccountsMessage,
               actionLabel: l10n.assetsAddAccount,

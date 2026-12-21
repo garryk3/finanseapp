@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/database/daos/transactions_dao.dart';
@@ -96,5 +97,118 @@ void main() {
     final second = vm.state.value as ViewData<List<AssetTransaction>>;
     expect(second.value, hasLength(250));
     expect(vm.hasMore.value, isFalse);
+  });
+
+  test(
+    '«Всё время» до загрузки earliest не теряет старые операции (22.80)',
+    () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final accountId = await createAccount(db, name: 'Счёт');
+      await db.transactionsDao.create(
+        AssetTransactionInput(
+          assetId: accountId,
+          kind: AssetTransactionKind.deposit,
+          amountMinor: 100,
+          occurredOn: LocalDate(2026, 1, 5),
+          rateToRub: Decimal.one,
+          amountRubMinor: 100,
+        ),
+      );
+      await db.transactionsDao.create(
+        AssetTransactionInput(
+          assetId: accountId,
+          kind: AssetTransactionKind.deposit,
+          amountMinor: 200,
+          occurredOn: LocalDate(2026, 11, 17),
+          rateToRub: Decimal.one,
+          amountRubMinor: 200,
+        ),
+      );
+      final today = LocalDate(2026, 11, 17);
+      final vm = TransactionsViewModel(
+        repository: AssetTransactionRepositoryImpl(db),
+        assetRepository: AssetRepositoryImpl(
+          db.assetsDao,
+          db.transactionsDao,
+          db.valuationsDao,
+          db.currenciesDao,
+        ),
+        today: today,
+      );
+      addTearDown(vm.dispose);
+
+      vm.init();
+      // Пользователь выбрал явный диапазон, затем нажал «Всё время» до
+      // прихода earliestDate (22.80/22.81).
+      vm.setRange(DateRange(start: today, end: today));
+      vm.setAllTime();
+      await pumpEventQueue();
+
+      expect(vm.periodRange.value, isNull);
+      expect(vm.earliestDate.value, LocalDate(2026, 1, 5));
+      expect(
+        vm.effectiveRange,
+        DateRange(start: LocalDate(2026, 1, 5), end: today),
+      );
+      final state = vm.state.value as ViewData<List<AssetTransaction>>;
+      expect(state.value, hasLength(2));
+    },
+  );
+
+  test('фильтр по активу до init и сброс после (22.21)', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final firstId = await createAccount(db, name: 'Первый');
+    final secondId = await createAccount(db, name: 'Второй');
+    for (final assetId in [firstId, secondId]) {
+      await db.transactionsDao.create(
+        AssetTransactionInput(
+          assetId: assetId,
+          kind: AssetTransactionKind.deposit,
+          amountMinor: 100,
+          occurredOn: LocalDate(2026, 11, 17),
+          rateToRub: Decimal.one,
+          amountRubMinor: 100,
+        ),
+      );
+    }
+    final vm = TransactionsViewModel(
+      repository: AssetTransactionRepositoryImpl(db),
+      assetRepository: AssetRepositoryImpl(
+        db.assetsDao,
+        db.transactionsDao,
+        db.valuationsDao,
+        db.currenciesDao,
+      ),
+      today: LocalDate(2026, 11, 17),
+    );
+    addTearDown(vm.dispose);
+
+    // Роутер ставит фильтр до init() — как ссылка со страницы актива.
+    vm.setAssetIds({firstId});
+    vm.init();
+    await pumpEventQueue();
+
+    var state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value, hasLength(1));
+    expect(state.value.single.assetId, firstId);
+    expect(vm.filtersActive, isTrue);
+    expect(
+      vm.assets.value.map((asset) => asset.name),
+      containsAll(['Первый', 'Второй']),
+    );
+
+    // Мультиселект (22.22): оба актива — обе операции; пустой — все.
+    vm.setAssetIds({firstId, secondId});
+    await pumpEventQueue();
+    state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value, hasLength(2));
+
+    vm.setAssetIds(const {});
+    await pumpEventQueue();
+    state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value, hasLength(2));
+    expect(vm.filtersActive, isFalse);
   });
 }

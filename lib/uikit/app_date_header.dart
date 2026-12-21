@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
@@ -17,8 +18,8 @@ class AppDateHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -31,7 +32,7 @@ class AppDateHeader extends StatelessWidget {
           Expanded(
             child: AppText(
               text,
-              style: textTheme.titleSmall?.copyWith(
+              style: textTheme.titleSmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
               maxLines: 1,
@@ -41,7 +42,7 @@ class AppDateHeader extends StatelessWidget {
           if (totalText != null)
             AppText(
               totalText!,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
               maxLines: 1,

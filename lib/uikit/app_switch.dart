@@ -1,11 +1,17 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
-/// Switch с кликабельной подписью — одна target ≥48dp.
+/// Switch с кликабельной подписью — одна target ≥48dp. Подпись и
+/// переключатель идут от краёв контейнера (без внутреннего
+/// горизонтального отступа), иначе текст съезжает вправо от
+/// соседних элементов (22.52). Высота — 48dp, как у остальных
+/// фильтров/полей (22.79).
 ///
 /// Экраны: Настройки (опции), CashflowForm (явная опция «влияет на баланс»),
 /// формы с булевыми флагами.
@@ -23,28 +29,34 @@ class AppSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: label,
-      toggled: value,
-      enabled: onChanged != null,
-      child: InkWell(
-        onTap: onChanged == null ? null : () => onChanged!(!value),
-        borderRadius: AppRadii.input,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
+    return AppShadcnLocalTheme(
+      child: Semantics(
+        label: label,
+        toggled: value,
+        enabled: onChanged != null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
           ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: AppText(
-                  label,
-                  style: Theme.of(context).textTheme.bodyLarge,
+          child: Clickable(
+            onPressed: onChanged == null ? null : () => onChanged!(!value),
+            decoration: WidgetStatePropertyAll<Decoration>(
+              BoxDecoration(borderRadius: AppRadii.input),
+            ),
+            padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+              EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: AppText(
+                    label,
+                    style: AppTheme.of(context).textTheme.bodyLarge,
+                  ),
                 ),
-              ),
-              Switch(value: value, onChanged: onChanged),
-            ],
+                Switch(value: value, onChanged: onChanged),
+              ],
+            ),
           ),
         ),
       ),

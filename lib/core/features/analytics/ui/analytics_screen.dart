@@ -13,17 +13,18 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_category_select.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Аналитика: net worth за период и вид активов (9.2).
@@ -49,6 +50,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   /// Выбор таба «Расходы/Доходы» переживает unmount секции на время reload.
   CashflowKind _categoryKind = CashflowKind.expense;
+
+  /// Была хотя бы одна успешная загрузка: при перезагрузках после
+  /// переключения фильтров прежний контент остаётся на месте
+  /// (stale-while-revalidate), иначе скелетон схлопывает высоту
+  /// списка и скролл прыгает в начало (22.57).
+  bool _loadedOnce = false;
 
   @override
   void initState() {
@@ -91,6 +98,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     AnalyticsViewModel vm,
   ) {
     final state = vm.state.value;
+    if (state is ViewData) _loadedOnce = true;
     final filterKind = vm.cashflowKind.value;
     // Активный kind-фильтр задаёт тип итогов; запоминаем его в state экрана,
     // чтобы после сброса фильтра таб не прыгал (и переживал reload).
@@ -108,7 +116,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           children: [
             _filters(l10n, vm),
             const SizedBox(height: AppSpacing.md),
-            if (state is ViewLoading)
+            if (state is ViewLoading && !_loadedOnce)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Column(
@@ -126,7 +134,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               _errorState(context, l10n, vm, errorCode)
             else if (!vm.hasAnyAssets.value && !vm.hasAnyCashflow.value)
               AppEmptyState(
-                icon: Icons.account_balance_wallet_outlined,
+                icon: shadcn.LucideIcons.wallet,
                 title: l10n.analyticsNoAssetsTitle,
                 message: l10n.analyticsNoAssetsMessage,
                 actionLabel: l10n.navAssets,
@@ -137,16 +145,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 NetWorthChartSection(
                   points: points,
                   baseCurrency: base,
-                  periodLabel: _periodLabel(l10n, vm.period.value),
+                  periodLabel: _effectivePeriodLabel(l10n, vm),
                   l10n: l10n,
                   formatMoney: vm.formatMoney,
-                  onShowAllTime: vm.period.value == AnalyticsPeriod.all
+                  onShowAllTime:
+                      vm.customRange.value == null &&
+                          vm.period.value == AnalyticsPeriod.all
                       ? null
                       : () => vm.selectPeriod(AnalyticsPeriod.all),
                 )
               else if (vm.hasAnyAssets.value)
                 AppEmptyState(
-                  icon: Icons.show_chart,
+                  icon: shadcn.LucideIcons.chartLine,
                   title: l10n.analyticsEmptyTitle,
                   message: l10n.analyticsEmptyMessage,
                   actionLabel: vm.filtersActive
@@ -164,15 +174,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   summary: vm.cashflowSummary.value!,
                   points: vm.cashflowPoints.value,
                   baseCurrency: base,
-                  periodLabel: _periodLabel(l10n, vm.period.value),
+                  periodLabel: _effectivePeriodLabel(l10n, vm),
                   l10n: l10n,
                   formatMoney: vm.formatMoney,
                 ),
+              // Зазор между легендой графика и тайлом «Детализация» (22.75):
+              // без него hover-фон тайла прилипал к легенде.
+              if (base != null) const SizedBox(height: AppSpacing.sm),
               if (base != null)
                 AppListTile(
                   title: l10n.analyticsDetailsTitle,
                   trailing: const AppIcon(
-                    Icons.chevron_right,
+                    shadcn.LucideIcons.chevronRight,
                     semanticLabel: null,
                   ),
                   onTap: () => context.push(
@@ -211,32 +224,42 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppFilterBar(
-          activeCount: vm.generalFiltersActive ? 1 : 0,
-          onReset: vm.generalFiltersActive ? vm.resetGeneralFilters : null,
-          resetLabel: l10n.assetsResetFilters,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final period in AnalyticsPeriod.values)
-              AppFilterChip(
-                label: _periodLabel(l10n, period),
-                selected: vm.period.value == period,
-                onSelected: (_) => vm.selectPeriod(period),
+            Expanded(
+              child: AppPeriodField(
+                value: vm.effectiveRange,
+                today: vm.today,
+                earliest: vm.earliestDate.value,
+                onSelected: (selection) {
+                  if (selection.preset == AppPeriodPreset.custom) {
+                    vm.setRange(selection.range);
+                  } else {
+                    vm.selectPeriod(switch (selection.preset) {
+                      AppPeriodPreset.month => AnalyticsPeriod.month,
+                      AppPeriodPreset.year => AnalyticsPeriod.year,
+                      _ => AnalyticsPeriod.all,
+                    });
+                  }
+                },
+                onChanged: vm.setRange,
               ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        AppFilterBar(
-          children: [
-            AppFilterChip(
-              label: l10n.analyticsKindAll,
-              selected: vm.kind.value == null,
-              onSelected: (_) => vm.selectKind(null),
-            ),
+        // Вид активов — сегмент-селект (22.36); на всю ширину
+        // контейнера, длинная подпись — бегущей строкой (22.71/22.72).
+        AppSegmentedControl<AssetKind?>(
+          selected: {vm.kind.value},
+          onSelectionChanged: (values) => vm.selectKind(values.single),
+          segments: [
+            AppSegment<AssetKind?>(value: null, label: l10n.analyticsKindAll),
             for (final kind in AssetKind.values)
-              AppFilterChip(
+              AppSegment<AssetKind?>(
+                value: kind,
                 label: _kindLabel(l10n, kind),
-                selected: vm.kind.value == kind,
-                onSelected: (_) => vm.selectKind(kind),
               ),
           ],
         ),
@@ -256,25 +279,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppFilterBar(
-            activeCount: vm.cashflowFiltersActive ? 1 : 0,
-            onReset: vm.cashflowFiltersActive ? vm.resetCashflowFilters : null,
-            resetLabel: l10n.assetsResetFilters,
-            children: [
-              AppFilterChip(
+          // Вид денежного потока — сегмент-селект (22.36).
+          AppSegmentedControl<CashflowKind?>(
+            selected: {vm.cashflowKind.value},
+            onSelectionChanged: (values) =>
+                vm.selectCashflowKind(values.single),
+            segments: [
+              AppSegment<CashflowKind?>(
+                value: null,
                 label: l10n.analyticsCashflowKindAll,
-                selected: vm.cashflowKind.value == null,
-                onSelected: (_) => vm.selectCashflowKind(null),
               ),
-              AppFilterChip(
+              AppSegment<CashflowKind?>(
+                value: CashflowKind.income,
                 label: l10n.analyticsCashflowIncome,
-                selected: vm.cashflowKind.value == CashflowKind.income,
-                onSelected: (_) => vm.selectCashflowKind(CashflowKind.income),
               ),
-              AppFilterChip(
+              AppSegment<CashflowKind?>(
+                value: CashflowKind.expense,
                 label: l10n.analyticsCashflowExpense,
-                selected: vm.cashflowKind.value == CashflowKind.expense,
-                onSelected: (_) => vm.selectCashflowKind(CashflowKind.expense),
               ),
             ],
           ),
@@ -335,6 +356,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       retryLabel: l10n.retry,
       onRetry: vm.reload,
     );
+  }
+
+  /// Подпись периода для графиков: пресет — словом, произвольный
+  /// диапазон — только даты (22.37).
+  static String _effectivePeriodLabel(
+    AppLocalizations l10n,
+    AnalyticsViewModel vm,
+  ) {
+    if (vm.customRange.value == null) {
+      return _periodLabel(l10n, vm.period.value);
+    }
+    const formatter = DateFormatter();
+    final range = vm.effectiveRange;
+    return '${formatter.format(range.start)}–${formatter.format(range.end)}';
   }
 
   static String _periodLabel(AppLocalizations l10n, AnalyticsPeriod period) =>

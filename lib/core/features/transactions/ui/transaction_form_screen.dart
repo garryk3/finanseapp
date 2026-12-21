@@ -1,6 +1,8 @@
 import 'package:decimal/decimal.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
+import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
@@ -12,6 +14,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_category_select.dart';
 import 'package:finanseapp/uikit/app_currency_select.dart';
@@ -27,6 +30,7 @@ import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Форма пополнения/снятия с классификацией (6.1).
@@ -63,6 +67,32 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     super.initState();
     widget.viewModel.load().then((_) {
       if (!mounted) return;
+      final existing = widget.viewModel.existing.value;
+      if (existing != null) {
+        // Редактирование (22.47): предзаполнение из существующей операции,
+        // классификация — из связанной записи cashflow, если она есть.
+        final linked = widget.viewModel.linkedEntry.value;
+        final initialAsset = widget.viewModel.assetById(existing.assetId);
+        setState(() {
+          _assetId = existing.assetId;
+          _kind = existing.kind == AssetTransactionKind.withdrawal
+              ? AssetTransactionKind.withdrawal
+              : AssetTransactionKind.deposit;
+          _currencyCode = existing.amount.currencyCode;
+          _amount.text = MoneyMath.toDecimal(
+            existing.amount,
+            widget.viewModel.currencyOf(existing.amount.currencyCode),
+          ).toString();
+          _date = existing.occurredOn;
+          _comment.text = existing.comment ?? '';
+          if (linked != null && initialAsset?.kind == AssetKind.account) {
+            _classify = true;
+            _categoryId = linked.categoryId;
+          }
+          _loaded = true;
+        });
+        return;
+      }
       final initialId =
           widget.viewModel.initialAssetId ??
           widget.viewModel.assets.value.firstOrNull?.id;
@@ -185,6 +215,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
         'validationClassificationKindMismatch' =>
           l10n.transactionErrorKindMismatch,
         'validationCategoryKindMismatch' => l10n.transactionErrorKindMismatch,
+        'validationCategoryArchived' => l10n.cashflowErrorCategoryArchived,
         'validationClassificationAccountOnly' =>
           l10n.transactionErrorKindMismatch,
         'validationCurrencyMismatch' => l10n.cashflowErrorCurrencyMismatch,
@@ -205,6 +236,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           case 'validationRateImmutable':
             _rateError = message;
           case 'validationCategoryKindMismatch':
+          case 'validationCategoryArchived':
             _categoryError = message;
           default:
             _formError = message;
@@ -221,7 +253,22 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = widget.viewModel;
     return AppScaffold(
-      title: l10n.transactionFormNew,
+      title: vm.isEditing ? l10n.transactionFormEdit : l10n.transactionFormNew,
+      // Редактирование — L3 под деталями операции: крошки (22.46/22.47).
+      breadcrumbs: vm.isEditing
+          ? [
+              AppBreadcrumbItem(
+                label: l10n.navOperations,
+                onTap: () => context.go(AppRoutes.operations),
+              ),
+              AppBreadcrumbItem(
+                label: l10n.transactionDetailsTitle,
+                onTap: () =>
+                    context.go(AppRoutes.transactionDetailsPath(vm.editingId!)),
+              ),
+              AppBreadcrumbItem(label: l10n.transactionFormEdit),
+            ]
+          : null,
       body: SignalBuilder(
         builder: (context) {
           if (vm.state.value is ViewError) {
@@ -375,6 +422,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                         label: l10n.transactionCategoryLabel,
                         valueId: _categoryId,
                         items: categoryOptions,
+                        archivedLabel: l10n.categoryArchivedBadge,
                         errorText: _categoryError,
                         onChanged: (id) => setState(() {
                           _categoryId = id;

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/revision.dart';
+import 'package:finanseapp/core/domain/common/validation.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
@@ -48,7 +49,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x464E4150;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 5;
+const appDatabaseSchemaVersion = 6;
 
 /// Схема v1 FinanseApp (data_schema).
 ///
@@ -148,6 +149,24 @@ class AppDatabase extends _$AppDatabase {
         // accounts|investments|mixed. alterTable пересоздаёт goals по текущей
         // схеме и восстанавливает индексы/триггеры из sqlite_master.
         await m.alterTable(TableMigration(goals));
+      }
+      if (from < 6) {
+        // Системная категория процентов по вкладам (22.10): флаг вместо
+        // поиска по имени. Бэкфилл — по нормализованному имени из seed и
+        // по category_id существующих автоправил (категория могла быть
+        // переименована пользователем до миграции).
+        await m.addColumn(categories, categories.isDepositInterest);
+        await customStatement(
+          'UPDATE categories SET is_deposit_interest = 1 '
+          'WHERE kind = ? AND normalized_name = ?',
+          ['income', normalizeEntityName(depositInterestCategoryName)],
+        );
+        await customStatement(
+          'UPDATE categories SET is_deposit_interest = 1 WHERE id IN '
+          '(SELECT category_id FROM recurring_cashflow_rules '
+          'WHERE strategy = ?)',
+          ['deposit_interest'],
+        );
       }
     },
     beforeOpen: (details) async {

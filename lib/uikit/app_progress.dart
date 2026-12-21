@@ -1,8 +1,10 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Прогресс: `value == null` — неопределённый; иначе clamp 0..1.
@@ -30,10 +32,12 @@ class AppProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clamped = value == null ? null : value!.clamp(0.0, 1.0);
-    final indicator = LinearProgressIndicator(
-      value: clamped,
-      semanticsLabel: semanticLabel ?? label,
-      semanticsValue: semanticsValue,
+    final indicator = AppShadcnLocalTheme(
+      child: Semantics(
+        label: semanticLabel ?? label,
+        value: semanticsValue,
+        child: LinearProgressIndicator(value: clamped),
+      ),
     );
     if (label == null) return indicator;
     return Column(
@@ -42,7 +46,7 @@ class AppProgress extends StatelessWidget {
       children: <Widget>[
         indicator,
         const SizedBox(height: AppSpacing.xs),
-        AppText(label!, style: Theme.of(context).textTheme.bodySmall),
+        AppText(label!, style: AppTheme.of(context).textTheme.bodySmall),
       ],
     );
   }

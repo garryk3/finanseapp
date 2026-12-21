@@ -94,7 +94,7 @@ class AppSelect<T> extends StatelessWidget {
   const AppSelect({
     super.key, required this.label, required this.items,
     required this.onChanged, this.value, this.hint, this.errorText,
-    this.enabled = true, this.searchable = false,
+    this.enabled = true, this.searchable = false, this.searchLabel = 'Поиск',
   });
   final String label;
   final List<AppSelectItem<T>> items;
@@ -102,12 +102,37 @@ class AppSelect<T> extends StatelessWidget {
   final T? value;
   final String? hint, errorText;
   final bool enabled, searchable;
+  final String searchLabel;
+}
+
+/// Мультиселект (22.13): триггер-поле + якорный попап со строкой-чекбоксом
+/// на опцию; выбор применяется сразу, панель не закрывается; футер —
+/// сброс набора. Пустой набор — placeholder триггера.
+class AppMultiSelect<T> extends StatefulWidget {
+  const AppMultiSelect({
+    super.key, required this.items, required this.values,
+    required this.onChanged, required this.placeholder,
+    this.resetLabel = 'Сбросить', this.enabled = true,
+  });
+  final List<AppSelectItem<T>> items;
+  final Set<T> values;
+  final ValueChanged<Set<T>> onChanged;
+  final String placeholder;
+  final String resetLabel;
+  final bool enabled;
 }
 ```
 
-Date picker возвращает DateTime без бизнес-конвертации; ViewModel преобразует LocalDate.
-Используются Material localizations RU. Generic value сравнивается по equality; отсутствие
-value среди items — assert в debug и безопасный hint, не crash в production.
+Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвращает DateTime без
+бизнес-конвертации; ViewModel преобразует LocalDate. Диапазон `firstDate..lastDate`
+кладётся в `stateBuilder` календаря: вне диапазона даты disabled. Поле read-only,
+отображаемое значение — готовый `valueText` из feature (placeholder-подпись).
+
+Generic select — композиция поверх shadcn `Select` (`AppSelectControl`: триггер,
+попап `SelectItemButton` без `follow` — трекинг якоря ломает `pumpAndSettle` в тестах;
+`showAppSelectSheet` помечен `@Deprecated`, шторка — только совместимость).
+Generic value сравнивается по equality; отсутствие value среди items — assert в debug
+и безопасный hint, не crash в production.
 
 ## 3. Финансовые selects — только presentation options
 
@@ -209,7 +234,7 @@ class AppSegmentedControl<T> extends StatefulWidget {
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
 
-  /// `false` — горизонтальный скролл, контрастный scrollbar с track,
+  /// `false` — (устаревший) горизонтальный скролл, контрастный scrollbar с track,
   /// edge-fade и автоподвод выбранного сегмента только по горизонтали
   /// (длинные подписи на узких экранах).
   final bool expanded;
@@ -250,7 +275,7 @@ class AppFormSection extends StatelessWidget {
 ```
 
 Single-select control запрещает пустой selected; multi-select используется только filters.
-При 320dp segments прокручиваются горизонтально или складываются без обрезки labels.
+При 320dp сегменты делят ширину поровну; не влезающая подпись обрезается с ellipsis и прокручивается `OverflowMarquee` по наведению (22.72/22.80).
 FilterBar использует horizontal scroll/Wrap и показывает Reset только при activeCount>0.
 FormSection задаёт 16/24dp rhythm, errors не сдвигают label за пределы viewport.
 

@@ -1,4 +1,4 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/features/assets/data/asset_repository_impl.dart';
 import 'package:finanseapp/core/features/currencies/data/currency_repository_impl.dart';
@@ -7,9 +7,11 @@ import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/core/features/goals/ui/goal_form_screen.dart';
 import 'package:finanseapp/core/features/goals/ui/goals_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../../database/database_fixtures.dart';
 
@@ -45,12 +47,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: GoalFormScreen(viewModel: vm),
       ),
@@ -76,8 +77,8 @@ void main() {
     await createInvestment(db, name: 'Брокер');
     await pump(tester, viewModel());
 
-    await tester.enterText(find.byType(TextField).at(0), 'Отпуск');
-    await tester.enterText(find.byType(TextField).at(1), '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(0), 'Отпуск');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '1000');
     await tester.tap(find.text('Вклад · ${l10n.assetKindAccount}'));
     await tester.tap(find.text('Брокер · ${l10n.assetKindInvestment}'));
     await tester.pump();
@@ -104,5 +105,10 @@ void main() {
     final checkboxes = tester.widgetList<AppCheckbox>(find.byType(AppCheckbox));
     expect(checkboxes, hasLength(2));
     expect(checkboxes.every((box) => box.value == true), isTrue);
+
+    // Редактирование — L3: крошки «Цели › имя цели» (22.46).
+    expect(find.byType(AppBreadcrumbs), findsOneWidget);
+    expect(find.text(l10n.navGoals), findsOneWidget);
+    expect(find.text('Цель'), findsWidgets);
   });
 }

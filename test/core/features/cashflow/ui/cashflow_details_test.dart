@@ -1,6 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -23,7 +23,8 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -100,6 +101,9 @@ final class FakeCategories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) async {}
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 final class FakeAudit implements AuditRepository {
@@ -141,6 +145,13 @@ final class FakeCurrencies implements CurrencyRepository {
 }
 
 final class FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
@@ -197,12 +208,11 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: CashflowDetailsScreen(viewModel: vm),
       ),
@@ -252,12 +262,11 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: CashflowDetailsScreen(viewModel: vm),
       ),
@@ -308,12 +317,11 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          localizationsDelegates: const [
-            ...GlobalMaterialLocalizations.delegates,
-            AppLocalizations.delegate,
-          ],
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
           supportedLocales: const [Locale('ru')],
           home: CashflowDetailsScreen(viewModel: vm),
         ),

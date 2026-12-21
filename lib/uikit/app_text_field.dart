@@ -1,8 +1,11 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Текстовое поле: label над input (DESIGN.md §5), hint, helper, inline
@@ -52,38 +55,70 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppText(label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        TextField(
-          controller: controller,
-          focusNode: focusNode,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          enabled: enabled,
-          readOnly: readOnly,
-          obscureText: obscureText,
-          maxLines: maxLines,
-          minLines: minLines,
-          maxLength: maxLength,
-          autofocus: autofocus,
-          decoration: InputDecoration(
-            hintText: hint,
-            helperText: helperText,
-            errorText: errorText,
-            errorMaxLines: 4,
-            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
-            suffixIcon: suffix,
-            counterText: maxLength == null ? '' : null,
+    final theme = AppTheme.of(context);
+    final textTheme = theme.textTheme;
+    final below = errorText ?? helperText;
+    return AppShadcnLocalTheme(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppText(label, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.labelGap),
+          // Высота одиночного поля — 48dp, как у селектов и поиска
+          // (22.61): раньше инпут был 39dp против 49dp у селекта.
+          // Минимум (не фикс): многострочное поле и helper/error
+          // снизу могут расти по контенту.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: maxLines == 1 ? AppSpacing.minTouchTarget : 0,
+            ),
+            child: TextField(
+              // Контроллер может смениться на той же позиции в списке полей
+              // (например, при условных полях формы). shadcn вызывает
+              // `onChanged` из `didUpdateWidget` при смене контроллера — это
+              // setState во время build. Ключ пересоздаёт состояние поля.
+              key: controller == null ? null : ObjectKey(controller),
+              // Единый радиус полей форм (22.41) — как у селектов.
+              borderRadius: AppRadii.input,
+              controller: controller,
+              focusNode: focusNode,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              enabled: enabled,
+              readOnly: readOnly,
+              obscureText: obscureText,
+              // Текст одиночного поля по центру высоты 48dp (22.61);
+              // без этого растянутый минимум уводит текст вверх на ~4dp.
+              textAlignVertical: maxLines == 1
+                  ? TextAlignVertical.center
+                  : null,
+              maxLines: maxLines,
+              minLines: minLines,
+              maxLength: maxLength,
+              autofocus: autofocus,
+              hintText: hint,
+              features: <InputFeature>[
+                if (prefixIcon != null) InputLeadingFeature(Icon(prefixIcon)),
+                if (suffix != null) InputTrailingFeature(suffix!),
+                if (below != null)
+                  InputAboveBelowFeature.below(
+                    AppText(
+                      below,
+                      style: errorText == null
+                          ? textTheme.bodySmall
+                          : textTheme.bodySmall.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,8 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -18,8 +19,9 @@ import 'package:finanseapp/core/features/settings/domain/settings_repository.dar
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -112,6 +114,13 @@ final class FakeSettingsRepository implements SettingsRepository {
 /// Курсы для ручного обновления: `cached` уже в кэше, `failures` — сетевые
 /// сбои по коду, `gate` удерживает ответ для проверки pending-индикатора.
 final class _FakeRateRepository implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   final Set<String> cached = <String>{};
   final Map<String, Object> failures = <String, Object>{};
   final List<String> fetched = <String>[];
@@ -165,12 +174,11 @@ RateRefreshService _refreshService({
 
 Future<void> pumpScreen(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -254,6 +262,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(settings.code, 'EUR');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ручной курс: невалидный ввод не закрывает диалог', (
@@ -275,14 +285,14 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(find.byType(TextField), '0');
+    await tester.enterText(find.byType(shadcn.TextField), '0');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.manualRateInvalid), findsOneWidget);
     expect(result, isNull);
 
-    await tester.enterText(find.byType(TextField), '93,4567');
+    await tester.enterText(find.byType(shadcn.TextField), '93,4567');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -305,13 +315,15 @@ void main() {
     currencies.emit(const [_rub, _usd, _eur]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip(l10n.currenciesRefreshTooltip));
+    await tester.tap(find.bySemanticsLabel(l10n.currenciesRefreshTooltip));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(shadcn.CircularProgressIndicator), findsOneWidget);
 
     rates.gate!.complete();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.currenciesRefreshDone(1)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ручное обновление: сетевая ошибка не скрывает данные', (
@@ -334,11 +346,13 @@ void main() {
     currencies.emit(const [_rub, _usd, _eur]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip(l10n.currenciesRefreshTooltip));
+    await tester.tap(find.bySemanticsLabel(l10n.currenciesRefreshTooltip));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.currenciesRefreshFailed(1)), findsOneWidget);
     expect(find.text('USD · Доллар США'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ручное обновление: ошибка хранилища показывает snackbar', (
@@ -357,10 +371,32 @@ void main() {
     currencies.emit(const [_rub, _usd, _eur]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip(l10n.currenciesRefreshTooltip));
+    await tester.tap(find.bySemanticsLabel(l10n.currenciesRefreshTooltip));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.errorStateMessage), findsOneWidget);
     expect(find.text('USD · Доллар США'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('ссылка на историю курсов рядом с базовой валютой (22.27)', (
+    tester,
+  ) async {
+    final currencies = FakeCurrencyRepository();
+    final viewModel = CurrenciesViewModel(
+      repository: currencies,
+      settingsRepository: FakeSettingsRepository('RUB'),
+      rateRefreshService: _refreshService(currencies: currencies),
+    );
+    addTearDown(viewModel.dispose);
+
+    await pumpScreen(tester, CurrenciesScreen(viewModel: viewModel));
+    currencies.emit(const [_rub, _usd, _eur]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.currenciesBaseAction), findsOneWidget);
+    expect(find.text(l10n.ratesHistoryTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_button.dart';
@@ -19,13 +20,18 @@ class AppWarningBanner extends StatelessWidget {
   const AppWarningBanner({
     super.key,
     required this.message,
-    this.icon = Icons.info_outline,
+    this.icon = LucideIcons.info,
     this.actionLabel,
     this.onAction,
+    this.trailing,
     this.semanticLabel,
   }) : assert(
          (actionLabel == null) == (onAction == null),
          'actionLabel и onAction задаются вместе',
+       ),
+       assert(
+         trailing == null || actionLabel == null,
+         'trailing и текстовое действие взаимоисключающи',
        );
 
   /// Текст предупреждения; переносится, не обрезается.
@@ -38,13 +44,17 @@ class AppWarningBanner extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// Произвольное действие справа (например, иконка-кнопка обновления,
+  /// 22.26); взаимоисключающе с [actionLabel]/[onAction].
+  final Widget? trailing;
+
   /// Ярлык для screen reader; по умолчанию (null) читается [message].
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
     final tone = resolveStatusToneColor(context, AppStatusTone.warning);
     return Semantics(
       container: true,
@@ -70,12 +80,13 @@ class AppWarningBanner extends StatelessWidget {
               Expanded(
                 child: AppText(
                   message,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurface,
-                  ),
+                  style: textTheme.bodyMedium.copyWith(color: scheme.onSurface),
                 ),
               ),
-              if (actionLabel != null) ...<Widget>[
+              if (trailing != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                trailing!,
+              ] else if (actionLabel != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.sm),
                 AppButton(
                   label: actionLabel!,

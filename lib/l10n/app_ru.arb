@@ -311,6 +311,10 @@
   "@commonCancel": {
     "description": "Кнопка отмены."
   },
+  "commonBack": "Назад",
+  "@commonBack": {
+    "description": "Подсказка кнопки «назад» в app bar."
+  },
   "commonSave": "Сохранить",
   "@commonSave": {
     "description": "Кнопка сохранения."
@@ -407,6 +411,42 @@
   "currenciesBaseAction": "Базовая валюта",
   "@currenciesBaseAction": {
     "description": "Кнопка перехода к выбору базовой валюты."
+  },
+  "ratesHistoryTitle": "История курсов",
+  "@ratesHistoryTitle": {
+    "description": "Заголовок страницы истории загруженных курсов валют (22.27)."
+  },
+  "ratesHistoryExplanation": "Курсы автоматически загружаются из Банка России: XML-дайджест XML_daily.asp на дату операции. Курсы, введённые вручную, отмечены в списке подписью «Вручную».",
+  "@ratesHistoryExplanation": {
+    "description": "Объяснение источника курсов на странице истории (22.27)."
+  },
+  "ratesHistorySourceCbr": "ЦБ РФ",
+  "@ratesHistorySourceCbr": {
+    "description": "Источник курса: автоматическая загрузка из ЦБ РФ."
+  },
+  "ratesHistorySourceManual": "Вручную",
+  "@ratesHistorySourceManual": {
+    "description": "Источник курса: ручной ввод пользователем."
+  },
+  "ratesHistoryLoadMore": "Загрузить ещё",
+  "@ratesHistoryLoadMore": {
+    "description": "Кнопка догрузки следующей страницы истории курсов."
+  },
+  "ratesHistoryEdit": "Редактировать курс",
+  "@ratesHistoryEdit": {
+    "description": "Тултип кнопки редактирования курса в истории курсов (22.53)."
+  },
+  "ratesHistoryEditImmutable": "Этот курс уже используется операциями и не может быть изменён.",
+  "@ratesHistoryEditImmutable": {
+    "description": "Ошибка редактирования курса истории: курс привязан к операциям и неизменяем (22.53)."
+  },
+  "ratesHistoryEmptyTitle": "Курсов пока нет",
+  "@ratesHistoryEmptyTitle": {
+    "description": "Заголовок пустого состояния истории курсов."
+  },
+  "ratesHistoryEmptyMessage": "Нажмите кнопку обновления на странице валют, чтобы загрузить курсы.",
+  "@ratesHistoryEmptyMessage": {
+    "description": "Подсказка пустого состояния истории курсов."
   },
   "currencyAdd": "Новая валюта",
   "@currencyAdd": {
@@ -754,6 +794,10 @@
   "@accountNameLabel": {
     "description": "Поле названия счёта."
   },
+  "accountSectionTitle": "Параметры счёта",
+  "@accountSectionTitle": {
+    "description": "Заголовок секции формы счёта."
+  },
   "accountBankLabel": "Банк",
   "@accountBankLabel": {
     "description": "Поле выбора банка."
@@ -919,6 +963,14 @@
   "assetsAddAsset": "Добавить актив",
   "@assetsAddAsset": {
     "description": "Действие создания любого актива."
+  },
+  "assetsFabLabel": "Актив",
+  "@assetsFabLabel": {
+    "description": "Подпись FAB создания актива на экране Активов."
+  },
+  "assetsKindsClear": "Сбросить",
+  "@assetsKindsClear": {
+    "description": "Сброс выбора видов активов в мультиселекте фильтра."
   },
   "assetsAddInvestment": "Добавить инвестицию",
   "@assetsAddInvestment": {
@@ -1194,6 +1246,10 @@
   "@assetsFilterAll": {
     "description": "Фильтр всех видов активов."
   },
+  "assetsFilterKindLabel": "Тип актива",
+  "@assetsFilterKindLabel": {
+    "description": "Селект вида актива в фильтрах каталога."
+  },
   "assetsFilterArchived": "Показывать архивные",
   "@assetsFilterArchived": {
     "description": "Тумблер показа архивных активов."
@@ -1225,6 +1281,10 @@
   "transactionFormNew": "Новая операция",
   "@transactionFormNew": {
     "description": "Заголовок формы операции по активу."
+  },
+  "transactionFormEdit": "Изменить операцию",
+  "@transactionFormEdit": {
+    "description": "Заголовок формы редактирования операции по активу."
   },
   "transactionAssetLabel": "Актив",
   "@transactionAssetLabel": {
@@ -1310,6 +1370,10 @@
   "@transferFormTitle": {
     "description": "Заголовок формы перевода."
   },
+  "transferFormEdit": "Изменить перевод",
+  "@transferFormEdit": {
+    "description": "Заголовок формы редактирования перевода."
+  },
   "transferFromLabel": "Списать с",
   "@transferFromLabel": {
     "description": "Актив-источник перевода."
@@ -1386,9 +1450,13 @@
   "@transferErrorAssetKind": {
     "description": "Ошибка недопустимого вида актива перевода."
   },
-  "transactionsSearchLabel": "Поиск операций",
+  "transactionsFilterPeriodLabel": "Период",
+  "@transactionsFilterPeriodLabel": {
+    "description": "Подпись поля периода в фильтрах операций по активам."
+  },
+  "transactionsSearchLabel": "Поиск по комментарию",
   "@transactionsSearchLabel": {
-    "description": "Поле поиска по комментарию."
+    "description": "Поле поиска операций: ищет только по комментарию (22.76)."
   },
   "transactionsSearchHint": "Комментарий",
   "@transactionsSearchHint": {
@@ -1397,6 +1465,14 @@
   "transactionsSearchClear": "Очистить поиск",
   "@transactionsSearchClear": {
     "description": "Очистка поиска операций."
+  },
+  "transactionsFilterAssets": "Активы",
+  "@transactionsFilterAssets": {
+    "description": "Подпись мультиселекта фильтра по активам в операциях (22.22)."
+  },
+  "transactionsFilterAssetsPlaceholder": "Все активы",
+  "@transactionsFilterAssetsPlaceholder": {
+    "description": "Плейсхолдер мультиселекта активов при пустом выборе."
   },
   "transactionsFilterAll": "Все",
   "@transactionsFilterAll": {
@@ -1418,10 +1494,6 @@
   "@transactionsFilterTransferIn": {
     "description": "Фильтр входящих переводов."
   },
-  "transactionsFilterMonth": "Этот месяц",
-  "@transactionsFilterMonth": {
-    "description": "Фильтр текущего месяца."
-  },
   "transactionsFilteredEmptyTitle": "Операций не найдено",
   "@transactionsFilteredEmptyTitle": {
     "description": "Заголовок пустого фильтра журнала."
@@ -1433,6 +1505,32 @@
   "transactionsResetFilters": "Сбросить фильтры",
   "@transactionsResetFilters": {
     "description": "Сброс фильтров журнала."
+  },
+  "assetOperationsLink": "Операции по активу",
+  "@assetOperationsLink": {
+    "description": "Кнопка на странице актива: журнал операций по этому активу."
+  },
+  "assetHistoryChartTitle": "Динамика стоимости",
+  "@assetHistoryChartTitle": {
+    "description": "Заголовок графика истории актива на странице актива (22.21)."
+  },
+  "assetHistoryChartSummary": "С {firstDate} по {lastDate}: {first} → {last}",
+  "@assetHistoryChartSummary": {
+    "description": "Доступная сводка графика истории актива: границы и крайние значения.",
+    "placeholders": {
+      "firstDate": {
+        "type": "String"
+      },
+      "lastDate": {
+        "type": "String"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
   },
   "transactionsAdd": "Новая операция",
   "@transactionsAdd": {
@@ -1574,6 +1672,10 @@
   "@cashflowFormEdit": {
     "description": "Заголовок редактирования записи."
   },
+  "cashflowSectionTitle": "Параметры записи",
+  "@cashflowSectionTitle": {
+    "description": "Заголовок секции формы записи денежного потока."
+  },
   "cashflowCategoryLabel": "Категория",
   "@cashflowCategoryLabel": {
     "description": "Поле категории."
@@ -1666,9 +1768,17 @@
   "@propertyPurchasePriceLabel": {
     "description": "Необязательная цена покупки."
   },
-  "propertyValueLabel": "Начальная стоимость",
+  "propertyPurchasePriceHint": "Необязательно: только справка на странице актива, на расчёты не влияет.",
+  "@propertyPurchasePriceHint": {
+    "description": "Подсказка: цена покупки не участвует в расчётах (22.24)."
+  },
+  "propertyValueLabel": "Стоимость при добавлении",
   "@propertyValueLabel": {
-    "description": "Начальная стоимость недвижимости."
+    "description": "Стартовая оценка при создании недвижимости (22.24)."
+  },
+  "propertyValueHint": "Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.",
+  "@propertyValueHint": {
+    "description": "Подсказка: начальная оценка — стартовая точка стоимости (22.24)."
   },
   "propertyCurrencyLabel": "Валюта недвижимости",
   "@propertyCurrencyLabel": {
@@ -1753,6 +1863,10 @@
   "recurringEdit": "Ежемесячный платёж",
   "@recurringEdit": {
     "description": "Заголовок формы редактирования правила."
+  },
+  "recurringSectionTitle": "Параметры платежа",
+  "@recurringSectionTitle": {
+    "description": "Заголовок секции формы ежемесячного платежа."
   },
   "recurringMonthly": "Повторять ежемесячно",
   "@recurringMonthly": {
@@ -1991,6 +2105,10 @@
     "description": "Очистка поиска."
   },
   "cashflowFilterAll": "Все",
+  "cashflowAllFilters": "Все фильтры",
+  "@cashflowAllFilters": {
+    "description": "Плейсхолдер пустого общего фильтра на экране доходов и расходов (22.77)."
+  },
   "@cashflowFilterAll": {
     "description": "Все виды записей."
   },
@@ -2006,9 +2124,29 @@
   "@cashflowResetFilters": {
     "description": "Сброс фильтров."
   },
+  "periodDialogTitle": "Период",
+  "@periodDialogTitle": {
+    "description": "Заголовок диалога выбора периода."
+  },
+  "cashflowFilterKindLabel": "Вид операций",
+  "@cashflowFilterKindLabel": {
+    "description": "Подпись селекта вида операций."
+  },
+  "cashflowFilterPeriodLabel": "Период",
+  "@cashflowFilterPeriodLabel": {
+    "description": "Подпись селекта периода операций."
+  },
+  "assetsArchivedHide": "Только активные",
+  "@assetsArchivedHide": {
+    "description": "Пункт селекта архивных: скрывать архивные активы."
+  },
   "cashflowFilters": "Фильтры",
   "@cashflowFilters": {
     "description": "Открыть дополнительные фильтры."
+  },
+  "cashflowFilterChipClear": "Сбросить фильтр",
+  "@cashflowFilterChipClear": {
+    "description": "Тултип крестика чипа выбранного фильтра в журнале."
   },
   "cashflowAllCategories": "Все категории",
   "@cashflowAllCategories": {
@@ -2030,6 +2168,10 @@
   "@commonDone": {
     "description": "Закрыть диалог."
   },
+  "commonDismiss": "Закрыть",
+  "@commonDismiss": {
+    "description": "Семантика закрытия модального слоя: диалог, шторка, меню."
+  },
   "cashflowSummaryInRub": "Итоги в ₽",
   "@cashflowSummaryInRub": {
     "description": "Пометка рублёвых итогов."
@@ -2041,15 +2183,6 @@
   "cashflowPropertyLabel": "Недвижимость",
   "@cashflowPropertyLabel": {
     "description": "Поле фильтра по недвижимости."
-  },
-  "cashflowFiltersWithCount": "Фильтры · {count}",
-  "@cashflowFiltersWithCount": {
-    "description": "Кнопка фильтров со счётчиком.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "cashflowPropertyContext": "Недвижимость: {name}",
   "@cashflowPropertyContext": {
@@ -2405,13 +2538,23 @@
   "@analyticsCashflowTitle": {
     "description": "Заголовок cashflow-секции аналитики."
   },
-  "analyticsDetailsTitle": "Детализация за месяц",
+  "analyticsDetailsTitle": "Детализация",
   "@analyticsDetailsTitle": {
     "description": "Ссылка на экране аналитики и заголовок страницы детализации."
   },
-  "analyticsDetailsCategoryFilter": "Фильтр по категории",
+  "analyticsDetailsCategoryFilter": "по категории",
   "@analyticsDetailsCategoryFilter": {
-    "description": "Read-only чип унаследованного фильтра по категории."
+    "description": "Унаследованный фильтр по категории в информационной строке детализации (22.73)."
+  },
+  "analyticsInheritedFilters": "Фильтры из Аналитики: {filters}",
+  "@analyticsInheritedFilters": {
+    "description": "Информационная строка унаследованных фильтров на экране детализации (22.73): значения через « · ».",
+    "placeholders": {
+      "filters": {
+        "type": "String",
+        "example": "Расходы · по категории"
+      }
+    }
   },
   "analyticsDetailsEmptyFilteredMessage": "Добавьте операцию или измените фильтры.",
   "@analyticsDetailsEmptyFilteredMessage": {
@@ -2549,68 +2692,32 @@
       }
     }
   },
-  "dashboardSafetyPeriod": "Деньги на всех счетах · средние расходы за 3 полных месяца",
-  "@dashboardSafetyPeriod": {
-    "description": "База и период усреднения расходов подушки."
+  "dashboardSafetyAvgExpensesLabel": "Средний ежемесячный расход:",
+  "@dashboardSafetyAvgExpensesLabel": {
+    "description": "Подпись среднего расхода подушки; сумма выводится отдельно и блюрится (D21.4)."
   },
-  "dashboardSafetyTarget": "Цель — 6 месяцев расходов ({amount})",
-  "@dashboardSafetyTarget": {
-    "description": "Целевой размер подушки (для семантики).",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyTargetLabel": "Цель — 6 месяцев расходов",
-  "@dashboardSafetyTargetLabel": {
-    "description": "Подпись цели подушки; сумма выводится отдельно и блюрится (D21.4)."
-  },
-  "dashboardSafetyEta": "До цели — {months} мес, если откладывать {profit}/мес",
-  "@dashboardSafetyEta": {
-    "description": "Срок достижения цели при текущем профиците (для семантики).",
-    "placeholders": {
-      "months": {
-        "type": "int"
-      },
-      "profit": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyEtaPrefix": "До цели — {months} мес, если откладывать",
-  "@dashboardSafetyEtaPrefix": {
-    "description": "Начало строки срока цели; сумма профицита выводится отдельно (D21.4).",
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardSafetyEtaSuffix": "/мес",
-  "@dashboardSafetyEtaSuffix": {
-    "description": "Единица профицита в строке срока цели."
-  },
-  "dashboardSafetyEtaMoreThan10Years": "До цели — больше 10 лет, если откладывать {profit}/мес",
-  "@dashboardSafetyEtaMoreThan10Years": {
-    "description": "Срок цели больше 10 лет (для семантики).",
-    "placeholders": {
-      "profit": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardSafetyEtaMoreThan10YearsPrefix": "До цели — больше 10 лет, если откладывать",
-  "@dashboardSafetyEtaMoreThan10YearsPrefix": {
-    "description": "Начало строки срока >10 лет; сумма профицита выводится отдельно (D21.4)."
+  "dashboardSafetyShortfallPrefix": "Вам не хватает",
+  "@dashboardSafetyShortfallPrefix": {
+    "description": "Начало строки недостачи до цели подушки; сумма выводится отдельно (D21.4)."
   },
   "dashboardSafetyReached": "Цель достигнута",
   "@dashboardSafetyReached": {
     "description": "Подушка достигла целевых 6 месяцев."
   },
-  "dashboardSafetyNoProfit": "Доходы не превышают расходы — цель не приближается",
-  "@dashboardSafetyNoProfit": {
-    "description": "При нулевом/отрицательном профиците срок цели не считается."
+  "dashboardSafetyTooltip": "Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: {cash}\nСредний расход в месяц за последние 3 полных месяца: {avg}\nЦель — 6 месяцев расходов: {target}",
+  "@dashboardSafetyTooltip": {
+    "description": "Тултип карточки подушки: формула и цифры пользователя (22.20).",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "dashboardTaxTitle": "Предполагаемый налог",
   "@dashboardTaxTitle": {
@@ -2780,6 +2887,34 @@
   "@settingsHideAmountsLabel": {
     "description": "Настройка: прятать денежные суммы на главной блюром при запуске."
   },
+  "settingsThemeLabel": "Тема",
+  "@settingsThemeLabel": {
+    "description": "Подпись селекта темы оформления."
+  },
+  "settingsThemeSystem": "Системная",
+  "@settingsThemeSystem": {
+    "description": "Пункт селекта темы: тема следует системе."
+  },
+  "settingsThemeLight": "Светлая",
+  "@settingsThemeLight": {
+    "description": "Пункт селекта темы: светлое оформление."
+  },
+  "settingsThemeDark": "Тёмная",
+  "@settingsThemeDark": {
+    "description": "Пункт селекта темы: тёмное оформление."
+  },
+  "settingsTaxSection": "Налог",
+  "@settingsTaxSection": {
+    "description": "Секция ставки налога в настройках."
+  },
+  "settingsTaxRateLabel": "Ставка налога с процентов по вкладам, %",
+  "@settingsTaxRateLabel": {
+    "description": "Поле ставки налога с процентов по вкладам в настройках."
+  },
+  "settingsTaxRateInvalid": "Введите число от 0 до 100",
+  "@settingsTaxRateInvalid": {
+    "description": "Ошибка нечисловой/вне диапазона ставки налога в настройках."
+  },
   "aboutTitle": "О приложении",
   "@aboutTitle": {
     "description": "Заголовок экрана о приложении."
@@ -2788,13 +2923,33 @@
   "@aboutDescription": {
     "description": "Описание приложения."
   },
+  "aboutFeaturesTitle": "Что умеет приложение",
+  "@aboutFeaturesTitle": {
+    "description": "Заголовок секции возможностей на экране «О приложении» (22.54)."
+  },
+  "aboutFeatures": "FinanseApp помогает видеть общую картину личных финансов в одном месте:\n\n• активы — счета, вклады, инвестиции и недвижимость, их валюта и текущая оценка;\n• операции — доходы, расходы и переводы между счетами, с категориями и подкатегориями;\n• регулярные операции по расписанию и цели накопления;\n• аналитику за выбранный период: итоги, структуру расходов и динамику;\n• курсы валют Банка России на дату операции и ручной ввод курса;\n• главную страницу с балансом, «подушкой безопасности» и оценкой налога по вкладам.\n\nВсе данные хранятся только на этом устройстве. Резервную копию можно выгрузить в файл и импортировать обратно на другом устройстве.",
+  "@aboutFeatures": {
+    "description": "Подробное описание возможностей приложения на экране «О приложении» (22.54)."
+  },
+  "aboutLimitationsTitle": "Ограничения",
+  "@aboutLimitationsTitle": {
+    "description": "Заголовок секции ограничений на экране «О приложении» (22.54)."
+  },
+  "aboutLimitations": "Приложение работает офлайн и не подключается к банкам, брокерам и облачным сервисам: нет автоматической синхронизации и рыночных котировок. Стоимость инвестиций и недвижимости вы задаёте сами оценками, а курсы валют берутся на дату операции из Банка России либо вводятся вручную — поэтому итоги в базовой валюте зависят от сохранённых курсов.",
+  "@aboutLimitations": {
+    "description": "Описание ограничений приложения на экране «О приложении» (22.54)."
+  },
+  "aboutDisclaimerTitle": "Важно",
+  "@aboutDisclaimerTitle": {
+    "description": "Заголовок секции дисклеймера на экране «О приложении» (22.54)."
+  },
+  "aboutDisclaimer": "Все вычисления в приложении носят примерный характер и зависят от полноты и точности внесённых вами данных, оценок и курсов валют. Баланс в базовой валюте, «подушка безопасности», средний расход и оценка налога — ориентиры для понимания картины, а не точные финансовые показатели. Приложение не даёт финансовых рекомендаций: решения о деньгах вы принимаете самостоятельно, и разработчики не несут ответственности за действия, совершённые на основе этих расчётов.",
+  "@aboutDisclaimer": {
+    "description": "Дисклеймер о примерном характере вычислений на экране «О приложении» (22.54)."
+  },
   "settingsAboutSection": "О приложении",
   "@settingsAboutSection": {
     "description": "Секция «О приложении» в настройках."
-  },
-  "settingsAboutDetails": "Подробнее",
-  "@settingsAboutDetails": {
-    "description": "Переход на экран About из настроек."
   },
   "settingsBackupSection": "Резервная копия",
   "@settingsBackupSection": {

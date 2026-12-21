@@ -1,4 +1,6 @@
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -11,6 +13,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:finanseapp/uikit/app_currency_select.dart';
@@ -23,7 +26,8 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Форма финансовой цели с multi-select активов (8.1).
@@ -151,6 +155,21 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final vm = widget.viewModel;
     return AppScaffold(
       title: vm.isEditing ? l10n.goalFormEdit : l10n.goalFormNew,
+      // Редактирование — L3 под деталями цели: крошки (22.46).
+      breadcrumbs: vm.isEditing
+          ? [
+              AppBreadcrumbItem(
+                label: l10n.navGoals,
+                onTap: () => context.go(AppRoutes.goals),
+              ),
+              AppBreadcrumbItem(
+                label: vm.goal.value?.name ?? l10n.goalFormEdit,
+                onTap: () =>
+                    context.go(AppRoutes.goalDetailsPath(vm.editingId!)),
+              ),
+              AppBreadcrumbItem(label: l10n.goalFormEdit),
+            ]
+          : null,
       body: SignalBuilder(
         builder: (context) {
           if (vm.state.value is ViewError) {
@@ -239,9 +258,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       liveRegion: true,
                       child: AppText(
                         _assetsError!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        style: AppTheme.of(context).textTheme.bodySmall
+                            .copyWith(
+                              color: AppTheme.of(context).colorScheme.error,
+                            ),
                       ),
                     ),
                   AppButton(

@@ -11,17 +11,17 @@ class AppScaffold extends StatelessWidget {
     super.key, required this.body, this.title, this.appBar,
     this.floatingActionButton, this.bottomNavigationBar, this.drawer,
     this.resizeToAvoidBottomInset,
-  });
+  }) : assert(drawer == null);
   final Widget body;
   final String? title;
-  final PreferredSizeWidget? appBar;
+  final Widget? appBar;
   final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
   final Widget? drawer;
   final bool? resizeToAvoidBottomInset;
 }
 
-class AppTopAppBar extends StatelessWidget implements PreferredSizeWidget {
+class AppTopAppBar extends StatelessWidget {
   const AppTopAppBar({
     super.key, required this.title, this.leading,
     this.actions = const [], this.large = false,
@@ -172,9 +172,24 @@ class AppImage extends StatelessWidget {
 ```
 
 `AppListView`/`.builder` — разные constructors, неиспользуемые fields имеют private/default
-initialization без `late` crash. AppCard/AppInkWell disabled не дают splash/callback.
-Decorative AppImage имеет `semanticLabel = null` и `excludeFromSemantics`; content image
-обязана получить label. Вместо raw Container/InkWell/GestureDetector/Image используются эти wrappers.
+initialization без `late` crash. AppCard/AppInkWell disabled не дают callback и
+hover-подсветки. Decorative AppImage имеет `semanticLabel = null` и
+`excludeFromSemantics`; content image обязана получить label. Вместо сырых виджетов
+дизайн-систем (`Container`/`InkWell`/`GestureDetector`/`Image` из `package:flutter/`,
+`Scaffold`/`Button` из `package:shadcn_flutter/` напрямую) используются эти wrappers.
+
+Каркас — shadcn `Scaffold`: `appBar`/`title` идут в `headers`,
+`bottomNavigationBar` — в `footers`, FAB — композиция поверх тела
+(`Stack` + `Positioned(right: 16, bottom: 16)`), т.к. у shadcn FAB нет.
+`drawer` сохранён в сигнатуре для совместимости call-site'ов, но поддерживается
+только `null` (assert): слота drawer у shadcn `Scaffold` нет, usages отсутствуют.
+Тело оборачивается в `AppShadcnLocalTheme` и `DefaultTextStyle.merge`
+(`bodyMedium` из `AppTheme.of`) — shadcn `Scaffold` сам text style не ставит.
+`AppTopAppBar` больше не `PreferredSizeWidget` (у shadcn `AppBar` этого контракта
+нет); при `leading == null` и запушенной странице (`!route.isFirst` —
+стрелка не появляется от одного лишь попапа/диалога поверх корня ветки,
+22.44) автоматически появляется кнопка назад (`AppIconButton`,
+`LucideIcons.arrowLeft`, tooltip `commonBack`, действие — `maybePop`).
 
 `AppAdaptiveGrid` — единая точка входа адаптивной сетки (DESIGN.md §4): `<600dp`
 одна колонка (padding 16, gap 16), `>=600dp` — `maxColumns` равных колонок
@@ -183,6 +198,16 @@ Decorative AppImage имеет `semanticLabel = null` и `excludeFromSemantics`;
 `maxColumns: 1, maxWidth: AppSpacing.formMaxWidth`. Реализация на LayoutBuilder
 по constraints, не по platform/orientation; приложение зафиксировано в portrait,
 адаптивность — по ширине (fold/планшет).
+
+`AppMasonryGrid` (22.17) — вариант сетки для блоков разной высоты (Главная):
+та же адаптивность по ширине, но элементы распределяются по колонкам от
+самой короткой (высоты измеряются реальным layout'ом на ширине колонки),
+поэтому под низким блоком не остаётся пустоты на высоту соседа по ряду,
+как в построчной `AppAdaptiveGrid`. Порядок элементов в дереве (и обход
+TalkBack) — порядок списка `children`; перераспределение только визуальное.
+Требует ограниченной ширины. Реализация — собственный RenderObject
+(`ContainerRenderObjectMixin`), не `CustomMultiChildLayout`: его delegate в
+текущем SDK не может задать размер от детей (`getSize` не зависит от детей).
 
 ## 2. Buttons и навигация
 
@@ -259,9 +284,36 @@ class AppNavigationRail extends StatelessWidget {
 ```
 
 Pending сохраняет ширину, показывает spinner и semantics «Выполняется», блокирует callback.
-`destructive` использует error roles; expense/negative money не destructive. FAB extended
-при label != null. Navigation indices валидируются assert, labels не ellipsis при 1.3 —
-используется scroll/extended layout по доступным constraints.
+Варианты кнопки — shadcn-кнопки: `filled` → `PrimaryButton`, `tonal` →
+`Button.secondary` с заливкой `secondaryContainer`/`onSecondaryContainer` из токенов
+(залитая, отличимая от фона и `outlined`), `outlined` → `OutlineButton`, `text` →
+`TextButton`, `destructive` → `DestructiveButton` (error roles). Expense/negative money
+не destructive. FAB — композиция `PrimaryButton`: icon-only при `label == null`,
+extended (leading-иконка + подпись) иначе. Navigation indices валидируются assert;
+в `AppNavigationBar` при font scale > 1.15 подпись остаётся только у выбранного
+раздела, а text scaling дополнительно клампится (1.0 при ширине < 340dp, иначе 1.1),
+чтобы длинные подписи не давали overflow. Нижний бар — `alignment:
+NavigationBarAlignment.spaceEvenly` (22.14): дефолт shadcn `start` жал пункты
+к левому краю; обёртки равных ширин (`Expanded`/`SizedBox`) вокруг
+`NavigationItem` уводят внутренний animated-size в петлю — не использовать.
+Rail — `NavigationRailAlignment.start` (пункты от верхнего края).
+
+Хлебные крошки внутренних экранов (22.14) — `AppBreadcrumbs` в слоте
+`breadcrumbs` у `AppTopAppBar`/`AppScaffold` (shadcn `AppBar.header`):
+предки кликабельны, последний пункт — текущий экран.
+
+```dart
+class AppBreadcrumbItem {
+  const AppBreadcrumbItem({required this.label, this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+}
+
+class AppBreadcrumbs extends StatelessWidget {
+  const AppBreadcrumbs({super.key, required this.items});
+  final List<AppBreadcrumbItem> items;
+}
+```
 
 ## 3. Dialogs, sheets, feedback
 
@@ -306,9 +358,12 @@ Future<void> showAppSnackBar(
 });
 
 class AppSpinner extends StatelessWidget {
-  const AppSpinner({super.key, this.size = 24, this.semanticLabel});
+  const AppSpinner({
+    super.key, this.size = 24, this.semanticLabel = 'Загрузка', this.color,
+  });
   final double size;
-  final String? semanticLabel;
+  final String semanticLabel;
+  final Color? color; // null — primary темы; нужен экранам на нетиповом фоне
 }
 
 class AppSkeleton extends StatelessWidget {
@@ -338,7 +393,7 @@ class AppDivider extends StatelessWidget {
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key, required this.label, this.icon, this.selected = false,
-    this.onSelected, this.onDeleted, this.deleteTooltip,
+    this.onSelected, this.onDeleted, this.deleteTooltip, this.color,
   }) : assert(onDeleted == null || deleteTooltip != null);
   final String label;
   final IconData? icon;
@@ -346,19 +401,39 @@ class AppChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
   final VoidCallback? onDeleted;
   final String? deleteTooltip;
+  final Color? color;
 }
 
 class AppTooltip extends StatelessWidget {
-  const AppTooltip({super.key, required this.message, required this.child});
+  const AppTooltip({
+    super.key,
+    required this.message,
+    required this.child,
+    this.preferBelow = true,
+    this.visual = true,
+  });
   final String message;
   final Widget child;
+  final bool preferBelow;
+  final bool visual;
 }
 ```
 
-Dialogs имеют accessible title, actions при узком экране располагаются без overflow,
-barrierDismissible=false используется только для blocking import/restart. SnackBar error
-использует errorContainer/onErrorContainer и дополнительный icon/текст. Skeleton исключён
-из semantics и не анимируется при disableAnimations.
+Плашка тултипа — нейтральная компактная `inverseSurface`/`onInverseSurface`
+(не shadcn-дефолт `TooltipContainer` в `primary`: seed-зелёный слишком ярок,
+особенно в тёмной теме, 22.11). `visual: false` оставляет только
+семантическую подсказку (кнопка «назад» в `AppTopAppBar`); `preferBelow: false`
+ставит плашку над целью (FAB — `AppFloatingActionButton`).
+
+Dialogs (`showAppDialog` — `RawDialogRoute` корневого навигатора) имеют accessible
+title, actions при узком экране располагаются без overflow, barrierDismissible=false
+используется только для blocking import/restart. Шторка (`showAppBottomSheet` —
+`PopupRoute` корневого навигатора, поверхность рисует `_AppSheetSurface`): свайп вниз
+за drag-handle, тап по скриму, BACK и кнопки контента закрывают её. Тост
+(`showAppSnackBar` на shadcn `showToast`, `ToastLocation.bottomLeft` — тост не перекрывает FAB справа внизу, 22.9; 4 секунды,
+макс. ширина 420): error использует errorContainer/onErrorContainer и дополнительный
+icon (`LucideIcons.circleAlert`)/текст; требует `ToastLayer` в дереве (ставит
+`ShadcnApp`). Skeleton исключён из semantics и не анимируется при disableAnimations.
 
 ## 4. Selection controls и system gestures
 
@@ -407,7 +482,7 @@ class AppPopupMenuItem<T> {
 class AppPopupMenu<T> extends StatelessWidget {
   const AppPopupMenu({
     super.key, required this.items, required this.onSelected,
-    required this.tooltip, this.icon = Icons.more_vert, this.enabled = true,
+    required this.tooltip, this.icon = LucideIcons.ellipsisVertical, this.enabled = true,
   });
   final List<AppPopupMenuItem<T>> items;
   final ValueChanged<T> onSelected;
@@ -432,11 +507,15 @@ lazy list и не используется как замена первично�
 
 ## 5. Обязательные primitive tests
 
-- Каждый wrapper рендерится без raw Material в feature fixture, tap/focus/disabled/pending
-  callbacks проходят ровно один раз.
-- Dialog/sheet/snackbar открываются/закрываются, title/action Semantics доступны.
+- Каждый wrapper рендерится без сырых виджетов дизайн-систем в feature fixture,
+  tap/focus/disabled/pending callbacks проходят ровно один раз.
+- Dialog/sheet/тост открываются/закрываются, title/action Semantics доступны.
 - NavigationBar/Rail отражают selection, long five labels при 320dp и 1.3 не overflow.
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.
+- AppListTile центрирует leading/trailing по вертикали на ось текста
+  (не дефолтный topCenter shadcn Basic, 22.12); группы пунктов меню
+  («Ещё», Настройки) оборачиваются в `AppCard(padding: zero)` —
+  в тёмной теме голые строки сливались с фоном.
 - Light/dark screenshots для filled/tonal/destructive, Card, Dialog, Switch/Checkbox/Radio;
   расходный AppButton destructive в тестах специально запрещён по semantics variant.
 - Radio selection по label и клавиатуре, disabled state, target ≥48dp и Semantics selected value

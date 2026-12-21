@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_card.dart';
@@ -34,8 +35,8 @@ class AppGoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final secondary = scheme.onSurfaceVariant;
     // D21.4: при скрытых суммах имя остаётся, суммы уходят из семантики.
     final hidden = AppMoneyVisibility.of(context);
@@ -70,7 +71,7 @@ class AppGoalCard extends StatelessWidget {
                   ),
                   child: AppText(
                     statusLabel!,
-                    style: textTheme.labelSmall?.copyWith(
+                    style: textTheme.labelSmall.copyWith(
                       color: scheme.onSecondaryContainer,
                     ),
                     maxLines: 1,
@@ -104,7 +105,7 @@ class AppGoalCard extends StatelessWidget {
                 child: AppAmountBlur(
                   child: AppText(
                     targetText,
-                    style: textTheme.bodySmall?.copyWith(color: secondary),
+                    style: textTheme.bodySmall.copyWith(color: secondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     semanticsLabel: 'Цель: $targetText',
@@ -120,7 +121,7 @@ class AppGoalCard extends StatelessWidget {
                 if (deadlineText != null) deadlineText!,
                 if (deficitText != null) deficitText!,
               ].join(' · '),
-              style: textTheme.bodySmall?.copyWith(color: secondary),
+              style: textTheme.bodySmall.copyWith(color: secondary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               softWrap: true,

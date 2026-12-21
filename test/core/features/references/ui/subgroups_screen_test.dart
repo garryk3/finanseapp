@@ -1,6 +1,7 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
@@ -8,7 +9,8 @@ import 'package:finanseapp/core/features/references/ui/subgroups_screen.dart';
 import 'package:finanseapp/core/features/references/ui/subgroups_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// In-memory repository без Drift-стримов (widget-тест не должен ждать
 /// zero-timer'ы отмены drift-подписок).
@@ -127,14 +129,13 @@ void main() {
     Brightness brightness = Brightness.light,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: brightness == Brightness.dark
-            ? AppTheme.dark()
-            : AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: brightness == Brightness.dark
+            ? shadcn.ThemeMode.dark
+            : shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: textScaler),
@@ -159,7 +160,7 @@ void main() {
 
     await tester.tap(find.byTooltip(l10n.subgroupAdd));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.enterText(find.byType(TextField), '  Тинькофф  ');
+    await tester.enterText(find.byType(shadcn.TextField), '  Тинькофф  ');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 400));
@@ -175,7 +176,7 @@ void main() {
 
     await tester.tap(find.byTooltip(l10n.subgroupAdd));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.enterText(find.byType(TextField), 'банк раз');
+    await tester.enterText(find.byType(shadcn.TextField), 'банк раз');
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 400));
@@ -193,11 +194,7 @@ void main() {
 
     await tester.tap(find.byTooltip(l10n.subgroupActionsTooltip).first);
     await tester.pumpAndSettle();
-    final deleteItem = find.ancestor(
-      of: find.text(l10n.subgroupDeleteTooltip),
-      matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
-    );
-    await tester.tap(deleteItem);
+    await tester.tap(find.text(l10n.subgroupDeleteTooltip));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.subgroupInUseTitle), findsOneWidget);
@@ -220,12 +217,11 @@ void main() {
       ..addSubgroup(SubgroupKind.bank, 'Банк')
       ..addSubgroup(SubgroupKind.broker, 'Брокер');
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: _KindHost(repository: repository),
       ),

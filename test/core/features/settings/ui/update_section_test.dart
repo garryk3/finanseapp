@@ -1,11 +1,12 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/features/settings/domain/update_service.dart';
 import 'package:finanseapp/core/features/settings/logic/update_check_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/widgets/update_section.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class _Updates implements UpdateService {
   @override
@@ -35,12 +36,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: dark ? AppTheme.dark() : AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: largeText
             ? (context, child) => MediaQuery(
@@ -50,9 +50,7 @@ void main() {
               )
             : null,
         home: AppScaffold(
-          body: SingleChildScrollView(
-            child: UpdateSection(viewModel: vm, onOpenAbout: () {}),
-          ),
+          body: SingleChildScrollView(child: UpdateSection(viewModel: vm)),
         ),
       ),
     );
@@ -60,13 +58,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('версия, проверка и About', (tester) async {
+  testWidgets('версия и проверка; плитки «Подробнее» нет (22.55)', (
+    tester,
+  ) async {
     final vm = _viewModel();
     await pump(tester, vm);
 
     expect(find.text(l10n.settingsUpdateVersion('1.0.0')), findsOneWidget);
     expect(find.text(l10n.updateCheck), findsOneWidget);
-    expect(find.text(l10n.settingsAboutDetails), findsOneWidget);
+    expect(find.text('Подробнее'), findsNothing);
   });
 
   testWidgets('updateAvailable показывает открытие обновления', (tester) async {
@@ -89,7 +89,7 @@ void main() {
 
     expect(find.text(l10n.updateOpen), findsOneWidget);
     expect(find.text(l10n.updateOpenFailed), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.circleAlert), findsOneWidget);
   });
 
   testWidgets('error: сеть и invalid различаются', (tester) async {
@@ -98,7 +98,7 @@ void main() {
       ..errorKind.value = UpdateErrorKind.network;
     await pump(tester, network);
     expect(find.text(l10n.updateNetworkError), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.circleAlert), findsOneWidget);
 
     final invalid = _viewModel()
       ..status.value = UpdateStatus.error

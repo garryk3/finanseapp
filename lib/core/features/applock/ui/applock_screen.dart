@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_dots.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
@@ -8,7 +9,8 @@ import 'package:finanseapp/uikit/app_box.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Экран блокировки (BR-Sec-6): PIN-клавиатура, ошибки, lockout-таймер
@@ -108,8 +110,8 @@ class _ApplockScreenState extends State<ApplockScreen> {
                 ? l10n.appLockLockedOut(remaining.inSeconds.clamp(1, 9999))
                 : '',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.error),
+            style: AppTheme.of(context).textTheme.bodyMedium
+                .copyWith(color: AppTheme.of(context).colorScheme.error),
           ),
         ),
         const Spacer(),
@@ -143,7 +145,7 @@ class _ApplockScreenState extends State<ApplockScreen> {
           child: AppText(
             l10n.appLockBiometricPrompt,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+            style: AppTheme.of(context).textTheme.titleMedium,
           ),
         ),
         const AppBox(height: 24),
@@ -151,7 +153,7 @@ class _ApplockScreenState extends State<ApplockScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: AppButton(
             label: l10n.appLockBiometricUnlock,
-            icon: Icons.fingerprint,
+            icon: shadcn.LucideIcons.fingerprint,
             expanded: true,
             onPressed: () => unawaited(_authenticateBiometric()),
           ),

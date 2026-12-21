@@ -141,6 +141,13 @@ final class _Currencies implements CurrencyRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   final List<(String, LocalDate, Decimal)> saved = [];
 
   @override

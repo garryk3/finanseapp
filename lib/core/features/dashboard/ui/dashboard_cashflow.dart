@@ -15,7 +15,7 @@ import 'package:finanseapp/uikit/app_chart_frame.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// Cashflow месяца на главной: итоги + компактные bars (10.2).
 class DashboardCashflow extends StatelessWidget {
@@ -94,6 +94,9 @@ class DashboardCashflow extends StatelessWidget {
                   accessibleSummary: accessible,
                   semanticsHidden: AppMoneyVisibility.of(context),
                   child: AppAmountBlur(
+                    // Канвас графика: точки (22.25) вместо него сломали бы
+                    // layout кадра — остаётся размытие только для графика.
+                    mask: AppAmountMask.blur,
                     child: AppCashflowChart(
                       groups: _weeklyGroups(points),
                       accessibleSummary: accessible,

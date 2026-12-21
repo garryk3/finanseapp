@@ -23,6 +23,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_resolver.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
@@ -67,6 +68,7 @@ class DashboardViewModel {
     required this.rateRepository,
     required this.categoryRepository,
     required this.now,
+    this.rateRefreshService,
   });
 
   final AnalyticsQueries queries;
@@ -81,10 +83,11 @@ class DashboardViewModel {
   final CategoryRepository categoryRepository;
   final LocalDate Function() now;
 
-  static const recentLimit = 5;
+  /// Ручное обновление курсов с плашки «курс устарел» (22.26); null —
+  /// кнопка неактивна (тестовые фейки без сервиса).
+  final RateRefreshService? rateRefreshService;
 
-  /// Категория доходов, проценты по вкладам (D21.6/X1).
-  static const depositInterestCategoryName = 'Проценты по вкладу';
+  static const recentLimit = 5;
 
   final Signal<ViewState<void>> state = signal(const ViewLoading());
   final Signal<NetWorthSummary?> netWorth = signal(null);
@@ -111,7 +114,8 @@ class DashboardViewModel {
   final Signal<DomainErrorCode?> safetyCushionError = signal(null);
 
   /// Предполагаемый налог с процентов по вкладам за год (D21.6);
-  /// null — нет счетов/расчёта или ошибка (см. [taxError]).
+  /// null — нет счетов/расчёта, ошибка (см. [taxError]) или нулевая база
+  /// за год (блок скрыт, 22.10).
   final Signal<TaxEstimate?> taxEstimate = signal(null);
 
   /// Ставка налога, % (D21.6/X2); начальное значение — из настройки.
@@ -123,6 +127,10 @@ class DashboardViewModel {
   /// Самая свежая дата резервного курса, использованного на Главной
   /// (BR-C-9/C4); null — все курсы актуальны, плашка скрыта.
   final Signal<LocalDate?> staleRateDate = signal(null);
+
+  /// Идёт ручное обновление курсов с плашки (22.26): индикатор на
+  /// иконке и блокировка повторного запуска.
+  final Signal<bool> refreshingRates = signal(false);
 
   /// Есть ли у неархивных инвестиций отметки заблокированных сумм.
   final Signal<bool> hasLockedAssets = signal(false);
@@ -545,10 +553,10 @@ class DashboardViewModel {
       return;
     }
     try {
-      final categoryId = await categoryRepository.findActiveIdByName(
-        depositInterestCategoryName,
-        CashflowKind.income,
-      );
+      // Системная категория по флагу (22.10): переименование пользователем
+      // базу налога не обнуляет.
+      final categoryId = await categoryRepository
+          .findActiveDepositInterestCategoryId();
       LocalDate? stale;
       final Money base;
       if (categoryId == null) {
@@ -610,9 +618,12 @@ class DashboardViewModel {
   }
 
   /// Пересчитывает налог по текущей базе и ставке без повторного запроса.
+  ///
+  /// Нулевая база (процентов за год не было) скрывает блок целиком (22.10):
+  /// «0 ₽» без вкладов — шум, а не информация.
   void _recomputeTax() {
     final base = _taxBase;
-    if (base == null || taxError.value != null) {
+    if (base == null || base.isZero || taxError.value != null) {
       taxEstimate.value = null;
       return;
     }
@@ -914,6 +925,21 @@ class DashboardViewModel {
   }
 
   void reload() => init();
+
+  /// Ручное обновление курсов с плашки «курс устарел» (22.26): всегда
+  /// `force`, повторный tap в полёте блокируется. Успешная запись курса
+  /// инкрементит `exchangeRateRevision` — подписка выше пересчитает
+  /// суммы и снимет `staleRateDate`, плашка уйдёт сама.
+  Future<RateRefreshReport?> refreshRates() async {
+    final service = rateRefreshService;
+    if (service == null || refreshingRates.value) return null;
+    refreshingRates.value = true;
+    try {
+      return await service.refreshToday(force: true);
+    } finally {
+      refreshingRates.value = false;
+    }
+  }
 
   Currency currencyOf(String code) =>
       _currencies[code] ??

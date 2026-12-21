@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
@@ -36,14 +37,14 @@ class AppErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final body = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         AppIcon(
-          Icons.error_outline,
+          LucideIcons.circleAlert,
           size: compact ? 24 : 48,
           color: scheme.error,
           semanticLabel: errorLabel,
@@ -57,7 +58,7 @@ class AppErrorState extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         AppText(
           message,
-          style: textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          style: textTheme.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
         if (onRetry != null && retryLabel != null) ...<Widget>[

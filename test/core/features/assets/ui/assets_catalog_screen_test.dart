@@ -1,10 +1,11 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_draft.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
@@ -15,9 +16,12 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_select.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -137,6 +141,13 @@ final class FakeSettings implements SettingsRepository {
 }
 
 final class FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   FakeRates({this.usdRate = true});
 
   final bool usdRate;
@@ -236,12 +247,11 @@ Future<void> _pump(WidgetTester tester, AssetsViewModel viewModel) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: AssetsScreen(viewModel: viewModel),
     ),
@@ -271,22 +281,109 @@ void main() {
     expect(find.textContaining('90\u00A0000'), findsOneWidget);
   });
 
-  testWidgets('фильтр по виду и поиск сужают список', (tester) async {
-    await _pump(tester, _viewModel([_account(), _investment(), _property()]));
+  testWidgets('поиск сужает список, очистка поиска возвращает все виды '
+      '(22.40, 22.68)', (tester) async {
+    final vm = _viewModel([_account(), _investment(), _property()]);
+    await _pump(tester, vm);
 
-    await tester.tap(
-      find.widgetWithText(AppFilterChip, '${l10n.assetKindAccount} (1)'),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
+    // Мультиселекта видов нет (22.40): вид — одиночный селект (22.45).
+    expect(find.byType(AppMultiSelect<AssetKind>), findsNothing);
     expect(find.text('Вклад'), findsOneWidget);
-    expect(find.text('Брокерский портфель'), findsNothing);
+    expect(find.text('Брокерский портфель'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
 
-    await tester.tap(find.text(l10n.assetsResetFilters));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(find.byType(TextField), 'Брокер');
+    await tester.enterText(find.byType(shadcn.TextField), 'Брокер');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Брокерский портфель'), findsOneWidget);
     expect(find.text('Вклад'), findsNothing);
+    expect(find.text('Дом на Ленина'), findsNothing);
+
+    // Отдельной кнопки «Сбросить фильтры» в шапке нет (22.68):
+    // поиск сбрасывается крестиком самого поля.
+    expect(find.text(l10n.assetsResetFilters), findsNothing);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is shadcn.Icon && widget.icon == shadcn.LucideIcons.x,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
+  });
+
+  testWidgets('селект вида актива на уровне поиска фильтрует каталог (22.45)', (
+    tester,
+  ) async {
+    final vm = _viewModel([_account(), _investment(), _property()]);
+    await _pump(tester, vm);
+
+    final kindSelect = find.byType(AppSelect<AssetKind?>);
+    expect(kindSelect, findsOneWidget);
+    // По умолчанию — «Все»: список не сужен, поиск и селект в одном ряду
+    // (ширина теста 1000), поля на одной оси.
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
+    final searchRect = tester.getRect(find.byType(shadcn.TextField));
+    final selectRect = tester.getRect(
+      find.descendant(
+        of: kindSelect,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
+    expect(selectRect.top, closeTo(searchRect.top, 1));
+    expect(selectRect.height, closeTo(searchRect.height, 1));
+    // Высоты полей — стандарт 48dp (22.69).
+    expect(searchRect.height, closeTo(48, 0.5));
+    expect(selectRect.height, closeTo(48, 0.5));
+
+    // Триггер → пункт «Счёт»: остаются только счета.
+    await tester.tap(
+      find.descendant(
+        of: kindSelect,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.assetKindAccount).last);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsNothing);
+    expect(find.text('Дом на Ленина'), findsNothing);
+
+    // Отдельной кнопки «Сбросить фильтры» в шапке нет (22.68):
+    // вид сбрасывается своим селектом — пунктом «Все».
+    expect(find.text(l10n.assetsResetFilters), findsNothing);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: kindSelect,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.assetsFilterAll).last);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Вклад'), findsOneWidget);
+    expect(find.text('Брокерский портфель'), findsOneWidget);
+    expect(find.text('Дом на Ленина'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: kindSelect,
+        matching: find.text(l10n.assetsFilterAll),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('архивные показываются по фильтру с бейджем', (tester) async {
@@ -296,8 +393,10 @@ void main() {
     );
 
     expect(find.text('Старая инвестиция'), findsNothing);
-    await tester.tap(find.text(l10n.assetsFilterArchived));
-    await tester.pump(const Duration(milliseconds: 300));
+    // «Только активные» — switch (22.39): OFF показывает архивные.
+    expect(find.text(l10n.assetsArchivedHide), findsOneWidget);
+    await tester.tap(find.text(l10n.assetsArchivedHide));
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Старая инвестиция'), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
@@ -306,7 +405,7 @@ void main() {
   testWidgets('пустой фильтр отличается от пустого каталога', (tester) async {
     await _pump(tester, _viewModel([_account(), _investment()]));
 
-    await tester.enterText(find.byType(TextField), 'нет такого');
+    await tester.enterText(find.byType(shadcn.TextField), 'нет такого');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(l10n.assetsFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.assetsEmptyTitle), findsNothing);
@@ -315,7 +414,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Вклад'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField))
+          .controller!
+          .text,
       isEmpty,
     );
   });
@@ -326,8 +428,10 @@ void main() {
     expect(find.text(l10n.assetsAllArchivedTitle), findsOneWidget);
     expect(find.text(l10n.assetsEmptyTitle), findsNothing);
 
-    await tester.tap(find.text(l10n.assetsFilterArchived).last);
+    await tester.ensureVisible(find.text(l10n.assetsArchivedHide));
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text(l10n.assetsArchivedHide));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Старая инвестиция'), findsOneWidget);
   });
 
@@ -342,10 +446,77 @@ void main() {
     expect(find.text(l10n.assetBaseUnavailable), findsOneWidget);
   });
 
-  testWidgets('пустой каталог предлагает создать актив', (tester) async {
+  testWidgets('пустой каталог без кнопки создания (только FAB)', (
+    tester,
+  ) async {
     await _pump(tester, _viewModel([]));
 
     expect(find.text(l10n.assetsEmptyTitle), findsOneWidget);
-    expect(find.text(l10n.assetsAddAsset), findsWidgets);
+    // Кнопки «Добавить актив» в пустом состоянии нет (22.13);
+    // создание доступно через FAB «Актив».
+    expect(find.text(l10n.assetsAddAsset), findsNothing);
+    expect(find.text(l10n.assetsFabLabel), findsOneWidget);
   });
+
+  testWidgets('FAB «Актив» открывает меню типов и ведёт на форму', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => AssetsScreen(viewModel: _viewModel([])),
+        ),
+        GoRoute(
+          path: AppRoutes.accountNew,
+          builder: (context, state) => const AppTextStub('ACCOUNT_NEW'),
+        ),
+        GoRoute(
+          path: AppRoutes.investmentNew,
+          builder: (context, state) => const AppTextStub('INVESTMENT_NEW'),
+        ),
+        GoRoute(
+          path: AppRoutes.propertyNew,
+          builder: (context, state) => const AppTextStub('PROPERTY_NEW'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        routerConfig: router,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text(l10n.assetsFabLabel));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l10n.assetsAddAccount), findsOneWidget);
+    expect(find.text(l10n.assetsAddInvestment), findsOneWidget);
+    expect(find.text(l10n.assetsAddProperty), findsOneWidget);
+
+    await tester.tap(find.text(l10n.assetsAddInvestment));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('INVESTMENT_NEW'), findsOneWidget);
+  });
+}
+
+/// Заглушка экрана формы для навигационных тестов.
+class AppTextStub extends StatelessWidget {
+  const AppTextStub(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => AppText(text);
 }

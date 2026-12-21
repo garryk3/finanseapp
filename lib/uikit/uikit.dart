@@ -1,8 +1,10 @@
 /// Barrel-экспорты UIKit FinanseApp.
 ///
 /// Feature-код импортирует только этот файл (и theme-файлы из
-/// `lib/app/theme/`); сырые Material-виджеты запрещены вне uikit
-/// (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
+/// `lib/app/theme/`); сырые виджеты дизайн-систем (`package:flutter/`,
+/// `package:shadcn_flutter/`) запрещены вне uikit и theme-зон — гейт
+/// `restrict_raw_flutter` (см. AGENTS.md, CI). Ядро приложения — `ShadcnApp`
+/// (пакет `shadcn_flutter`, этап 22); контракты компонентов — `design/*.md`.
 library;
 
 export 'package:finanseapp/uikit/app_adaptive_grid.dart';
@@ -34,6 +36,7 @@ export 'package:finanseapp/uikit/app_error_state.dart';
 export 'package:finanseapp/uikit/app_exchange_rate_text.dart';
 export 'package:finanseapp/uikit/app_filter_bar.dart';
 export 'package:finanseapp/uikit/app_filter_chip.dart';
+export 'package:finanseapp/uikit/app_filter_field.dart';
 export 'package:finanseapp/uikit/app_floating_action_button.dart';
 export 'package:finanseapp/uikit/app_form_section.dart';
 export 'package:finanseapp/uikit/app_goal_card.dart';
@@ -44,12 +47,15 @@ export 'package:finanseapp/uikit/app_ink_well.dart';
 export 'package:finanseapp/uikit/app_line_chart.dart';
 export 'package:finanseapp/uikit/app_list_tile.dart';
 export 'package:finanseapp/uikit/app_list_view.dart';
+export 'package:finanseapp/uikit/app_masonry_grid.dart';
 export 'package:finanseapp/uikit/app_metric.dart';
 export 'package:finanseapp/uikit/app_money_delta.dart';
 export 'package:finanseapp/uikit/app_money_text.dart';
+export 'package:finanseapp/uikit/app_breadcrumbs.dart';
 export 'package:finanseapp/uikit/app_navigation_bar.dart';
 export 'package:finanseapp/uikit/app_navigation_rail.dart';
 export 'package:finanseapp/uikit/app_operation_list_tile.dart';
+export 'package:finanseapp/uikit/app_period_field.dart';
 export 'package:finanseapp/uikit/app_popup_menu.dart';
 export 'package:finanseapp/uikit/app_progress.dart';
 export 'package:finanseapp/uikit/app_radio_list_tile.dart';

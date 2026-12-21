@@ -2,7 +2,7 @@ import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../test/core/database/database_fixtures.dart';
 import 'helpers/test_app.dart';
@@ -25,14 +25,14 @@ void main() {
 
     await tester.tap(find.text(l10n.transactionAddDeposit));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '500');
+    await tester.enterText(find.byType(shadcn.TextField).first, '500');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
     expect(find.textContaining('1\u00A0500'), findsWidgets);
 
     await tester.tap(find.text(l10n.transferAction));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '200');
+    await tester.enterText(find.byType(shadcn.TextField).first, '200');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pumpAndSettle();
     expect(find.textContaining('1\u00A0300'), findsWidgets);

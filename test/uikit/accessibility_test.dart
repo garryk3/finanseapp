@@ -1,10 +1,12 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 
 /// Accessibility-матрица (design/README.md): light/dark, 320dp,
 /// font scale 1.3, длинный русский текст — без overflow и с читаемой
@@ -14,20 +16,27 @@ void main() {
       'Очень длинное название финансовой операции, которое должно '
       'полностью переноситься без обрезки';
 
-  Widget harness(Widget child, {required ThemeData theme}) {
-    return MaterialApp(
-      theme: theme,
+  Widget harness(Widget child, {required bool dark}) {
+    return shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
+      supportedLocales: const [Locale('ru')],
       home: MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
-        child: Scaffold(body: SizedBox(width: 320, height: 900, child: child)),
+        // Align: shadcn-Scaffold растягивает SizedBox под поверхность.
+        child: shadcn.Scaffold(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: 320, height: 900, child: child),
+          ),
+        ),
       ),
     );
   }
 
-  final themes = <String, ThemeData>{
-    'light': AppTheme.light(),
-    'dark': AppTheme.dark(),
-  };
+  final themes = <String, bool>{'light': false, 'dark': true};
 
   for (final entry in themes.entries) {
     group('${entry.key}, 320dp, 1.3', () {
@@ -55,7 +64,7 @@ void main() {
                   AppOperationListTile(
                     title: longTitle,
                     typeLabel: 'Расход',
-                    icon: Icons.arrow_downward,
+                    icon: shadcn.LucideIcons.arrowDown,
                     amountText: '−1 250,50 ₽',
                     dateText: '15 ноября 2026',
                     tone: AppMoneyTone.expense,
@@ -82,7 +91,7 @@ void main() {
                 ],
               ),
             ),
-            theme: entry.value,
+            dark: entry.value,
           ),
         );
         await tester.pump();
@@ -100,7 +109,7 @@ void main() {
               tone: AppMoneyTone.expense,
               semanticsLabel: 'Расход: −123 456 789 012,34 ₽',
             ),
-            theme: entry.value,
+            dark: entry.value,
           ),
         );
         expect(

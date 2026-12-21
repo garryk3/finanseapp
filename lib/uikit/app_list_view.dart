@@ -1,7 +1,7 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Ленивый или фиксированный список. Для неограниченных журналов используется
 /// `.builder` (DESIGN.md §4: lazy builder для journals).

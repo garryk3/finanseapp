@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/splash_screen.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Гейт холодного старта: видео-заставка до [duration], затем приложение.
 ///
@@ -29,6 +32,7 @@ class StartupSplash extends StatefulWidget {
     this.duration = const Duration(milliseconds: 2500),
     this.fadeDuration = const Duration(milliseconds: 200),
     this.splashBuilder,
+    this.themePreferences,
   });
 
   /// Приложение; null — DI ещё не готов.
@@ -42,6 +46,10 @@ class StartupSplash extends StatefulWidget {
   /// Тестовый/альтернативный splash; по умолчанию [SplashScreen].
   final WidgetBuilder? splashBuilder;
 
+  /// Выбор темы из настроек (22.19): пока DI не собран стрима нет —
+  /// системная тема; как только приходит, заставка перекрашивается.
+  final Stream<AppThemePreference>? themePreferences;
+
   @override
   State<StartupSplash> createState() => _StartupSplashState();
 }
@@ -54,10 +62,23 @@ class _StartupSplashState extends State<StartupSplash>
   late bool _done = !widget.enabled;
   bool _revealed = false;
   bool _fadeEnabled = false;
+  StreamSubscription<AppThemePreference>? _themeSubscription;
+  final ValueNotifier<AppThemePreference> _themePreference = ValueNotifier(
+    AppThemePreference.system,
+  );
+
+  void _subscribeTheme() {
+    _themeSubscription?.cancel();
+    _themeSubscription = widget.themePreferences?.listen(
+      (preference) => _themePreference.value = preference,
+      onError: (Object _) {},
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    _subscribeTheme();
     // Создаём сразу: на Linux/в e2e (_done) dispose не должен трогать Ticker
     // деактивированного элемента.
     _fade = AnimationController(vsync: this, duration: widget.fadeDuration);
@@ -74,6 +95,9 @@ class _StartupSplashState extends State<StartupSplash>
   @override
   void didUpdateWidget(covariant StartupSplash oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.themePreferences, widget.themePreferences)) {
+      _subscribeTheme();
+    }
     if (oldWidget.child == null && widget.child != null) {
       if (!_done && _revealed) {
         // DI успел в окне 2.3–2.5 с: не появляемся на середине чужого фейда.
@@ -143,6 +167,8 @@ class _StartupSplashState extends State<StartupSplash>
   void dispose() {
     _revealTimer?.cancel();
     _finishTimer?.cancel();
+    _themeSubscription?.cancel();
+    _themePreference.dispose();
     _fade.dispose();
     super.dispose();
   }
@@ -155,7 +181,7 @@ class _StartupSplashState extends State<StartupSplash>
     final showApp = child != null && (_revealed || _done);
     return Stack(
       fit: StackFit.expand,
-      // StartupSplash стоит выше MaterialApp: alignment не-directional.
+      // StartupSplash стоит выше ShadcnApp приложения: alignment не-directional.
       alignment: Alignment.topLeft,
       children: [
         // Непрозрачная база: под фейдом не проступает фон окна (light).
@@ -185,17 +211,17 @@ class _StartupSplashState extends State<StartupSplash>
     ),
   );
 
-  Widget _splashApp(Widget home) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
-    themeMode: ThemeMode.system,
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
-    supportedLocales: const [Locale('ru')],
-    home: home,
+  Widget _splashApp(Widget home) => ValueListenableBuilder(
+    valueListenable: _themePreference,
+    builder: (context, preference, _) => shadcn.ShadcnApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: AppShadcnTheme.themeModeOf(preference),
+      localizationsDelegates: const [AppLocalizations.delegate],
+      supportedLocales: const [Locale('ru')],
+      home: home,
+    ),
   );
 }
 
@@ -206,31 +232,27 @@ class StartupLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AppTheme.splashForeground,
-        ),
-      ),
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppTheme.splashOverlayStyle,
-        child: ColoredBox(
-          color: AppTheme.splashBackground,
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppSpinner(semanticLabel: l10n.commonLoading),
-                const SizedBox(height: AppSpacing.md),
-                AppText(
-                  l10n.appTitle,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: AppTheme.splashForeground,
-                  ),
+    final tokens = AppTheme.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.splashOverlayStyle,
+      child: ColoredBox(
+        color: AppTheme.splashBackground,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppSpinner(
+                semanticLabel: l10n.commonLoading,
+                color: AppTheme.splashForeground,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppText(
+                l10n.appTitle,
+                style: tokens.textTheme.headlineMedium.copyWith(
+                  color: AppTheme.splashForeground,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

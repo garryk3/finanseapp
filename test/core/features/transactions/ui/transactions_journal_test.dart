@@ -1,9 +1,13 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
+import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -26,24 +30,38 @@ import 'package:finanseapp/core/features/transactions/domain/asset_transaction_r
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
 import 'package:finanseapp/core/features/transactions/ui/transaction_details_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transaction_details_view_model.dart';
+import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
+import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
+import 'package:finanseapp/uikit/app_search_field.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:finanseapp/uikit/app_text.dart';
 
 final class FakeAssets implements AssetRepository {
-  FakeAssets(this.accounts);
+  FakeAssets(this.accounts, {this.delay = Duration.zero});
 
   final List<Asset> accounts;
 
+  /// Задержка потока активов — воспроизводит гонку 22.23 (операции
+  /// приходят раньше названий).
+  final Duration delay;
+
   @override
-  Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
-      Stream.value([
-        for (final asset in accounts)
-          AssetSnapshot(asset: asset, currentValue: asset.openingValue),
-      ]);
+  Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) async* {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    yield [
+      for (final asset in accounts)
+        AssetSnapshot(asset: asset, currentValue: asset.openingValue),
+    ];
+  }
 
   @override
   Stream<AssetSnapshot?> watchById(int id) => const Stream.empty();
@@ -105,6 +123,12 @@ final class FakeTransactions implements AssetTransactionRepository {
     filters.add(filter);
     final value = transactions
         .where((item) => filter.kind == null || item.kind == filter.kind)
+        .where(
+          (item) =>
+              filter.assetIds == null ||
+              filter.assetIds!.isEmpty ||
+              filter.assetIds!.contains(item.assetId),
+        )
         .toList();
     return Stream.value(value);
   }
@@ -199,6 +223,13 @@ final class FakeSettings implements SettingsRepository {
 
 final class FakeRates implements ExchangeRateRepository {
   @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
   @override
@@ -253,6 +284,7 @@ AssetTransaction _transaction({
   LocalDate? date,
   String? comment,
   DateTime? deletedAt,
+  int? transferId,
 }) => AssetTransaction(
   id: id,
   assetId: assetId,
@@ -266,19 +298,73 @@ AssetTransaction _transaction({
   updatedAt: DateTime.utc(2026),
   comment: comment,
   deletedAt: deletedAt,
+  transferId: transferId,
 );
+
+TransactionDetailsViewModel _detailsVm(AssetTransaction transaction) =>
+    TransactionDetailsViewModel(
+      repository: FakeTransactions([transaction]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      auditRepository: FakeAudit([]),
+      settingsRepository: FakeSettings(),
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      today: LocalDate(2026, 1, 3),
+      transactionId: transaction.id,
+    );
+
+/// Детали под мини-роутером: edit-формы заменены маркерами, чтобы
+/// проверить, куда ведёт кнопка «Изменить» (22.47).
+Future<void> _pumpDetailsWithRouter(
+  WidgetTester tester,
+  TransactionDetailsViewModel vm,
+) async {
+  tester.view.physicalSize = const Size(1000, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    initialLocation: '/details',
+    routes: [
+      GoRoute(
+        path: '/details',
+        builder: (context, state) => TransactionDetailsScreen(viewModel: vm),
+      ),
+      GoRoute(
+        path: AppRoutes.transactionEdit,
+        builder: (context, state) =>
+            AppText('EDIT-TX-${state.pathParameters['id']}'),
+      ),
+      GoRoute(
+        path: AppRoutes.transferEdit,
+        builder: (context, state) =>
+            AppText('EDIT-TRANSFER-${state.pathParameters['transferId']}'),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    shadcn.ShadcnApp.router(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      routerConfig: router,
+      localizationsDelegates: const [AppLocalizations.delegate],
+      supportedLocales: const [Locale('ru')],
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
+}
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(1000, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -326,7 +412,131 @@ void main() {
     expect(find.textContaining('Пополнение'), findsOneWidget);
   });
 
-  test('месячный фильтр ограничивает период текущим месяцем', () async {
+  test('подпись поиска операций говорит про комментарий (22.76)', () {
+    // Поиск ходит только по комментарию (asset_transaction_repository):
+    // подпись поля должна это сообщать.
+    expect(l10n.transactionsSearchLabel.toLowerCase(), contains('комментари'));
+  });
+
+  testWidgets('фильтры на всю ширину контейнера и одной высоты 48dp (22.79)', (
+    tester,
+  ) async {
+    final vm = TransactionsViewModel(
+      repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    // Ширина экрана в _pump — 1000dp: табы и фильтры по md-полям;
+    // одиночные ряды тянутся на всю ширину и совпадают по левому краю.
+    final tabs = tester.getRect(find.byType(OperationsTabs));
+    expect(tabs.width, closeTo(1000 - AppSpacing.md * 2, 1));
+    expect(tabs.height, closeTo(48, 0.5));
+
+    final kind = find.byType(AppSegmentedControl<AssetTransactionKind?>);
+    expect(tester.getRect(kind).width, closeTo(1000 - AppSpacing.md * 2, 1));
+    expect(tester.getRect(kind).height, closeTo(48, 0.5));
+
+    final search = find.byType(AppSearchField);
+    expect(tester.getRect(search).width, closeTo(1000 - AppSpacing.md * 2, 1));
+    expect(
+      tester
+          .getRect(
+            find.descendant(
+              of: search,
+              matching: find.byType(shadcn.TextField),
+            ),
+          )
+          .height,
+      closeTo(48, 0.5),
+    );
+
+    final periodField = find.descendant(
+      of: find.byType(AppPeriodField),
+      matching: find.byType(shadcn.Clickable),
+    );
+    expect(tester.getRect(periodField).height, closeTo(48, 0.5));
+  });
+
+  testWidgets('мультиселект активов с подгруппой фильтрует журнал (22.22)', (
+    tester,
+  ) async {
+    final repository = FakeTransactions([
+      _transaction(id: 1, assetId: 1, comment: 'Первый счёт'),
+      _transaction(id: 2, assetId: 2, comment: 'Второй счёт'),
+    ]);
+    final vm = TransactionsViewModel(
+      repository: repository,
+      assetRepository: FakeAssets([
+        _account(1, 'Первый'),
+        _account(2, 'Второй'),
+      ]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    expect(find.text(l10n.transactionsFilterAssets), findsOneWidget);
+    expect(find.text(l10n.transactionsFilterAssetsPlaceholder), findsOneWidget);
+
+    await tester.tap(find.text(l10n.transactionsFilterAssetsPlaceholder));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Подгруппа по виду и пункты активов видны в попапе.
+    expect(find.text(l10n.assetKindAccount), findsWidgets);
+    await tester.tap(find.text('Второй').last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repository.filters.last.assetIds, [2]);
+    expect(vm.assetIds.value, {2});
+
+    // Закрываем попап тапом по барьеру и проверяем журнал: осталась
+    // только операция второго счёта (комментарий в строках не рисуется —
+    // проверяем данные VM и имя актива в выдаче).
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pump(const Duration(milliseconds: 300));
+    final state = vm.state.value as ViewData<List<AssetTransaction>>;
+    expect(state.value.map((item) => item.assetId), [2]);
+    expect(find.text('Второй'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('поздний приход активов заменяет прочерки названиями (22.23)', (
+    tester,
+  ) async {
+    final repository = FakeTransactions([_transaction(id: 1, assetId: 1)]);
+    final vm = TransactionsViewModel(
+      repository: repository,
+      assetRepository: FakeAssets([
+        _account(1, 'Счёт'),
+      ], delay: const Duration(milliseconds: 900)),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    // Операции уже отрисованы, активы ещё не пришли — прочерк временно.
+    expect(find.textContaining('Пополнение'), findsWidgets);
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump();
+
+    // Пришедшие активы перестроили строки: название вместо «—».
+    expect(find.text('Счёт'), findsWidgets);
+    expect(find.text('—'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('диапазон из поля периода ограничивает выборку (22.43)', () async {
     final repository = FakeTransactions([]);
     final vm = TransactionsViewModel(
       repository: repository,
@@ -334,13 +544,21 @@ void main() {
       today: LocalDate(2026, 1, 3),
     );
     vm.init();
-    vm.setMonthOnly(true);
+    final range = DateRange(
+      start: LocalDate(2026, 1, 1),
+      end: LocalDate(2026, 1, 31),
+    );
+    vm.setRange(range);
     await pumpEventQueue();
 
-    final period = repository.filters.last.period;
-    expect(period, isNotNull);
-    expect(period!.start, LocalDate(2026, 1, 1));
-    expect(period.end, LocalDate(2026, 1, 31));
+    expect(repository.filters.last.period, range);
+    expect(vm.filtersActive, isTrue);
+
+    // Сброс возвращает «всё время» (без фильтра периода).
+    vm.resetFilters();
+    await pumpEventQueue();
+    expect(repository.filters.last.period, isNull);
+    expect(vm.filtersActive, isFalse);
   });
 
   testWidgets('удалённая операция в деталях даёт NotFound', (tester) async {
@@ -424,6 +642,8 @@ void main() {
     expect(repository.transferDeletes, 1);
     expect(repository.deletes, 0);
     expect(find.text(l10n.transferDeleted), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('удаление с нарушением истории баланса объясняет причину', (
@@ -450,6 +670,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text(l10n.transactionDeleteBalanceBlocked), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('детали операции окрашивают карточку по типу', (tester) async {
@@ -518,5 +740,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(repository.deletes, 1);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('«Изменить» обычной операции ведёт в форму операции (22.47)', (
+    tester,
+  ) async {
+    await _pumpDetailsWithRouter(tester, _detailsVm(_transaction(id: 3)));
+
+    await tester.tap(find.text(l10n.accountEdit));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT-TX-3'), findsOneWidget);
+  });
+
+  testWidgets('«Изменить» ноги перевода ведёт в форму перевода (22.47)', (
+    tester,
+  ) async {
+    final leg = _transaction(
+      id: 11,
+      kind: AssetTransactionKind.transferOut,
+      transferId: 5,
+    );
+    await _pumpDetailsWithRouter(tester, _detailsVm(leg));
+
+    await tester.tap(find.text(l10n.accountEdit));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT-TRANSFER-5'), findsOneWidget);
   });
 }

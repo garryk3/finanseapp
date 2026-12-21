@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
@@ -6,7 +8,6 @@ import 'package:finanseapp/core/features/applock/ui/applock_screen.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
 

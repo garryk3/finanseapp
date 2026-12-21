@@ -3,14 +3,14 @@ import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart'
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('месяц: календарные границы текущего месяца', () {
+  test('месяц: с 1-го числа по сегодня (22.37/22.80)', () {
     final range = analyticsRange(
       period: AnalyticsPeriod.month,
       today: LocalDate(2026, 2, 15),
     );
 
     expect(range.start, LocalDate(2026, 2, 1));
-    expect(range.end, LocalDate(2026, 2, 28));
+    expect(range.end, LocalDate(2026, 2, 15));
   });
 
   test('3 и 6 месяцев включают текущий месяц', () {
@@ -24,19 +24,19 @@ void main() {
     );
 
     expect(three.start, LocalDate(2026, 11, 1));
-    expect(three.end, LocalDate(2027, 1, 31));
+    expect(three.end, LocalDate(2027, 1, 15));
     expect(six.start, LocalDate(2026, 8, 1));
-    expect(six.end, LocalDate(2027, 1, 31));
+    expect(six.end, LocalDate(2027, 1, 15));
   });
 
-  test('год: 1 января — 31 декабря', () {
+  test('год: с 1 января по сегодня (22.37/22.80)', () {
     final range = analyticsRange(
       period: AnalyticsPeriod.year,
       today: LocalDate(2026, 7, 4),
     );
 
     expect(range.start, LocalDate(2026, 1, 1));
-    expect(range.end, LocalDate(2026, 12, 31));
+    expect(range.end, LocalDate(2026, 7, 4));
   });
 
   test('всё время: от самого раннего актива до сегодня', () {
@@ -61,6 +61,6 @@ void main() {
       today: LocalDate(2028, 2, 10),
     );
 
-    expect(range.end, LocalDate(2028, 2, 29));
+    expect(range.end, LocalDate(2028, 2, 10));
   });
 }

@@ -1,9 +1,11 @@
 import 'package:collection/collection.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/categories/ui/category_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_form_section.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -11,6 +13,7 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Создание категории выбранного типа (BR-CAT-1…6).
@@ -63,6 +66,18 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
         : l10n.categoriesExpenseTab;
     return AppScaffold(
       title: l10n.categoryNewTitle,
+      // Новая категория — L3 под списком категорий: крошки (22.46).
+      breadcrumbs: [
+        AppBreadcrumbItem(
+          label: l10n.navMore,
+          onTap: () => context.go(AppRoutes.more),
+        ),
+        AppBreadcrumbItem(
+          label: l10n.categoriesTitle,
+          onTap: () => context.go(AppRoutes.categories),
+        ),
+        AppBreadcrumbItem(label: l10n.categoryNewTitle),
+      ],
       body: SignalBuilder(
         builder: (context) => AppListView(
           padding: const EdgeInsets.all(AppSpacing.md),

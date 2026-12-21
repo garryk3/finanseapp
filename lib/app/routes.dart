@@ -47,6 +47,7 @@ abstract final class AppRoutes {
   static const currencies = '/more/currencies';
   static const currencyNew = '/more/currencies/new';
   static const baseCurrency = '/more/currencies/base';
+  static const ratesHistory = '/more/currencies/rates-history';
   static const audit = '/more/audit';
   static const auditAssetTransaction = '/more/audit/asset-transactions/:id';
   static const auditCashflow = '/more/audit/cashflow/:id';
@@ -60,6 +61,11 @@ abstract final class AppRoutes {
   ];
 
   static String operationsTab({required String tab}) => '$operations?tab=$tab';
+
+  /// Журнал операций сразу с фильтром по активу (22.21): страница актива
+  /// ведёт в операции по этому активу.
+  static String operationsForAssetPath(int assetId) =>
+      '$operations?tab=transactions&assetId=$assetId';
 
   static String subgroupsPath(String kind) => '$subgroups?kind=$kind';
 

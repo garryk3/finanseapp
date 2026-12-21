@@ -56,6 +56,23 @@ class CashflowDao extends DatabaseAccessor<AppDatabase>
     with _$CashflowDaoMixin {
   CashflowDao(super.db);
 
+  /// Самая ранняя дата не удалённой записи (22.80): один запрос
+  /// `ORDER BY occurred_on ASC LIMIT 1`, опционально по объекту.
+  Future<LocalDate?> earliestOccurredOn({int? propertyId}) async {
+    final query = select(cashflowEntries)
+      ..where((e) => e.deletedAt.isNull())
+      ..orderBy([
+        (e) => OrderingTerm.asc(e.occurredOn),
+        (e) => OrderingTerm.asc(e.id),
+      ])
+      ..limit(1);
+    if (propertyId != null) {
+      query.where((e) => e.propertyId.equals(propertyId));
+    }
+    final row = await query.getSingleOrNull();
+    return row?.occurredOn;
+  }
+
   /// Удалённые записи денежного потока для аудита и восстановления (13.1).
   Stream<List<CashflowEntryRow>> watchDeleted() {
     final query = select(cashflowEntries)

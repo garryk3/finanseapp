@@ -32,11 +32,34 @@ class TransactionsViewModel {
   );
   final Signal<String> query = signal('');
   final Signal<AssetTransactionKind?> kind = signal(null);
-  final Signal<bool> monthOnly = signal(false);
+
+  /// Фильтр по активам (22.21/22.22): пустой набор — все активы; один
+  /// актив ставится ссылкой со страницы актива, несколько — мультиселектом.
+  final Signal<Set<int>> assetIds = signal(const {});
+
+  /// Все активы для мультиселекта (22.22), включая архивные.
+  final Signal<List<Asset>> assets = signal(const []);
+
+  /// Период из поля выбора дат (22.43); null — всё время.
+  final Signal<DateRange?> periodRange = signal(null);
+
+  /// Первая операция в БД — начало пресета «Всё время» (22.43).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// Эффективный отображаемый интервал поля периода (22.43).
+  DateRange get effectiveRange {
+    final range = periodRange.value;
+    if (range != null) return range;
+    final start = earliestDate.value ?? today;
+    return DateRange(
+      start: start.compareTo(today) > 0 ? today : start,
+      end: today,
+    );
+  }
+
   final Signal<bool> hasMore = signal(false);
   final Signal<bool> loadingMore = signal(false);
 
-  final Map<int, Asset> _assets = {};
   StreamSubscription<List<AssetTransaction>>? _subscription;
   StreamSubscription<List<AssetSnapshot>>? _assetSubscription;
   bool _disposed = false;
@@ -50,17 +73,39 @@ class TransactionsViewModel {
     _assetSubscription?.cancel();
     _assetSubscription = assetRepository.watchAll(includeArchived: true).listen(
       (snapshots) {
-        _assets
-          ..clear()
-          ..addEntries(
-            snapshots.map(
-              (snapshot) => MapEntry(snapshot.asset.id, snapshot.asset),
-            ),
-          );
+        assets.value = [for (final snapshot in snapshots) snapshot.asset];
       },
       onError: (Object _) {},
     );
     _subscribe();
+    _loadEarliest();
+  }
+
+  Future<void> _loadEarliest() async {
+    try {
+      final Object source = repository;
+      LocalDate? earliest;
+      if (source is AssetTransactionEarliestSource) {
+        // Один запрос ORDER BY occurred_on ASC LIMIT 1 (22.80), без скана
+        // всего журнала на каждом открытии экрана.
+        earliest = await source.earliestOccurredOn();
+      } else {
+        final transactions = await repository
+            .watch(const TransactionFilter())
+            .first;
+        if (transactions.isEmpty) return;
+        earliest = transactions.first.occurredOn;
+        for (final transaction in transactions) {
+          if (transaction.occurredOn.compareTo(earliest!) < 0) {
+            earliest = transaction.occurredOn;
+          }
+        }
+      }
+      if (_disposed || earliest == null) return;
+      earliestDate.value = earliest;
+    } on Exception {
+      // Нет ранней даты — пресет «Всё время» начинается с сегодня.
+    }
   }
 
   /// Обновление после возврата: без мигания skeleton и без новых asset-watch.
@@ -71,8 +116,9 @@ class TransactionsViewModel {
     _subscription = repository
         .watch(
           TransactionFilter(
-            period: monthOnly.value ? _currentMonth() : null,
+            period: periodRange.value,
             kind: kind.value,
+            assetIds: assetIds.value.isEmpty ? null : assetIds.value.toList(),
             query: query.value,
             limit: _limit + 1,
           ),
@@ -92,14 +138,6 @@ class TransactionsViewModel {
         );
   }
 
-  DateRange _currentMonth() {
-    final lastDay = DateTime(today.year, today.month + 1, 0).day;
-    return DateRange(
-      start: LocalDate(today.year, today.month, 1),
-      end: LocalDate(today.year, today.month, lastDay),
-    );
-  }
-
   void setQuery(String value) {
     query.value = value;
     _limit = pageSize;
@@ -114,11 +152,40 @@ class TransactionsViewModel {
     _subscribe();
   }
 
-  void setMonthOnly(bool value) {
-    monthOnly.value = value;
+  /// Фильтр по активам; пустой набор — все активы. Ставится роутером до
+  /// init() (без подписки) и с экрана журнала (с переподпиской).
+  void setAssetIds(Set<int> value) {
+    assetIds.value = Set<int>.unmodifiable(value);
+    _limit = pageSize;
+    hasMore.value = false;
+    if (_subscription != null) _subscribe();
+  }
+
+  /// Диапазон из поля периода (22.43); «всё время» — как отсутствие
+  /// фильтра, чтобы сброс и счётчик активных фильтров были честными.
+  void setRange(DateRange range) {
+    periodRange.value = earliestDate.value != null && range == _allRange
+        ? null
+        : range;
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();
+  }
+
+  /// Пресет «Всё время» независимо от загрузки earliest (22.80).
+  void setAllTime() {
+    periodRange.value = null;
+    _limit = pageSize;
+    hasMore.value = false;
+    _subscribe();
+  }
+
+  DateRange get _allRange {
+    final start = earliestDate.value ?? today;
+    return DateRange(
+      start: start.compareTo(today) > 0 ? today : start,
+      end: today,
+    );
   }
 
   void loadMore() {
@@ -129,18 +196,31 @@ class TransactionsViewModel {
   }
 
   bool get filtersActive =>
-      query.value.trim().isNotEmpty || kind.value != null || monthOnly.value;
+      query.value.trim().isNotEmpty ||
+      kind.value != null ||
+      periodRange.value != null ||
+      assetIds.value.isNotEmpty;
 
   void resetFilters() {
     query.value = '';
     kind.value = null;
-    monthOnly.value = false;
+    periodRange.value = null;
+    assetIds.value = const {};
     _limit = pageSize;
     hasMore.value = false;
     _subscribe();
   }
 
-  Asset? assetOf(AssetTransaction transaction) => _assets[transaction.assetId];
+  /// Актив читается из сигнала [assets] (22.23): приватная карта не
+  /// уведомляла UI — журнал операций успевал отрисоваться до прихода
+  /// активов, и строки навсегда оставались с «—». Сигнал перестраивает
+  /// экран, когда активы пришли.
+  Asset? assetOf(AssetTransaction transaction) {
+    for (final asset in assets.value) {
+      if (asset.id == transaction.assetId) return asset;
+    }
+    return null;
+  }
 
   String assetName(AssetTransaction transaction) =>
       assetOf(transaction)?.name ?? '—';

@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -11,7 +12,8 @@ import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Блок заблокированных активов на главной (задача 18.4).
 ///
@@ -44,9 +46,9 @@ class DashboardLockedAssets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final secondary = textTheme.bodySmall?.copyWith(
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
+    final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final lockedShare = share;
@@ -56,10 +58,14 @@ class DashboardLockedAssets extends StatelessWidget {
     final total = this.total;
     final Widget value;
     if (total != null) {
+      final formattedTotal = formatMoney(total);
       value = AppMoneyText(
-        formatMoney(total),
+        formattedTotal,
         style: textTheme.titleLarge,
-        maxLines: 1,
+        // Две строки вместо обрезки в одну (22.33, DESIGN.md §3 — как
+        // AppSummaryCard); полная сумма дублируется в семантике.
+        maxLines: 2,
+        semanticsLabel: '${l10n.dashboardLockedTitle}: $formattedTotal',
       );
     } else {
       final text = switch (error) {
@@ -69,7 +75,7 @@ class DashboardLockedAssets extends StatelessWidget {
       };
       value = AppText(
         text,
-        style: textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+        style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
       );
     }
     return AppSection(
@@ -95,7 +101,7 @@ class DashboardLockedAssets extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             AppIconButton(
-              icon: Icons.info_outline,
+              icon: shadcn.LucideIcons.info,
               tooltip: l10n.dashboardLockedInfoLabel,
               onPressed: () => _showInfo(context),
             ),

@@ -1,4 +1,4 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
@@ -10,7 +10,8 @@ import 'package:finanseapp/core/features/assets/ui/property_form_view_model.dart
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -119,12 +120,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: PropertyFormScreen(viewModel: vm),
       ),
@@ -134,6 +134,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(l10n.propertyFormNew), findsOneWidget);
     expect(find.text(l10n.propertyAddressLabel), findsOneWidget);
+    // 22.24: уточнённые подписи и подсказки обоих полей стоимости.
+    expect(find.text(l10n.propertyValueLabel), findsOneWidget);
+    expect(find.text(l10n.propertyValueHint), findsOneWidget);
+    expect(find.text(l10n.propertyPurchasePriceHint), findsOneWidget);
   });
 
   testWidgets('редактирование: нулевые стоимость и цена показаны пустыми', (
@@ -141,9 +145,15 @@ void main() {
   ) async {
     await _pumpEdit(tester, _property(opening: 0, purchase: 0));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, isEmpty);
-    expect(tester.widget<TextField>(fields.at(3)).controller!.text, isEmpty);
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      isEmpty,
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(3)).controller!.text,
+      isEmpty,
+    );
   });
 
   testWidgets('редактирование: ненулевые стоимость и цена показаны как есть', (
@@ -151,9 +161,15 @@ void main() {
   ) async {
     await _pumpEdit(tester, _property(opening: 100000, purchase: 5000000));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, '1000');
-    expect(tester.widget<TextField>(fields.at(3)).controller!.text, '50000');
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      '1000',
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(3)).controller!.text,
+      '50000',
+    );
   });
 
   testWidgets('сохранённый нулевой purchasePrice не превращается в null', (
@@ -175,7 +191,10 @@ void main() {
     final assets = await _pumpEdit(tester, _property(opening: 0));
 
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(3)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(3))
+          .controller!
+          .text,
       isEmpty,
     );
     await tester.ensureVisible(find.text(l10n.commonSave));
@@ -195,8 +214,11 @@ void main() {
       _property(opening: 0, purchase: 5000000),
     );
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(3)).controller!.text, '50000');
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(3)).controller!.text,
+      '50000',
+    );
     await tester.enterText(fields.at(3), '');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
@@ -237,12 +259,11 @@ Future<FakeAssets> _pumpEdit(
     editingId: 1,
   );
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: PropertyFormScreen(viewModel: vm),
     ),

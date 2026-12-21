@@ -26,6 +26,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
+import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/core/features/settings/ui/about_view_model.dart';
@@ -39,11 +40,16 @@ import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart' as intl_date_data;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // `ShadcnApp` (22.6) не ставит material-делегаты локализации, а intl-локали
+  // дат («LLLL yyyy» в аналитике и property-секции) без инициализации бросают
+  // LocaleDataException. Локаль приложения одна — ru.
+  await intl_date_data.initializeDateFormatting('ru');
   runApp(AppRestartHost(build: buildAppLocator));
 }
 
@@ -74,6 +80,7 @@ Future<ServiceLocator> buildAppLocator() async {
         rateRepository: locator.get<ExchangeRateRepository>(),
         categoryRepository: locator.get<CategoryRepository>(),
         now: () => LocalDate.fromDateTime(DateTime.now()),
+        rateRefreshService: locator.get<RateRefreshService>(),
       ),
     )
     ..registerFactory<CashflowViewModel>(

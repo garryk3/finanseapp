@@ -23,7 +23,8 @@ import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детали операции: суммы, ревизии и удаление (6.3).
@@ -77,7 +78,7 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
               return AppListView(
                 children: [
                   AppEmptyState(
-                    icon: Icons.search_off,
+                    icon: shadcn.LucideIcons.searchX,
                     title: l10n.notFoundTitle,
                     message: l10n.notFoundMessage,
                     actionLabel: l10n.notFoundHome,
@@ -148,6 +149,25 @@ class _TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     if (transaction.cashflowEntryId != null)
                       AppText(l10n.transactionLinkedCashflow),
                     const SizedBox(height: AppSpacing.lg),
+                    AppButton(
+                      label: l10n.accountEdit,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () async {
+                        // Нога перевода редактируется только формой перевода
+                        // целиком (22.47): прямое редактирование ноги домен
+                        // запрещает.
+                        final saved = await context.push<bool>(
+                          _isTransfer
+                              ? AppRoutes.transferEditPath(
+                                  transaction.transferId!,
+                                )
+                              : AppRoutes.transactionEditPath(transaction.id),
+                        );
+                        if (!mounted || saved != true) return;
+                        await _viewModel.load();
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     AppButton(
                       label: l10n.transactionAuditAction,
                       variant: AppButtonVariant.text,

@@ -1,3 +1,4 @@
+import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
 
@@ -25,4 +26,16 @@ abstract interface class AssetTransactionRepository {
   Future<void> reviseTransfer(int transferId, TransferDraft draft);
 
   Future<void> softDeleteTransfer(int transferId);
+}
+
+/// Быстрое чтение даты самой ранней операции (22.80): без полного скана
+/// журнала и без гонки пресета «Всё время».
+abstract interface class AssetTransactionEarliestSource {
+  Future<LocalDate?> earliestOccurredOn();
+}
+
+/// Чтение двух ног перевода по transferId одним запросом (22.80):
+/// без полного скана журнала при открытии формы редактирования перевода.
+abstract interface class AssetTransactionTransferSource {
+  Future<List<AssetTransaction>> transferLegs(int transferId);
 }

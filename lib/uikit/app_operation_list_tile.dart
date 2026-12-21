@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_ink_well.dart';
@@ -48,8 +49,8 @@ class AppOperationListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final secondary = scheme.onSurfaceVariant;
     final primaryText = deleted ? secondary : scheme.onSurface;
     final metaParts = <String>[
@@ -96,7 +97,7 @@ class AppOperationListTile extends StatelessWidget {
                         Flexible(
                           child: AppText(
                             title,
-                            style: textTheme.titleSmall?.copyWith(
+                            style: textTheme.titleSmall.copyWith(
                               color: primaryText,
                             ),
                             maxLines: 1,
@@ -118,7 +119,7 @@ class AppOperationListTile extends StatelessWidget {
                           .map((part) => part.trim())
                           .where((part) => part.isNotEmpty)
                           .join(' · '),
-                      style: textTheme.bodySmall?.copyWith(color: secondary),
+                      style: textTheme.bodySmall.copyWith(color: secondary),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       softWrap: true,
@@ -127,7 +128,7 @@ class AppOperationListTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       AppText(
                         comment!,
-                        style: textTheme.bodySmall?.copyWith(color: secondary),
+                        style: textTheme.bodySmall.copyWith(color: secondary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -145,7 +146,7 @@ class AppOperationListTile extends StatelessWidget {
                   // onSurface, и любой style.color перебил бы тон
                   // (finance.md §2).
                   style: deleted
-                      ? textTheme.titleSmall?.copyWith(color: primaryText)
+                      ? textTheme.titleSmall.copyWith(color: primaryText)
                       : null,
                   maxLines: 1,
                   semanticsLabel: amountText,
@@ -167,7 +168,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final semantic = AppSemanticColors.of(context);
     final bg = deleted ? semantic.onArchived : scheme.secondaryContainer;
     final fg = deleted ? semantic.archived : scheme.onSecondaryContainer;
@@ -179,7 +180,7 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: AppText(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+        style: AppTheme.of(context).textTheme.labelSmall.copyWith(color: fg),
       ),
     );
   }

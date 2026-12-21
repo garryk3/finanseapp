@@ -1,8 +1,10 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
@@ -18,9 +20,14 @@ import 'package:finanseapp/core/features/categories/domain/cashflow_category.dar
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
+import 'package:finanseapp/core/presentation/view_state.dart';
+import 'package:finanseapp/uikit/app_chip.dart';
+import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -44,6 +51,8 @@ final class FakeCashflow implements CashflowRepository {
     return Stream.value([
       for (final entry in entries)
         if ((filter.kind == null || entry.kind == filter.kind) &&
+            (filter.period == null ||
+                filter.period!.contains(entry.occurredOn)) &&
             (filter.categoryId == null ||
                 entry.categoryId == filter.categoryId) &&
             (search.isEmpty ||
@@ -107,6 +116,9 @@ final class FakeCategories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) async {}
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 final class FakeCurrencies implements CurrencyRepository {
@@ -211,12 +223,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
       ),
@@ -225,14 +236,188 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Продукты'), findsOneWidget);
 
-    await tester.tap(find.text(l10n.cashflowIncome));
+    // Вид выбирается селектом (22.15): триггер → пункт «Доход».
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSelect<CashflowKind?>),
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().startsWith('Select<'),
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.cashflowIncome).last);
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text(l10n.cashflowFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.cashflowEmptyTitle), findsNothing);
 
-    await tester.tap(find.text(l10n.cashflowResetFilters).last);
-    await tester.pump(const Duration(milliseconds: 300));
+    final resetText = find.text(l10n.cashflowResetFilters).last;
+    await tester.ensureVisible(resetText);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tapAt(tester.getCenter(resetText));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Продукты'), findsOneWidget);
+  });
+
+  CashflowEntry entryAt(LocalDate date) => CashflowEntry(
+    id: 1,
+    kind: CashflowKind.expense,
+    categoryId: 20,
+    amount: const Money(minorUnits: 10000, currencyCode: 'RUB'),
+    occurredOn: date,
+    rateToRub: Decimal.one,
+    amountRub: const Money(minorUnits: 10000, currencyCode: 'RUB'),
+    affectsBalance: false,
+    revisionNo: 1,
+    createdAt: DateTime.utc(2026),
+    updatedAt: DateTime.utc(2026),
+  );
+
+  CashflowViewModel viewModel(List<CashflowEntry> entries) => CashflowViewModel(
+    repository: FakeCashflow(entries),
+    categoryRepository: FakeCategories(),
+    currencyRepository: FakeCurrencies(),
+    assetRepository: FakeAssets(),
+    today: LocalDate(2026, 1, 3),
+  );
+
+  testWidgets(
+    'диалог фильтров: отступ между категорией и недвижимостью (22.48)',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Попап открывает иконка фильтров (22.64), а не текстовая кнопка.
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text(l10n.cashflowPropertyLabel), findsOneWidget);
+      final categoryBottom = tester
+          .getBottomLeft(find.byType(AppSelect<int>).at(0))
+          .dy;
+      final propertyLabelTop = tester
+          .getTopLeft(find.text(l10n.cashflowPropertyLabel))
+          .dy;
+      // Отступ между фильтрами не должен пропадать (был 0 — 22.48).
+      expect(
+        propertyLabelTop - categoryBottom,
+        greaterThanOrEqualTo(AppSpacing.md - 1),
+      );
+    },
+  );
+
+  testWidgets(
+    'chip-input: выбранная категория чипом, крестик сбрасывает (22.64)',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Текстовой кнопки «Фильтры» больше нет — только иконка/чипы.
+      expect(find.text(l10n.cashflowFilters), findsNothing);
+      expect(find.byType(AppChip), findsNothing);
+
+      vm.setCategory(20);
+      await tester.pumpAndSettle();
+
+      final chip = find.descendant(
+        of: find.byType(AppChip),
+        matching: find.text('Продукты'),
+      );
+      expect(chip, findsOneWidget);
+
+      // Крестик чипа сбрасывает именно этот фильтр.
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppChip),
+          matching: find.byType(shadcn.IconButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(vm.categoryId.value, isNull);
+      expect(find.byType(AppChip), findsNothing);
+
+      // Иконка открывает тот же попап фильтров.
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(l10n.cashflowFilters), findsOneWidget);
+      expect(find.text(l10n.cashflowPropertyLabel), findsOneWidget);
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pump(const Duration(milliseconds: 300));
+    },
+  );
+
+  test('произвольный период фильтрует журнал по диапазону (22.15)', () async {
+    final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+    addTearDown(vm.dispose);
+    vm.init();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(vm.state.value, isA<ViewData<List<CashflowEntry>>>());
+    expect(
+      (vm.state.value as ViewData<List<CashflowEntry>>).value,
+      hasLength(1),
+    );
+
+    // Диапазон не включает запись (2 января) — список пуст, фильтр активен.
+    vm.setCustomPeriod(
+      DateRange(start: LocalDate(2026, 2, 1), end: LocalDate(2026, 2, 28)),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(vm.period.value, CashflowJournalPeriod.custom);
+    expect(vm.filtersActive, isTrue);
+    expect((vm.state.value as ViewData<List<CashflowEntry>>).value, isEmpty);
+
+    // Диапазон включает запись — запись возвращается.
+    vm.setCustomPeriod(
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 1, 31)),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      (vm.state.value as ViewData<List<CashflowEntry>>).value,
+      hasLength(1),
+    );
+
+    // Пресет периода сбрасывает произвольный диапазон.
+    vm.setPeriod(CashflowJournalPeriod.all);
+    expect(vm.customRange.value, isNull);
+    expect(vm.filtersActive, isFalse);
   });
 }

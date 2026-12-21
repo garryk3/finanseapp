@@ -1,4 +1,6 @@
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
 import 'package:finanseapp/core/features/analytics/ui/cashflow_details_view_model.dart';
@@ -8,15 +10,18 @@ import 'package:finanseapp/core/features/currencies/ui/manual_rate_dialog.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_chip.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Детализация денежного потока по периодам отдельной страницей (18.5).
@@ -58,6 +63,18 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.analyticsDetailsTitle,
+      // Детализация аналитики — L3 под аналитикой: крошки (22.46).
+      breadcrumbs: [
+        AppBreadcrumbItem(
+          label: l10n.navMore,
+          onTap: () => context.go(AppRoutes.more),
+        ),
+        AppBreadcrumbItem(
+          label: l10n.analyticsTitle,
+          onTap: () => context.go(AppRoutes.analytics),
+        ),
+        AppBreadcrumbItem(label: l10n.analyticsDetailsTitle),
+      ],
       body: SignalBuilder(
         builder: (context) => _body(context, l10n, _viewModel),
       ),
@@ -72,8 +89,8 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
     final state = vm.state.value;
     final kind = vm.cashflowKind.value;
     final hasInheritedFilters = kind != null || vm.categoryId.value != null;
-    final filtersActive =
-        vm.period.value != AnalyticsPeriod.month || hasInheritedFilters;
+    final isMonth =
+        !vm.isCustomPeriod && vm.period.value == AnalyticsPeriod.month;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
@@ -83,22 +100,31 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
             bottom: AppSpacing.xl,
           ),
           children: [
+            // Кнопки «Сбросить фильтры» в детализации нет (22.67):
+            // период и унаследованные фильтры меняются в Аналитике.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: AppFilterBar(
-                activeCount: filtersActive ? 1 : 0,
-                onReset: filtersActive ? vm.resetFilters : null,
-                resetLabel: l10n.assetsResetFilters,
-                children: [
-                  for (final period in AnalyticsPeriod.values)
-                    AppFilterChip(
-                      label: _periodLabel(l10n, period),
-                      selected: vm.period.value == period,
-                      onSelected: (_) => vm.selectPeriod(period),
-                    ),
-                ],
+              child: AppPeriodField(
+                value: vm.effectiveRange,
+                today: vm.today,
+                earliest: vm.earliestDate.value,
+                onSelected: (selection) {
+                  if (selection.preset == AppPeriodPreset.custom) {
+                    vm.setCustomPeriod(selection.range);
+                  } else {
+                    vm.selectPeriod(switch (selection.preset) {
+                      AppPeriodPreset.month => AnalyticsPeriod.month,
+                      AppPeriodPreset.year => AnalyticsPeriod.year,
+                      _ => AnalyticsPeriod.all,
+                    });
+                  }
+                },
+                onChanged: vm.setCustomPeriod,
               ),
             ),
+            // Унаследованные фильтры — информационная строка, а не чипы
+            // (22.73): чипы выглядели как кнопки/сортировка, но ни на что
+            // не реагировали — «непонятно, что это».
             if (hasInheritedFilters)
               Padding(
                 padding: const EdgeInsets.only(
@@ -106,22 +132,29 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                   right: AppSpacing.md,
                   top: AppSpacing.xs,
                 ),
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xxs,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (kind != null)
-                      AppChip(
-                        label: kind == CashflowKind.income
-                            ? l10n.analyticsCashflowIncome
-                            : l10n.analyticsCashflowExpense,
-                        icon: Icons.filter_alt_outlined,
+                    AppIcon(
+                      shadcn.LucideIcons.filter,
+                      size: 16,
+                      color: AppTheme.of(context).colorScheme.onSurfaceVariant,
+                      semanticLabel: null,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: AppText(
+                        l10n.analyticsInheritedFilters(
+                          _inheritedFilters(l10n, vm),
+                        ),
+                        style: AppTheme.of(context).textTheme.bodySmall
+                            .copyWith(
+                              color: AppTheme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
-                    if (vm.categoryId.value != null)
-                      AppChip(
-                        label: l10n.analyticsDetailsCategoryFilter,
-                        icon: Icons.category_outlined,
-                      ),
+                    ),
                   ],
                 ),
               ),
@@ -145,13 +178,13 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
               _errorState(context, l10n, vm, errorCode)
             else if (vm.points.value.isEmpty)
               AppEmptyState(
-                icon: Icons.bar_chart,
-                title: vm.period.value == AnalyticsPeriod.month
+                icon: shadcn.LucideIcons.chartColumn,
+                title: isMonth
                     ? l10n.analyticsCashflowEmptyMonthTitle
                     : l10n.analyticsCashflowEmptyTitle,
                 message: hasInheritedFilters
                     ? l10n.analyticsDetailsEmptyFilteredMessage
-                    : vm.period.value == AnalyticsPeriod.month
+                    : isMonth
                     ? l10n.analyticsCashflowEmptyMonthMessage
                     : l10n.analyticsCashflowEmptyMessage,
               )
@@ -169,6 +202,18 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
         ),
       ),
     );
+  }
+
+  /// Значения унаследованных фильтров для информационной строки (22.73).
+  String _inheritedFilters(AppLocalizations l10n, CashflowDetailsViewModel vm) {
+    final kind = vm.cashflowKind.value;
+    return <String>[
+      if (kind != null)
+        kind == CashflowKind.income
+            ? l10n.analyticsCashflowIncome
+            : l10n.analyticsCashflowExpense,
+      if (vm.categoryId.value != null) l10n.analyticsDetailsCategoryFilter,
+    ].join(' · ');
   }
 
   Widget _errorState(
@@ -204,13 +249,4 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
       onRetry: vm.reload,
     );
   }
-
-  static String _periodLabel(AppLocalizations l10n, AnalyticsPeriod period) =>
-      switch (period) {
-        AnalyticsPeriod.month => l10n.analyticsPeriodMonth,
-        AnalyticsPeriod.threeMonths => l10n.analyticsPeriodThreeMonths,
-        AnalyticsPeriod.sixMonths => l10n.analyticsPeriodSixMonths,
-        AnalyticsPeriod.year => l10n.analyticsPeriodYear,
-        AnalyticsPeriod.all => l10n.analyticsPeriodAll,
-      };
 }

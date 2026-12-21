@@ -1,16 +1,17 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Скоуп видимости сумм и блюр (D21.4).
-Widget _host({required bool hidden, required Widget child}) => MaterialApp(
+Widget _host({required bool hidden, required Widget child}) => shadcn.ShadcnApp(
   home: AppMoneyVisibility(
     hidden: hidden,
-    child: Scaffold(body: Center(child: child)),
+    child: shadcn.Scaffold(child: Center(child: child)),
   ),
 );
 
@@ -20,7 +21,7 @@ void main() {
   ) async {
     late bool value;
     await tester.pumpWidget(
-      MaterialApp(
+      shadcn.ShadcnApp(
         home: Builder(
           builder: (context) {
             value = AppMoneyVisibility.of(context);
@@ -63,7 +64,7 @@ void main() {
     expect(find.byType(ImageFiltered), findsNothing);
   });
 
-  testWidgets('AppMoneyText блюрится и скрыт из семантики при hidden', (
+  testWidgets('AppMoneyText: точки вместо суммы и семантика скрыта (22.25)', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -77,8 +78,10 @@ void main() {
       ),
     );
 
-    expect(find.text('1 000,00 ₽'), findsOneWidget);
-    expect(find.byType(ImageFiltered), findsOneWidget);
+    // Суммы нет ни визуально (6 крупных точек), ни в дереве.
+    expect(find.text('1 000,00 ₽'), findsNothing);
+    expect(find.text(AppAmountBlur.hiddenDots), findsOneWidget);
+    expect(find.byType(ImageFiltered), findsNothing);
     expect(
       tester.getSemantics(find.byType(AppAmountBlur)).flagsCollection.isHidden,
       isTrue,
@@ -110,7 +113,7 @@ void main() {
     expect(find.text('42'), findsOneWidget);
   });
 
-  testWidgets('AppAmountBlur блюрит и убирает семантику при hidden', (
+  testWidgets('AppAmountBlur: точки и семантика скрыта при hidden (22.25)', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -123,8 +126,11 @@ void main() {
       ),
     );
 
-    expect(find.byType(ImageFiltered), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
+    expect(find.byType(ImageFiltered), findsNothing);
+    expect(find.text('42'), findsNothing);
+    expect(find.text(AppAmountBlur.hiddenDots), findsOneWidget);
+    // Фиксированная длина независимо от значения.
+    expect(AppAmountBlur.hiddenDots.length, 6);
     expect(
       tester.getSemantics(find.byType(AppAmountBlur)).flagsCollection.isHidden,
       isTrue,

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ru.dart';
@@ -523,6 +523,12 @@ abstract class AppLocalizations {
   /// **'Отмена'**
   String get commonCancel;
 
+  /// Подсказка кнопки «назад» в app bar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get commonBack;
+
   /// Кнопка сохранения.
   ///
   /// In ru, this message translates to:
@@ -630,6 +636,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Базовая валюта'**
   String get currenciesBaseAction;
+
+  /// Заголовок страницы истории загруженных курсов валют (22.27).
+  ///
+  /// In ru, this message translates to:
+  /// **'История курсов'**
+  String get ratesHistoryTitle;
+
+  /// Объяснение источника курсов на странице истории (22.27).
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсы автоматически загружаются из Банка России: XML-дайджест XML_daily.asp на дату операции. Курсы, введённые вручную, отмечены в списке подписью «Вручную».'**
+  String get ratesHistoryExplanation;
+
+  /// Источник курса: автоматическая загрузка из ЦБ РФ.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЦБ РФ'**
+  String get ratesHistorySourceCbr;
+
+  /// Источник курса: ручной ввод пользователем.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вручную'**
+  String get ratesHistorySourceManual;
+
+  /// Кнопка догрузки следующей страницы истории курсов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё'**
+  String get ratesHistoryLoadMore;
+
+  /// Тултип кнопки редактирования курса в истории курсов (22.53).
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать курс'**
+  String get ratesHistoryEdit;
+
+  /// Ошибка редактирования курса истории: курс привязан к операциям и неизменяем (22.53).
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот курс уже используется операциями и не может быть изменён.'**
+  String get ratesHistoryEditImmutable;
+
+  /// Заголовок пустого состояния истории курсов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсов пока нет'**
+  String get ratesHistoryEmptyTitle;
+
+  /// Подсказка пустого состояния истории курсов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите кнопку обновления на странице валют, чтобы загрузить курсы.'**
+  String get ratesHistoryEmptyMessage;
 
   /// Действие создания валюты.
   ///
@@ -1075,6 +1135,12 @@ abstract class AppLocalizations {
   /// **'Название счёта'**
   String get accountNameLabel;
 
+  /// Заголовок секции формы счёта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры счёта'**
+  String get accountSectionTitle;
+
   /// Поле выбора банка.
   ///
   /// In ru, this message translates to:
@@ -1296,6 +1362,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить актив'**
   String get assetsAddAsset;
+
+  /// Подпись FAB создания актива на экране Активов.
+  ///
+  /// In ru, this message translates to:
+  /// **'Актив'**
+  String get assetsFabLabel;
+
+  /// Сброс выбора видов активов в мультиселекте фильтра.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get assetsKindsClear;
 
   /// Действие создания инвестиции.
   ///
@@ -1663,6 +1741,12 @@ abstract class AppLocalizations {
   /// **'Все'**
   String get assetsFilterAll;
 
+  /// Селект вида актива в фильтрах каталога.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип актива'**
+  String get assetsFilterKindLabel;
+
   /// Тумблер показа архивных активов.
   ///
   /// In ru, this message translates to:
@@ -1710,6 +1794,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Новая операция'**
   String get transactionFormNew;
+
+  /// Заголовок формы редактирования операции по активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить операцию'**
+  String get transactionFormEdit;
 
   /// Поле выбора актива.
   ///
@@ -1837,6 +1927,12 @@ abstract class AppLocalizations {
   /// **'Перевод между активами'**
   String get transferFormTitle;
 
+  /// Заголовок формы редактирования перевода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить перевод'**
+  String get transferFormEdit;
+
   /// Актив-источник перевода.
   ///
   /// In ru, this message translates to:
@@ -1939,10 +2035,16 @@ abstract class AppLocalizations {
   /// **'Переводы между этим видом актива недоступны.'**
   String get transferErrorAssetKind;
 
-  /// Поле поиска по комментарию.
+  /// Подпись поля периода в фильтрах операций по активам.
   ///
   /// In ru, this message translates to:
-  /// **'Поиск операций'**
+  /// **'Период'**
+  String get transactionsFilterPeriodLabel;
+
+  /// Поле поиска операций: ищет только по комментарию (22.76).
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по комментарию'**
   String get transactionsSearchLabel;
 
   /// Подсказка поиска операций.
@@ -1956,6 +2058,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Очистить поиск'**
   String get transactionsSearchClear;
+
+  /// Подпись мультиселекта фильтра по активам в операциях (22.22).
+  ///
+  /// In ru, this message translates to:
+  /// **'Активы'**
+  String get transactionsFilterAssets;
+
+  /// Плейсхолдер мультиселекта активов при пустом выборе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все активы'**
+  String get transactionsFilterAssetsPlaceholder;
 
   /// Все виды операций.
   ///
@@ -1987,12 +2101,6 @@ abstract class AppLocalizations {
   /// **'Входящие'**
   String get transactionsFilterTransferIn;
 
-  /// Фильтр текущего месяца.
-  ///
-  /// In ru, this message translates to:
-  /// **'Этот месяц'**
-  String get transactionsFilterMonth;
-
   /// Заголовок пустого фильтра журнала.
   ///
   /// In ru, this message translates to:
@@ -2010,6 +2118,29 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сбросить фильтры'**
   String get transactionsResetFilters;
+
+  /// Кнопка на странице актива: журнал операций по этому активу.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции по активу'**
+  String get assetOperationsLink;
+
+  /// Заголовок графика истории актива на странице актива (22.21).
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика стоимости'**
+  String get assetHistoryChartTitle;
+
+  /// Доступная сводка графика истории актива: границы и крайние значения.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {firstDate} по {lastDate}: {first} → {last}'**
+  String assetHistoryChartSummary(
+    String firstDate,
+    String lastDate,
+    String first,
+    String last,
+  );
 
   /// Создание операции из журнала.
   ///
@@ -2197,6 +2328,12 @@ abstract class AppLocalizations {
   /// **'Изменить запись'**
   String get cashflowFormEdit;
 
+  /// Заголовок секции формы записи денежного потока.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры записи'**
+  String get cashflowSectionTitle;
+
   /// Поле категории.
   ///
   /// In ru, this message translates to:
@@ -2335,11 +2472,23 @@ abstract class AppLocalizations {
   /// **'Цена покупки'**
   String get propertyPurchasePriceLabel;
 
-  /// Начальная стоимость недвижимости.
+  /// Подсказка: цена покупки не участвует в расчётах (22.24).
   ///
   /// In ru, this message translates to:
-  /// **'Начальная стоимость'**
+  /// **'Необязательно: только справка на странице актива, на расчёты не влияет.'**
+  String get propertyPurchasePriceHint;
+
+  /// Стартовая оценка при создании недвижимости (22.24).
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость при добавлении'**
   String get propertyValueLabel;
+
+  /// Подсказка: начальная оценка — стартовая точка стоимости (22.24).
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.'**
+  String get propertyValueHint;
 
   /// Валюта стоимости недвижимости.
   ///
@@ -2466,6 +2615,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ежемесячный платёж'**
   String get recurringEdit;
+
+  /// Заголовок секции формы ежемесячного платежа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры платежа'**
+  String get recurringSectionTitle;
 
   /// Чекбокс создания правила из формы дохода/расхода.
   ///
@@ -2767,6 +2922,12 @@ abstract class AppLocalizations {
   /// **'Все'**
   String get cashflowFilterAll;
 
+  /// Плейсхолдер пустого общего фильтра на экране доходов и расходов (22.77).
+  ///
+  /// In ru, this message translates to:
+  /// **'Все фильтры'**
+  String get cashflowAllFilters;
+
   /// Пустой фильтр.
   ///
   /// In ru, this message translates to:
@@ -2785,11 +2946,41 @@ abstract class AppLocalizations {
   /// **'Сбросить фильтры'**
   String get cashflowResetFilters;
 
+  /// Заголовок диалога выбора периода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get periodDialogTitle;
+
+  /// Подпись селекта вида операций.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид операций'**
+  String get cashflowFilterKindLabel;
+
+  /// Подпись селекта периода операций.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get cashflowFilterPeriodLabel;
+
+  /// Пункт селекта архивных: скрывать архивные активы.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только активные'**
+  String get assetsArchivedHide;
+
   /// Открыть дополнительные фильтры.
   ///
   /// In ru, this message translates to:
   /// **'Фильтры'**
   String get cashflowFilters;
+
+  /// Тултип крестика чипа выбранного фильтра в журнале.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр'**
+  String get cashflowFilterChipClear;
 
   /// Сброс фильтра категории.
   ///
@@ -2821,6 +3012,12 @@ abstract class AppLocalizations {
   /// **'Готово'**
   String get commonDone;
 
+  /// Семантика закрытия модального слоя: диалог, шторка, меню.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get commonDismiss;
+
   /// Пометка рублёвых итогов.
   ///
   /// In ru, this message translates to:
@@ -2838,12 +3035,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Недвижимость'**
   String get cashflowPropertyLabel;
-
-  /// Кнопка фильтров со счётчиком.
-  ///
-  /// In ru, this message translates to:
-  /// **'Фильтры · {count}'**
-  String cashflowFiltersWithCount(int count);
 
   /// Контекст недвижимости в форме.
   ///
@@ -3298,14 +3489,20 @@ abstract class AppLocalizations {
   /// Ссылка на экране аналитики и заголовок страницы детализации.
   ///
   /// In ru, this message translates to:
-  /// **'Детализация за месяц'**
+  /// **'Детализация'**
   String get analyticsDetailsTitle;
 
-  /// Read-only чип унаследованного фильтра по категории.
+  /// Унаследованный фильтр по категории в информационной строке детализации (22.73).
   ///
   /// In ru, this message translates to:
-  /// **'Фильтр по категории'**
+  /// **'по категории'**
   String get analyticsDetailsCategoryFilter;
+
+  /// Информационная строка унаследованных фильтров на экране детализации (22.73): значения через « · ».
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры из Аналитики: {filters}'**
+  String analyticsInheritedFilters(String filters);
 
   /// Пояснение пустой детализации при активных унаследованных фильтрах.
   ///
@@ -3468,53 +3665,17 @@ abstract class AppLocalizations {
   /// **'{years} {months} мес'**
   String dashboardSafetyYearsMonths(String years, int months);
 
-  /// База и период усреднения расходов подушки.
+  /// Подпись среднего расхода подушки; сумма выводится отдельно и блюрится (D21.4).
   ///
   /// In ru, this message translates to:
-  /// **'Деньги на всех счетах · средние расходы за 3 полных месяца'**
-  String get dashboardSafetyPeriod;
+  /// **'Средний ежемесячный расход:'**
+  String get dashboardSafetyAvgExpensesLabel;
 
-  /// Целевой размер подушки (для семантики).
+  /// Начало строки недостачи до цели подушки; сумма выводится отдельно (D21.4).
   ///
   /// In ru, this message translates to:
-  /// **'Цель — 6 месяцев расходов ({amount})'**
-  String dashboardSafetyTarget(String amount);
-
-  /// Подпись цели подушки; сумма выводится отдельно и блюрится (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'Цель — 6 месяцев расходов'**
-  String get dashboardSafetyTargetLabel;
-
-  /// Срок достижения цели при текущем профиците (для семантики).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — {months} мес, если откладывать {profit}/мес'**
-  String dashboardSafetyEta(int months, String profit);
-
-  /// Начало строки срока цели; сумма профицита выводится отдельно (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — {months} мес, если откладывать'**
-  String dashboardSafetyEtaPrefix(int months);
-
-  /// Единица профицита в строке срока цели.
-  ///
-  /// In ru, this message translates to:
-  /// **'/мес'**
-  String get dashboardSafetyEtaSuffix;
-
-  /// Срок цели больше 10 лет (для семантики).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — больше 10 лет, если откладывать {profit}/мес'**
-  String dashboardSafetyEtaMoreThan10Years(String profit);
-
-  /// Начало строки срока >10 лет; сумма профицита выводится отдельно (D21.4).
-  ///
-  /// In ru, this message translates to:
-  /// **'До цели — больше 10 лет, если откладывать'**
-  String get dashboardSafetyEtaMoreThan10YearsPrefix;
+  /// **'Вам не хватает'**
+  String get dashboardSafetyShortfallPrefix;
 
   /// Подушка достигла целевых 6 месяцев.
   ///
@@ -3522,11 +3683,11 @@ abstract class AppLocalizations {
   /// **'Цель достигнута'**
   String get dashboardSafetyReached;
 
-  /// При нулевом/отрицательном профиците срок цели не считается.
+  /// Тултип карточки подушки: формула и цифры пользователя (22.20).
   ///
   /// In ru, this message translates to:
-  /// **'Доходы не превышают расходы — цель не приближается'**
-  String get dashboardSafetyNoProfit;
+  /// **'Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: {cash}\nСредний расход в месяц за последние 3 полных месяца: {avg}\nЦель — 6 месяцев расходов: {target}'**
+  String dashboardSafetyTooltip(String cash, String avg, String target);
 
   /// Блок предполагаемого налога с процентов по вкладам (D21.6).
   ///
@@ -3750,6 +3911,48 @@ abstract class AppLocalizations {
   /// **'Скрывать суммы при входе'**
   String get settingsHideAmountsLabel;
 
+  /// Подпись селекта темы оформления.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsThemeLabel;
+
+  /// Пункт селекта темы: тема следует системе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системная'**
+  String get settingsThemeSystem;
+
+  /// Пункт селекта темы: светлое оформление.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get settingsThemeLight;
+
+  /// Пункт селекта темы: тёмное оформление.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get settingsThemeDark;
+
+  /// Секция ставки налога в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Налог'**
+  String get settingsTaxSection;
+
+  /// Поле ставки налога с процентов по вкладам в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка налога с процентов по вкладам, %'**
+  String get settingsTaxRateLabel;
+
+  /// Ошибка нечисловой/вне диапазона ставки налога в настройках.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите число от 0 до 100'**
+  String get settingsTaxRateInvalid;
+
   /// Заголовок экрана о приложении.
   ///
   /// In ru, this message translates to:
@@ -3762,17 +3965,47 @@ abstract class AppLocalizations {
   /// **'Локальный учёт финансов. Данные хранятся на устройстве.'**
   String get aboutDescription;
 
+  /// Заголовок секции возможностей на экране «О приложении» (22.54).
+  ///
+  /// In ru, this message translates to:
+  /// **'Что умеет приложение'**
+  String get aboutFeaturesTitle;
+
+  /// Подробное описание возможностей приложения на экране «О приложении» (22.54).
+  ///
+  /// In ru, this message translates to:
+  /// **'FinanseApp помогает видеть общую картину личных финансов в одном месте:\n\n• активы — счета, вклады, инвестиции и недвижимость, их валюта и текущая оценка;\n• операции — доходы, расходы и переводы между счетами, с категориями и подкатегориями;\n• регулярные операции по расписанию и цели накопления;\n• аналитику за выбранный период: итоги, структуру расходов и динамику;\n• курсы валют Банка России на дату операции и ручной ввод курса;\n• главную страницу с балансом, «подушкой безопасности» и оценкой налога по вкладам.\n\nВсе данные хранятся только на этом устройстве. Резервную копию можно выгрузить в файл и импортировать обратно на другом устройстве.'**
+  String get aboutFeatures;
+
+  /// Заголовок секции ограничений на экране «О приложении» (22.54).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ограничения'**
+  String get aboutLimitationsTitle;
+
+  /// Описание ограничений приложения на экране «О приложении» (22.54).
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение работает офлайн и не подключается к банкам, брокерам и облачным сервисам: нет автоматической синхронизации и рыночных котировок. Стоимость инвестиций и недвижимости вы задаёте сами оценками, а курсы валют берутся на дату операции из Банка России либо вводятся вручную — поэтому итоги в базовой валюте зависят от сохранённых курсов.'**
+  String get aboutLimitations;
+
+  /// Заголовок секции дисклеймера на экране «О приложении» (22.54).
+  ///
+  /// In ru, this message translates to:
+  /// **'Важно'**
+  String get aboutDisclaimerTitle;
+
+  /// Дисклеймер о примерном характере вычислений на экране «О приложении» (22.54).
+  ///
+  /// In ru, this message translates to:
+  /// **'Все вычисления в приложении носят примерный характер и зависят от полноты и точности внесённых вами данных, оценок и курсов валют. Баланс в базовой валюте, «подушка безопасности», средний расход и оценка налога — ориентиры для понимания картины, а не точные финансовые показатели. Приложение не даёт финансовых рекомендаций: решения о деньгах вы принимаете самостоятельно, и разработчики не несут ответственности за действия, совершённые на основе этих расчётов.'**
+  String get aboutDisclaimer;
+
   /// Секция «О приложении» в настройках.
   ///
   /// In ru, this message translates to:
   /// **'О приложении'**
   String get settingsAboutSection;
-
-  /// Переход на экран About из настроек.
-  ///
-  /// In ru, this message translates to:
-  /// **'Подробнее'**
-  String get settingsAboutDetails;
 
   /// Секция backup в настройках.
   ///

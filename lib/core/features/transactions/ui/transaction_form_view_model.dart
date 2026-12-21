@@ -7,6 +7,8 @@ import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
@@ -28,6 +30,8 @@ class TransactionFormViewModel {
     required this.today,
     this.initialAssetId,
     this.initialKind = AssetTransactionKind.deposit,
+    this.editingId,
+    this.cashflowRepository,
   });
 
   final AssetRepository assetRepository;
@@ -39,18 +43,58 @@ class TransactionFormViewModel {
   final int? initialAssetId;
   final AssetTransactionKind initialKind;
 
+  /// Редактирование существующей операции (22.47); null — создание.
+  final int? editingId;
+  final CashflowRepository? cashflowRepository;
+
   final Signal<ViewState<void>> state = signal(const ViewLoading());
   final Signal<List<Asset>> assets = signal(const []);
   final Signal<Map<String, Currency>> currencies = signal(const {});
   final Signal<List<CashflowCategory>> categories = signal(const []);
   final Signal<bool> busy = signal(false);
 
+  /// Редактируемая операция и её связанная запись cashflow (если есть).
+  final Signal<AssetTransaction?> existing = signal(null);
+  final Signal<CashflowEntry?> linkedEntry = signal(null);
+
+  bool get isEditing => editingId != null;
+
   Future<void> load() async {
     try {
-      final snapshots = await assetRepository.watchAll().first;
+      if (editingId != null) {
+        final current = await transactionRepository.getById(editingId!);
+        // Нога перевода напрямую не редактируется (домен запрещает):
+        // сюда ведёт только форма перевода целиком.
+        if (current.transferId != null) {
+          state.value = const ViewError(DomainErrorCode.validation);
+          return;
+        }
+        existing.value = current;
+        final entryId = current.cashflowEntryId;
+        final cashflow = cashflowRepository;
+        if (entryId != null && cashflow != null) {
+          try {
+            final linked = await cashflow.getById(entryId);
+            linkedEntry.value = linked;
+            await loadCategories(linked.kind);
+          } on DomainException {
+            // Связанная запись недоступна — классификация просто не показана.
+          }
+        }
+      }
+      // Редактируемая операция могла быть записана на архивный актив:
+      // такой актив обязан остаться в списке, иначе селект падает/не
+      // сохраняет правку (как в форме перевода, 22.47/22.80).
+      final keepIds = {existing.value?.assetId};
+      final snapshots = await assetRepository
+          .watchAll(includeArchived: true)
+          .first;
       assets.value = [
         for (final snapshot in snapshots)
-          if (snapshot.asset.kind != AssetKind.property) snapshot.asset,
+          if (snapshot.asset.kind != AssetKind.property &&
+              (snapshot.asset.archivedAt == null ||
+                  keepIds.contains(snapshot.asset.id)))
+            snapshot.asset,
       ];
       final currencyList = await currencyRepository.getEnabled();
       currencies.value = {
@@ -66,7 +110,9 @@ class TransactionFormViewModel {
 
   Future<void> loadCategories(CashflowKind kind) async {
     try {
-      categories.value = await categoryRepository.watchByKind(kind).first;
+      categories.value = await categoryRepository
+          .watchByKind(kind, includeArchived: true)
+          .first;
     } on Exception {
       categories.value = const [];
     }
@@ -146,17 +192,20 @@ class TransactionFormViewModel {
         occurredOn,
         manualRate: manualRate,
       );
-      final id = await transactionRepository.create(
-        AssetTransactionDraft(
-          assetId: assetId,
-          kind: kind,
-          amount: amount,
-          occurredOn: occurredOn,
-          rateToRub: rate.rateToRub,
-          comment: (comment?.trim().isEmpty ?? true) ? null : comment!.trim(),
-          classification: classification,
-        ),
+      final draft = AssetTransactionDraft(
+        assetId: assetId,
+        kind: kind,
+        amount: amount,
+        occurredOn: occurredOn,
+        rateToRub: rate.rateToRub,
+        comment: (comment?.trim().isEmpty ?? true) ? null : comment!.trim(),
+        classification: classification,
       );
+      if (editingId != null) {
+        await transactionRepository.revise(editingId!, draft);
+        return Success(editingId!);
+      }
+      final id = await transactionRepository.create(draft);
       return Success(id);
     } on DomainException catch (error) {
       return Failure(error);

@@ -14,8 +14,11 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_filter_bar.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
+import 'package:finanseapp/core/features/assets/domain/asset.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
+import 'package:finanseapp/uikit/app_select.dart';
+import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -23,7 +26,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Журнал операций по активам: фильтры, группы по дате, детали (6.3).
@@ -92,29 +96,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return AppScaffold(
       title: l10n.navOperations,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.transactionsAdd,
         onPressed: _add,
       ),
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenPadding(
-                MediaQuery.sizeOf(context).width,
-              ),
+            // Горизонтальный отступ как у фильтров ниже (md), чтобы
+            // левый край табов совпадал с поиском и селектами (22.79).
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.formMaxWidth,
-                ),
-                child: OperationsTabs(
-                  current: 'transactions',
-                  onChanged: widget.onTabChanged,
-                ),
-              ),
+            // Одиночный ряд табов — на всю ширину контейнера (22.79).
+            child: OperationsTabs(
+              current: 'transactions',
+              onChanged: widget.onTabChanged,
             ),
           ),
           Expanded(
@@ -126,6 +124,37 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     state is ViewData<List<AssetTransaction>> &&
                     state.value.isNotEmpty;
                 final showFilters = hasRows || vm.filtersActive;
+                // Поля фильтров собираются в фазе build (чтение сигналов
+                // подписывает SignalBuilder, включая поздний приход активов
+                // и earliestDate); LayoutBuilder только раскладывает.
+                final assetsFilter = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppText(l10n.transactionsFilterAssets),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppMultiSelect<int>(
+                      items: _assetItems(l10n, vm),
+                      values: vm.assetIds.value,
+                      placeholder: l10n.transactionsFilterAssetsPlaceholder,
+                      resetLabel: l10n.assetsKindsClear,
+                      onChanged: vm.setAssetIds,
+                    ),
+                  ],
+                );
+                final periodFilter = AppPeriodField(
+                  label: l10n.transactionsFilterPeriodLabel,
+                  value: vm.effectiveRange,
+                  today: vm.today,
+                  earliest: vm.earliestDate.value,
+                  onSelected: (selection) {
+                    if (selection.preset == AppPeriodPreset.all) {
+                      vm.setAllTime();
+                    } else {
+                      vm.setRange(selection.range);
+                    }
+                  },
+                  onChanged: vm.setRange,
+                );
                 return Column(
                   children: [
                     if (showFilters)
@@ -136,6 +165,72 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // Вид операции — сегмент-табы сразу под блоком
+                            // табов «Доходы и расходы / Операции по активам /
+                            // Регулярные» (22.44), центрирование — как у них.
+                            // Отдельной кнопки «Сбросить фильтры» нет:
+                            // каждый фильтр сбрасывается своим контролом
+                            // («Все», пресет «Всё время», очистка поиска/
+                            // активов); общий сброс остался только в
+                            // пустом состоянии выборки.
+                            // Вид операции — одиночный ряд сегментов сразу
+                            // под блоком табов; на всю ширину контейнера,
+                            // высотой 48dp как поля фильтров (22.79).
+                            AppSegmentedControl<AssetTransactionKind?>(
+                              selected: {vm.kind.value},
+                              onSelectionChanged: (values) =>
+                                  vm.setKind(values.single),
+                              segments: [
+                                AppSegment<AssetTransactionKind?>(
+                                  value: null,
+                                  label: l10n.transactionsFilterAll,
+                                ),
+                                AppSegment<AssetTransactionKind?>(
+                                  value: AssetTransactionKind.deposit,
+                                  label: l10n.transactionsFilterDeposit,
+                                ),
+                                AppSegment<AssetTransactionKind?>(
+                                  value: AssetTransactionKind.withdrawal,
+                                  label: l10n.transactionsFilterWithdrawal,
+                                ),
+                                AppSegment<AssetTransactionKind?>(
+                                  value: AssetTransactionKind.transferOut,
+                                  label: l10n.transactionsFilterTransferOut,
+                                ),
+                                AppSegment<AssetTransactionKind?>(
+                                  value: AssetTransactionKind.transferIn,
+                                  label: l10n.transactionsFilterTransferIn,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            // «Активы | Период» в ряд на широком экране
+                            // (22.44); на компактном — столбцом во всю ширину,
+                            // иначе диапазон периода обрезается (22.80).
+                            LayoutBuilder(
+                              builder: (context, constraints) =>
+                                  constraints.maxWidth <
+                                      AppSpacing.twoColumnBreakpoint
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        assetsFilter,
+                                        const SizedBox(height: AppSpacing.sm),
+                                        periodFilter,
+                                      ],
+                                    )
+                                  : Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(child: assetsFilter),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Expanded(child: periodFilter),
+                                      ],
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
                             AppSearchField(
                               controller: _search,
                               label: l10n.transactionsSearchLabel,
@@ -143,65 +238,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               onChanged: vm.setQuery,
                               onClear: () => vm.setQuery(''),
                               clearTooltip: l10n.transactionsSearchClear,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            AppFilterBar(
-                              activeCount:
-                                  (vm.query.value.trim().isEmpty ? 0 : 1) +
-                                  (vm.kind.value == null ? 0 : 1) +
-                                  (vm.monthOnly.value ? 1 : 0),
-                              onReset: vm.filtersActive && hasRows
-                                  ? _resetFilters
-                                  : null,
-                              resetLabel: l10n.transactionsResetFilters,
-                              children: [
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterAll,
-                                  selected: vm.kind.value == null,
-                                  onSelected: (_) => vm.setKind(null),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterDeposit,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.deposit,
-                                  onSelected: (_) =>
-                                      vm.setKind(AssetTransactionKind.deposit),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterWithdrawal,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.withdrawal,
-                                  onSelected: (_) => vm.setKind(
-                                    AssetTransactionKind.withdrawal,
-                                  ),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterTransferOut,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.transferOut,
-                                  onSelected: (_) => vm.setKind(
-                                    AssetTransactionKind.transferOut,
-                                  ),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterTransferIn,
-                                  selected:
-                                      vm.kind.value ==
-                                      AssetTransactionKind.transferIn,
-                                  onSelected: (_) => vm.setKind(
-                                    AssetTransactionKind.transferIn,
-                                  ),
-                                ),
-                                AppFilterChip(
-                                  label: l10n.transactionsFilterMonth,
-                                  selected: vm.monthOnly.value,
-                                  icon: Icons.calendar_month_outlined,
-                                  onSelected: vm.setMonthOnly,
-                                ),
-                              ],
                             ),
                           ],
                         ),
@@ -233,7 +269,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           value.isEmpty
                               ? (vm.filtersActive
                                     ? AppEmptyState(
-                                        icon: Icons.search_off,
+                                        icon: shadcn.LucideIcons.searchX,
                                         title:
                                             l10n.transactionsFilteredEmptyTitle,
                                         message: l10n
@@ -243,7 +279,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         onAction: _resetFilters,
                                       )
                                     : AppEmptyState(
-                                        icon: Icons.receipt_long_outlined,
+                                        icon: shadcn.LucideIcons.receiptText,
                                         title: l10n.transactionsEmptyTitle,
                                         message: l10n.transactionsEmptyMessage,
                                         actionLabel: l10n.transactionsAdd,
@@ -321,11 +357,45 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
+  /// Пункты мультиселекта активов: подгруппы по видам (недвижимость,
+  /// инвестиции, счета), внутри группы — по имени (22.22).
+  static List<AppSelectItem<int>> _assetItems(
+    AppLocalizations l10n,
+    TransactionsViewModel vm,
+  ) {
+    String kindLabel(AssetKind kind) => switch (kind) {
+      AssetKind.property => l10n.assetKindProperty,
+      AssetKind.investment => l10n.assetKindInvestment,
+      AssetKind.account => l10n.assetKindAccount,
+    };
+
+    final items = <AppSelectItem<int>>[];
+    for (final kind in const [
+      AssetKind.property,
+      AssetKind.investment,
+      AssetKind.account,
+    ]) {
+      final ofKind =
+          vm.assets.value.where((asset) => asset.kind == kind).toList()
+            ..sort((a, b) => a.name.compareTo(b.name));
+      for (final asset in ofKind) {
+        items.add(
+          AppSelectItem<int>(
+            value: asset.id,
+            label: asset.name,
+            group: kindLabel(kind),
+          ),
+        );
+      }
+    }
+    return items;
+  }
+
   static IconData _kindIcon(AssetTransactionKind kind) => switch (kind) {
-    AssetTransactionKind.deposit => Icons.add_circle_outline,
-    AssetTransactionKind.withdrawal => Icons.remove_circle_outline,
-    AssetTransactionKind.transferOut => Icons.north_east,
-    AssetTransactionKind.transferIn => Icons.south_west,
+    AssetTransactionKind.deposit => shadcn.LucideIcons.circlePlus,
+    AssetTransactionKind.withdrawal => shadcn.LucideIcons.circleMinus,
+    AssetTransactionKind.transferOut => shadcn.LucideIcons.arrowUpRight,
+    AssetTransactionKind.transferIn => shadcn.LucideIcons.arrowDownLeft,
   };
 
   static String _kindLabel(AppLocalizations l10n, AssetTransactionKind kind) =>

@@ -1,14 +1,22 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/widgets.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
-Widget testApp(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light(),
-    home: Scaffold(body: child),
+Widget testApp(Widget child, {bool dark = false}) {
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
+    supportedLocales: const [Locale('ru')],
+    home: shadcn.Scaffold(child: child),
   );
 }
 
@@ -22,6 +30,16 @@ void main() {
       await tester.tap(find.text('Сохранить'));
       await tester.pump();
       expect(taps, 1);
+    });
+
+    testWidgets('высота кнопки не ниже 48dp (22.30)', (tester) async {
+      await tester.pumpWidget(
+        testApp(AppButton(label: 'Сохранить', onPressed: () {})),
+      );
+      expect(
+        tester.getSize(find.byType(AppButton)).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
     });
 
     testWidgets('disabled и pending не вызывают callback', (tester) async {
@@ -47,7 +65,7 @@ void main() {
       expect(semantics.value, 'Выполняется');
     });
 
-    testWidgets('destructive использует error-роль, expense — нет', (
+    testWidgets('destructive использует destructive-роль, filled — primary', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -63,17 +81,46 @@ void main() {
           ),
         ),
       );
-      final scheme = AppTheme.light().colorScheme;
-      final errorButton = tester.widget<FilledButton>(
+      expect(
         find.ancestor(
           of: find.text('Удалить'),
-          matching: find.byType(FilledButton),
+          matching: find.byType(shadcn.DestructiveButton),
         ),
+        findsOneWidget,
       );
       expect(
-        errorButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-        scheme.error,
+        find.ancestor(
+          of: find.text('Расход'),
+          matching: find.byType(shadcn.PrimaryButton),
+        ),
+        findsOneWidget,
       );
+    });
+
+    testWidgets('tonal залит secondaryContainer и отличим от фона', (
+      tester,
+    ) async {
+      // 22.9: после перехода на shadcn `tonal` совпадал с фоном карточки.
+      await tester.pumpWidget(
+        testApp(
+          const AppButton(label: 'Доход', variant: AppButtonVariant.tonal),
+        ),
+      );
+      final theme = AppTheme.of(tester.element(find.text('Доход')));
+      final button = tester.widget<shadcn.Button>(
+        find
+            .ancestor(
+              of: find.text('Доход'),
+              matching: find.byType(shadcn.Button),
+            )
+            .first,
+      );
+      final decoration = button.style.decoration(
+        tester.element(find.text('Доход')),
+        <WidgetState>{},
+      ) as BoxDecoration;
+      expect(decoration.color, theme.colorScheme.secondaryContainer);
+      expect(decoration.color, isNot(theme.colorScheme.surface));
     });
   });
 
@@ -83,16 +130,31 @@ void main() {
       await tester.pumpWidget(
         testApp(
           AppIconButton(
-            icon: Icons.more_vert,
+            icon: shadcn.LucideIcons.ellipsisVertical,
             tooltip: 'Действия',
             onPressed: () => taps++,
           ),
         ),
       );
-      expect(find.byTooltip('Действия'), findsOneWidget);
-      await tester.tap(find.byTooltip('Действия'));
+      expect(find.bySemanticsLabel('Действия'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Действия'));
       await tester.pump();
       expect(taps, 1);
+    });
+
+    testWidgets('хит-зона не меньше 48×48dp (22.30)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          AppIconButton(
+            icon: shadcn.LucideIcons.ellipsisVertical,
+            tooltip: 'Действия',
+            onPressed: () {},
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(AppIconButton));
+      expect(size.width, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      expect(size.height, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
     });
   });
 
@@ -150,6 +212,45 @@ void main() {
       await tester.pump();
       expect(value, isTrue);
     });
+
+    testWidgets(
+      'подпись свитча у левого края, без внутреннего отступа (22.52)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            AppSwitch(value: true, label: 'Биометрия', onChanged: (_) {}),
+          ),
+        );
+        final switchRect = tester.getRect(find.byType(AppSwitch));
+        final labelRect = tester.getRect(find.text('Биометрия'));
+        expect(labelRect.left - switchRect.left, closeTo(0, 0.5));
+      },
+    );
+
+    testWidgets(
+      'бокс чекбокса у левого края, без внутреннего отступа (22.56)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            AppCheckbox(value: true, label: 'Основной', onChanged: (_) {}),
+          ),
+        );
+        final outerRect = tester.getRect(find.byType(AppCheckbox));
+        final checkboxRect = tester.getRect(find.byType(shadcn.Checkbox));
+        expect(checkboxRect.left - outerRect.left, closeTo(0, 0.5));
+      },
+    );
+
+    testWidgets('подпись отделена от бокса зазором AppSpacing.sm', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(AppCheckbox(value: true, label: 'Основной', onChanged: (_) {})),
+      );
+      final checkboxRect = tester.getRect(find.byType(shadcn.Checkbox));
+      final labelRect = tester.getRect(find.text('Основной'));
+      expect(labelRect.left - checkboxRect.right, closeTo(AppSpacing.sm, 0.5));
+    });
   });
 
   group('AppPopupMenu', () {
@@ -175,6 +276,82 @@ void main() {
     });
   });
 
+  group('showAppSnackBar', () {
+    testWidgets('тост не перекрывает FAB на узкой ширине (22.9)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              height: 600,
+              child: AppScaffold(
+                body: Builder(
+                  builder: (context) => AppButton(
+                    label: 'Показать',
+                    onPressed: () =>
+                        showAppSnackBar(context, message: 'Готово.'),
+                  ),
+                ),
+                floatingActionButton: AppFloatingActionButton(
+                  icon: shadcn.LucideIcons.plus,
+                  tooltip: 'Добавить',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Показать'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      // Короткое подтверждение: в реальном шрифте оно ещё уже — тестовый
+      // шрифт рисует глифы заметно шире, длинная строка задела бы FAB
+      // даже при bottomLeft (компромисс зафиксирован в PLAN 22.9).
+      final toastRect = tester.getRect(find.text('Готово.'));
+      final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
+      expect(
+        toastRect.overlaps(fabRect),
+        isFalse,
+        reason: 'тост не должен пересекаться с FAB',
+      );
+      // Автоскрытие тоста (4 с) — иначе висящий Timer после теста.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+    });
+
+    testWidgets('действие тоста — тап-цель не ниже 48dp (22.30)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (context) => AppButton(
+              label: 'Показать',
+              onPressed: () => showAppSnackBar(
+                context,
+                message: 'Готово.',
+                actionLabel: 'Отменить',
+                onAction: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Показать'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        tester.getSize(find.byType(AppTapRegion)).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+    });
+  });
+
   group('AppNavigationBar', () {
     testWidgets('отражает selection и вызывает callback', (tester) async {
       var index = -1;
@@ -186,11 +363,11 @@ void main() {
             destinations: const <AppNavigationDestination>[
               AppNavigationDestination(
                 label: 'Главная',
-                icon: Icons.home_outlined,
+                icon: shadcn.LucideIcons.house,
               ),
               AppNavigationDestination(
                 label: 'Операции',
-                icon: Icons.receipt_long_outlined,
+                icon: shadcn.LucideIcons.receiptText,
               ),
             ],
           ),
@@ -198,6 +375,52 @@ void main() {
       );
       await tester.tap(find.text('Операции'));
       expect(index, 1);
+    });
+
+    testWidgets('активный пункт подсвечен иконкой, а не контейнером (22.59)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          AppNavigationBar(
+            selectedIndex: 1,
+            onDestinationSelected: (_) {},
+            destinations: const <AppNavigationDestination>[
+              AppNavigationDestination(
+                label: 'Главная',
+                icon: shadcn.LucideIcons.house,
+              ),
+              AppNavigationDestination(
+                label: 'Операции',
+                icon: shadcn.LucideIcons.receiptText,
+              ),
+            ],
+          ),
+        ),
+      );
+      final scheme = AppTheme.of(tester.element(find.byType(AppNavigationBar)))
+          .colorScheme;
+      final icons = tester
+          .widgetList<AppIcon>(
+            find.descendant(
+              of: find.byType(AppNavigationBar),
+              matching: find.byType(AppIcon),
+            ),
+          )
+          .toList();
+      expect(icons, hasLength(2));
+      expect(icons[0].color, isNull);
+      expect(icons[1].color, scheme.primary);
+      // Контейнер пункта без заливки: selectedStyle — ghost.
+      final items = tester
+          .widgetList<shadcn.NavigationItem>(
+            find.descendant(
+              of: find.byType(AppNavigationBar),
+              matching: find.byType(shadcn.NavigationItem),
+            ),
+          )
+          .toList();
+      expect(items[1].selectedStyle, isNotNull);
     });
   });
 }

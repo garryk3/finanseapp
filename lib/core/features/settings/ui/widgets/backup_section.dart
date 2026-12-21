@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/backup/domain/backup_exception.dart';
 import 'package:finanseapp/core/features/backup/logic/backup_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -9,7 +10,8 @@ import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Резервная копия: share/save/import и restart-диалог (10.4).
@@ -26,7 +28,7 @@ class BackupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     return SignalBuilder(
       builder: (context) {
         final state = viewModel.state.value;
@@ -35,7 +37,7 @@ class BackupSection extends StatelessWidget {
           _action(
             context,
             label: l10n.backupShare,
-            icon: Icons.ios_share,
+            icon: shadcn.LucideIcons.share,
             action: BackupAction.share,
             state: state,
             enabled: !blocked,
@@ -44,7 +46,7 @@ class BackupSection extends StatelessWidget {
           _action(
             context,
             label: l10n.backupSave,
-            icon: Icons.save_alt,
+            icon: shadcn.LucideIcons.download,
             action: BackupAction.save,
             state: state,
             enabled: !blocked,
@@ -54,7 +56,7 @@ class BackupSection extends StatelessWidget {
           _action(
             context,
             label: l10n.backupImport,
-            icon: Icons.file_download_outlined,
+            icon: shadcn.LucideIcons.fileDown,
             action: BackupAction.import,
             state: state,
             enabled: !blocked,
@@ -71,7 +73,7 @@ class BackupSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppIcon(
-                    Icons.lock_open_outlined,
+                    shadcn.LucideIcons.lockOpen,
                     size: 20,
                     color: resolveStatusToneColor(
                       context,
@@ -113,8 +115,8 @@ class BackupSection extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 AppText(
                   l10n.backupRestoreFailed,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: scheme.error),
+                  style: AppTheme.of(context).textTheme.bodySmall
+                      .copyWith(color: scheme.error),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
@@ -183,9 +185,9 @@ class BackupSection extends StatelessWidget {
         children: [
           if (isError) ...[
             AppIcon(
-              Icons.error_outline,
+              shadcn.LucideIcons.circleAlert,
               size: 18,
-              color: Theme.of(context).colorScheme.error,
+              color: AppTheme.of(context).colorScheme.error,
             ),
             const SizedBox(width: AppSpacing.xxs),
           ],
@@ -193,8 +195,8 @@ class BackupSection extends StatelessWidget {
             child: AppText(
               text,
               style: isError
-                  ? Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.error)
+                  ? AppTheme.of(context).textTheme.bodySmall
+                        .copyWith(color: AppTheme.of(context).colorScheme.error)
                   : null,
             ),
           ),

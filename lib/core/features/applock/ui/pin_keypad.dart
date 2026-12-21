@@ -1,7 +1,9 @@
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_ink_well.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Цифровая клавиатура PIN: 0–9 и стирание. Feature-виджет applock.
 class PinKeypad extends StatelessWidget {
@@ -20,7 +22,7 @@ class PinKeypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.headlineSmall;
+    final textStyle = AppTheme.of(context).textTheme.headlineSmall;
 
     Widget key(String digit) => AppInkWell(
       onTap: () => onDigit(digit),
@@ -66,7 +68,7 @@ class PinKeypad extends StatelessWidget {
                     width: _keySize,
                     height: _keySize,
                     child: const Center(
-                      child: AppIcon(Icons.backspace_outlined, size: 22),
+                      child: AppIcon(shadcn.LucideIcons.delete, size: 22),
                     ),
                   ),
                 ),

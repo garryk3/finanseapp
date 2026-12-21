@@ -1,4 +1,5 @@
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
@@ -48,6 +49,26 @@ final class AssetComparisonViewModel {
   final Signal<List<Asset>> assets = signal(const []);
   final Signal<Set<int>> selected = signal(const {});
   final Signal<AnalyticsPeriod> period = signal(AnalyticsPeriod.month);
+
+  /// Произвольный диапазон из календаря периода (22.37); не null
+  /// перекрывает пресетный [period].
+  final Signal<DateRange?> customRange = signal(null);
+
+  /// Самая ранняя дата создания выбранных активов — начало пресета
+  /// «Всё время» (22.37).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// «Сегодня» — конец пресетов.
+  LocalDate get today => now();
+
+  /// Эффективный отображаемый интервал поля периода (22.37).
+  DateRange get effectiveRange =>
+      customRange.value ??
+      analyticsRange(
+        period: period.value,
+        today: now(),
+        earliest: earliestDate.value,
+      );
   final Signal<AssetComparisonMode> mode = signal(AssetComparisonMode.absolute);
   final Signal<List<AssetComparisonSeries>> series = signal(const []);
   final Signal<Currency?> baseCurrency = signal(null);
@@ -97,7 +118,14 @@ final class AssetComparisonViewModel {
   }
 
   void setPeriod(AnalyticsPeriod value) {
+    customRange.value = null;
     period.value = value;
+    reload();
+  }
+
+  /// Диапазон из поля периода (22.37): календарь или пресет.
+  void setRange(DateRange range) {
+    customRange.value = range;
     reload();
   }
 
@@ -125,20 +153,21 @@ final class AssetComparisonViewModel {
         for (final asset in assets.value)
           if (ids.contains(asset.id)) asset,
       ];
-      final earliest = period.value == AnalyticsPeriod.all
-          ? selectedAssets
-                .map(
-                  (asset) => LocalDate.fromDateTime(asset.createdAt.toLocal()),
-                )
-                .reduce(
-                  (left, right) => left.compareTo(right) <= 0 ? left : right,
-                )
-          : null;
-      final range = analyticsRange(
-        period: period.value,
-        today: now(),
-        earliest: earliest,
-      );
+      LocalDate? earliest;
+      for (final asset in selectedAssets) {
+        final created = LocalDate.fromDateTime(asset.createdAt.toLocal());
+        if (earliest == null || created.compareTo(earliest) < 0) {
+          earliest = created;
+        }
+      }
+      earliestDate.value = earliest;
+      final range =
+          customRange.value ??
+          analyticsRange(
+            period: period.value,
+            today: now(),
+            earliest: earliest,
+          );
       final raw = <int, List<NetWorthPoint>>{};
       for (final asset in assets.value) {
         if (!ids.contains(asset.id)) continue;

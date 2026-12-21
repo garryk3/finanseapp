@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
+import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -41,6 +42,29 @@ final class CashflowDetailsViewModel {
 
   final Signal<ViewState<void>> state = signal(const ViewLoading());
   final Signal<AnalyticsPeriod> period = signal(AnalyticsPeriod.month);
+
+  /// Произвольный диапазон из календаря (22.18); не null перекрывает
+  /// пресетный [period].
+  final Signal<DateRange?> customRange = signal(null);
+
+  /// Выбран ли произвольный период вместо пресетного.
+  bool get isCustomPeriod => customRange.value != null;
+
+  /// Первая запись в БД — начало пресета «Всё время» (22.37).
+  final Signal<LocalDate?> earliestDate = signal(null);
+
+  /// «Сегодня» на момент последнего reload — конец пресетов.
+  LocalDate get today => _today;
+
+  /// Эффективный отображаемый интервал (22.37): произвольный диапазон
+  /// либо пресет от первой записи/сегодня.
+  DateRange get effectiveRange =>
+      customRange.value ??
+      analyticsRange(
+        period: period.value,
+        today: _today,
+        earliest: earliestDate.value,
+      );
   final Signal<CashflowKind?> cashflowKind = signal(null);
   final Signal<int?> categoryId = signal(null);
   final Signal<List<CashflowPeriodPoint>> points = signal(const []);
@@ -66,8 +90,15 @@ final class CashflowDetailsViewModel {
   }
 
   void selectPeriod(AnalyticsPeriod value) {
-    if (period.value == value) return;
+    if (!isCustomPeriod && period.value == value) return;
+    customRange.value = null;
     period.value = value;
+    _reload();
+  }
+
+  /// Произвольный период из календаря (22.18).
+  void setCustomPeriod(DateRange range) {
+    customRange.value = range;
     _reload();
   }
 
@@ -77,8 +108,8 @@ final class CashflowDetailsViewModel {
   /// `cashflowSeries` группирует по месяцам только при диапазоне >62 дней
   /// (`CashflowAnalytics._groupByMonth`).
   bool get monthlyBuckets {
-    if (period.value == AnalyticsPeriod.month) return false;
-    if (period.value != AnalyticsPeriod.all) return true;
+    if (!isCustomPeriod && period.value == AnalyticsPeriod.month) return false;
+    if (!isCustomPeriod && period.value != AnalyticsPeriod.all) return true;
     final points = this.points.value;
     if (points.length < 2) return false;
     final days =
@@ -92,6 +123,7 @@ final class CashflowDetailsViewModel {
 
   /// Сбрасывает и период, и унаследованные фильтры типа/категории.
   void resetFilters() {
+    customRange.value = null;
     period.value = AnalyticsPeriod.month;
     cashflowKind.value = null;
     categoryId.value = null;
@@ -109,9 +141,18 @@ final class CashflowDetailsViewModel {
     try {
       final base = await settingsRepository.getBaseCurrency();
       final currencyList = await currencyRepository.watchAll().first;
-      final range = analyticsRange(period: period.value, today: _today);
+      earliestDate.value = await queries.earliestActivityDate();
+      final range =
+          customRange.value ??
+          analyticsRange(
+            period: period.value,
+            today: _today,
+            earliest: earliestDate.value,
+          );
       final filter = CashflowFilter(
-        period: period.value == AnalyticsPeriod.all ? null : range,
+        period: isCustomPeriod || period.value != AnalyticsPeriod.all
+            ? range
+            : null,
         kind: cashflowKind.value,
         categoryId: categoryId.value,
       );

@@ -1,3 +1,4 @@
+import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 
@@ -22,4 +23,10 @@ abstract interface class CashflowRepository {
   Future<void> softDelete(int id);
 
   Future<void> restore(int id);
+}
+
+/// Быстрое чтение даты самой ранней записи (22.80); [propertyId] ограничивает
+/// выборку денежным потоком объекта.
+abstract interface class CashflowEarliestSource {
+  Future<LocalDate?> earliestOccurredOn({int? propertyId});
 }

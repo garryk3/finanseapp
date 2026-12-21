@@ -1,4 +1,5 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/features/backup/domain/backup_service.dart';
 import 'package:finanseapp/core/features/backup/logic/backup_view_model.dart';
@@ -13,11 +14,15 @@ import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _usd = Currency(
   code: 'USD',
@@ -46,6 +51,8 @@ final class _Updates implements UpdateService {
 }
 
 final class _Settings implements SettingsRepository {
+  int taxRatePercent = defaultTaxRatePercent;
+
   @override
   Stream<Currency> watchBaseCurrency() => Stream.value(_usd);
 
@@ -55,16 +62,17 @@ final class _Settings implements SettingsRepository {
   @override
   Future<void> setBaseCurrency(String code) async {}
   @override
-  Future<int> getTaxRatePercent() async => defaultTaxRatePercent;
+  Future<int> getTaxRatePercent() async => taxRatePercent;
 
   @override
-  Future<void> setTaxRatePercent(int percent) async {}
+  Future<void> setTaxRatePercent(int percent) async => taxRatePercent = percent;
 }
 
 final class _DisplaySettings implements DisplaySettingsRepository {
   _DisplaySettings({this.hidden = false});
 
   bool hidden;
+  AppThemePreference theme = AppThemePreference.system;
 
   @override
   Stream<bool> watchAmountsHidden() => Stream.value(hidden);
@@ -74,6 +82,16 @@ final class _DisplaySettings implements DisplaySettingsRepository {
 
   @override
   Future<void> setAmountsHidden(bool value) async => hidden = value;
+
+  @override
+  Stream<AppThemePreference> watchThemePreference() => Stream.value(theme);
+
+  @override
+  Future<AppThemePreference> getThemePreference() async => theme;
+
+  @override
+  Future<void> setThemePreference(AppThemePreference preference) async =>
+      theme = preference;
 }
 
 void main() {
@@ -87,6 +105,7 @@ void main() {
     WidgetTester tester, {
     required Widget home,
     List<GoRoute> routes = const [],
+    bool dark = false,
   }) async {
     tester.view.physicalSize = const Size(1000, 2000);
     tester.view.devicePixelRatio = 1;
@@ -99,12 +118,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         routerConfig: router,
       ),
@@ -160,7 +178,7 @@ void main() {
     expect(find.text('AUDIT'), findsOneWidget);
   });
 
-  testWidgets('Settings показывает базовую валюту и ведёт в About', (
+  testWidgets('Settings показывает базовую валюту; «Подробнее» нет (22.55)', (
     tester,
   ) async {
     final router = await pump(
@@ -203,9 +221,7 @@ void main() {
 
     router.go('/');
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.settingsAboutDetails));
-    await tester.pumpAndSettle();
-    expect(find.text('ABOUT'), findsOneWidget);
+    expect(find.text('Подробнее'), findsNothing);
   });
 
   testWidgets('Settings: переключатель скрытия сумм меняет настройку', (
@@ -238,6 +254,88 @@ void main() {
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
   });
 
+  testWidgets('Settings: селект темы сохраняет выбор (22.19)', (tester) async {
+    final display = _DisplaySettings();
+    final vm = SettingsViewModel(repository: _Settings(), display: display);
+    await pump(
+      tester,
+      home: SettingsScreen(
+        viewModel: vm,
+        backupViewModel: BackupViewModel(
+          () => throw UnimplementedError(),
+          _Gateway(),
+        ),
+        updateViewModel: UpdateCheckViewModel(
+          service: _Updates(),
+          installedVersionProvider: () async => '0.1.0',
+        ),
+      ),
+    );
+
+    // Триггер показывает системную тему по умолчанию.
+    expect(find.text(l10n.settingsThemeLabel), findsOneWidget);
+    expect(find.text(l10n.settingsThemeSystem), findsWidgets);
+
+    await tester.tap(find.text(l10n.settingsThemeSystem).first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(l10n.settingsThemeDark).last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(display.theme, AppThemePreference.dark);
+    expect(vm.themePreference.value, AppThemePreference.dark);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Settings: ставка налога сохраняется и валидируется (22.19)', (
+    tester,
+  ) async {
+    final settings = _Settings();
+    final vm = SettingsViewModel(
+      repository: settings,
+      display: _DisplaySettings(),
+    );
+    await pump(
+      tester,
+      home: SettingsScreen(
+        viewModel: vm,
+        backupViewModel: BackupViewModel(
+          () => throw UnimplementedError(),
+          _Gateway(),
+        ),
+        updateViewModel: UpdateCheckViewModel(
+          service: _Updates(),
+          installedVersionProvider: () async => '0.1.0',
+        ),
+      ),
+    );
+
+    expect(find.text(l10n.settingsTaxSection), findsOneWidget);
+    expect(find.text(l10n.settingsTaxRateLabel), findsOneWidget);
+    // Загруженная ставка подставлена в поле.
+    await tester.pump(const Duration(milliseconds: 50));
+    final field = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(field).controller?.text,
+      '$defaultTaxRatePercent',
+    );
+
+    await tester.enterText(field, '20');
+    await tester.pump(const Duration(milliseconds: 50));
+    // Набор текста не пишет в БД на каждый символ (22.80).
+    expect(settings.taxRatePercent, defaultTaxRatePercent);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(settings.taxRatePercent, 20);
+    expect(find.text(l10n.settingsTaxRateInvalid), findsNothing);
+
+    await tester.enterText(field, '101');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(l10n.settingsTaxRateInvalid), findsOneWidget);
+    expect(settings.taxRatePercent, 20);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('About показывает назначение и offline-дисклеймер', (
     tester,
   ) async {
@@ -245,5 +343,77 @@ void main() {
 
     expect(find.text(l10n.aboutTitle), findsOneWidget);
     expect(find.text(l10n.aboutDescription), findsOneWidget);
+    // Подробное описание: возможности, ограничения, дисклеймер (22.54).
+    expect(find.text(l10n.aboutFeaturesTitle), findsOneWidget);
+    expect(find.text(l10n.aboutFeatures), findsOneWidget);
+    expect(find.text(l10n.aboutLimitationsTitle), findsOneWidget);
+    expect(find.text(l10n.aboutLimitations), findsOneWidget);
+    expect(find.text(l10n.aboutDisclaimerTitle), findsOneWidget);
+    expect(find.text(l10n.aboutDisclaimer), findsOneWidget);
+  });
+
+  group('22.12: экран «Ещё» — карточки и выравнивание', () {
+    for (final dark in [false, true]) {
+      testWidgets(
+        'пункты в карточках, иконки на одной оси (${dark ? 'dark' : 'light'})',
+        (tester) async {
+          await pump(
+            tester,
+            home: MoreScreen(viewModel: MoreViewModel()),
+            dark: dark,
+          );
+
+          final tiles = find.byType(AppListTile);
+          expect(tester.widgetList(tiles), hasLength(9));
+          // Каждый пункт — внутри карточки секции (видимое отделение
+          // от фона, в тёмной теме особенно).
+          expect(
+            find.ancestor(of: tiles, matching: find.byType(AppCard)),
+            findsNWidgets(9),
+          );
+
+          // Иконки всех строк на одной вертикальной оси.
+          final iconLefts = <double>[];
+          for (var i = 0; i < 9; i++) {
+            final tile = tiles.at(i);
+            final icon = find.descendant(
+              of: tile,
+              matching: find.byType(AppIcon),
+            );
+            iconLefts.add(tester.getTopLeft(icon).dx);
+          }
+          for (final left in iconLefts) {
+            expect(left, closeTo(iconLefts.first, 1));
+          }
+
+          // Заголовок секции выровнен по левому краю карточки.
+          final headerLeft = tester
+              .getTopLeft(find.text(l10n.moreOverviewSection))
+              .dx;
+          final cardLeft = tester.getTopLeft(find.byType(AppCard).first).dx;
+          expect(headerLeft, closeTo(cardLeft, 1));
+        },
+      );
+    }
+
+    testWidgets('иконка «Настроек» центрирована по строке с текстом', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        home: MoreScreen(viewModel: MoreViewModel()),
+        dark: true,
+      );
+
+      final tile = find.ancestor(
+        of: find.text(l10n.settingsTitle),
+        matching: find.byType(AppListTile),
+      );
+      final iconCenter = tester.getCenter(
+        find.descendant(of: tile, matching: find.byType(AppIcon)),
+      );
+      final titleCenter = tester.getCenter(find.text(l10n.settingsTitle));
+      expect(iconCenter.dy, closeTo(titleCenter.dy, 6));
+    });
   });
 }

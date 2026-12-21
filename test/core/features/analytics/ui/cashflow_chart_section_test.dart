@@ -1,4 +1,4 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -7,7 +7,8 @@ import 'package:finanseapp/core/features/analytics/ui/cashflow_chart_section.dar
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -45,12 +46,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: SingleChildScrollView(
           child: CashflowChartSection(
@@ -88,12 +88,11 @@ void main() {
 
   testWidgets('пустая серия не рисует секцию', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: SingleChildScrollView(
           child: CashflowChartSection(
@@ -120,12 +119,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: SingleChildScrollView(
           child: CashflowChartSection(
@@ -164,12 +162,11 @@ void main() {
     ];
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.dark,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -200,5 +197,47 @@ void main() {
         .widgetList<SingleChildScrollView>(find.byType(SingleChildScrollView))
         .where((scroll) => scroll.scrollDirection == Axis.horizontal);
     expect(horizontal, isNotEmpty);
+  });
+
+  testWidgets('подпись периода в карточке не дублируется (22.74)', (
+    tester,
+  ) async {
+    // Для произвольного периода periodLabel уже равен диапазону —
+    // карточка показывала его дважды.
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: SingleChildScrollView(
+          child: CashflowChartSection(
+            summary: CashflowSummary(
+              income: _rubles(1000),
+              expense: _rubles(100),
+              net: _rubles(900),
+              currencyCode: 'RUB',
+            ),
+            points: [
+              _point(LocalDate(2026, 11, 1), 700, 100),
+              _point(LocalDate(2026, 11, 2), 300, 0),
+            ],
+            baseCurrency: _rub,
+            periodLabel: '01.11.2026 – 02.11.2026',
+            l10n: l10n,
+            formatMoney: _format,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Один диапазон и валюта, без повторного периода.
+    expect(find.text('01.11.2026 – 02.11.2026 · RUB'), findsOneWidget);
+    expect(
+      find.textContaining('01.11.2026 – 02.11.2026 · 01.11.2026'),
+      findsNothing,
+    );
   });
 }

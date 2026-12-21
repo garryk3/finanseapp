@@ -1,8 +1,9 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
@@ -45,47 +46,31 @@ class AppCurrencySelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final selected = items.where((item) => item.code == valueCode).firstOrNull;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final locked = !enabled && disabledReason != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(label, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        InkWell(
-          onTap: enabled
-              ? () async {
-                  final result = await showAppSelectSheet<String>(
-                    context: context,
-                    items: <AppSelectItem<String>>[
-                      for (final item in items)
-                        AppSelectItem<String>(
-                          value: item.code,
-                          label: item.name,
-                          subtitle: item.code,
-                          enabled: item.enabled,
-                        ),
-                    ],
-                    selectedValue: valueCode,
-                    title: label,
-                  );
-                  if (result != null) onChanged(result);
-                }
-              : null,
-          borderRadius: AppRadii.input,
-          child: InputDecorator(
-            decoration: InputDecoration(errorText: errorText),
-            isEmpty: selected == null,
-            child: AppText(
-              selected == null ? '—' : '${selected.name} (${selected.code})',
-              style: textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+        const SizedBox(height: AppSpacing.labelGap),
+        AppSelectControl<String>(
+          items: <AppSelectItem<String>>[
+            for (final item in items)
+              AppSelectItem<String>(
+                value: item.code,
+                label: item.name,
+                subtitle: item.code,
+                enabled: item.enabled,
+              ),
+          ],
+          value: valueCode,
+          enabled: enabled,
+          onChanged: onChanged,
+          placeholder: '—',
+          errorText: errorText,
+          triggerLabel: (item) => '${item.label} (${item.value})',
         ),
         if (locked) ...<Widget>[
           const SizedBox(height: AppSpacing.xxs),
@@ -93,7 +78,7 @@ class AppCurrencySelect extends StatelessWidget {
             label: disabledReason,
             child: AppText(
               disabledReason!,
-              style: textTheme.bodySmall?.copyWith(
+              style: textTheme.bodySmall.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),

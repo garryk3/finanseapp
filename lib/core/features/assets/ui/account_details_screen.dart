@@ -1,5 +1,6 @@
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
@@ -13,7 +14,12 @@ import 'package:finanseapp/core/features/recurring/ui/recurring_rules_section.da
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/uikit/app_amount_field.dart';
+import 'package:finanseapp/uikit/app_chart_data.dart';
+import 'package:finanseapp/uikit/app_chart_frame.dart';
+import 'package:finanseapp/uikit/app_line_chart.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
@@ -32,7 +38,8 @@ import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -183,8 +190,8 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 AppText(
                   l10n.accountForecastHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  style: AppTheme.of(context).textTheme.bodySmall.copyWith(
+                    color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -193,8 +200,8 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                 if (asset.address != null)
                   AppText(
                     asset.address!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    style: AppTheme.of(context).textTheme.bodySmall.copyWith(
+                      color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 if (asset.address != null && asset.purchasePrice != null)
@@ -203,7 +210,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                   AppText(
                     '${l10n.propertyPurchasePriceLabel}: '
                     '${_money(asset.purchasePrice)}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: AppTheme.of(context).textTheme.bodySmall,
                   ),
               ],
               if (showBase) ...[
@@ -257,7 +264,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
               if (!isArchived && isAccount)
                 AppButton(
                   label: l10n.transferAction,
-                  icon: Icons.swap_horiz,
+                  icon: shadcn.LucideIcons.arrowLeftRight,
                   variant: AppButtonVariant.text,
                   onPressed: vm.busy.value ? null : () => _transfer(asset.id),
                 ),
@@ -271,9 +278,33 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                       ? null
                       : () => _addValuation(asset.id),
                 ),
+              const SizedBox(height: AppSpacing.sm),
+              // Журнал операций по этому активу с готовым фильтром (22.21).
+              AppButton(
+                label: l10n.assetOperationsLink,
+                icon: shadcn.LucideIcons.receiptText,
+                variant: AppButtonVariant.outlined,
+                onPressed: () =>
+                    context.go(AppRoutes.operationsForAssetPath(asset.id)),
+              ),
             ],
           ),
         ),
+        // Динамика стоимости/баланса по истории актива (22.21): нужна
+        // хотя бы пара точек, иначе график не строится.
+        if (vm.historySeries.value.length >= 2)
+          AppSection(
+            header: l10n.assetHistoryChartTitle,
+            child: AppChartFrame(
+              title: l10n.assetHistoryChartTitle,
+              accessibleSummary: _historySummary(l10n, vm),
+              semanticsHidden: AppMoneyVisibility.of(context),
+              child: AppLineChart(
+                series: [_historyChartSeries(vm, asset)],
+                accessibleSummary: _historySummary(l10n, vm),
+              ),
+            ),
+          ),
         if ((isAccount || asset is PropertyAsset) &&
             vm.recurringRepository != null &&
             vm.categoryRepository != null)
@@ -343,12 +374,12 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
         AppPopupMenuItem(
           value: 'archive',
           label: l10n.accountArchive,
-          icon: Icons.archive_outlined,
+          icon: shadcn.LucideIcons.archive,
         ),
       AppPopupMenuItem(
         value: 'delete',
         label: l10n.accountDelete,
-        icon: Icons.delete_outline,
+        icon: shadcn.LucideIcons.trash2,
       ),
     ],
     onSelected: (value) {
@@ -480,6 +511,43 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     if (context.mounted) context.pop();
   }
 
+  String _historySummary(AppLocalizations l10n, AccountDetailsViewModel vm) {
+    final points = vm.historySeries.value;
+    final formatter = const DateFormatter();
+    return l10n.assetHistoryChartSummary(
+      formatter.format(points.first.date),
+      formatter.format(points.last.date),
+      _money(points.first.value),
+      _money(points.last.value),
+    );
+  }
+
+  AppLineChartSeries _historyChartSeries(
+    AccountDetailsViewModel vm,
+    Asset asset,
+  ) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return AppLineChartSeries(
+      id: 'asset-history',
+      label: asset.name,
+      colorKey: AppChartSeriesKey.assets,
+      points: [
+        for (final point in vm.historySeries.value)
+          AppChartPoint(
+            x: point.date.toUtcDateTime(),
+            y: MoneyMath.toDecimal(
+              point.value,
+              _currencyFor(point.value.currencyCode),
+            ).toDouble(),
+            label:
+                '${two(point.date.day)}.${two(point.date.month)}.'
+                '${two(point.date.year % 100)}',
+            valueText: _money(point.value),
+          ),
+      ],
+    );
+  }
+
   /// Строки блокировки: все позиции breakdown + «осиротевшие» отметки,
   /// валюта которых уже вышла из breakdown (чтобы их можно было снять).
   List<Money> _lockedRows(AccountDetailsViewModel vm) {
@@ -506,18 +574,31 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     final title = locked == null
         ? l10n.lockedNotMarked
         : l10n.lockedAmountSubtitle(_money(locked));
-    return AppListTile(
-      title: title,
-      subtitle: currency,
-      onTap: readOnly ? null : () => _editLocked(vm, balance),
-      trailing: readOnly
-          ? null
-          : AppIconButton(
-              icon: locked == null ? Icons.lock_open : Icons.lock,
-              tooltip: l10n.lockedEditActionFor(currency),
-              onPressed: vm.busy.value ? null : () => _editLocked(vm, balance),
-            ),
-      semanticLabel: '$currency, $title',
+    // Resting-фон блока (22.70): без заливки padding строки
+    // читался как отступ «в воздухе», фон был только при hover.
+    final scheme = AppTheme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
+      ),
+      child: AppListTile(
+        title: title,
+        subtitle: currency,
+        onTap: readOnly ? null : () => _editLocked(vm, balance),
+        trailing: readOnly
+            ? null
+            : AppIconButton(
+                icon: locked == null
+                    ? shadcn.LucideIcons.lockOpen
+                    : shadcn.LucideIcons.lock,
+                tooltip: l10n.lockedEditActionFor(currency),
+                onPressed: vm.busy.value
+                    ? null
+                    : () => _editLocked(vm, balance),
+              ),
+        semanticLabel: '$currency, $title',
+      ),
     );
   }
 
@@ -685,8 +766,8 @@ class _LockedAmountDialogState extends State<_LockedAmountDialog> {
           const SizedBox(height: AppSpacing.xs),
           AppText(
             l10n.lockedClearHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: AppTheme.of(context).textTheme.bodySmall.copyWith(
+              color: AppTheme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

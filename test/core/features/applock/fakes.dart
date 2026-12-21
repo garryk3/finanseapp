@@ -1,13 +1,16 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+
 import 'package:finanseapp/core/features/applock/data/biometric_gateway.dart';
 import 'package:finanseapp/core/features/applock/domain/applock_service.dart';
 import 'package:finanseapp/core/features/applock/domain/applock_snapshot.dart';
 import 'package:finanseapp/core/features/applock/domain/pin_code.dart';
 import 'package:finanseapp/core/features/applock/domain/pin_hasher.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// In-memory хранилище для unit-тестов applock.
 class FakeApplockStorage implements ApplockStorage {
@@ -79,12 +82,11 @@ class TestApplockHarness {
 
 /// Widget-host для экранов applock: тема, русская локаль, bounded размеры.
 Widget applockTestHost(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.light(),
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
     home: SizedBox(width: 400, height: 800, child: child),
   );
@@ -92,12 +94,11 @@ Widget applockTestHost(Widget child) {
 
 /// A11y-матрица (patterns.md §3): 320dp, font scale 1.3 — без overflow.
 Widget applockA11yHost(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.light(),
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+  return shadcn.ShadcnApp(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
     home: MediaQuery(
       data: const MediaQueryData(

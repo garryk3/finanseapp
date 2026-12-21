@@ -24,7 +24,9 @@ import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 enum _SubgroupAction { rename, delete }
@@ -84,7 +86,7 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
     return AppScaffold(
       title: l10n.subgroupsTitle,
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.subgroupAdd,
         onPressed: _create,
       ),
@@ -95,28 +97,22 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
               horizontal: AppSpacing.screenPadding(width),
               vertical: AppSpacing.sm,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.formMaxWidth,
+            // Одиночный ряд табов — на всю ширину контейнера (22.79).
+            child: AppSegmentedControl<SubgroupKind>(
+              segments: [
+                AppSegment(
+                  value: SubgroupKind.bank,
+                  label: l10n.subgroupsBankTab,
                 ),
-                child: AppSegmentedControl<SubgroupKind>(
-                  segments: [
-                    AppSegment(
-                      value: SubgroupKind.bank,
-                      label: l10n.subgroupsBankTab,
-                    ),
-                    AppSegment(
-                      value: SubgroupKind.broker,
-                      label: l10n.subgroupsBrokerTab,
-                    ),
-                  ],
-                  selected: {_viewModel.kind.value},
-                  onSelectionChanged: (selection) {
-                    widget.onKindChanged(selection.single);
-                  },
+                AppSegment(
+                  value: SubgroupKind.broker,
+                  label: l10n.subgroupsBrokerTab,
                 ),
-              ),
+              ],
+              selected: {_viewModel.kind.value},
+              onSelectionChanged: (selection) {
+                widget.onKindChanged(selection.single);
+              },
             ),
           ),
           Expanded(
@@ -151,7 +147,7 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
   }
 
   IconData get _kindIcon =>
-      _isBank ? Icons.account_balance_outlined : Icons.show_chart;
+      _isBank ? shadcn.LucideIcons.landmark : shadcn.LucideIcons.chartLine;
 
   Widget _list(List<SubgroupItem> items, AppLocalizations l10n) =>
       AppListView.builder(
@@ -173,12 +169,12 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
                 AppPopupMenuItem(
                   value: _SubgroupAction.rename,
                   label: l10n.subgroupEditTooltip,
-                  icon: Icons.edit_outlined,
+                  icon: shadcn.LucideIcons.pencil,
                 ),
                 AppPopupMenuItem(
                   value: _SubgroupAction.delete,
                   label: l10n.subgroupDeleteTooltip,
-                  icon: Icons.delete_outline,
+                  icon: shadcn.LucideIcons.trash2,
                 ),
               ],
               onSelected: (action) => switch (action) {

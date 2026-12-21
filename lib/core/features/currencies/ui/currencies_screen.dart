@@ -27,7 +27,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 enum _CurrencyAction { toggle, rename, delete }
@@ -77,7 +78,7 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
         actions: [
           SignalBuilder(
             builder: (context) => AppIconButton(
-              icon: Icons.refresh,
+              icon: shadcn.LucideIcons.refreshCw,
               tooltip: l10n.currenciesRefreshTooltip,
               pending: _viewModel.refreshing.value,
               pendingLabel: l10n.currenciesRefreshPending,
@@ -87,7 +88,7 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
         ],
       ),
       floatingActionButton: AppFloatingActionButton(
-        icon: Icons.add,
+        icon: shadcn.LucideIcons.plus,
         tooltip: l10n.currencyAdd,
         onPressed: () => context.push(AppRoutes.currencyNew),
       ),
@@ -95,11 +96,26 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: AppButton(
-              label: l10n.currenciesBaseAction,
-              icon: Icons.payments_outlined,
-              variant: AppButtonVariant.tonal,
-              onPressed: () => context.push(AppRoutes.baseCurrency),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppButton(
+                  label: l10n.currenciesBaseAction,
+                  icon: shadcn.LucideIcons.banknote,
+                  variant: AppButtonVariant.tonal,
+                  expanded: true,
+                  onPressed: () => context.push(AppRoutes.baseCurrency),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // История загруженных курсов (22.27).
+                AppButton(
+                  label: l10n.ratesHistoryTitle,
+                  icon: shadcn.LucideIcons.history,
+                  variant: AppButtonVariant.tonal,
+                  expanded: true,
+                  onPressed: () => context.push(AppRoutes.ratesHistory),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -126,7 +142,7 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
                 ViewData(:final value) =>
                   value.isEmpty
                       ? AppEmptyState(
-                          icon: Icons.payments_outlined,
+                          icon: shadcn.LucideIcons.banknote,
                           title: l10n.subgroupEmptyTitle,
                           message: l10n.currencyAdd,
                           actionLabel: l10n.currencyAdd,
@@ -159,7 +175,7 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
             subtitle: meta,
             enabled: currency.isEnabled,
             semanticLabel: '${currency.code} · ${currency.name}, $meta',
-            leading: const AppIcon(Icons.payments_outlined),
+            leading: const AppIcon(shadcn.LucideIcons.banknote),
             trailing: AppPopupMenu<_CurrencyAction>(
               tooltip: l10n.currencyActionsTooltip,
               items: [
@@ -169,18 +185,18 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
                       ? l10n.currencyToggleDisable
                       : l10n.currencyToggleEnable,
                   icon: currency.isEnabled
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+                      ? shadcn.LucideIcons.eyeOff
+                      : shadcn.LucideIcons.eye,
                 ),
                 AppPopupMenuItem(
                   value: _CurrencyAction.rename,
                   label: l10n.currencyRename,
-                  icon: Icons.edit_outlined,
+                  icon: shadcn.LucideIcons.pencil,
                 ),
                 AppPopupMenuItem(
                   value: _CurrencyAction.delete,
                   label: l10n.currencyDelete,
-                  icon: Icons.delete_outline,
+                  icon: shadcn.LucideIcons.trash2,
                 ),
               ],
               onSelected: (action) => switch (action) {

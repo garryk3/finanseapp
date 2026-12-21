@@ -15,7 +15,7 @@ import '../../generated_migrations/schema_v1.dart' as v1;
 /// (`schemaObjectsV1/V2` — частичные индексы и триггеры), поэтому семантическое
 /// сравнение дало бы ложный SchemaMismatch. Состояние v2 проверяется явно.
 void main() {
-  test('v1→текущая: user_version=5, объекты v2–v5 и данные целы', () async {
+  test('v1→текущая: user_version=6, объекты v2–v6 и данные целы', () async {
     final directory = await Directory.systemTemp.createTemp(
       'finanseapp_migration_',
     );
@@ -31,7 +31,7 @@ void main() {
     await db.customSelect('SELECT 1').get();
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 5);
+    expect(version.read<int>('user_version'), 6);
 
     final goalsSql = await db
         .customSelect(

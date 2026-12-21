@@ -10,7 +10,8 @@ import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Последние операции на главной (10.1).
 class DashboardRecentOperations extends StatelessWidget {
@@ -99,10 +100,10 @@ class DashboardRecentOperations extends StatelessWidget {
   };
 
   static AppIcon _icon(AssetTransactionKind kind) => switch (kind) {
-    AssetTransactionKind.deposit => const AppIcon(Icons.add),
-    AssetTransactionKind.withdrawal => const AppIcon(Icons.remove),
-    AssetTransactionKind.transferOut ||
-    AssetTransactionKind.transferIn => const AppIcon(Icons.swap_horiz),
+    AssetTransactionKind.deposit => const AppIcon(shadcn.LucideIcons.plus),
+    AssetTransactionKind.withdrawal => const AppIcon(shadcn.LucideIcons.minus),
+    AssetTransactionKind.transferOut || AssetTransactionKind.transferIn =>
+      const AppIcon(shadcn.LucideIcons.arrowLeftRight),
   };
 
   static String _type(AppLocalizations l10n, AssetTransactionKind kind) =>

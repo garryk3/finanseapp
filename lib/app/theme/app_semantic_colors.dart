@@ -1,6 +1,8 @@
 // ignore_for_file: type=lint
 // Зона дизайн-токенов: семантические цветовые роли приложения (см. DESIGN.md §2).
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:finanseapp/app/theme/app_color_scheme.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 
 /// Тон денежного значения. Расход всегда [expense] (tertiary), не error.
 enum AppMoneyTone { neutral, income, expense, transfer }
@@ -14,8 +16,8 @@ enum AppStatusTone { neutral, success, warning, error, archived }
 /// transfer → secondary, success → primary, archived → onSurfaceVariant.
 /// Error всегда берётся из `ColorScheme.error` и только для ошибок/destructive.
 ///
-/// Экраны: все экраны приложения (через `Theme.of(context).extension`).
-final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
+/// Экраны: все экраны приложения (через [AppSemanticColors.of]).
+final class AppSemanticColors {
   const AppSemanticColors({
     required this.income,
     required this.onIncome,
@@ -33,28 +35,32 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.onArchived,
   });
 
-  /// Разрешает extension из текущей темы.
+  /// Разрешает семантические цвета из текущего дерева.
+  ///
+  /// Порядок: сначала [AppSemanticColorsScope], затем сборка из схемы —
+  /// fallback, если scope не установлен.
   static AppSemanticColors of(BuildContext context) =>
-      Theme.of(context).extension<AppSemanticColors>() ??
-      AppSemanticColors.fromScheme(Theme.of(context).colorScheme);
+      AppSemanticColorsScope.maybeOf(context) ??
+      AppSemanticColors.fromScheme(AppTheme.of(context).colorScheme);
 
   /// Строит семантические роли из сгенерированной M3-схемы (без новых hex).
-  factory AppSemanticColors.fromScheme(ColorScheme scheme) => AppSemanticColors(
-    income: scheme.primary,
-    onIncome: scheme.onPrimary,
-    incomeContainer: scheme.primaryContainer,
-    onIncomeContainer: scheme.onPrimaryContainer,
-    expense: scheme.tertiary,
-    onExpense: scheme.onTertiary,
-    expenseContainer: scheme.tertiaryContainer,
-    onExpenseContainer: scheme.onTertiaryContainer,
-    transfer: scheme.secondary,
-    onTransfer: scheme.onSecondary,
-    success: scheme.primary,
-    onSuccess: scheme.onPrimary,
-    archived: scheme.onSurfaceVariant,
-    onArchived: scheme.surfaceContainerHighest,
-  );
+  factory AppSemanticColors.fromScheme(AppColorScheme scheme) =>
+      AppSemanticColors(
+        income: scheme.primary,
+        onIncome: scheme.onPrimary,
+        incomeContainer: scheme.primaryContainer,
+        onIncomeContainer: scheme.onPrimaryContainer,
+        expense: scheme.tertiary,
+        onExpense: scheme.onTertiary,
+        expenseContainer: scheme.tertiaryContainer,
+        onExpenseContainer: scheme.onTertiaryContainer,
+        transfer: scheme.secondary,
+        onTransfer: scheme.onSecondary,
+        success: scheme.primary,
+        onSuccess: scheme.onPrimary,
+        archived: scheme.onSurfaceVariant,
+        onArchived: scheme.surfaceContainerHighest,
+      );
 
   final Color income, onIncome, incomeContainer, onIncomeContainer;
   final Color expense, onExpense, expenseContainer, onExpenseContainer;
@@ -67,20 +73,21 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     AppMoneyTone.income => income,
     AppMoneyTone.expense => expense,
     AppMoneyTone.transfer => transfer,
-    AppMoneyTone.neutral =>
-      Colors.transparent, // вызывающий код подставляет onSurface
+    AppMoneyTone.neutral => const Color(
+      0x00000000,
+    ), // вызывающий код подставляет onSurface
   };
 
   /// Контентный цвет для [AppStatusTone].
-  Color statusColor(AppStatusTone tone, ColorScheme scheme) => switch (tone) {
-    AppStatusTone.success => success,
-    AppStatusTone.warning => scheme.tertiary,
-    AppStatusTone.error => scheme.error,
-    AppStatusTone.archived => archived,
-    AppStatusTone.neutral => scheme.onSurfaceVariant,
-  };
+  Color statusColor(AppStatusTone tone, AppColorScheme scheme) =>
+      switch (tone) {
+        AppStatusTone.success => success,
+        AppStatusTone.warning => scheme.tertiary,
+        AppStatusTone.error => scheme.error,
+        AppStatusTone.archived => archived,
+        AppStatusTone.neutral => scheme.onSurfaceVariant,
+      };
 
-  @override
   AppSemanticColors copyWith({
     Color? income,
     Color? onIncome,
@@ -113,7 +120,6 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     onArchived: onArchived ?? this.onArchived,
   );
 
-  @override
   AppSemanticColors lerp(AppSemanticColors? other, double t) {
     if (other == null) return this;
     return AppSemanticColors(
@@ -152,7 +158,7 @@ final class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 /// Экраны: Dashboard, Операции, Активы (детали), Аналитика — все суммы приложения.
 Color resolveMoneyToneColor(BuildContext context, AppMoneyTone tone) {
   if (tone == AppMoneyTone.neutral) {
-    return Theme.of(context).colorScheme.onSurface;
+    return AppTheme.of(context).colorScheme.onSurface;
   }
   return AppSemanticColors.of(context).moneyColor(tone);
 }
@@ -161,6 +167,29 @@ Color resolveMoneyToneColor(BuildContext context, AppMoneyTone tone) {
 ///
 /// Экраны: Цели, Аудит, Настройки (статусы проверки обновления), подтверждения.
 Color resolveStatusToneColor(BuildContext context, AppStatusTone tone) {
-  final scheme = Theme.of(context).colorScheme;
+  final scheme = AppTheme.of(context).colorScheme;
   return AppSemanticColors.of(context).statusColor(tone, scheme);
+}
+
+/// InheritedWidget-доступ к семантическим цветам.
+///
+/// Единственный путь к токенам после перехода на `ShadcnApp` (22.6): у shadcn
+/// нет `ThemeExtension`, значения берутся из схемы темы.
+class AppSemanticColorsScope extends InheritedWidget {
+  const AppSemanticColorsScope({
+    super.key,
+    required this.colors,
+    required super.child,
+  });
+
+  final AppSemanticColors colors;
+
+  /// Разрешает scope из контекста; `null` — вне [AppShadcnThemeScope].
+  static AppSemanticColors? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<AppSemanticColorsScope>()
+      ?.colors;
+
+  @override
+  bool updateShouldNotify(AppSemanticColorsScope oldWidget) =>
+      colors != oldWidget.colors;
 }

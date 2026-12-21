@@ -1,7 +1,8 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
@@ -27,8 +28,8 @@ class AppFormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = AppTheme.of(context).textTheme;
+    final scheme = AppTheme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,16 +39,14 @@ class AppFormSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             subtitle!,
-            style: textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
         if (errorText != null) ...<Widget>[
           const SizedBox(height: AppSpacing.xxs),
           AppText(
             errorText!,
-            style: textTheme.bodySmall?.copyWith(color: scheme.error),
+            style: textTheme.bodySmall.copyWith(color: scheme.error),
           ),
         ],
         SizedBox(height: children.isEmpty ? 0 : AppSpacing.md),

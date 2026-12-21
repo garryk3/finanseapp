@@ -241,6 +241,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonCancel => 'Отмена';
 
   @override
+  String get commonBack => 'Назад';
+
+  @override
   String get commonSave => 'Сохранить';
 
   @override
@@ -306,6 +309,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get currenciesBaseAction => 'Базовая валюта';
+
+  @override
+  String get ratesHistoryTitle => 'История курсов';
+
+  @override
+  String get ratesHistoryExplanation =>
+      'Курсы автоматически загружаются из Банка России: XML-дайджест XML_daily.asp на дату операции. Курсы, введённые вручную, отмечены в списке подписью «Вручную».';
+
+  @override
+  String get ratesHistorySourceCbr => 'ЦБ РФ';
+
+  @override
+  String get ratesHistorySourceManual => 'Вручную';
+
+  @override
+  String get ratesHistoryLoadMore => 'Загрузить ещё';
+
+  @override
+  String get ratesHistoryEdit => 'Редактировать курс';
+
+  @override
+  String get ratesHistoryEditImmutable =>
+      'Этот курс уже используется операциями и не может быть изменён.';
+
+  @override
+  String get ratesHistoryEmptyTitle => 'Курсов пока нет';
+
+  @override
+  String get ratesHistoryEmptyMessage =>
+      'Нажмите кнопку обновления на странице валют, чтобы загрузить курсы.';
 
   @override
   String get currencyAdd => 'Новая валюта';
@@ -556,6 +589,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountNameLabel => 'Название счёта';
 
   @override
+  String get accountSectionTitle => 'Параметры счёта';
+
+  @override
   String get accountBankLabel => 'Банк';
 
   @override
@@ -675,6 +711,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assetsAddAsset => 'Добавить актив';
+
+  @override
+  String get assetsFabLabel => 'Актив';
+
+  @override
+  String get assetsKindsClear => 'Сбросить';
 
   @override
   String get assetsAddInvestment => 'Добавить инвестицию';
@@ -879,6 +921,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get assetsFilterAll => 'Все';
 
   @override
+  String get assetsFilterKindLabel => 'Тип актива';
+
+  @override
   String get assetsFilterArchived => 'Показывать архивные';
 
   @override
@@ -903,6 +948,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transactionFormNew => 'Новая операция';
+
+  @override
+  String get transactionFormEdit => 'Изменить операцию';
 
   @override
   String get transactionAssetLabel => 'Актив';
@@ -971,6 +1019,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferFormTitle => 'Перевод между активами';
 
   @override
+  String get transferFormEdit => 'Изменить перевод';
+
+  @override
   String get transferFromLabel => 'Списать с';
 
   @override
@@ -1028,13 +1079,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Переводы между этим видом актива недоступны.';
 
   @override
-  String get transactionsSearchLabel => 'Поиск операций';
+  String get transactionsFilterPeriodLabel => 'Период';
+
+  @override
+  String get transactionsSearchLabel => 'Поиск по комментарию';
 
   @override
   String get transactionsSearchHint => 'Комментарий';
 
   @override
   String get transactionsSearchClear => 'Очистить поиск';
+
+  @override
+  String get transactionsFilterAssets => 'Активы';
+
+  @override
+  String get transactionsFilterAssetsPlaceholder => 'Все активы';
 
   @override
   String get transactionsFilterAll => 'Все';
@@ -1052,9 +1112,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsFilterTransferIn => 'Входящие';
 
   @override
-  String get transactionsFilterMonth => 'Этот месяц';
-
-  @override
   String get transactionsFilteredEmptyTitle => 'Операций не найдено';
 
   @override
@@ -1063,6 +1120,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transactionsResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get assetOperationsLink => 'Операции по активу';
+
+  @override
+  String get assetHistoryChartTitle => 'Динамика стоимости';
+
+  @override
+  String assetHistoryChartSummary(
+    String firstDate,
+    String lastDate,
+    String first,
+    String last,
+  ) {
+    return 'С $firstDate по $lastDate: $first → $last';
+  }
 
   @override
   String get transactionsAdd => 'Новая операция';
@@ -1164,6 +1237,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFormEdit => 'Изменить запись';
 
   @override
+  String get cashflowSectionTitle => 'Параметры записи';
+
+  @override
   String get cashflowCategoryLabel => 'Категория';
 
   @override
@@ -1236,7 +1312,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get propertyPurchasePriceLabel => 'Цена покупки';
 
   @override
-  String get propertyValueLabel => 'Начальная стоимость';
+  String get propertyPurchasePriceHint =>
+      'Необязательно: только справка на странице актива, на расчёты не влияет.';
+
+  @override
+  String get propertyValueLabel => 'Стоимость при добавлении';
+
+  @override
+  String get propertyValueHint =>
+      'Текущая оценка сейчас; с неё начнётся стоимость, дальше меняется оценками.';
 
   @override
   String get propertyCurrencyLabel => 'Валюта недвижимости';
@@ -1302,6 +1386,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recurringEdit => 'Ежемесячный платёж';
+
+  @override
+  String get recurringSectionTitle => 'Параметры платежа';
 
   @override
   String get recurringMonthly => 'Повторять ежемесячно';
@@ -1479,6 +1566,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFilterAll => 'Все';
 
   @override
+  String get cashflowAllFilters => 'Все фильтры';
+
+  @override
   String get cashflowFilteredEmptyTitle => 'Записей не найдено';
 
   @override
@@ -1489,7 +1579,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowResetFilters => 'Сбросить фильтры';
 
   @override
+  String get periodDialogTitle => 'Период';
+
+  @override
+  String get cashflowFilterKindLabel => 'Вид операций';
+
+  @override
+  String get cashflowFilterPeriodLabel => 'Период';
+
+  @override
+  String get assetsArchivedHide => 'Только активные';
+
+  @override
   String get cashflowFilters => 'Фильтры';
+
+  @override
+  String get cashflowFilterChipClear => 'Сбросить фильтр';
 
   @override
   String get cashflowAllCategories => 'Все категории';
@@ -1507,6 +1612,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonDone => 'Готово';
 
   @override
+  String get commonDismiss => 'Закрыть';
+
+  @override
   String get cashflowSummaryInRub => 'Итоги в ₽';
 
   @override
@@ -1514,11 +1622,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cashflowPropertyLabel => 'Недвижимость';
-
-  @override
-  String cashflowFiltersWithCount(int count) {
-    return 'Фильтры · $count';
-  }
 
   @override
   String cashflowPropertyContext(String name) {
@@ -1768,10 +1871,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsCashflowTitle => 'Денежный поток';
 
   @override
-  String get analyticsDetailsTitle => 'Детализация за месяц';
+  String get analyticsDetailsTitle => 'Детализация';
 
   @override
-  String get analyticsDetailsCategoryFilter => 'Фильтр по категории';
+  String get analyticsDetailsCategoryFilter => 'по категории';
+
+  @override
+  String analyticsInheritedFilters(String filters) {
+    return 'Фильтры из Аналитики: $filters';
+  }
 
   @override
   String get analyticsDetailsEmptyFilteredMessage =>
@@ -1876,45 +1984,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dashboardSafetyPeriod =>
-      'Деньги на всех счетах · средние расходы за 3 полных месяца';
+  String get dashboardSafetyAvgExpensesLabel => 'Средний ежемесячный расход:';
 
   @override
-  String dashboardSafetyTarget(String amount) {
-    return 'Цель — 6 месяцев расходов ($amount)';
-  }
-
-  @override
-  String get dashboardSafetyTargetLabel => 'Цель — 6 месяцев расходов';
-
-  @override
-  String dashboardSafetyEta(int months, String profit) {
-    return 'До цели — $months мес, если откладывать $profit/мес';
-  }
-
-  @override
-  String dashboardSafetyEtaPrefix(int months) {
-    return 'До цели — $months мес, если откладывать';
-  }
-
-  @override
-  String get dashboardSafetyEtaSuffix => '/мес';
-
-  @override
-  String dashboardSafetyEtaMoreThan10Years(String profit) {
-    return 'До цели — больше 10 лет, если откладывать $profit/мес';
-  }
-
-  @override
-  String get dashboardSafetyEtaMoreThan10YearsPrefix =>
-      'До цели — больше 10 лет, если откладывать';
+  String get dashboardSafetyShortfallPrefix => 'Вам не хватает';
 
   @override
   String get dashboardSafetyReached => 'Цель достигнута';
 
   @override
-  String get dashboardSafetyNoProfit =>
-      'Доходы не превышают расходы — цель не приближается';
+  String dashboardSafetyTooltip(String cash, String avg, String target) {
+    return 'Подушка безопасности — запас денег на счетах на случай потери дохода.\nНаличные на счетах: $cash\nСредний расход в месяц за последние 3 полных месяца: $avg\nЦель — 6 месяцев расходов: $target';
+  }
 
   @override
   String get dashboardTaxTitle => 'Предполагаемый налог';
@@ -2038,6 +2119,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsHideAmountsLabel => 'Скрывать суммы при входе';
 
   @override
+  String get settingsThemeLabel => 'Тема';
+
+  @override
+  String get settingsThemeSystem => 'Системная';
+
+  @override
+  String get settingsThemeLight => 'Светлая';
+
+  @override
+  String get settingsThemeDark => 'Тёмная';
+
+  @override
+  String get settingsTaxSection => 'Налог';
+
+  @override
+  String get settingsTaxRateLabel => 'Ставка налога с процентов по вкладам, %';
+
+  @override
+  String get settingsTaxRateInvalid => 'Введите число от 0 до 100';
+
+  @override
   String get aboutTitle => 'О приложении';
 
   @override
@@ -2045,10 +2147,28 @@ class AppLocalizationsRu extends AppLocalizations {
       'Локальный учёт финансов. Данные хранятся на устройстве.';
 
   @override
-  String get settingsAboutSection => 'О приложении';
+  String get aboutFeaturesTitle => 'Что умеет приложение';
 
   @override
-  String get settingsAboutDetails => 'Подробнее';
+  String get aboutFeatures =>
+      'FinanseApp помогает видеть общую картину личных финансов в одном месте:\n\n• активы — счета, вклады, инвестиции и недвижимость, их валюта и текущая оценка;\n• операции — доходы, расходы и переводы между счетами, с категориями и подкатегориями;\n• регулярные операции по расписанию и цели накопления;\n• аналитику за выбранный период: итоги, структуру расходов и динамику;\n• курсы валют Банка России на дату операции и ручной ввод курса;\n• главную страницу с балансом, «подушкой безопасности» и оценкой налога по вкладам.\n\nВсе данные хранятся только на этом устройстве. Резервную копию можно выгрузить в файл и импортировать обратно на другом устройстве.';
+
+  @override
+  String get aboutLimitationsTitle => 'Ограничения';
+
+  @override
+  String get aboutLimitations =>
+      'Приложение работает офлайн и не подключается к банкам, брокерам и облачным сервисам: нет автоматической синхронизации и рыночных котировок. Стоимость инвестиций и недвижимости вы задаёте сами оценками, а курсы валют берутся на дату операции из Банка России либо вводятся вручную — поэтому итоги в базовой валюте зависят от сохранённых курсов.';
+
+  @override
+  String get aboutDisclaimerTitle => 'Важно';
+
+  @override
+  String get aboutDisclaimer =>
+      'Все вычисления в приложении носят примерный характер и зависят от полноты и точности внесённых вами данных, оценок и курсов валют. Баланс в базовой валюте, «подушка безопасности», средний расход и оценка налога — ориентиры для понимания картины, а не точные финансовые показатели. Приложение не даёт финансовых рекомендаций: решения о деньгах вы принимаете самостоятельно, и разработчики не несут ответственности за действия, совершённые на основе этих расчётов.';
+
+  @override
+  String get settingsAboutSection => 'О приложении';
 
   @override
   String get settingsBackupSection => 'Резервная копия';

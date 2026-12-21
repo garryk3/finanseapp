@@ -1,8 +1,10 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
@@ -15,6 +17,7 @@ import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_screen.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
+import 'package:finanseapp/core/features/analytics/ui/cashflow_chart_section.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
@@ -25,11 +28,12 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_filter_chip.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
+import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _rub = Currency(
   code: 'RUB',
@@ -73,6 +77,9 @@ final class _Queries implements AnalyticsQueries {
   CashflowFilter? lastCashflowFilter;
   AssetKind? lastKind;
 
+  /// Удерживает следующую cashflow-загрузку в полёте (22.57).
+  Completer<void>? cashflowGate;
+
   @override
   Future<LocalDate?> earliestActivityDate({AssetKind? assetKind}) async {
     final gate = earliestGate;
@@ -102,6 +109,7 @@ final class _Queries implements AnalyticsQueries {
 
   @override
   Future<CashflowSummary> cashflow(CashflowFilter filter) async {
+    await cashflowGate?.future;
     lastCashflowFilter = filter;
     final isAllTime =
         filter.period == null &&
@@ -157,6 +165,9 @@ final class _Categories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) => throw UnimplementedError();
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 final class _Settings implements SettingsRepository {
@@ -203,6 +214,13 @@ final class _Currencies implements CurrencyRepository {
 }
 
 final class _Rates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
@@ -252,12 +270,11 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: AnalyticsScreen(viewModel: viewModel),
     ),
@@ -271,12 +288,11 @@ Future<void> _pumpRouter(WidgetTester tester, GoRouter router) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp.router(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp.router(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       routerConfig: router,
     ),
@@ -291,8 +307,8 @@ Finder _categoryTab(String label) => find.descendant(
 );
 
 Set<CashflowKind> _selectedKind(WidgetTester tester) => tester
-    .widget<SegmentedButton<CashflowKind>>(
-      find.byType(SegmentedButton<CashflowKind>),
+    .widget<AppSegmentedControl<CashflowKind>>(
+      find.byType(AppSegmentedControl<CashflowKind>),
     )
     .selected;
 
@@ -310,13 +326,84 @@ void main() {
     final vm = _viewModel(_Queries(earliestGate: gate));
     await _pump(tester, vm);
 
-    expect(find.text(l10n.analyticsPeriodYear), findsOneWidget);
+    // Поле периода видимо уже во время загрузки (22.37).
+    expect(find.text('01.11.2026–19.11.2026'), findsOneWidget);
     expect(find.text(l10n.analyticsKindAll), findsOneWidget);
 
     gate.complete(null);
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text(l10n.analyticsNoAssetsTitle), findsOneWidget);
   });
+
+  testWidgets(
+    'переключение таба на полёте reload не показывает скелетон и не прыгает (22.57)',
+    (tester) async {
+      final incomeCategory = CashflowCategory(
+        id: 1,
+        kind: CashflowKind.income,
+        name: 'Зарплата',
+        isPreset: false,
+      );
+      final queries = _Queries(
+        netWorthPoints: [
+          NetWorthPoint(
+            date: LocalDate(2026, 11, 1),
+            value: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+          ),
+        ],
+        cashflowResult: const CashflowSummary(
+          income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+          expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+          net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+          currencyCode: 'RUB',
+        ),
+        cashflowPoints: [
+          CashflowPeriodPoint(
+            periodStart: LocalDate(2026, 11, 1),
+            summary: const CashflowSummary(
+              income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+              expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+              net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+              currencyCode: 'RUB',
+            ),
+          ),
+        ],
+        categoryTotals: const [
+          CategoryTotal(
+            categoryId: 1,
+            total: Money(minorUnits: 100000, currencyCode: 'RUB'),
+          ),
+        ],
+      );
+      await _pump(tester, _viewModel(queries, categories: [incomeCategory]));
+
+      final incomeSegment = find.descendant(
+        of: find.byType(AppSegmentedControl<CashflowKind?>),
+        matching: find.text(l10n.analyticsCashflowIncome),
+      );
+      expect(incomeSegment, findsOneWidget);
+
+      // Пользователь подскроллил к табам.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      final before = tester.getTopLeft(incomeSegment);
+
+      // Переключение запускает reload — удерживаем его в полёте.
+      final gate = Completer<void>();
+      queries.cashflowGate = gate;
+      await tester.tap(incomeSegment);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      // Прежний контент на месте: скелетона нет, табы не прыгнули.
+      expect(find.byType(AppSkeleton), findsNothing);
+      expect(tester.getTopLeft(incomeSegment).dy, closeTo(before.dy, 1));
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.analyticsCategoryFilterLabel), findsOneWidget);
+    },
+  );
 
   testWidgets('ошибка курса: фильтры и ручной ввод доступны', (tester) async {
     final queries = _Queries(
@@ -330,6 +417,9 @@ void main() {
     expect(find.text(l10n.analyticsRateErrorTitle), findsOneWidget);
     expect(find.text(l10n.analyticsEnterRate), findsOneWidget);
 
+    // Фильтр периода доступен и в состоянии ошибки: поле → пресет «Год».
+    await tester.tap(find.text('01.11.2026–19.11.2026'));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text(l10n.analyticsPeriodYear));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -355,10 +445,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text(l10n.analyticsEmptyTitle), findsOneWidget);
-    expect(find.text(l10n.assetsResetFilters), findsWidgets);
+    // В шапке фильтров кнопки сброса нет (22.49): единственная —
+    // действие пустого состояния.
+    expect(find.text(l10n.assetsResetFilters), findsOneWidget);
     expect(queries.lastKind, AssetKind.property);
 
-    await tester.tap(find.text(l10n.assetsResetFilters).first);
+    await tester.tap(find.text(l10n.assetsResetFilters));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -410,14 +502,13 @@ void main() {
 
     await _pump(tester, _viewModel(queries, categories: [incomeCategory]));
 
-    final filterIncome = find.widgetWithText(
-      AppFilterChip,
-      l10n.analyticsCashflowIncome,
+    // Вид денежного потока — сегмент-селект (22.36).
+    Finder cashflowKindSegment(String label) => find.descendant(
+      of: find.byType(AppSegmentedControl<CashflowKind?>),
+      matching: find.text(label),
     );
-    final filterAll = find.widgetWithText(
-      AppFilterChip,
-      l10n.analyticsCashflowKindAll,
-    );
+    final filterIncome = cashflowKindSegment(l10n.analyticsCashflowIncome);
+    final filterAll = cashflowKindSegment(l10n.analyticsCashflowKindAll);
 
     expect(find.text(l10n.analyticsCashflowTitle), findsOneWidget);
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
@@ -451,6 +542,36 @@ void main() {
 
     expect(_selectedKind(tester), {CashflowKind.expense});
     expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsOneWidget);
+  });
+
+  testWidgets('перед тайлом «Детализация» есть отступ от легенды (22.75)', (
+    tester,
+  ) async {
+    final queries = _Queries(
+      cashflowPoints: [
+        CashflowPeriodPoint(
+          periodStart: LocalDate(2026, 11, 1),
+          summary: const CashflowSummary(
+            income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+            expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+            net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+            currencyCode: 'RUB',
+          ),
+        ),
+      ],
+      cashflowResult: const CashflowSummary(
+        income: Money(minorUnits: 100000, currencyCode: 'RUB'),
+        expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+        net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+        currencyCode: 'RUB',
+      ),
+    );
+    await _pump(tester, _viewModel(queries));
+
+    // Легенда графика не должна прилипать к hover-фону тайла.
+    final section = tester.getRect(find.byType(CashflowChartSection));
+    final title = tester.getRect(find.text(l10n.analyticsDetailsTitle));
+    expect(title.top - section.bottom, greaterThanOrEqualTo(AppSpacing.sm));
   });
 
   testWidgets('нет активов, но есть cashflow — показывается cashflow', (

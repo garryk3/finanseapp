@@ -82,6 +82,13 @@ final class RateRefreshService {
         await rateRepository.fetchFromCbr(currency.code, today);
         refreshed++;
       } on DomainException catch (error) {
+        // Пользовательская валюта может отсутствовать в списке ЦБ
+        // (например, «тест»): её курс бывает только ручным, это не сбой
+        // обновления остальных валют (22.78).
+        if (error.fieldErrors['currencyCode'] == 'validationRateUnavailable') {
+          skipped++;
+          continue;
+        }
         failures.add(RateRefreshFailure(currency.code, error));
       }
     }

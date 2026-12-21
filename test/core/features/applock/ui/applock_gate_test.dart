@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
 import 'package:finanseapp/core/features/applock/ui/applock_back_dispatcher.dart';
@@ -9,8 +10,8 @@ import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../fakes.dart';
 
@@ -146,15 +147,12 @@ void main() {
 
     await tester.pumpWidget(
       applockTestHost(
-        MaterialApp.router(
+        shadcn.ShadcnApp.router(
           routeInformationProvider: router.routeInformationProvider,
           routeInformationParser: router.routeInformationParser,
           routerDelegate: router.routerDelegate,
           backButtonDispatcher: ApplockBackDispatcher(controller),
-          localizationsDelegates: const [
-            ...GlobalMaterialLocalizations.delegates,
-            AppLocalizations.delegate,
-          ],
+          localizationsDelegates: const [AppLocalizations.delegate],
           supportedLocales: const [Locale('ru')],
         ),
       ),

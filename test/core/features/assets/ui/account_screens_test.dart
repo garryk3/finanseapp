@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -18,13 +18,19 @@ import 'package:finanseapp/core/features/assets/ui/account_form_view_model.dart'
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
+import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
+import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
+import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
+import 'package:finanseapp/uikit/app_breadcrumbs.dart';
+import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:finanseapp/uikit/app_button.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -33,6 +39,49 @@ const _rub = Currency(
   isPreset: true,
   isEnabled: true,
 );
+
+/// Фейк операций: графику счёта (22.21) нужен только watch.
+final class _FakeTransactions implements AssetTransactionRepository {
+  _FakeTransactions(this.items);
+
+  final List<AssetTransaction> items;
+
+  @override
+  Stream<List<AssetTransaction>> watch(TransactionFilter filter) =>
+      Stream.value(items);
+
+  @override
+  Stream<List<AssetTransaction>> watchDeleted() => const Stream.empty();
+
+  @override
+  Future<AssetTransaction> getById(int id) => throw UnimplementedError();
+
+  @override
+  Future<int> create(AssetTransactionDraft draft) => throw UnimplementedError();
+
+  @override
+  Future<void> revise(int id, AssetTransactionDraft draft) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> softDelete(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restore(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restoreTransfer(int transferId) => throw UnimplementedError();
+
+  @override
+  Future<int> transfer(TransferDraft draft) => throw UnimplementedError();
+
+  @override
+  Future<void> reviseTransfer(int transferId, TransferDraft draft) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> softDeleteTransfer(int transferId) => throw UnimplementedError();
+}
 
 final class FakeAssets implements AssetRepository {
   FakeAssets(
@@ -170,6 +219,13 @@ final class FakeSettings implements SettingsRepository {
 
 final class FakeRates implements ExchangeRateRepository {
   @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
   @override
@@ -209,12 +265,11 @@ AccountAsset _account({
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: child,
     ),
@@ -242,8 +297,45 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    final fields = tester.widgetList<shadcn.TextField>(
+      find.byType(shadcn.TextField),
+    );
     expect(fields.any((field) => field.controller?.text == '100000'), isTrue);
+  });
+
+  testWidgets('редактирование счёта: крошки Активы › имя (L3, 22.46)', (
+    tester,
+  ) async {
+    final snapshot = AssetSnapshot(
+      asset: _account(),
+      currentValue: const Money(minorUnits: 10000000, currencyCode: 'RUB'),
+    );
+    final vm = AccountFormViewModel(
+      repository: FakeAssets(snapshot),
+      subgroupRepository: FakeSubgroups(),
+      currencyRepository: FakeCurrencies(),
+      editingId: 1,
+    );
+    await _pump(tester, AccountFormScreen(viewModel: vm));
+
+    expect(find.byType(AppBreadcrumbs), findsOneWidget);
+    expect(find.text(l10n.navAssets), findsOneWidget);
+    expect(find.text('Вклад'), findsWidgets);
+  });
+
+  testWidgets('создание счёта (L2): без крошек (22.46)', (tester) async {
+    final snapshot = AssetSnapshot(
+      asset: _account(),
+      currentValue: const Money(minorUnits: 10000000, currencyCode: 'RUB'),
+    );
+    final vm = AccountFormViewModel(
+      repository: FakeAssets(snapshot),
+      subgroupRepository: FakeSubgroups(),
+      currencyRepository: FakeCurrencies(),
+    );
+    await _pump(tester, AccountFormScreen(viewModel: vm));
+
+    expect(find.byType(AppBreadcrumbs), findsNothing);
   });
 
   testWidgets('ошибка загрузки формы счёта даёт retry', (tester) async {
@@ -301,13 +393,12 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
         routerConfig: router,
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
       ),
     );
@@ -345,12 +436,14 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final rateField = tester.widget<TextField>(find.byType(TextField).at(2));
+    final rateField = tester.widget<shadcn.TextField>(
+      find.byType(shadcn.TextField).at(2),
+    );
     expect(rateField.controller!.text, isEmpty);
-    expect(rateField.decoration?.hintText, l10n.accountRateHint);
+    expect(rateField.hintText, l10n.accountRateHint);
 
-    await tester.enterText(find.byType(TextField).first, 'Наличные');
-    await tester.enterText(find.byType(TextField).at(2), '12');
+    await tester.enterText(find.byType(shadcn.TextField).first, 'Наличные');
+    await tester.enterText(find.byType(shadcn.TextField).at(2), '12');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -381,9 +474,15 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(1)).controller!.text, isEmpty);
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, isEmpty);
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(1)).controller!.text,
+      isEmpty,
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      isEmpty,
+    );
 
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
@@ -412,9 +511,15 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(1)).controller!.text, '100000');
-    expect(tester.widget<TextField>(fields.at(2)).controller!.text, '12.5');
+    final fields = find.byType(shadcn.TextField);
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(1)).controller!.text,
+      '100000',
+    );
+    expect(
+      tester.widget<shadcn.TextField>(fields.at(2)).controller!.text,
+      '12.5',
+    );
   });
 
   testWidgets('пустые баланс и ставка сохраняются как нули', (tester) async {
@@ -433,8 +538,8 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    await tester.enterText(find.byType(TextField).first, 'Наличные');
-    await tester.enterText(find.byType(TextField).at(2), '');
+    await tester.enterText(find.byType(shadcn.TextField).first, 'Наличные');
+    await tester.enterText(find.byType(shadcn.TextField).at(2), '');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -464,8 +569,8 @@ void main() {
     );
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
-    await tester.enterText(find.byType(TextField).first, 'Наличные');
-    await tester.enterText(find.byType(TextField).at(2), 'abc');
+    await tester.enterText(find.byType(shadcn.TextField).first, 'Наличные');
+    await tester.enterText(find.byType(shadcn.TextField).at(2), 'abc');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -513,9 +618,57 @@ void main() {
     await _pump(tester, AccountDetailsScreen(viewModel: vm));
 
     expect(find.text(l10n.accountBalanceLabel), findsOneWidget);
+    // Детали — L2: стрелка «назад» есть, крошек нет (22.46).
+    expect(find.byType(AppBreadcrumbs), findsNothing);
     expect(find.textContaining(l10n.accountForecastLabel), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
     expect(find.textContaining('100\u00A0000'), findsWidgets);
+  });
+
+  testWidgets('детали счёта: график по операциям и ссылка в журнал (22.21)', (
+    tester,
+  ) async {
+    AssetTransaction tx(
+      int id,
+      AssetTransactionKind kind,
+      int minor,
+      LocalDate on,
+    ) => AssetTransaction(
+      id: id,
+      assetId: 1,
+      kind: kind,
+      amount: Money(minorUnits: minor, currencyCode: 'RUB'),
+      occurredOn: on,
+      rateToRub: Decimal.one,
+      amountRub: Money(minorUnits: minor, currencyCode: 'RUB'),
+      revisionNo: 1,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final snapshot = AssetSnapshot(
+      asset: _account(),
+      currentValue: const Money(minorUnits: 10000000, currencyCode: 'RUB'),
+    );
+    final vm = AccountDetailsViewModel(
+      repository: FakeAssets(snapshot),
+      assetId: 1,
+      today: LocalDate(2026, 6, 1),
+      settingsRepository: FakeSettings(),
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      transactionRepository: _FakeTransactions([
+        tx(1, AssetTransactionKind.deposit, 50000, LocalDate(2026, 2, 1)),
+        tx(2, AssetTransactionKind.withdrawal, 50000, LocalDate(2026, 3, 1)),
+      ]),
+    );
+    await _pump(tester, AccountDetailsScreen(viewModel: vm));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(vm.historySeries.value.length, 3);
+    expect(find.text(l10n.assetHistoryChartTitle), findsWidgets);
+    expect(find.byType(AppLineChart), findsOneWidget);
+    expect(find.text(l10n.assetOperationsLink), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('дата окончания включается и снимается', (tester) async {
@@ -535,7 +688,7 @@ void main() {
     await _pump(tester, AccountFormScreen(viewModel: vm));
     await tester.pump(const Duration(milliseconds: 500));
 
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(0), 'Счёт');
     await tester.enterText(fields.at(1), '100');
 
@@ -590,12 +743,11 @@ void main() {
     expect(find.textContaining('100\u00A0000'), findsWidgets);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: AccountDetailsScreen(viewModel: vm2),
       ),
@@ -658,7 +810,7 @@ void main() {
     await _pump(tester, AccountFormScreen(viewModel: vm));
 
     expect(find.text(l10n.accountRateAutoHint), findsNothing);
-    final fields = find.byType(TextField);
+    final fields = find.byType(shadcn.TextField);
     await tester.enterText(fields.at(2), '12');
     await tester.pump();
 

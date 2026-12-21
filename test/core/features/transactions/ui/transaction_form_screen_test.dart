@@ -1,7 +1,8 @@
+import 'package:flutter/widgets.dart';
+
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -13,6 +14,9 @@ import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_valuation.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
+import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
@@ -23,7 +27,8 @@ import 'package:finanseapp/core/features/transactions/ui/transaction_form_screen
 import 'package:finanseapp/core/features/transactions/ui/transaction_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -62,7 +67,10 @@ final class FakeAssets implements AssetRepository {
 
   @override
   Stream<List<AssetSnapshot>> watchAll({bool includeArchived = false}) =>
-      Stream.value([for (final asset in items) _snapshotOf(asset)]);
+      Stream.value([
+        for (final asset in items)
+          if (includeArchived || asset.archivedAt == null) _snapshotOf(asset),
+      ]);
 
   @override
   Stream<AssetSnapshot?> watchById(int id) =>
@@ -114,11 +122,14 @@ final class FakeTransactions implements AssetTransactionRepository {
   @override
   Stream<List<AssetTransaction>> watchDeleted() => const Stream.empty();
 
-  FakeTransactions({this.failure, this.gate});
+  FakeTransactions({this.failure, this.gate, this.existing});
 
   final DomainException? failure;
   final Completer<void>? gate;
+  final AssetTransaction? existing;
   final List<AssetTransactionDraft> created = [];
+  final List<AssetTransactionDraft> revised = [];
+  final List<int> revisedIds = [];
 
   @override
   Future<int> create(AssetTransactionDraft draft) async {
@@ -133,10 +144,18 @@ final class FakeTransactions implements AssetTransactionRepository {
       const Stream.empty();
 
   @override
-  Future<AssetTransaction> getById(int id) => throw UnimplementedError();
+  Future<AssetTransaction> getById(int id) async {
+    final tx = existing;
+    if (tx == null) throw UnimplementedError();
+    return tx;
+  }
 
   @override
-  Future<void> revise(int id, AssetTransactionDraft draft) async {}
+  Future<void> revise(int id, AssetTransactionDraft draft) async {
+    revisedIds.add(id);
+    revised.add(draft);
+    if (failure != null) throw failure!;
+  }
 
   @override
   Future<void> softDelete(int id) async {}
@@ -158,18 +177,26 @@ final class FakeTransactions implements AssetTransactionRepository {
 }
 
 final class FakeCategories implements CategoryRepository {
+  FakeCategories({this.archived = false});
+
+  final bool archived;
+
   @override
   Stream<List<CashflowCategory>> watchByKind(
     CashflowKind kind, {
     bool includeArchived = false,
-  }) => Stream.value([
-    CashflowCategory(
+  }) {
+    final category = CashflowCategory(
       id: kind == CashflowKind.income ? 10 : 20,
       kind: kind,
       name: kind == CashflowKind.income ? 'Зарплата' : 'Продукты',
       isPreset: true,
-    ),
-  ]);
+      archivedAt: archived ? DateTime.utc(2026, 3) : null,
+    );
+    return Stream.value([
+      if (includeArchived || category.archivedAt == null) category,
+    ]);
+  }
 
   @override
   Future<int> create(CashflowCategoryDraft draft) async => 1;
@@ -190,6 +217,9 @@ final class FakeCategories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) async {}
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 final class FakeCurrencies implements CurrencyRepository {
@@ -224,6 +254,13 @@ final class FakeCurrencies implements CurrencyRepository {
 }
 
 final class FakeRates implements ExchangeRateRepository {
+  @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
   FakeRates({this.rate});
 
   final Decimal? rate;
@@ -308,12 +345,11 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: const [Locale('ru')],
       home: TransactionFormScreen(viewModel: viewModel),
     ),
@@ -333,7 +369,7 @@ void main() {
     final transactions = FakeTransactions();
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -371,7 +407,7 @@ void main() {
     final transactions = FakeTransactions(gate: gate);
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump();
     await tester.tap(find.text(l10n.commonSave));
@@ -388,7 +424,7 @@ void main() {
     );
     await _pump(tester, _viewModel(transactions));
 
-    await tester.enterText(find.byType(TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -425,8 +461,13 @@ void main() {
 
     expect(find.text('Доллар (USD)'), findsOneWidget);
     expect(find.text(l10n.valuationRateLabel), findsOneWidget);
-    final amount = tester.widget<TextField>(find.byType(TextField).first);
-    expect(amount.decoration!.suffixText, 'USD');
+    expect(
+      find.descendant(
+        of: find.byType(shadcn.TextField).first,
+        matching: find.text('USD'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -436,8 +477,8 @@ void main() {
       await _pump(tester, _viewModel(transactions, kind: AssetKind.investment));
 
       await _selectCurrency(tester, from: 'Рубль (RUB)', to: 'Доллар');
-      await tester.enterText(find.byType(TextField).first, '1000');
-      await tester.enterText(find.byType(TextField).at(1), '90');
+      await tester.enterText(find.byType(shadcn.TextField).first, '1000');
+      await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
       await tester.ensureVisible(find.text(l10n.commonSave));
       await tester.tap(find.text(l10n.commonSave));
       await tester.pump(const Duration(milliseconds: 300));
@@ -461,8 +502,8 @@ void main() {
     await _pump(tester, _viewModel(transactions, kind: AssetKind.investment));
 
     await _selectCurrency(tester, from: 'Рубль (RUB)', to: 'Доллар');
-    await tester.enterText(find.byType(TextField).first, '1000');
-    await tester.enterText(find.byType(TextField).at(1), '90');
+    await tester.enterText(find.byType(shadcn.TextField).first, '1000');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
     await tester.ensureVisible(find.text(l10n.commonSave));
     await tester.tap(find.text(l10n.commonSave));
     await tester.pump(const Duration(milliseconds: 300));
@@ -497,14 +538,17 @@ void main() {
     );
 
     await _selectCurrency(tester, from: 'Рубль (RUB)', to: 'Доллар');
-    await tester.enterText(find.byType(TextField).at(1), '90');
+    await tester.enterText(find.byType(shadcn.TextField).at(1), '90');
 
     // Повторный выбор текущего актива не должен сбрасывать выбранную валюту.
     await tester.tap(find.text('Инвестиция RUB').last);
     await tester.pumpAndSettle();
     expect(find.text('Доллар (USD)'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       '90',
     );
 
@@ -514,10 +558,175 @@ void main() {
 
     expect(find.text('Рубль (RUB)'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      tester
+          .widget<shadcn.TextField>(find.byType(shadcn.TextField).at(1))
+          .controller!
+          .text,
       isEmpty,
     );
   });
+
+  testWidgets(
+    'редактирование предзаполняет поля и пишет revise, а не create (22.47)',
+    (tester) async {
+      final transactions = FakeTransactions(existing: _existingTx());
+      final vm = TransactionFormViewModel(
+        assetRepository: FakeAssets([_account()]),
+        transactionRepository: transactions,
+        categoryRepository: FakeCategories(),
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingId: 7,
+      );
+      await _pump(tester, vm);
+
+      // Заголовок редактирования (шапка + текущий пункт крошек).
+      expect(find.text(l10n.transactionFormEdit), findsWidgets);
+      expect(
+        tester
+            .widget<shadcn.TextField>(find.byType(shadcn.TextField).first)
+            .controller!
+            .text,
+        '2500.5',
+      );
+
+      await tester.enterText(find.byType(shadcn.TextField).first, '3000');
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(transactions.created, isEmpty);
+      expect(transactions.revisedIds, [7]);
+      final draft = transactions.revised.single;
+      expect(draft.amount.minorUnits, 300000);
+      expect(draft.comment, 'Старый комментарий');
+      expect(draft.occurredOn, LocalDate(2026, 1, 2));
+      expect(draft.kind, AssetTransactionKind.deposit);
+    },
+  );
+
+  testWidgets(
+    'редактирование операции с архивной категорией: категория видна (22.82)',
+    (tester) async {
+      final transactions = FakeTransactions(
+        existing: _existingTx(cashflowEntryId: 9),
+      );
+      final entry = CashflowEntry(
+        id: 9,
+        kind: CashflowKind.income,
+        categoryId: 10,
+        amount: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        occurredOn: LocalDate(2026, 1, 2),
+        rateToRub: Decimal.one,
+        amountRub: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        affectsBalance: false,
+        revisionNo: 1,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        assetTransactionId: 7,
+      );
+      final vm = TransactionFormViewModel(
+        assetRepository: FakeAssets([_account()]),
+        transactionRepository: transactions,
+        categoryRepository: FakeCategories(archived: true),
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingId: 7,
+        cashflowRepository: FakeCashflow(entry),
+      );
+      await _pump(tester, vm);
+
+      // Архивная категория классификации остаётся в списке и выбранной
+      // (BR-CAT-8); без includeArchived категория пропадала в «—».
+      expect(tester.takeException(), isNull);
+      expect(find.text('Зарплата'), findsWidgets);
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(transactions.revised, hasLength(1));
+      expect(transactions.revised.single.classification?.categoryId, 10);
+    },
+  );
+
+  testWidgets('редактирование операции на архивном активе доступно (22.80)', (
+    tester,
+  ) async {
+    final archived = AccountAsset(
+      id: 1,
+      name: 'Архивный счёт',
+      currencyCode: 'RUB',
+      openingValue: const Money(minorUnits: 100000, currencyCode: 'RUB'),
+      createdAt: DateTime.utc(2026),
+      bankId: 1,
+      annualRate: Decimal.zero,
+      startDate: LocalDate(2026, 1, 1),
+      archivedAt: DateTime.utc(2026, 3),
+    );
+    final transactions = FakeTransactions(existing: _existingTx());
+    final vm = TransactionFormViewModel(
+      assetRepository: FakeAssets([archived]),
+      transactionRepository: transactions,
+      categoryRepository: FakeCategories(),
+      currencyRepository: FakeCurrencies(),
+      rateRepository: FakeRates(),
+      today: LocalDate(2026, 1, 3),
+      editingId: 7,
+    );
+    await _pump(tester, vm);
+
+    // Архивный актив остаётся в селекте формы — без assert/«—».
+    expect(tester.takeException(), isNull);
+    expect(find.text('Архивный счёт'), findsWidgets);
+
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(transactions.revisedIds, [7]);
+    expect(transactions.revised.single.assetId, 1);
+  });
+
+  testWidgets(
+    'редактирование со связанной записью сохраняет классификацию (22.47)',
+    (tester) async {
+      final transactions = FakeTransactions(
+        existing: _existingTx(cashflowEntryId: 9),
+      );
+      final entry = CashflowEntry(
+        id: 9,
+        kind: CashflowKind.income,
+        categoryId: 10,
+        amount: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        occurredOn: LocalDate(2026, 1, 2),
+        rateToRub: Decimal.one,
+        amountRub: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+        affectsBalance: false,
+        revisionNo: 1,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        assetTransactionId: 7,
+      );
+      final vm = TransactionFormViewModel(
+        assetRepository: FakeAssets([_account()]),
+        transactionRepository: transactions,
+        categoryRepository: FakeCategories(),
+        currencyRepository: FakeCurrencies(),
+        rateRepository: FakeRates(),
+        today: LocalDate(2026, 1, 3),
+        editingId: 7,
+        cashflowRepository: FakeCashflow(entry),
+      );
+      await _pump(tester, vm);
+
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(transactions.revised, hasLength(1));
+      final classification = transactions.revised.single.classification;
+      expect(classification, isNotNull);
+      expect(classification!.kind, CashflowKind.income);
+      expect(classification.categoryId, 10);
+    },
+  );
 }
 
 Future<void> _selectCurrency(
@@ -529,4 +738,53 @@ Future<void> _selectCurrency(
   await tester.pumpAndSettle();
   await tester.tap(find.text(to));
   await tester.pumpAndSettle();
+}
+
+AssetTransaction _existingTx({int? cashflowEntryId}) => AssetTransaction(
+  id: 7,
+  assetId: 1,
+  kind: AssetTransactionKind.deposit,
+  amount: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+  occurredOn: LocalDate(2026, 1, 2),
+  rateToRub: Decimal.one,
+  amountRub: const Money(minorUnits: 250050, currencyCode: 'RUB'),
+  revisionNo: 1,
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+  comment: 'Старый комментарий',
+  cashflowEntryId: cashflowEntryId,
+);
+
+final class FakeCashflow implements CashflowRepository {
+  FakeCashflow(this.entry);
+
+  final CashflowEntry entry;
+
+  @override
+  Future<CashflowEntry> getById(int id) async => entry;
+
+  @override
+  Stream<List<CashflowEntry>> watch(CashflowFilter filter) =>
+      Stream.value([entry]);
+
+  @override
+  Stream<List<CashflowEntry>> watchDeleted() => const Stream.empty();
+
+  @override
+  Future<int> create(CashflowEntryDraft draft) async => entry.id;
+
+  @override
+  Future<int> createLinked(
+    CashflowEntryDraft draft, {
+    required int assetTransactionId,
+  }) async => entry.id;
+
+  @override
+  Future<void> revise(int id, CashflowEntryDraft draft) async {}
+
+  @override
+  Future<void> softDelete(int id) async {}
+
+  @override
+  Future<void> restore(int id) async {}
 }

@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -22,8 +22,9 @@ import 'package:finanseapp/core/features/transactions/domain/transaction_filter.
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _rub = Currency(
   code: 'RUB',
@@ -218,6 +219,9 @@ final class _Categories implements CategoryRepository {
   Future<void> deleteIfUnused(int id) => throw UnimplementedError();
   @override
   Future<int?> findActiveIdByName(String name, CashflowKind kind) async => null;
+
+  @override
+  Future<int?> findActiveDepositInterestCategoryId() async => null;
 }
 
 AssetTransaction _transaction({
@@ -267,22 +271,21 @@ Widget _app(AuditViewModel viewModel) {
       GoRoute(
         path: '/more/audit/asset-transactions/:id',
         builder: (context, state) =>
-            const MaterialApp(home: AppText('аудит операции')),
+            shadcn.ShadcnApp(home: AppText('аудит операции')),
       ),
       GoRoute(
         path: '/more/audit/cashflow/:id',
         builder: (context, state) =>
-            const MaterialApp(home: AppText('аудит записи')),
+            shadcn.ShadcnApp(home: AppText('аудит записи')),
       ),
     ],
   );
-  return MaterialApp.router(
-    theme: AppTheme.light(),
+  return shadcn.ShadcnApp.router(
+    theme: AppShadcnTheme.light(),
+    darkTheme: AppShadcnTheme.dark(),
+    themeMode: shadcn.ThemeMode.light,
     routerConfig: router,
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      AppLocalizations.delegate,
-    ],
+    localizationsDelegates: const [AppLocalizations.delegate],
     supportedLocales: const [Locale('ru')],
   );
 }

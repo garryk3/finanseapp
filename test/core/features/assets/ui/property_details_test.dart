@@ -1,5 +1,5 @@
+import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -19,7 +19,9 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
   code: 'RUB',
@@ -169,6 +171,13 @@ final class FakeSettings implements SettingsRepository {
 
 final class FakeRates implements ExchangeRateRepository {
   @override
+  Future<List<ExchangeRate>> historyPage({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<ExchangeRate?> find(String currencyCode, LocalDate date) async => null;
 
   @override
@@ -190,6 +199,9 @@ final class FakeRates implements ExchangeRateRepository {
 }
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('ru');
+  });
   testWidgets('детали квартиры: правка, адрес, цена и cashflow', (
     tester,
   ) async {
@@ -210,12 +222,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          AppLocalizations.delegate,
-        ],
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
         home: AccountDetailsScreen(viewModel: vm),
       ),
@@ -231,6 +242,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.accountEdit), findsOneWidget);
+    // Ссылка в операции (22.21) в основной секции сдвинула cashflow ниже
+    // вьюпорта 320dp — доскролливаем ленивый список.
+    await tester.scrollUntilVisible(find.text(l10n.propertyCashflowTitle), 200);
     expect(find.text(l10n.propertyCashflowTitle), findsOneWidget);
     expect(find.text(l10n.propertyYieldNoOperations), findsOneWidget);
   });

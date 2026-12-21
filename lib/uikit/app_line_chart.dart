@@ -4,7 +4,8 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/uikit/app_chart_data.dart';
 
@@ -12,7 +13,10 @@ import 'package:finanseapp/uikit/app_chart_data.dart';
 /// индексам точек; подписи оси — [AppChartPoint.label] с прореживанием по
 /// ширине (все labels доступны в text alternative). Tooltip содержит
 /// exact formatted values. Одна точка — видимый marker и finite range.
-/// Remove animations отключает анимацию.
+/// Remove animations отключает анимацию. Подписи оси держатся внутри
+/// графика через `SideTitleFitInsideData`: без него `SideTitleWidget`
+/// центрирует подпись на точке, и крайние (`x=0`, `x=maxX`) наполовину
+/// выходят за график и карточку (22.9).
 ///
 /// Экраны: Аналитика (история net worth/стоимости актива), Dashboard
 /// (chart teaser).
@@ -33,7 +37,7 @@ class AppLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = AppTheme.of(context).colorScheme;
     final disableAnimations = MediaQuery.of(context).disableAnimations;
     final textScaler = MediaQuery.textScalerOf(context);
 
@@ -101,10 +105,11 @@ class AppLineChart extends StatelessWidget {
                         : '';
                     return SideTitleWidget(
                       meta: meta,
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                       child: Text(
                         label,
-                        style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: scheme.onSurfaceVariant),
+                        style: AppTheme.of(context).textTheme.labelSmall
+                            .copyWith(color: scheme.onSurfaceVariant),
                       ),
                     );
                   },
@@ -113,13 +118,19 @@ class AppLineChart extends StatelessWidget {
             ),
             lineTouchData: LineTouchData(
               touchTooltipData: LineTouchTooltipData(
+                // Тот же фикс, что в AppCashflowChart (22.38): точка у
+                // верхнего края иначе показывает обрезанный tooltip.
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
                 getTooltipColor: (_) => scheme.inverseSurface,
                 getTooltipItems: (touchedSpots) => <LineTooltipItem?>[
                   for (final spot in touchedSpots)
                     LineTooltipItem(
                       _tooltipFor(spot.barIndex, spot.spotIndex),
                       TextStyle(
-                        color: Theme.of(context).colorScheme.onInverseSurface,
+                        color: AppTheme.of(context)
+                            .colorScheme
+                            .onInverseSurface,
                         fontSize: 12,
                       ),
                     ),
