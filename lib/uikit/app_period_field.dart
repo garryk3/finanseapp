@@ -57,38 +57,42 @@ class AppPeriodField extends StatelessWidget {
     const formatter = DateFormatter();
     final text =
         '${formatter.format(value.start)}–${formatter.format(value.end)}';
-    final field = Clickable(
-      onPressed: enabled ? () => _open(context) : null,
-      decoration: WidgetStatePropertyAll<Decoration>(
-        BoxDecoration(
-          color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-          border: Border.all(color: scheme.outline),
-          borderRadius: AppRadii.input,
+    final field = ConstrainedBox(
+      // Высота фильтра = 48dp, как у остальных фильтров/полей (22.79).
+      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+      child: Clickable(
+        onPressed: enabled ? () => _open(context) : null,
+        decoration: WidgetStatePropertyAll<Decoration>(
+          BoxDecoration(
+            color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+            border: Border.all(color: scheme.outline),
+            borderRadius: AppRadii.input,
+          ),
         ),
-      ),
-      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-        EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.sm,
+        padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+          EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
         ),
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: AppText(
-              text,
-              style: theme.textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: AppText(
+                text,
+                style: theme.textTheme.bodyLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Icon(
-            LucideIcons.calendarRange,
-            size: 18,
-            color: scheme.onSurfaceVariant,
-          ),
-        ],
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              LucideIcons.calendarRange,
+              size: 18,
+              color: scheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
     return AppShadcnLocalTheme(
@@ -137,6 +141,8 @@ Future<DateRange?> showAppPeriodDialog(
   return showAppDialog<DateRange>(
     context: context,
     anchorLeft: anchorLeft,
+    // Два месяца календаря (280 + 20 + 280 = 580dp) + padding диалога 48.
+    maxWidth: 628,
     builder: (context) =>
         _PeriodDialog(value: value, today: today, earliest: earliest),
   );
@@ -189,65 +195,96 @@ class _PeriodDialogState extends State<_PeriodDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: AppButton(
+          // Пресеты: в ряд, пока хватает ширины; на узком диалоге —
+          // столбцом на всю ширину, иначе третья кнопка обрезалась (22.79).
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final buttons = <Widget>[
+                AppButton(
                   label: l10n.analyticsPeriodMonth,
                   variant: AppButtonVariant.tonal,
                   onPressed: () => _applyPreset(_monthPreset),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppButton(
+                AppButton(
                   label: l10n.analyticsPeriodYear,
                   variant: AppButtonVariant.tonal,
                   onPressed: () => _applyPreset(_yearPreset),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppButton(
+                AppButton(
                   label: l10n.analyticsPeriodAll,
                   variant: AppButtonVariant.tonal,
                   onPressed: () => _applyPreset(_allPreset),
                 ),
-              ),
-            ],
+              ];
+              if (constraints.maxWidth < 300) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    buttons[0],
+                    const SizedBox(height: AppSpacing.xs),
+                    buttons[1],
+                    const SizedBox(height: AppSpacing.xs),
+                    buttons[2],
+                  ],
+                );
+              }
+              return Row(
+                children: <Widget>[
+                  Expanded(child: buttons[0]),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: buttons[1]),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: buttons[2]),
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           LayoutBuilder(
-            builder: (context, constraints) => DatePickerDialog(
-              key: ValueKey(
-                '${_draft.start.toIsoString()}|${_draft.end.toIsoString()}',
-              ),
-              initialViewType: CalendarViewType.date,
-              selectionMode: CalendarSelectionMode.range,
-              viewMode: constraints.biggest.width < 500
-                  ? CalendarSelectionMode.single
-                  : CalendarSelectionMode.range,
-              initialValue: CalendarValue.range(
-                _draft.start.toUtcDateTime(),
-                _draft.end.toUtcDateTime(),
-              ),
-              onChanged: (value) {
-                if (value == null) return;
-                final range = value.toRange();
-                setState(() {
-                  _draft = DateRange(
-                    start: LocalDate.fromDateTime(range.start),
-                    end: LocalDate.fromDateTime(range.end),
-                  );
-                });
-              },
-            ),
+            builder: (context, constraints) {
+              // Два месяца (580dp) требуют content-ширины не меньше 580;
+              // иначе — одна колонка с переключением месяцев и масштабом
+              // под доступную ширину (22.79).
+              final twoMonths = constraints.maxWidth >= 580;
+              final calendar = DatePickerDialog(
+                key: ValueKey(
+                  '${_draft.start.toIsoString()}|${_draft.end.toIsoString()}',
+                ),
+                initialViewType: CalendarViewType.date,
+                selectionMode: CalendarSelectionMode.range,
+                viewMode: twoMonths
+                    ? CalendarSelectionMode.range
+                    : CalendarSelectionMode.single,
+                initialValue: CalendarValue.range(
+                  _draft.start.toUtcDateTime(),
+                  _draft.end.toUtcDateTime(),
+                ),
+                onChanged: (value) {
+                  if (value == null) return;
+                  final range = value.toRange();
+                  setState(() {
+                    _draft = DateRange(
+                      start: LocalDate.fromDateTime(range.start),
+                      end: LocalDate.fromDateTime(range.end),
+                    );
+                  });
+                },
+              );
+              if (twoMonths) return calendar;
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: calendar,
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.sm),
           AppText(
             '${formatter.format(_draft.start)}–${formatter.format(_draft.end)}',
             style: AppTheme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

@@ -117,6 +117,56 @@ void main() {
         closeTo(48, 0.5),
       );
     });
+
+    testWidgets('AppSearchField и AppPeriodField: поля 48dp (22.79)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSearchField(controller: TextEditingController(), label: 'Поиск'),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.TextField)).height,
+        closeTo(48, 0.5),
+      );
+
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppPeriodField(
+              label: 'Период',
+              value: DateRange(
+                start: LocalDate(2026, 12, 1),
+                end: LocalDate(2026, 12, 15),
+              ),
+              today: LocalDate(2026, 12, 15),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(shadcn.Clickable)).height,
+        closeTo(48, 0.5),
+      );
+    });
+
+    testWidgets('AppSwitch: строка фильтра 48dp (22.79)', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          framed(
+            AppSwitch(label: 'Только активные', value: true, onChanged: (_) {}),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.getRect(find.byType(AppSwitch)).height, closeTo(48, 0.5));
+    });
   });
 
   group('AppAmountInputFormatter', () {
@@ -513,6 +563,35 @@ void main() {
         expect(find.byType(shadcn.OverflowMarquee), findsNothing);
       },
     );
+
+    testWidgets('высота по умолчанию 48dp без явного height (22.79)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              child: AppSegmentedControl<String>(
+                segments: const <AppSegment<String>>[
+                  AppSegment<String>(value: 'a', label: 'Расход'),
+                  AppSegment<String>(value: 'b', label: 'Доход'),
+                ],
+                selected: const <String>{'a'},
+                onSelectionChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final controlRect = tester.getRect(
+        find.byType(AppSegmentedControl<String>),
+      );
+      expect(controlRect.height, closeTo(48, 0.5));
+      expect(controlRect.width, closeTo(360, 0.5));
+    });
 
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,
@@ -937,6 +1016,94 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(calls, 0);
       expect(find.text('01.12.2026–15.12.2026'), findsOneWidget);
+    });
+
+    testWidgets('узкий экран: диалог периода не обрезается (22.79)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 288,
+              child: AppPeriodField(
+                value: DateRange(
+                  start: LocalDate(2026, 10, 6),
+                  end: LocalDate(2026, 12, 21),
+                ),
+                today: LocalDate(2026, 12, 21),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('06.10.2026–21.12.2026'));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(tester.takeException(), isNull);
+      final dialog = tester.getRect(find.byType(AppDialog));
+      expect(dialog.left, greaterThanOrEqualTo(0));
+      expect(dialog.right, lessThanOrEqualTo(320));
+
+      // Один месяц вместо двух: календарь целиком внутри диалога.
+      final calendar = find.byType(shadcn.Calendar);
+      expect(calendar, findsOneWidget);
+      final calendarRect = tester.getRect(calendar);
+      expect(calendarRect.left, greaterThanOrEqualTo(dialog.left));
+      expect(calendarRect.right, lessThanOrEqualTo(dialog.right));
+
+      // Все пресеты видны и не выходят за диалог (на узком — столбцом).
+      for (final label in <String>['Месяц', 'Год', 'Всё время']) {
+        final rect = tester.getRect(find.text(label));
+        expect(rect.left, greaterThanOrEqualTo(dialog.left));
+        expect(rect.right, lessThanOrEqualTo(dialog.right));
+      }
+    });
+
+    testWidgets('широкий экран: два месяца целиком внутри диалога (22.79)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 968,
+              child: AppPeriodField(
+                value: DateRange(
+                  start: LocalDate(2026, 10, 6),
+                  end: LocalDate(2026, 12, 21),
+                ),
+                today: LocalDate(2026, 12, 21),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('06.10.2026–21.12.2026'));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(tester.takeException(), isNull);
+      final dialog = tester.getRect(find.byType(AppDialog));
+      expect(dialog.right, lessThanOrEqualTo(1000));
+      final calendars = find.byType(shadcn.Calendar);
+      expect(calendars, findsNWidgets(2));
+      for (var i = 0; i < 2; i++) {
+        final rect = tester.getRect(calendars.at(i));
+        expect(rect.left, greaterThanOrEqualTo(dialog.left));
+        expect(rect.right, lessThanOrEqualTo(dialog.right));
+      }
     });
 
     testWidgets('диалог выравнивается левым краем по полю (22.50)', (

@@ -83,18 +83,24 @@ class AppDialog extends StatelessWidget {
 /// диалог выравнивается левым краем по полю (22.50), иначе — по центру
 /// окна. Вертикальное центрирование и барьер не меняются.
 ///
+/// [maxWidth] — максимальная ширина поверхности диалога; на узких экранах
+/// она дополнительно ограничивается доступной шириной без выхода за края.
+/// 640dp нужно календарю периода на два месяца (22.79).
+///
 /// Экраны: см. [AppDialog], [AppConfirmDialog], Настройки (import).
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
   double? anchorLeft,
+  double maxWidth = _AppDialogPage.defaultMaxWidth,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     _AppDialogRoute<T>(
       builder: builder,
       barrierDismissible: barrierDismissible,
       anchorLeft: anchorLeft,
+      maxWidth: maxWidth,
       barrierLabel: Localizations.of<AppLocalizations>(
         context,
         AppLocalizations,
@@ -111,10 +117,15 @@ class _AppDialogRoute<T> extends RawDialogRoute<T> {
     required WidgetBuilder builder,
     required bool barrierDismissible,
     required String? barrierLabel,
+    required double maxWidth,
     this.anchorLeft,
   }) : super(
          pageBuilder: (context, animation, secondaryAnimation) =>
-             _AppDialogPage(builder: builder, anchorLeft: anchorLeft),
+             _AppDialogPage(
+               builder: builder,
+               anchorLeft: anchorLeft,
+               maxWidth: maxWidth,
+             ),
          barrierDismissible: barrierDismissible,
          barrierLabel: barrierLabel,
          // Прежний material-скрим диалога: 54% чёрного.
@@ -134,7 +145,11 @@ class _AppDialogRoute<T> extends RawDialogRoute<T> {
 
 /// Рамка диалога: системные insets, ограничение ширины и высоты.
 class _AppDialogPage extends StatelessWidget {
-  const _AppDialogPage({required this.builder, this.anchorLeft});
+  const _AppDialogPage({
+    required this.builder,
+    required this.maxWidth,
+    this.anchorLeft,
+  });
 
   final WidgetBuilder builder;
 
@@ -142,7 +157,9 @@ class _AppDialogPage extends StatelessWidget {
   /// null — центрирование по окну.
   final double? anchorLeft;
 
-  static const double _maxWidth = 560;
+  final double maxWidth;
+
+  static const double defaultMaxWidth = 560;
 
   @override
   Widget build(BuildContext context) {
@@ -155,30 +172,50 @@ class _AppDialogPage extends StatelessWidget {
         child: anchor == null
             ? Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _maxWidth),
+                  constraints: BoxConstraints(maxWidth: maxWidth),
                   child: Builder(builder: builder),
                 ),
               )
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  // Левый край диалога — по левому краю поля, но не
-                  // дальше правого экранного отступа (22.50).
-                  final maxLeft = constraints.maxWidth - _maxWidth;
-                  final left = maxLeft <= 0
-                      ? 0.0
-                      : (anchor - AppSpacing.lg).clamp(0.0, maxLeft);
+                  // Диалог никогда не шире доступной области экрана: на
+                  // узких экранах фиксированная ширина вылезала за правый
+                  // край (22.79). Левый край — по полю (22.50); если
+                  // максимальная ширина не помещается справа от поля,
+                  // сжимаем диалог до остатка справа (минимум — под одну
+                  // колонку календаря), а у самого края прижимаем к экрану.
+                  final available = constraints.maxWidth;
+                  final desiredLeft = (anchor - AppSpacing.lg).clamp(
+                    0.0,
+                    available,
+                  );
+                  final rightSpace = available - desiredLeft;
+                  const minUsefulWidth = 328.0;
+                  final double width;
+                  final double left;
+                  if (rightSpace >= maxWidth) {
+                    width = maxWidth;
+                    left = desiredLeft;
+                  } else if (rightSpace >= minUsefulWidth) {
+                    width = rightSpace;
+                    left = desiredLeft;
+                  } else {
+                    width = available < maxWidth ? available : maxWidth;
+                    left = desiredLeft + width <= available
+                        ? desiredLeft
+                        : available - width;
+                  }
                   return Stack(
                     children: [
                       Positioned(
                         left: left,
                         top: 0,
                         bottom: 0,
+                        width: width,
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: _maxWidth,
-                            ),
+                          child: SizedBox(
+                            width: width,
                             child: Builder(builder: builder),
                           ),
                         ),

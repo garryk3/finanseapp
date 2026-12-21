@@ -200,22 +200,16 @@ class _CashflowScreenState extends State<CashflowScreen> {
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenPadding(
-                MediaQuery.sizeOf(context).width,
-              ),
+            // Горизонтальный отступ как у фильтров ниже (md), чтобы
+            // левый край табов совпадал с поиском и селектами (22.79).
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.formMaxWidth,
-                ),
-                child: OperationsTabs(
-                  current: 'cashflow',
-                  onChanged: widget.onTabChanged,
-                ),
-              ),
+            // Одиночный ряд табов — на всю ширину контейнера (22.79).
+            child: OperationsTabs(
+              current: 'cashflow',
+              onChanged: widget.onTabChanged,
             ),
           ),
           SignalBuilder(

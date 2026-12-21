@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
@@ -29,10 +30,14 @@ import 'package:finanseapp/core/features/transactions/domain/asset_transaction_r
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
 import 'package:finanseapp/core/features/transactions/ui/transaction_details_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transaction_details_view_model.dart';
+import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
+import 'package:finanseapp/uikit/app_search_field.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -411,6 +416,50 @@ void main() {
     // Поиск ходит только по комментарию (asset_transaction_repository):
     // подпись поля должна это сообщать.
     expect(l10n.transactionsSearchLabel.toLowerCase(), contains('комментари'));
+  });
+
+  testWidgets('фильтры на всю ширину контейнера и одной высоты 48dp (22.79)', (
+    tester,
+  ) async {
+    final vm = TransactionsViewModel(
+      repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    // Ширина экрана в _pump — 1000dp: табы и фильтры по md-полям;
+    // одиночные ряды тянутся на всю ширину и совпадают по левому краю.
+    final tabs = tester.getRect(find.byType(OperationsTabs));
+    expect(tabs.width, closeTo(1000 - AppSpacing.md * 2, 1));
+    expect(tabs.height, closeTo(48, 0.5));
+
+    final kind = find.byType(AppSegmentedControl<AssetTransactionKind?>);
+    expect(tester.getRect(kind).width, closeTo(1000 - AppSpacing.md * 2, 1));
+    expect(tester.getRect(kind).height, closeTo(48, 0.5));
+
+    final search = find.byType(AppSearchField);
+    expect(tester.getRect(search).width, closeTo(1000 - AppSpacing.md * 2, 1));
+    expect(
+      tester
+          .getRect(
+            find.descendant(
+              of: search,
+              matching: find.byType(shadcn.TextField),
+            ),
+          )
+          .height,
+      closeTo(48, 0.5),
+    );
+
+    final periodField = find.descendant(
+      of: find.byType(AppPeriodField),
+      matching: find.byType(shadcn.Clickable),
+    );
+    expect(tester.getRect(periodField).height, closeTo(48, 0.5));
   });
 
   testWidgets('мультиселект активов с подгруппой фильтрует журнал (22.22)', (
