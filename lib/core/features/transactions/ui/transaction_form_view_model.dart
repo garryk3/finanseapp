@@ -110,7 +110,9 @@ class TransactionFormViewModel {
 
   Future<void> loadCategories(CashflowKind kind) async {
     try {
-      categories.value = await categoryRepository.watchByKind(kind).first;
+      categories.value = await categoryRepository
+          .watchByKind(kind, includeArchived: true)
+          .first;
     } on Exception {
       categories.value = const [];
     }

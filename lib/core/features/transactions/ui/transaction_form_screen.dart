@@ -215,6 +215,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
         'validationClassificationKindMismatch' =>
           l10n.transactionErrorKindMismatch,
         'validationCategoryKindMismatch' => l10n.transactionErrorKindMismatch,
+        'validationCategoryArchived' => l10n.cashflowErrorCategoryArchived,
         'validationClassificationAccountOnly' =>
           l10n.transactionErrorKindMismatch,
         'validationCurrencyMismatch' => l10n.cashflowErrorCurrencyMismatch,
@@ -235,6 +236,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           case 'validationRateImmutable':
             _rateError = message;
           case 'validationCategoryKindMismatch':
+          case 'validationCategoryArchived':
             _categoryError = message;
           default:
             _formError = message;
@@ -420,6 +422,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                         label: l10n.transactionCategoryLabel,
                         valueId: _categoryId,
                         items: categoryOptions,
+                        archivedLabel: l10n.categoryArchivedBadge,
                         errorText: _categoryError,
                         onChanged: (id) => setState(() {
                           _categoryId = id;
