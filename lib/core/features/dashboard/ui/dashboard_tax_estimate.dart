@@ -12,16 +12,16 @@ import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
-import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// Блок «Предполагаемый налог» на Главной (D21.6).
 ///
 /// Показывает сумму процентов по вкладам за текущий год и предполагаемый налог
-/// по редактируемой ставке. Инфо-диалог поясняет формулу (X4). При
-/// неустранимой ошибке курса блок остаётся видимым с inline-сообщением (X5).
-class DashboardTaxEstimate extends StatefulWidget {
+/// по ставке из Настроек (единственный редактор — 23.4). Инфо-диалог поясняет
+/// формулу (X4). При неустранимой ошибке курса блок остаётся видимым с
+/// inline-сообщением (X5).
+class DashboardTaxEstimate extends StatelessWidget {
   const DashboardTaxEstimate({
     super.key,
     required this.estimate,
@@ -29,13 +29,12 @@ class DashboardTaxEstimate extends StatefulWidget {
     required this.error,
     required this.l10n,
     required this.formatMoney,
-    required this.onRateChanged,
   });
 
   /// Расчёт налога; null — нет расчёта (ошибка, см. [error]).
   final TaxEstimate? estimate;
 
-  /// Текущая ставка, % (0..100).
+  /// Текущая ставка, % (0..100) — только отображение, меняется в Настройках.
   final int ratePercent;
 
   /// Причина отсутствия расчёта; null — расчёт есть.
@@ -44,58 +43,18 @@ class DashboardTaxEstimate extends StatefulWidget {
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
 
-  /// Сохранение новой ставки (валидное значение 0..100).
-  final ValueChanged<int> onRateChanged;
-
-  @override
-  State<DashboardTaxEstimate> createState() => _DashboardTaxEstimateState();
-}
-
-class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
-  late final TextEditingController _rateController = TextEditingController(
-    text: '${widget.ratePercent}',
-  );
-  bool _rateInvalid = false;
-
-  @override
-  void didUpdateWidget(covariant DashboardTaxEstimate oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.ratePercent != oldWidget.ratePercent &&
-        _rateController.text != '${widget.ratePercent}') {
-      _rateController.text = '${widget.ratePercent}';
-      _rateInvalid = false;
-    }
-  }
-
-  @override
-  void dispose() {
-    _rateController.dispose();
-    super.dispose();
-  }
-
-  void _onRateChanged(String raw) {
-    final percent = int.tryParse(raw);
-    if (percent == null || !TaxEstimate.isValidRatePercent(percent)) {
-      setState(() => _rateInvalid = true);
-      return;
-    }
-    if (_rateInvalid) setState(() => _rateInvalid = false);
-    widget.onRateChanged(percent);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l10n = widget.l10n;
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
     final secondary = textTheme.bodySmall.copyWith(
       color: scheme.onSurfaceVariant,
     );
-    final estimate = widget.estimate;
+    final estimate = this.estimate;
 
     final Widget value;
     if (estimate != null) {
-      final formattedTax = widget.formatMoney(estimate.tax);
+      final formattedTax = formatMoney(estimate.tax);
       value = AppMoneyText(
         formattedTax,
         style: textTheme.headlineSmall,
@@ -106,7 +65,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
       );
     } else {
       value = AppText(
-        widget.error == DomainErrorCode.rateUnavailable
+        error == DomainErrorCode.rateUnavailable
             ? l10n.dashboardTaxRateUnavailable
             : l10n.dashboardNetWorthUnavailable,
         style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
@@ -143,7 +102,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
                             ),
                             AppAmountBlur(
                               child: AppText(
-                                widget.formatMoney(estimate.base),
+                                formatMoney(estimate.base),
                                 style: secondary,
                               ),
                             ),
@@ -162,13 +121,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(
-              label: l10n.dashboardTaxRateLabel,
-              controller: _rateController,
-              keyboardType: TextInputType.number,
-              errorText: _rateInvalid ? l10n.dashboardTaxRateInvalid : null,
-              onChanged: _onRateChanged,
-            ),
+            AppText(l10n.dashboardTaxRateValue(ratePercent), style: secondary),
           ],
         ),
       ),
@@ -176,7 +129,6 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
   }
 
   Future<void> _showInfo(BuildContext context) {
-    final l10n = widget.l10n;
     return showAppDialog<void>(
       context: context,
       builder: (context) => AppDialog(
