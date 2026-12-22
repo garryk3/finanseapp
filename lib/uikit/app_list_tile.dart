@@ -64,7 +64,7 @@ class AppListTile extends StatelessWidget {
         : _orExcluded(excludeChildren, leading!);
     final callback = (onTap == null || !enabled) ? null : onTap;
     Widget content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
       child: Basic(
         leading: leadingWidget,
         title: titleWidget,
@@ -73,7 +73,7 @@ class AppListTile extends StatelessWidget {
         theme: const BasicTheme(
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
+            vertical: AppSpacing.listTileVertical,
           ),
           contentSpacing: AppSpacing.md,
           titleSpacing: AppSpacing.xxs,

@@ -193,4 +193,85 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
     await locator.reset();
   });
+
+  testWidgets(
+    '360x640/1.3: Главная, Операции и Настройки без overflow (23.2)',
+    (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final db = openTestDatabase();
+      await db.referencesDao.createSubgroup(SubgroupKind.bank, 'Банк');
+      final accountId = await createAccount(
+        db,
+        name: 'Счёт',
+        openingValueMinor: 100000,
+      );
+      await db.cashflowDao.create(
+        CashflowEntryInput(
+          kind: CashflowKind.expense,
+          categoryId: await categoryId(db, CashflowKind.expense),
+          amountMinor: 50000,
+          currencyCode: 'RUB',
+          occurredOn: LocalDate(2026, 11, 17),
+          rateToRub: Decimal.one,
+          amountRubMinor: 50000,
+          affectsBalance: false,
+        ),
+      );
+      await db.transactionsDao.create(
+        AssetTransactionInput(
+          assetId: accountId,
+          kind: AssetTransactionKind.deposit,
+          amountMinor: 10000,
+          occurredOn: LocalDate(2026, 11, 17),
+          rateToRub: Decimal.one,
+          amountRubMinor: 10000,
+        ),
+      );
+      await db.goalsDao.create(
+        name: 'Цель',
+        targetAmountMinor: 200000,
+        currencyCode: 'RUB',
+        assetIds: {accountId},
+      );
+
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final locator = await buildTestLocator(database: db);
+      addTearDown(locator.reset);
+      await tester.pumpWidget(FinanseApp(locator: locator));
+      await tester.pumpAndSettle();
+
+      final router = GoRouter.of(tester.element(find.byType(DashboardScreen)));
+      final routes = <({String path, Type screen})>[
+        (path: AppRoutes.dashboard, screen: DashboardScreen),
+        (path: AppRoutes.operations, screen: CashflowScreen),
+        (path: AppRoutes.settings, screen: SettingsScreen),
+      ];
+      for (final route in routes) {
+        router.go(route.path);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.takeException(), isNull, reason: route.path);
+        expect(find.byType(route.screen), findsOneWidget, reason: route.path);
+      }
+
+      router.go(AppRoutes.settings);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(l10n.updateCheck),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.updateCheck), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 20));
+      await locator.reset();
+    },
+  );
 }

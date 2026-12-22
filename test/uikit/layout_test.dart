@@ -299,8 +299,8 @@ void main() {
       final c = tester.getTopLeft(find.byKey(const Key('c')));
       expect(b.dx, a.dx);
       expect(c.dx, a.dx);
-      expect(b.dy - a.dy, 300 + AppSpacing.md);
-      expect(c.dy - b.dy, 100 + AppSpacing.md);
+      expect(b.dy - a.dy, 300 + AppSpacing.sm);
+      expect(c.dy - b.dy, 100 + AppSpacing.sm);
       expect(tester.takeException(), isNull);
     });
 

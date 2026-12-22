@@ -186,6 +186,50 @@ void main() {
       await tester.pump();
       expect(taps, 0);
     });
+
+    testWidgets(
+      'компактные размеры: AppCard padding 12, AppListTile 48dp, шапка секции (23.2)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppSectionHeader(title: 'Секция'),
+                AppCard(child: SizedBox(height: 20)),
+                SizedBox(width: 360, child: AppListTile(title: 'Валюты')),
+              ],
+            ),
+          ),
+        );
+
+        final card = tester.widget<AppCard>(find.byType(AppCard));
+        expect(card.padding, const EdgeInsets.all(AppSpacing.sm));
+
+        final headerPadding = tester.widget<Padding>(
+          find
+              .descendant(
+                of: find.byType(AppSectionHeader),
+                matching: find.byType(Padding),
+              )
+              .first,
+        );
+        expect(
+          headerPadding.padding,
+          const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
+        );
+
+        expect(
+          tester.getSize(find.byType(AppListTile)).height,
+          AppSpacing.minTouchTarget,
+        );
+      },
+    );
   });
 
   group('AppChip', () {

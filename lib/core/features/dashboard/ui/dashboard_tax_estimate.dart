@@ -161,7 +161,7 @@ class _DashboardTaxEstimateState extends State<DashboardTaxEstimate> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             AppTextField(
               label: l10n.dashboardTaxRateLabel,
               controller: _rateController,

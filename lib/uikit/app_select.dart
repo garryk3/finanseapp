@@ -45,46 +45,52 @@ class AppSelectField extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Clickable(
-            onPressed: onTap,
-            decoration: WidgetStatePropertyAll<Decoration>(
-              BoxDecoration(
-                color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                border: Border.all(
-                  color: errorText == null ? scheme.outline : scheme.error,
-                ),
-                borderRadius: AppRadii.input,
-              ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
             ),
-            padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-              // Итоговая высота поля 48dp, как у инпута/селекта (22.61).
-              const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm + 2,
-              ),
-            ),
-            child: Row(
-              children: <Widget>[
-                if (leading != null) ...<Widget>[
-                  leading!,
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                Expanded(
-                  child: AppText(
-                    valueText,
-                    style: theme.textTheme.bodyLarge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            child: Clickable(
+              onPressed: onTap,
+              decoration: WidgetStatePropertyAll<Decoration>(
+                BoxDecoration(
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                  border: Border.all(
+                    color: errorText == null ? scheme.outline : scheme.error,
                   ),
+                  borderRadius: AppRadii.input,
                 ),
-                if (trailing != null) ...<Widget>[
-                  const SizedBox(width: AppSpacing.xs),
-                  IconTheme(
-                    data: IconThemeData(color: scheme.onSurfaceVariant),
-                    child: trailing!,
+              ),
+              padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                // Компактный текст этапа 23.2: итоговая высота поля 48dp,
+                // как у инпута/селекта (22.61).
+                const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.sm,
+                ),
+              ),
+              child: Row(
+                children: <Widget>[
+                  if (leading != null) ...<Widget>[
+                    leading!,
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
+                  Expanded(
+                    child: AppText(
+                      valueText,
+                      style: theme.textTheme.bodyLarge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                  if (trailing != null) ...<Widget>[
+                    const SizedBox(width: AppSpacing.xs),
+                    IconTheme(
+                      data: IconThemeData(color: scheme.onSurfaceVariant),
+                      child: trailing!,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           if (below != null) ...<Widget>[
@@ -627,43 +633,49 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
         button: true,
         enabled: widget.enabled,
         label: _summary(),
-        child: Clickable(
-          key: _anchorKey,
-          onPressed: widget.enabled ? _open : null,
-          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            // Итоговая высота поля 48dp, как у инпута/селекта (22.61).
-            EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm + 2,
-            ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
           ),
-          decoration: WidgetStatePropertyAll<Decoration>(
-            BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-              border: Border.all(color: scheme.outline),
-              borderRadius: AppRadii.input,
+          child: Clickable(
+            key: _anchorKey,
+            onPressed: widget.enabled ? _open : null,
+            padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+              // Компактный текст этапа 23.2: итоговая высота поля 48dp,
+              // как у инпута/селекта (22.61).
+              EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.sm,
+              ),
             ),
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: AppText(
-                  _summary(),
-                  style: theme.textTheme.bodyLarge.copyWith(
-                    color: selected
-                        ? scheme.onSurface
-                        : scheme.onSurfaceVariant,
+            decoration: WidgetStatePropertyAll<Decoration>(
+              BoxDecoration(
+                color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                border: Border.all(color: scheme.outline),
+                borderRadius: AppRadii.input,
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: AppText(
+                    _summary(),
+                    style: theme.textTheme.bodyLarge.copyWith(
+                      color: selected
+                          ? scheme.onSurface
+                          : scheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Icon(
-                LucideIcons.chevronsUpDown,
-                size: 20,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
+                Icon(
+                  LucideIcons.chevronsUpDown,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -21,6 +21,10 @@ abstract final class AppSpacing {
   /// Минимальный touch target (WCAG 2.2 AA).
   static const double minTouchTarget = 48;
 
+  /// Вертикальный padding строки списка: компактнее прежних 8dp, чтобы
+  /// строки умещались при сохранении touch target ≥48dp (этап 23.2).
+  static const double listTileVertical = 6;
+
   /// Максимальная ширина контентных сеток (dashboard, аналитика).
   static const double contentMaxWidth = 1200;
 

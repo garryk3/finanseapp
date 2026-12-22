@@ -37,7 +37,11 @@ class AppLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = AppTheme.of(context).colorScheme;
+    final theme = AppTheme.of(context);
+    final scheme = theme.colorScheme;
+    final tooltipStyle = theme.textTheme.bodySmall.copyWith(
+      color: scheme.onInverseSurface,
+    );
     final disableAnimations = MediaQuery.of(context).disableAnimations;
     final textScaler = MediaQuery.textScalerOf(context);
 
@@ -108,8 +112,9 @@ class AppLineChart extends StatelessWidget {
                       fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                       child: Text(
                         label,
-                        style: AppTheme.of(context).textTheme.labelSmall
-                            .copyWith(color: scheme.onSurfaceVariant),
+                        style: theme.textTheme.labelSmall.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     );
                   },
@@ -127,12 +132,7 @@ class AppLineChart extends StatelessWidget {
                   for (final spot in touchedSpots)
                     LineTooltipItem(
                       _tooltipFor(spot.barIndex, spot.spotIndex),
-                      TextStyle(
-                        color: AppTheme.of(context)
-                            .colorScheme
-                            .onInverseSurface,
-                        fontSize: 12,
-                      ),
+                      tooltipStyle,
                     ),
                 ],
               ),

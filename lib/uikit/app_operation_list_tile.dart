@@ -71,7 +71,7 @@ class AppOperationListTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

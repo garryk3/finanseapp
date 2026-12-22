@@ -46,7 +46,7 @@ class AppChartFrame extends StatelessWidget {
     return Semantics(
       label: semanticsHidden ? title : '$title. $accessibleSummary',
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
           borderRadius: AppRadii.card,
@@ -84,7 +84,7 @@ class AppChartFrame extends StatelessWidget {
                 for (final action in actions) action,
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             SizedBox(
               height: height,
               child: ExcludeSemantics(child: child),

@@ -45,7 +45,7 @@ class DashboardGoals extends StatelessWidget {
         children: [
           if (visible.isEmpty) ...[
             AppText(l10n.dashboardGoalsEmpty),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             AppButton(
               label: l10n.goalsAdd,
               variant: AppButtonVariant.outlined,
@@ -54,7 +54,7 @@ class DashboardGoals extends StatelessWidget {
           ] else ...[
             for (final view in visible)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: AppGoalCard(
                   name: view.goal.name,
                   progressText: view.progress == null
