@@ -98,6 +98,23 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                       ),
                     if (vm.ready) ...[
                       const SizedBox(height: AppSpacing.sm),
+                      // Табы режима всегда выше поля периода (23.9).
+                      AppSegmentedControl<AssetComparisonMode>(
+                        segments: [
+                          AppSegment(
+                            value: AssetComparisonMode.absolute,
+                            label: l10n.comparisonModeAbsolute,
+                          ),
+                          AppSegment(
+                            value: AssetComparisonMode.normalized,
+                            label: l10n.comparisonModeNormalized,
+                          ),
+                        ],
+                        selected: {vm.mode.value},
+                        onSelectionChanged: (values) =>
+                            vm.setMode(values.first),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       AppPeriodField(
                         value: vm.effectiveRange,
                         today: vm.today,
@@ -114,22 +131,6 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                           }
                         },
                         onChanged: vm.setRange,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppSegmentedControl<AssetComparisonMode>(
-                        segments: [
-                          AppSegment(
-                            value: AssetComparisonMode.absolute,
-                            label: l10n.comparisonModeAbsolute,
-                          ),
-                          AppSegment(
-                            value: AssetComparisonMode.normalized,
-                            label: l10n.comparisonModeNormalized,
-                          ),
-                        ],
-                        selected: {vm.mode.value},
-                        onSelectionChanged: (values) =>
-                            vm.setMode(values.first),
                       ),
                     ],
                   ],

@@ -339,6 +339,17 @@ void main() {
     expect(find.text(l10n.analyticsNoAssetsTitle), findsOneWidget);
   });
 
+  testWidgets('23.9: табы видов активов выше поля периода', (tester) async {
+    await _pump(tester, _viewModel(_Queries()), width: 360);
+
+    final tabs = find.byType(AppSegmentedControl<AssetKind?>);
+    final period = find.byType(AppPeriodField);
+    expect(tabs, findsOneWidget);
+    expect(period, findsOneWidget);
+    expect(tester.getTopLeft(tabs).dy, lessThan(tester.getTopLeft(period).dy));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'переключение таба на полёте reload не показывает скелетон и не прыгает (22.57)',
     (tester) async {
@@ -551,6 +562,13 @@ void main() {
 
     expect(queries.lastCashflowFilter?.kind, CashflowKind.income);
     expect(find.text(l10n.analyticsCategoryFilterLabel), findsOneWidget);
+    // Сегмент вида денежного потока выше селекта категории (23.9).
+    expect(
+      tester.getTopLeft(find.byType(AppSegmentedControl<CashflowKind?>)).dy,
+      lessThan(
+        tester.getTopLeft(find.text(l10n.analyticsCategoryFilterLabel)).dy,
+      ),
+    );
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
     expect(find.text('Зарплата'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
