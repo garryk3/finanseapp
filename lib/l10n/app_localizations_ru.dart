@@ -1594,6 +1594,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFilters => 'Фильтры';
 
   @override
+  String get operationsFiltersShow => 'Показать все фильтры';
+
+  @override
+  String get operationsFiltersHide => 'Скрыть фильтры';
+
+  @override
+  String operationsFiltersShowCount(int count) {
+    return 'Показать все фильтры ($count)';
+  }
+
+  @override
   String get cashflowFilterChipClear => 'Сбросить фильтр';
 
   @override

@@ -279,6 +279,9 @@ Single-select control запрещает пустой selected; multi-select и�
 FilterBar использует horizontal scroll/Wrap и показывает Reset только при activeCount>0.
 FormSection задаёт компактный rhythm 12dp, errors не сдвигают label за пределы viewport.
 Компактные фильтры/поля/сегменты — единая высота 40dp (`AppSpacing.controlHeight`, 23.5).
+Вкладки Операций показывают под табами только вид операции; остальные фильтры свёрнуты
+по умолчанию за кнопкой «Показать все фильтры» / «Скрыть фильтры» (счётчик активных
+дополнительных фильтров на свёрнутой кнопке, семантика expanded; 23.3).
 
 ## 5. Input tests
 

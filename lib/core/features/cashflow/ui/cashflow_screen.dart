@@ -28,6 +28,7 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -55,6 +56,10 @@ class CashflowScreen extends StatefulWidget {
 class _CashflowScreenState extends State<CashflowScreen> {
   late CashflowViewModel _viewModel = widget.viewModel;
   final _search = TextEditingController();
+
+  /// Дополнительные фильтры свёрнуты по умолчанию (23.3); под табами
+  /// всегда виден только вид операций.
+  bool _filtersExpanded = false;
 
   @override
   void initState() {
@@ -199,13 +204,12 @@ class _CashflowScreenState extends State<CashflowScreen> {
       ),
       body: LayoutBuilder(
         builder: (context, bodyConstraints) {
-          // На компактных экранах с масштабом шрифта 1.3 поля фильтров
-          // выше оставшегося места и выталкивают список (overflow 23.2).
-          // Табы (48 + 12*2) и минимум списка (120) резервируются, фильтры
-          // скроллятся внутри доступной высоты; при обычной высоте они
-          // помещаются целиком, без прокрутки.
-          final double? maxFiltersHeight = bodyConstraints.hasBoundedHeight
-              ? (bodyConstraints.maxHeight - 72 - 120).clamp(
+          // Заголовок фильтров (табы 64 + вид операций 40 + переключатель 48
+          // + зазор 4) и минимум списка (120) резервируются; раскрытая панель
+          // скроллится внутри остатка, чтобы на 360×640/1.3 не было overflow.
+          const headerHeight = 64 + 40 + 4 + 48;
+          final double? maxPanelHeight = bodyConstraints.hasBoundedHeight
+              ? (bodyConstraints.maxHeight - headerHeight - 120).clamp(
                   0.0,
                   double.infinity,
                 )
@@ -234,28 +238,64 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     return const SizedBox.shrink();
                   }
                   final listEmpty = state.value.isEmpty;
-                  // Поля фильтров собираются в фазе build (чтение сигналов
-                  // подписывает SignalBuilder); LayoutBuilder только раскладывает.
-                  final kindField = AppSelect<CashflowKind?>(
-                    label: l10n.cashflowFilterKindLabel,
-                    value: vm.kind.value,
-                    hint: l10n.cashflowFilterAll,
-                    items: [
-                      AppSelectItem<CashflowKind?>(
+                  // Под табами всегда только вид операций (23.3); остальные
+                  // фильтры скрыты до нажатия «Показать все фильтры».
+                  final kindControl = AppSegmentedControl<CashflowKind?>(
+                    selected: {vm.kind.value},
+                    onSelectionChanged: (values) => vm.setKind(values.single),
+                    segments: [
+                      AppSegment<CashflowKind?>(
                         value: null,
                         label: l10n.cashflowFilterAll,
                       ),
-                      AppSelectItem<CashflowKind?>(
+                      AppSegment<CashflowKind?>(
                         value: CashflowKind.income,
                         label: l10n.cashflowIncome,
                       ),
-                      AppSelectItem<CashflowKind?>(
+                      AppSegment<CashflowKind?>(
                         value: CashflowKind.expense,
                         label: l10n.cashflowExpense,
                       ),
                     ],
-                    onChanged: vm.setKind,
                   );
+                  final activeAdditional = vm.additionalFiltersCount;
+                  final toggleLabel = _filtersExpanded
+                      ? l10n.operationsFiltersHide
+                      : activeAdditional > 0
+                      ? l10n.operationsFiltersShowCount(activeAdditional)
+                      : l10n.operationsFiltersShow;
+                  final header = Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        kindControl,
+                        const SizedBox(height: AppSpacing.xxs),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: MergeSemantics(
+                            child: Semantics(
+                              expanded: _filtersExpanded,
+                              child: AppButton(
+                                label: toggleLabel,
+                                icon: _filtersExpanded
+                                    ? shadcn.LucideIcons.chevronUp
+                                    : shadcn.LucideIcons.chevronDown,
+                                variant: AppButtonVariant.text,
+                                onPressed: () => setState(
+                                  () => _filtersExpanded = !_filtersExpanded,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                  // Поля фильтров собираются в фазе build (чтение сигналов
+                  // подписывает SignalBuilder); LayoutBuilder только раскладывает.
                   final periodField = AppPeriodField(
                     label: l10n.cashflowFilterPeriodLabel,
                     value: vm.effectiveRange,
@@ -290,30 +330,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                           clearTooltip: l10n.cashflowSearchClear,
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        // Селект вида и период: в ряд на широком экране, на
-                        // компактном — столбцом во всю ширину (22.80).
-                        LayoutBuilder(
-                          builder: (context, constraints) =>
-                              constraints.maxWidth <
-                                  AppSpacing.twoColumnBreakpoint
-                              ? Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    kindField,
-                                    const SizedBox(height: AppSpacing.sm),
-                                    periodField,
-                                  ],
-                                )
-                              : Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(child: kindField),
-                                    const SizedBox(width: AppSpacing.md),
-                                    Expanded(child: periodField),
-                                  ],
-                                ),
-                        ),
+                        periodField,
                         const SizedBox(height: AppSpacing.xs),
                         // Общий фильтр — полноширинное поле как у селекта
                         // (22.77): пусто — плейсхолдер «Все фильтры», выбрано —
@@ -376,11 +393,18 @@ class _CashflowScreenState extends State<CashflowScreen> {
                       ],
                     ),
                   );
-                  return ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: maxFiltersHeight ?? double.infinity,
-                    ),
-                    child: SingleChildScrollView(child: filters),
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      header,
+                      if (_filtersExpanded)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: maxPanelHeight ?? double.infinity,
+                          ),
+                          child: SingleChildScrollView(child: filters),
+                        ),
+                    ],
                   );
                 },
               ),

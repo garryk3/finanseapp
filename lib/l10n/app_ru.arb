@@ -2144,6 +2144,23 @@
   "@cashflowFilters": {
     "description": "Открыть дополнительные фильтры."
   },
+  "operationsFiltersShow": "Показать все фильтры",
+  "@operationsFiltersShow": {
+    "description": "Кнопка раскрытия дополнительных фильтров на вкладках Операций (23.3)."
+  },
+  "operationsFiltersHide": "Скрыть фильтры",
+  "@operationsFiltersHide": {
+    "description": "Кнопка сворачивания дополнительных фильтров на вкладках Операций (23.3)."
+  },
+  "operationsFiltersShowCount": "Показать все фильтры ({count})",
+  "@operationsFiltersShowCount": {
+    "description": "Кнопка раскрытия фильтров со счётчиком активных дополнительных фильтров (23.3).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cashflowFilterChipClear": "Сбросить фильтр",
   "@cashflowFilterChipClear": {
     "description": "Тултип крестика чипа выбранного фильтра в журнале."
