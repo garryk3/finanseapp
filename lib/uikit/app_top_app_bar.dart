@@ -96,33 +96,16 @@ class AppTopAppBar extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       softWrap: true,
     );
-    // Корневой (таб) экран без стрелки: равные слоты слева и справа —
-    // заголовок точно по центру экрана даже при действиях справа
-    // (Главная с иконкой глаза, 22.66). Пуш-страницы со стрелкой —
-    // прежняя раскладка 22.58 (центр между leading и actions).
-    final titleRow = resolvedLeading == null && !large
-        ? Row(
-            children: <Widget>[
-              const Expanded(child: SizedBox.shrink()),
-              Expanded(child: titleText),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: actions,
-                ),
-              ),
-            ],
-          )
-        : Row(
-            children: <Widget>[
-              if (resolvedLeading != null) ...<Widget>[
-                resolvedLeading,
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Expanded(child: titleText),
-              ...actions,
-            ],
-          );
+    // Заголовок центрируется относительно полной ширины шапки при любом
+    // составе: root/pushed, со стрелкой «назад», с 0/1/2 actions и large
+    // (23.10). Боковой резерв симметричен и равен максимальной из ширин
+    // leading/actions + gap, поэтому заголовок не заезжает под них и не
+    // смещается при появлении стрелки или действий.
+    final titleRow = _CenteredTitleBar(
+      leading: resolvedLeading,
+      actions: actions,
+      title: titleText,
+    );
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,7 +123,10 @@ class AppTopAppBar extends StatelessWidget {
             child: Align(
               alignment: Alignment.bottomLeft,
               child: Padding(
-                padding: const EdgeInsets.only(right: 16, bottom: 20),
+                // Только нижний отступ: горизонтальные поля AppBar уже
+                // симметричны, поэтому центр заголовка совпадает с центром
+                // экрана и в large-варианте (23.10).
+                padding: const EdgeInsets.only(bottom: 20),
                 child: content,
               ),
             ),
@@ -149,5 +135,61 @@ class AppTopAppBar extends StatelessWidget {
     // Под material-`MaterialApp` в тестах shadcn-темы может не быть —
     // локальная обёртка ставит её точечно; под `ShadcnApp` проходит насквозь.
     return AppShadcnLocalTheme(child: bar);
+  }
+}
+
+/// Строка шапки: заголовок по центру полной ширины, leading слева,
+/// actions справа (23.10).
+class _CenteredTitleBar extends StatelessWidget {
+  const _CenteredTitleBar({
+    required this.leading,
+    required this.actions,
+    required this.title,
+  });
+
+  final Widget? leading;
+  final List<Widget> actions;
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) {
+    final leadingSlot = leading == null ? 0.0 : AppSpacing.minTouchTarget;
+    final actionsSlot = actions.length * AppSpacing.minTouchTarget;
+    final side = leadingSlot > actionsSlot ? leadingSlot : actionsSlot;
+    final reserve = side > 0 ? side + AppSpacing.sm : 0.0;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: reserve),
+            child: Center(child: title),
+          ),
+          if (leading != null)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                widthFactor: 1,
+                child: leading!,
+              ),
+            ),
+          if (actions.isNotEmpty)
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: Align(
+                alignment: Alignment.centerRight,
+                widthFactor: 1,
+                child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

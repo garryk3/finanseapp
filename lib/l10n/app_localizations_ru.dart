@@ -2161,6 +2161,32 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get dashboardCashflowDifferenceTitle => 'Доходы и расходы за 3 месяца';
+
+  @override
+  String get dashboardCashflowDifferencePositivePrefix =>
+      'Доходы превышают расходы на';
+
+  @override
+  String get dashboardCashflowDifferenceNegativePrefix =>
+      'Расходы превышают доходы на';
+
+  @override
+  String get dashboardCashflowDifferenceIncreaseIncome =>
+      'Надо увеличить доходы для выхода в 0';
+
+  @override
+  String get dashboardCashflowDifferenceZero => 'Доходы равны расходам';
+
+  @override
+  String get dashboardCashflowDifferenceRateUnavailable =>
+      'Итоги 3 месяцев недоступны без курса.';
+
+  @override
+  String get dashboardCashflowDifferenceUnavailable =>
+      'Не удалось рассчитать разницу за 3 месяца.';
+
+  @override
   String get dashboardCashflowDynamics => 'По неделям';
 
   @override

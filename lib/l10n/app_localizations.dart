@@ -3965,6 +3965,48 @@ abstract class AppLocalizations {
   /// **'Цель «{name}» достигнута'**
   String notificationsGoalReached(String name);
 
+  /// Заголовок блока разницы доходов и расходов за 3 месяца на Главной (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы и расходы за 3 месяца'**
+  String get dashboardCashflowDifferenceTitle;
+
+  /// Положительная разница за 3 месяца: префикс перед суммой (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы превышают расходы на'**
+  String get dashboardCashflowDifferencePositivePrefix;
+
+  /// Отрицательная разница за 3 месяца: префикс перед суммой (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы превышают доходы на'**
+  String get dashboardCashflowDifferenceNegativePrefix;
+
+  /// Подсказка при отрицательной разнице за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Надо увеличить доходы для выхода в 0'**
+  String get dashboardCashflowDifferenceIncreaseIncome;
+
+  /// Нулевая разница доходов и расходов за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы равны расходам'**
+  String get dashboardCashflowDifferenceZero;
+
+  /// Ошибка курса в блоке разницы за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги 3 месяцев недоступны без курса.'**
+  String get dashboardCashflowDifferenceRateUnavailable;
+
+  /// Ошибка расчёта разницы за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось рассчитать разницу за 3 месяца.'**
+  String get dashboardCashflowDifferenceUnavailable;
+
   /// Подзаголовок недельного графика cashflow на главной.
   ///
   /// In ru, this message translates to:

@@ -492,9 +492,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('заголовок центрируется в строке шапки (22.58)', (
+    testWidgets('заголовок центрируется в строке шапки (23.10)', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         testApp(
           const AppTopAppBar(
@@ -512,12 +515,119 @@ void main() {
         ),
       );
       expect(title.textAlign, TextAlign.center);
-      // Центр текста — середина области после leading (48+12) на
-      // поверхности 800: ≈430 при симметричных inset'ах шапки.
+      // Центр текста — центр полной ширины экрана (400), а не остатка
+      // после стрелки «назад» (23.10).
       final center = tester.getCenter(find.text('Инвестиция'));
-      expect(center.dx, closeTo(430, 20));
+      expect(center.dx, closeTo(400, 1));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      '23.10: pushed с 0/1/2 actions и large — заголовок по центру экрана',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        const leading = SizedBox(key: ValueKey('back'), width: 48, height: 48);
+        const action1 = SizedBox(key: ValueKey('a1'), width: 48, height: 48);
+        const action2 = SizedBox(key: ValueKey('a2'), width: 48, height: 48);
+        final variants = <({String name, AppTopAppBar bar})>[
+          (
+            name: 'pushed-0',
+            bar: const AppTopAppBar(title: 'Счёт', leading: leading),
+          ),
+          (
+            name: 'pushed-1',
+            bar: const AppTopAppBar(
+              title: 'Счёт',
+              leading: leading,
+              actions: [action1],
+            ),
+          ),
+          (
+            name: 'pushed-2',
+            bar: const AppTopAppBar(
+              title: 'Счёт',
+              leading: leading,
+              actions: [action1, action2],
+            ),
+          ),
+          (
+            name: 'root-2',
+            bar: const AppTopAppBar(
+              title: 'Главная',
+              actions: [action1, action2],
+            ),
+          ),
+          (
+            name: 'large-2',
+            bar: const AppTopAppBar(
+              title: 'Аналитика',
+              leading: leading,
+              actions: [action1, action2],
+              large: true,
+            ),
+          ),
+        ];
+        for (final variant in variants) {
+          await tester.pumpWidget(testApp(variant.bar));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          final titleRect = tester.getRect(find.text(variant.bar.title));
+          expect(titleRect.center.dx, closeTo(400, 1), reason: variant.name);
+          final back = find.byKey(const ValueKey('back'));
+          if (back.evaluate().isNotEmpty) {
+            final backRect = tester.getRect(back);
+            expect(
+              titleRect.left,
+              greaterThanOrEqualTo(backRect.right),
+              reason: variant.name,
+            );
+          }
+          final a1 = find.byKey(const ValueKey('a1'));
+          if (a1.evaluate().isNotEmpty) {
+            expect(
+              titleRect.right,
+              lessThanOrEqualTo(tester.getRect(a1).left),
+              reason: variant.name,
+            );
+          }
+          expect(tester.takeException(), isNull, reason: variant.name);
+        }
+      },
+    );
+
+    testWidgets(
+      '23.10: длинный заголовок со стрелкой и действиями не заходит под них',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const longTitle = 'Очень длинное название экрана для проверки';
+        await tester.pumpWidget(
+          testApp(
+            const AppTopAppBar(
+              title: longTitle,
+              leading: SizedBox(key: ValueKey('back'), width: 48, height: 48),
+              actions: [
+                SizedBox(key: ValueKey('a1'), width: 48, height: 48),
+                SizedBox(key: ValueKey('a2'), width: 48, height: 48),
+              ],
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final titleRect = tester.getRect(find.text(longTitle));
+        final backRect = tester.getRect(find.byKey(const ValueKey('back')));
+        final a2Rect = tester.getRect(find.byKey(const ValueKey('a2')));
+        expect(titleRect.left, greaterThanOrEqualTo(backRect.right));
+        expect(titleRect.right, lessThanOrEqualTo(a2Rect.left));
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('длинное имя текущего пункта обрезается на 320dp (22.29)', (
       tester,

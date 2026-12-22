@@ -2,6 +2,7 @@ import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_goals.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
@@ -277,6 +278,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   context.push('${AppRoutes.analytics}?period=month'),
               onAddExpense: () =>
                   context.push('${AppRoutes.cashflowNew}?kind=expense'),
+            ),
+          if (vm.cashflowDifference.value != null ||
+              vm.cashflowDifferenceError.value != null)
+            DashboardCashflowDifference(
+              summary: vm.cashflowDifference.value,
+              error: vm.cashflowDifferenceError.value,
+              l10n: l10n,
+              formatMoney: vm.formatMoney,
+              padded: false,
+              onEnterRate: () =>
+                  context.push('${AppRoutes.analytics}?period=3m'),
             ),
           if (vm.hasLockedAssets.value)
             DashboardLockedAssets(
