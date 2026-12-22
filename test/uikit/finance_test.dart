@@ -122,6 +122,46 @@ void main() {
       expect(find.text('Расход · 15 ноября 2026 · Еда'), findsOneWidget);
     });
 
+    testWidgets('23.7: selected — фон secondaryContainer и семантика', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        testApp(
+          AppOperationListTile(
+            title: 'Операция',
+            typeLabel: 'Расход',
+            icon: shadcn.LucideIcons.arrowDown,
+            amountText: '−1 000,00 ₽',
+            dateText: '',
+            tone: AppMoneyTone.expense,
+            selected: true,
+            onTap: () {},
+          ),
+        ),
+      );
+      final context = tester.element(find.byType(AppOperationListTile));
+      final scheme = AppTheme.of(context).colorScheme;
+      final clickable = tester.widget<shadcn.Clickable>(
+        find.descendant(
+          of: find.byType(AppOperationListTile),
+          matching: find.byType(shadcn.Clickable),
+        ),
+      );
+      final decoration =
+          clickable.decoration?.resolve(<WidgetState>{}) as BoxDecoration?;
+      expect(decoration?.color, scheme.secondaryContainer);
+      expect(
+        tester
+            .getSemantics(find.byType(AppOperationListTile))
+            .flagsCollection
+            .isSelected
+            .toBoolOrNull(),
+        isTrue,
+      );
+      handle.dispose();
+    });
+
     testWidgets('пустые date/meta не оставляют висячий разделитель', (
       tester,
     ) async {

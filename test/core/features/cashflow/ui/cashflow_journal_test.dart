@@ -24,7 +24,9 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_filter_field.dart';
+import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
@@ -262,8 +264,8 @@ void main() {
     expect(find.text('Продукты'), findsOneWidget);
   });
 
-  CashflowEntry entryAt(LocalDate date) => CashflowEntry(
-    id: 1,
+  CashflowEntry entryAt(LocalDate date, {int id = 1}) => CashflowEntry(
+    id: id,
     kind: CashflowKind.expense,
     categoryId: 20,
     amount: const Money(minorUnits: 10000, currencyCode: 'RUB'),
@@ -283,6 +285,33 @@ void main() {
     assetRepository: FakeAssets(),
     today: LocalDate(2026, 1, 3),
   );
+
+  testWidgets('23.7: разделитель между операциями внутри одной даты', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = viewModel([
+      entryAt(LocalDate(2026, 1, 2), id: 1),
+      entryAt(LocalDate(2026, 1, 2), id: 2),
+    ]);
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(AppOperationListTile), findsNWidgets(2));
+    expect(find.byType(AppDivider), findsOneWidget);
+  });
 
   testWidgets('фильтры Операций одной компактной высоты 40dp (23.5)', (
     tester,

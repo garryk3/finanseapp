@@ -20,6 +20,7 @@ class AppInkWell extends StatelessWidget {
     this.borderRadius,
     this.semanticLabel,
     this.enabled = true,
+    this.selected = false,
   });
 
   final Widget child;
@@ -28,25 +29,48 @@ class AppInkWell extends StatelessWidget {
   final String? semanticLabel;
   final bool enabled;
 
+  /// Выбранная/активная строка: фон `secondaryContainer` и семантика
+  /// `selected` (23.7).
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
     final scheme = AppTheme.of(context).colorScheme;
     final BorderRadius radius = borderRadius ?? AppRadii.card;
     final callback = (onTap == null || !enabled) ? null : onTap;
     final Widget ink = callback == null
-        ? child
+        ? (selected
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: radius,
+                  ),
+                  child: child,
+                )
+              : child)
         : AppShadcnLocalTheme(
             child: Clickable(
               onPressed: callback,
               decoration: WidgetStateProperty.resolveWith<Decoration?>((
                 states,
               ) {
+                if (selected) {
+                  return BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: radius,
+                  );
+                }
+                final bool pressed = states.contains(WidgetState.pressed);
                 final bool hovered = states.contains(WidgetState.hovered);
                 final bool focused = states.contains(WidgetState.focused);
-                if (!hovered && !focused) return null;
+                if (!pressed && !hovered && !focused) return null;
                 return BoxDecoration(
                   color: scheme.onSurface.withValues(
-                    alpha: hovered ? 0.04 : 0.08,
+                    alpha: pressed
+                        ? 0.12
+                        : hovered
+                        ? 0.04
+                        : 0.08,
                   ),
                   borderRadius: radius,
                 );
@@ -54,13 +78,13 @@ class AppInkWell extends StatelessWidget {
               child: child,
             ),
           );
-    return semanticLabel == null
-        ? ink
-        : Semantics(
-            label: semanticLabel,
-            button: true,
-            enabled: enabled,
-            child: ink,
-          );
+    if (semanticLabel == null && !selected) return ink;
+    return Semantics(
+      label: semanticLabel,
+      button: semanticLabel != null,
+      enabled: semanticLabel != null ? enabled : null,
+      selected: selected ? true : null,
+      child: ink,
+    );
   }
 }
