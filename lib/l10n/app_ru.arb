@@ -2852,6 +2852,34 @@
   "@dashboardAddExpense": {
     "description": "CTA пустого cashflow месяца."
   },
+  "dashboardCashflowDifferenceTitle": "Доходы и расходы за 3 месяца",
+  "@dashboardCashflowDifferenceTitle": {
+    "description": "Заголовок блока разницы доходов и расходов за 3 месяца на Главной (23.1)."
+  },
+  "dashboardCashflowDifferencePositivePrefix": "Доходы превышают расходы на",
+  "@dashboardCashflowDifferencePositivePrefix": {
+    "description": "Положительная разница за 3 месяца: префикс перед суммой (23.1)."
+  },
+  "dashboardCashflowDifferenceNegativePrefix": "Расходы превышают доходы на",
+  "@dashboardCashflowDifferenceNegativePrefix": {
+    "description": "Отрицательная разница за 3 месяца: префикс перед суммой (23.1)."
+  },
+  "dashboardCashflowDifferenceIncreaseIncome": "Надо увеличить доходы для выхода в 0",
+  "@dashboardCashflowDifferenceIncreaseIncome": {
+    "description": "Подсказка при отрицательной разнице за 3 месяца (23.1)."
+  },
+  "dashboardCashflowDifferenceZero": "Доходы равны расходам",
+  "@dashboardCashflowDifferenceZero": {
+    "description": "Нулевая разница доходов и расходов за 3 месяца (23.1)."
+  },
+  "dashboardCashflowDifferenceRateUnavailable": "Итоги 3 месяцев недоступны без курса.",
+  "@dashboardCashflowDifferenceRateUnavailable": {
+    "description": "Ошибка курса в блоке разницы за 3 месяца (23.1)."
+  },
+  "dashboardCashflowDifferenceUnavailable": "Не удалось рассчитать разницу за 3 месяца.",
+  "@dashboardCashflowDifferenceUnavailable": {
+    "description": "Ошибка расчёта разницы за 3 месяца (23.1)."
+  },
   "dashboardCashflowDynamics": "По неделям",
   "@dashboardCashflowDynamics": {
     "description": "Подзаголовок недельного графика cashflow на главной."

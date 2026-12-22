@@ -92,6 +92,12 @@ final class _Queries implements AnalyticsQueries {
       net: Money(minorUnits: 0, currencyCode: 'RUB'),
       currencyCode: 'RUB',
     ),
+    this.cashflowDifferenceResult = const CashflowSummary(
+      income: Money(minorUnits: 0, currencyCode: 'RUB'),
+      expense: Money(minorUnits: 0, currencyCode: 'RUB'),
+      net: Money(minorUnits: 0, currencyCode: 'RUB'),
+      currencyCode: 'RUB',
+    ),
     this.cashflowPoints = const [],
     this.cashflowError,
     this.safetyResult,
@@ -106,7 +112,11 @@ final class _Queries implements AnalyticsQueries {
   Object? error;
   Map<AssetKind, Money>? byKind;
   CashflowSummary cashflowResult;
+  CashflowSummary cashflowDifferenceResult;
+  Object? cashflowDifferenceError;
   CashflowFilter? lastCashflowFilter;
+  CashflowFilter? lastDifferenceFilter;
+  int differenceQueries = 0;
   CashflowFilter? lastSafetyFilter;
   CashflowFilter? lastTaxFilter;
   final List<CashflowPeriodPoint> cashflowPoints;
@@ -159,6 +169,16 @@ final class _Queries implements AnalyticsQueries {
         currencyCode: base.currencyCode,
         staleRateDate: taxStaleRateDate,
       );
+    }
+    final period = filter.period;
+    if (period != null &&
+        period.start == LocalDate(2026, 9, 1) &&
+        period.end == _today) {
+      differenceQueries++;
+      lastDifferenceFilter = filter;
+      final failure = cashflowDifferenceError;
+      if (failure != null) throw failure;
+      return cashflowDifferenceResult;
     }
     if (filter.period?.start != LocalDate(2026, 11, 1)) {
       safetyQueries++;
@@ -2413,6 +2433,103 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(vm.formatMoney(third.income)), findsWidgets);
   });
+
+  testWidgets(
+    '23.1: разница за 3 месяца — фильтр, валюта, обновление и ошибка',
+    (tester) async {
+      final cashflows = StreamController<List<CashflowEntry>>.broadcast();
+      final settings = StreamController<Currency>.broadcast();
+      addTearDown(cashflows.close);
+      addTearDown(settings.close);
+      const first = CashflowSummary(
+        income: Money(minorUnits: 500000, currencyCode: 'RUB'),
+        expense: Money(minorUnits: 300000, currencyCode: 'RUB'),
+        net: Money(minorUnits: 200000, currencyCode: 'RUB'),
+        currencyCode: 'RUB',
+      );
+      final queries = _Queries(
+        _rubles(0),
+        taxBase: _rubles(0),
+        cashflowDifferenceResult: first,
+      );
+      final vm = DashboardViewModel(
+        queries: queries,
+        goalRepository: _Goals(const []),
+        assetRepository: _Assets(const []),
+        transactionRepository: _Transactions(const []),
+        cashflowRepository: _Cashflows(controller: cashflows),
+        settingsRepository: _Settings(controller: settings),
+        displaySettings: _DisplaySettings(),
+        currencyRepository: _Currencies(),
+        rateRepository: _Rates(),
+        categoryRepository: _Categories(),
+        now: () => _today,
+      );
+      addTearDown(vm.dispose);
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: DashboardScreen(viewModel: vm),
+        ),
+      );
+      cashflows.add(const []);
+      await tester.pumpAndSettle();
+
+      expect(
+        queries.lastDifferenceFilter?.period?.start,
+        LocalDate(2026, 9, 1),
+      );
+      expect(queries.lastDifferenceFilter?.period?.end, _today);
+      expect(queries.lastDifferenceFilter?.kind, isNull);
+      expect(vm.cashflowDifference.value?.income, first.income);
+      expect(vm.cashflowDifference.value?.expense, first.expense);
+      expect(vm.cashflowDifference.value?.net, first.net);
+      expect(
+        find.text(l10n.dashboardCashflowDifferencePositivePrefix),
+        findsOneWidget,
+      );
+      expect(find.text(vm.formatMoney(first.net)), findsOneWidget);
+
+      const second = CashflowSummary(
+        income: Money(minorUnits: 900000, currencyCode: 'RUB'),
+        expense: Money(minorUnits: 200000, currencyCode: 'RUB'),
+        net: Money(minorUnits: 700000, currencyCode: 'RUB'),
+        currencyCode: 'RUB',
+      );
+      queries.cashflowDifferenceResult = second;
+      cashflows.add(const []);
+      await tester.pumpAndSettle();
+      expect(vm.cashflowDifference.value?.net, second.net);
+      expect(find.text(vm.formatMoney(second.net)), findsOneWidget);
+
+      const usd = CashflowSummary(
+        income: Money(minorUnits: 100000, currencyCode: 'USD'),
+        expense: Money(minorUnits: 40000, currencyCode: 'USD'),
+        net: Money(minorUnits: 60000, currencyCode: 'USD'),
+        currencyCode: 'USD',
+      );
+      queries.cashflowDifferenceResult = usd;
+      settings.add(_usd);
+      await tester.pumpAndSettle();
+      expect(vm.cashflowDifference.value?.currencyCode, 'USD');
+      expect(vm.cashflowDifference.value?.net, usd.net);
+
+      queries.cashflowDifferenceError = const DomainException(
+        DomainErrorCode.rateUnavailable,
+      );
+      cashflows.add(const []);
+      await tester.pumpAndSettle();
+      expect(vm.cashflowDifferenceError.value, DomainErrorCode.rateUnavailable);
+      expect(
+        find.text(l10n.dashboardCashflowDifferenceRateUnavailable),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('налог: без счетов блок скрыт', (tester) async {
     final queries = _Queries(_rubles(0), taxBase: _rubles(10000));
