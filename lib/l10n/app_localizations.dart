@@ -3701,17 +3701,11 @@ abstract class AppLocalizations {
   /// **'Проценты по вкладам за год:'**
   String get dashboardTaxBaseLabel;
 
-  /// Поле ставки налога с процентов по вкладам.
+  /// Read-only подпись ставки налога на Главной; меняется в Настройках (23.4).
   ///
   /// In ru, this message translates to:
-  /// **'Ставка налога, %'**
-  String get dashboardTaxRateLabel;
-
-  /// Ошибка нечисловой/вне диапазона ставки налога.
-  ///
-  /// In ru, this message translates to:
-  /// **'Введите число от 0 до 100'**
-  String get dashboardTaxRateInvalid;
+  /// **'Ставка: {percent}%'**
+  String dashboardTaxRateValue(int percent);
 
   /// Inline-состояние блока налога при неустранимой ошибке курса (D21.6/X5).
   ///

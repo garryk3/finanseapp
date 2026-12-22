@@ -65,6 +65,9 @@ final class _Settings implements SettingsRepository {
   Future<int> getTaxRatePercent() async => taxRatePercent;
 
   @override
+  Stream<int> watchTaxRatePercent() => Stream.value(taxRatePercent);
+
+  @override
   Future<void> setTaxRatePercent(int percent) async => taxRatePercent = percent;
 }
 

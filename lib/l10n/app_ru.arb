@@ -2727,13 +2727,14 @@
   "@dashboardTaxBaseLabel": {
     "description": "Подпись базы налога; сумма выводится отдельно и блюрится (D21.4)."
   },
-  "dashboardTaxRateLabel": "Ставка налога, %",
-  "@dashboardTaxRateLabel": {
-    "description": "Поле ставки налога с процентов по вкладам."
-  },
-  "dashboardTaxRateInvalid": "Введите число от 0 до 100",
-  "@dashboardTaxRateInvalid": {
-    "description": "Ошибка нечисловой/вне диапазона ставки налога."
+  "dashboardTaxRateValue": "Ставка: {percent}%",
+  "@dashboardTaxRateValue": {
+    "description": "Read-only подпись ставки налога на Главной; меняется в Настройках (23.4).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "dashboardTaxRateUnavailable": "Не удалось рассчитать: нет курса",
   "@dashboardTaxRateUnavailable": {

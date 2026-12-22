@@ -176,6 +176,7 @@ class DashboardViewModel {
   StreamSubscription<List<CashflowEntry>>? _cashflowSubscription;
   StreamSubscription<List<CashflowEntry>>? _safetySubscription;
   StreamSubscription<List<CashflowEntry>>? _taxSubscription;
+  StreamSubscription<int>? _taxRateSubscription;
   StreamSubscription<List<Currency>>? _currenciesSubscription;
   EffectCleanup? _rateCleanup;
 
@@ -268,7 +269,19 @@ class DashboardViewModel {
           (_) => unawaited(_reloadTax()),
           onError: (_) => _failLocalTax(),
         );
-    unawaited(_loadTaxRate());
+    // Единственный редактор ставки — Настройки (23.4): Главная слушает
+    // поток настройки и пересчитывает налог без перезапуска.
+    _taxRateSubscription?.cancel();
+    _taxRateSubscription = settingsRepository.watchTaxRatePercent().listen(
+      (percent) {
+        if (_disposed) return;
+        taxRatePercent.value = percent;
+        _recomputeTax();
+      },
+      onError: (Object _) {
+        // Настройка недоступна — остаётся текущее/дефолтное значение.
+      },
+    );
     unawaited(_reloadTax());
     _assetsSubscription?.cancel();
     _assetsSubscription = assetRepository
@@ -524,18 +537,6 @@ class DashboardViewModel {
     );
   }
 
-  /// Ставка налога из настройки; отсутствие ключа — дефолт (D21.6/X2).
-  Future<void> _loadTaxRate() async {
-    try {
-      final percent = await settingsRepository.getTaxRatePercent();
-      if (_disposed) return;
-      taxRatePercent.value = percent;
-      _recomputeTax();
-    } on Object {
-      // Настройка недоступна — оставляем дефолт.
-    }
-  }
-
   /// Сумма процентов по вкладам за текущий год в базовой валюте (D21.6/X1).
   ///
   /// Блок скрыт без неархивных счетов (X3); ошибка курса не скрывает блок, а
@@ -631,20 +632,6 @@ class DashboardViewModel {
       base: base,
       ratePercent: taxRatePercent.value,
     );
-  }
-
-  /// Меняет ставку налога (D21.6/X2): валидация диапазона, сохранение и
-  /// мгновенный пересчёт. Невалидное значение игнорируется.
-  Future<void> setTaxRatePercent(int percent) async {
-    if (!TaxEstimate.isValidRatePercent(percent)) return;
-    if (percent == taxRatePercent.value) return;
-    taxRatePercent.value = percent;
-    _recomputeTax();
-    try {
-      await settingsRepository.setTaxRatePercent(percent);
-    } on Object {
-      // Настройка недоступна — расчёт в текущей сессии остаётся верным.
-    }
   }
 
   Future<void> _reloadNetWorth() async {
@@ -968,6 +955,7 @@ class DashboardViewModel {
     _cashflowSubscription?.cancel();
     _safetySubscription?.cancel();
     _taxSubscription?.cancel();
+    _taxRateSubscription?.cancel();
     _currenciesSubscription?.cancel();
     _baseSubscription?.cancel();
     _rateCleanup?.call();
