@@ -2889,7 +2889,7 @@
   "@notificationsTooltip": {
     "description": "Подпись колокольчика без непрочитанных (23.11)."
   },
-  "notificationsTooltipUnread": "Уведомления, {count} непрочитанных",
+  "notificationsTooltipUnread": "Уведомления, непрочитанных: {count}",
   "@notificationsTooltipUnread": {
     "description": "Подпись колокольчика со счётчиком непрочитанных (23.11).",
     "placeholders": {
@@ -2917,6 +2917,10 @@
   "notificationsAutoOperationTitle": "Автооперация",
   "@notificationsAutoOperationTitle": {
     "description": "Заголовок уведомления об автооперации (23.11)."
+  },
+  "notificationsAutoOperationFixed": "Регулярный платёж",
+  "@notificationsAutoOperationFixed": {
+    "description": "Заголовок уведомления о регулярном платеже (23.11)."
   },
   "notificationsAutoOperationPending": "Автооперация не создана: {reason}",
   "@notificationsAutoOperationPending": {

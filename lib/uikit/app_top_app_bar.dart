@@ -92,9 +92,11 @@ class AppTopAppBar extends StatelessWidget {
               color: tokens.colorScheme.onSurface,
             )
           : tokens.textTheme.titleLarge,
-      maxLines: 2,
+      // Не рвём короткий/длинный заголовок посреди слова на узких экранах
+      // при шрифте 1.3: одна строка с многоточием (23.10/design review).
+      maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      softWrap: true,
+      softWrap: false,
     );
     // Заголовок центрируется относительно полной ширины шапки при любом
     // составе: root/pushed, со стрелкой «назад», с 0/1/2 actions и large
@@ -140,6 +142,9 @@ class AppTopAppBar extends StatelessWidget {
 
 /// Строка шапки: заголовок по центру полной ширины, leading слева,
 /// actions справа (23.10).
+///
+/// Ширины leading/actions измеряются фактически (`CustomMultiChildLayout`),
+/// поэтому заголовок не наезжает на широкие действия (design/task review).
 class _CenteredTitleBar extends StatelessWidget {
   const _CenteredTitleBar({
     required this.leading,
@@ -153,43 +158,82 @@ class _CenteredTitleBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leadingSlot = leading == null ? 0.0 : AppSpacing.minTouchTarget;
-    final actionsSlot = actions.length * AppSpacing.minTouchTarget;
-    final side = leadingSlot > actionsSlot ? leadingSlot : actionsSlot;
-    final reserve = side > 0 ? side + AppSpacing.sm : 0.0;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
-      child: Stack(
-        alignment: Alignment.center,
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: CustomMultiChildLayout(
+        delegate: _CenteredTitleBarDelegate(),
         children: <Widget>[
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: reserve),
-            child: Center(child: title),
-          ),
           if (leading != null)
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                widthFactor: 1,
-                child: leading!,
-              ),
-            ),
+            LayoutId(id: _TitleBarSlot.leading, child: leading!),
+          LayoutId(id: _TitleBarSlot.title, child: title),
           if (actions.isNotEmpty)
-            Positioned(
-              right: 0,
-              top: 0,
-              bottom: 0,
-              child: Align(
-                alignment: Alignment.centerRight,
-                widthFactor: 1,
-                child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-              ),
+            LayoutId(
+              id: _TitleBarSlot.actions,
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
             ),
         ],
       ),
     );
   }
+}
+
+enum _TitleBarSlot { leading, title, actions }
+
+class _CenteredTitleBarDelegate extends MultiChildLayoutDelegate {
+  _CenteredTitleBarDelegate();
+
+  @override
+  void performLayout(Size size) {
+    final leadingSize = hasChild(_TitleBarSlot.leading)
+        ? layoutChild(
+            _TitleBarSlot.leading,
+            BoxConstraints(maxHeight: size.height),
+          )
+        : Size.zero;
+    final actionsSize = hasChild(_TitleBarSlot.actions)
+        ? layoutChild(
+            _TitleBarSlot.actions,
+            BoxConstraints(maxHeight: size.height),
+          )
+        : Size.zero;
+    final side = leadingSize.width > actionsSize.width
+        ? leadingSize.width
+        : actionsSize.width;
+    final reserve = side > 0 ? side + AppSpacing.sm : 0.0;
+    final titleMaxWidth = (size.width - reserve * 2).clamp(0.0, size.width);
+    final titleSize = layoutChild(
+      _TitleBarSlot.title,
+      BoxConstraints(maxWidth: titleMaxWidth, maxHeight: size.height),
+    );
+    positionChild(
+      _TitleBarSlot.title,
+      Offset(
+        (size.width - titleSize.width) / 2,
+        (size.height - titleSize.height) / 2,
+      ),
+    );
+    if (hasChild(_TitleBarSlot.leading)) {
+      positionChild(
+        _TitleBarSlot.leading,
+        Offset(0, (size.height - leadingSize.height) / 2),
+      );
+    }
+    if (hasChild(_TitleBarSlot.actions)) {
+      positionChild(
+        _TitleBarSlot.actions,
+        Offset(
+          size.width - actionsSize.width,
+          (size.height - actionsSize.height) / 2,
+        ),
+      );
+    }
+  }
+
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.constrain(
+    Size(constraints.maxWidth, AppSpacing.minTouchTarget),
+  );
+
+  @override
+  bool shouldRelayout(_CenteredTitleBarDelegate oldDelegate) => false;
 }

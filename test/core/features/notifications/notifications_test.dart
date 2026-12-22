@@ -1,7 +1,11 @@
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/core/database/app_database.dart';
+import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
+import 'package:finanseapp/core/domain/common/money.dart';
+import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
+import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/core/features/notifications/data/notification_repository_impl.dart';
@@ -23,6 +27,41 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../database/database_fixtures.dart';
+
+final class _Currencies implements CurrencyRepository {
+  static const jpy = Currency(
+    code: 'JPY',
+    name: 'Иена',
+    fractionDigits: 0,
+    isPreset: false,
+    isEnabled: true,
+  );
+
+  @override
+  Stream<List<Currency>> watchAll() => Stream.value(const [jpy]);
+
+  @override
+  Future<List<Currency>> getEnabled() async => const [jpy];
+
+  @override
+  Future<int> countReferences(String code) async => 0;
+
+  @override
+  Future<void> createCustom(
+    String code,
+    String name,
+    int fractionDigits,
+  ) async {}
+
+  @override
+  Future<void> rename(String code, String name) async {}
+
+  @override
+  Future<void> setEnabled(String code, bool value) async {}
+
+  @override
+  Future<void> deleteIfUnused(String code) async {}
+}
 
 void main() {
   late AppDatabase db;
@@ -159,6 +198,45 @@ void main() {
 
       await sync.sync(report: report);
       expect(await repository.watchAll().first, hasLength(afterReport.length));
+
+      // Очистка после просмотра не теряет dedupe: повторный sync не
+      // воскрешает просмотренные уведомления.
+      await repository.markAllRead();
+      await repository.clearAll();
+      expect(await repository.watchAll().first, isEmpty);
+      expect(await repository.watchUnreadCount().first, 0);
+      await sync.sync(report: report);
+      expect(await repository.watchAll().first, isEmpty);
+      expect(await repository.watchUnreadCount().first, 0);
+    },
+  );
+
+  test(
+    'сумма автооперации форматируется с fractionDigits валюты (23.11)',
+    () async {
+      final vm = NotificationsViewModel(
+        repository: repository,
+        currencyRepository: _Currencies(),
+      );
+      addTearDown(vm.dispose);
+      vm.init();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final notification = AppNotification(
+        id: 1,
+        type: AppNotificationType.autoOperation,
+        occurredOn: LocalDate(2026, 11, 17),
+        createdAt: DateTime.utc(2026, 11, 17),
+        dedupeKey: 'auto_1',
+        payload: const {'amountMinor': 1000, 'currencyCode': 'JPY'},
+      );
+      expect(
+        vm.amountText(notification),
+        const MoneyFormatter().format(
+          const Money(minorUnits: 1000, currencyCode: 'JPY'),
+          _Currencies.jpy,
+        ),
+      );
+      expect(vm.amountText(notification), isNot(contains(',00')));
     },
   );
 
@@ -198,7 +276,7 @@ void main() {
       expect(find.text(l10n.notificationsTitle), findsOneWidget);
       expect(find.byType(AppListTile), findsNWidgets(2));
       expect(
-        find.text(l10n.notificationsAccountOverdue('Вклад', '2026-11-16')),
+        find.text(l10n.notificationsAccountOverdue('Вклад', '16.11.2026')),
         findsOneWidget,
       );
       expect(
@@ -209,14 +287,23 @@ void main() {
         () => db.select(db.notifications).get(),
       );
       expect(rows, hasLength(2));
-      expect(rows!.every((row) => row.readAt != null), isTrue);
+      // Пока экран открыт, непрочитанные видны и выделены.
+      expect(rows!.every((row) => row.readAt == null), isTrue);
+      expect(rows.every((row) => row.clearedAt == null), isTrue);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 20));
       final cleared = await tester.runAsync(
         () => db.select(db.notifications).get(),
       );
-      expect(cleared, isEmpty);
+      expect(cleared, hasLength(2));
+      expect(cleared!.every((row) => row.clearedAt != null), isTrue);
+      final visible = await tester.runAsync(() => repository.watchAll().first);
+      expect(visible, isEmpty);
+      final unread = await tester.runAsync(
+        () => repository.watchUnreadCount().first,
+      );
+      expect(unread, 0);
     },
   );
 

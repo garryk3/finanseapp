@@ -9182,6 +9182,15 @@ class $NotificationsTable extends Notifications
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<DateTime?>($NotificationsTable.$converterreadAtn);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, String> clearedAt =
+      GeneratedColumn<String>(
+        'cleared_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($NotificationsTable.$converterclearedAtn);
   static const VerificationMeta _dedupeKeyMeta = const VerificationMeta(
     'dedupeKey',
   );
@@ -9212,6 +9221,7 @@ class $NotificationsTable extends Notifications
     occurredOn,
     createdAt,
     readAt,
+    clearedAt,
     dedupeKey,
     payloadJson,
   ];
@@ -9292,6 +9302,12 @@ class $NotificationsTable extends Notifications
           data['${effectivePrefix}read_at'],
         ),
       ),
+      clearedAt: $NotificationsTable.$converterclearedAtn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}cleared_at'],
+        ),
+      ),
       dedupeKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}dedupe_key'],
@@ -9316,6 +9332,10 @@ class $NotificationsTable extends Notifications
       const UtcTimestampConverter();
   static TypeConverter<DateTime?, String?> $converterreadAtn =
       NullAwareTypeConverter.wrap($converterreadAt);
+  static TypeConverter<DateTime, String> $converterclearedAt =
+      const UtcTimestampConverter();
+  static TypeConverter<DateTime?, String?> $converterclearedAtn =
+      NullAwareTypeConverter.wrap($converterclearedAt);
 }
 
 class NotificationRow extends DataClass implements Insertable<NotificationRow> {
@@ -9324,6 +9344,10 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
   final LocalDate occurredOn;
   final DateTime createdAt;
   final DateTime? readAt;
+
+  /// Мягкая очистка после просмотра (23.11): строка остаётся для dedupe,
+  /// но не показывается в ленте и не возвращается следующим sync.
+  final DateTime? clearedAt;
   final String dedupeKey;
   final String payloadJson;
   const NotificationRow({
@@ -9332,6 +9356,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
     required this.occurredOn,
     required this.createdAt,
     this.readAt,
+    this.clearedAt,
     required this.dedupeKey,
     required this.payloadJson,
   });
@@ -9355,6 +9380,11 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
         $NotificationsTable.$converterreadAtn.toSql(readAt),
       );
     }
+    if (!nullToAbsent || clearedAt != null) {
+      map['cleared_at'] = Variable<String>(
+        $NotificationsTable.$converterclearedAtn.toSql(clearedAt),
+      );
+    }
     map['dedupe_key'] = Variable<String>(dedupeKey);
     map['payload_json'] = Variable<String>(payloadJson);
     return map;
@@ -9369,6 +9399,9 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
       readAt: readAt == null && nullToAbsent
           ? const Value.absent()
           : Value(readAt),
+      clearedAt: clearedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clearedAt),
       dedupeKey: Value(dedupeKey),
       payloadJson: Value(payloadJson),
     );
@@ -9385,6 +9418,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
       occurredOn: serializer.fromJson<LocalDate>(json['occurredOn']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       readAt: serializer.fromJson<DateTime?>(json['readAt']),
+      clearedAt: serializer.fromJson<DateTime?>(json['clearedAt']),
       dedupeKey: serializer.fromJson<String>(json['dedupeKey']),
       payloadJson: serializer.fromJson<String>(json['payloadJson']),
     );
@@ -9398,6 +9432,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
       'occurredOn': serializer.toJson<LocalDate>(occurredOn),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'readAt': serializer.toJson<DateTime?>(readAt),
+      'clearedAt': serializer.toJson<DateTime?>(clearedAt),
       'dedupeKey': serializer.toJson<String>(dedupeKey),
       'payloadJson': serializer.toJson<String>(payloadJson),
     };
@@ -9409,6 +9444,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
     LocalDate? occurredOn,
     DateTime? createdAt,
     Value<DateTime?> readAt = const Value.absent(),
+    Value<DateTime?> clearedAt = const Value.absent(),
     String? dedupeKey,
     String? payloadJson,
   }) => NotificationRow(
@@ -9417,6 +9453,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
     occurredOn: occurredOn ?? this.occurredOn,
     createdAt: createdAt ?? this.createdAt,
     readAt: readAt.present ? readAt.value : this.readAt,
+    clearedAt: clearedAt.present ? clearedAt.value : this.clearedAt,
     dedupeKey: dedupeKey ?? this.dedupeKey,
     payloadJson: payloadJson ?? this.payloadJson,
   );
@@ -9429,6 +9466,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
           : this.occurredOn,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      clearedAt: data.clearedAt.present ? data.clearedAt.value : this.clearedAt,
       dedupeKey: data.dedupeKey.present ? data.dedupeKey.value : this.dedupeKey,
       payloadJson: data.payloadJson.present
           ? data.payloadJson.value
@@ -9444,6 +9482,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
           ..write('occurredOn: $occurredOn, ')
           ..write('createdAt: $createdAt, ')
           ..write('readAt: $readAt, ')
+          ..write('clearedAt: $clearedAt, ')
           ..write('dedupeKey: $dedupeKey, ')
           ..write('payloadJson: $payloadJson')
           ..write(')'))
@@ -9457,6 +9496,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
     occurredOn,
     createdAt,
     readAt,
+    clearedAt,
     dedupeKey,
     payloadJson,
   );
@@ -9469,6 +9509,7 @@ class NotificationRow extends DataClass implements Insertable<NotificationRow> {
           other.occurredOn == this.occurredOn &&
           other.createdAt == this.createdAt &&
           other.readAt == this.readAt &&
+          other.clearedAt == this.clearedAt &&
           other.dedupeKey == this.dedupeKey &&
           other.payloadJson == this.payloadJson);
 }
@@ -9479,6 +9520,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
   final Value<LocalDate> occurredOn;
   final Value<DateTime> createdAt;
   final Value<DateTime?> readAt;
+  final Value<DateTime?> clearedAt;
   final Value<String> dedupeKey;
   final Value<String> payloadJson;
   const NotificationsCompanion({
@@ -9487,6 +9529,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
     this.occurredOn = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.readAt = const Value.absent(),
+    this.clearedAt = const Value.absent(),
     this.dedupeKey = const Value.absent(),
     this.payloadJson = const Value.absent(),
   });
@@ -9496,6 +9539,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
     required LocalDate occurredOn,
     required DateTime createdAt,
     this.readAt = const Value.absent(),
+    this.clearedAt = const Value.absent(),
     required String dedupeKey,
     required String payloadJson,
   }) : type = Value(type),
@@ -9509,6 +9553,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
     Expression<String>? occurredOn,
     Expression<String>? createdAt,
     Expression<String>? readAt,
+    Expression<String>? clearedAt,
     Expression<String>? dedupeKey,
     Expression<String>? payloadJson,
   }) {
@@ -9518,6 +9563,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
       if (occurredOn != null) 'occurred_on': occurredOn,
       if (createdAt != null) 'created_at': createdAt,
       if (readAt != null) 'read_at': readAt,
+      if (clearedAt != null) 'cleared_at': clearedAt,
       if (dedupeKey != null) 'dedupe_key': dedupeKey,
       if (payloadJson != null) 'payload_json': payloadJson,
     });
@@ -9529,6 +9575,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
     Value<LocalDate>? occurredOn,
     Value<DateTime>? createdAt,
     Value<DateTime?>? readAt,
+    Value<DateTime?>? clearedAt,
     Value<String>? dedupeKey,
     Value<String>? payloadJson,
   }) {
@@ -9538,6 +9585,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
       occurredOn: occurredOn ?? this.occurredOn,
       createdAt: createdAt ?? this.createdAt,
       readAt: readAt ?? this.readAt,
+      clearedAt: clearedAt ?? this.clearedAt,
       dedupeKey: dedupeKey ?? this.dedupeKey,
       payloadJson: payloadJson ?? this.payloadJson,
     );
@@ -9567,6 +9615,11 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
         $NotificationsTable.$converterreadAtn.toSql(readAt.value),
       );
     }
+    if (clearedAt.present) {
+      map['cleared_at'] = Variable<String>(
+        $NotificationsTable.$converterclearedAtn.toSql(clearedAt.value),
+      );
+    }
     if (dedupeKey.present) {
       map['dedupe_key'] = Variable<String>(dedupeKey.value);
     }
@@ -9584,6 +9637,7 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
           ..write('occurredOn: $occurredOn, ')
           ..write('createdAt: $createdAt, ')
           ..write('readAt: $readAt, ')
+          ..write('clearedAt: $clearedAt, ')
           ..write('dedupeKey: $dedupeKey, ')
           ..write('payloadJson: $payloadJson')
           ..write(')'))
@@ -20420,6 +20474,7 @@ typedef $$NotificationsTableCreateCompanionBuilder =
       required LocalDate occurredOn,
       required DateTime createdAt,
       Value<DateTime?> readAt,
+      Value<DateTime?> clearedAt,
       required String dedupeKey,
       required String payloadJson,
     });
@@ -20430,6 +20485,7 @@ typedef $$NotificationsTableUpdateCompanionBuilder =
       Value<LocalDate> occurredOn,
       Value<DateTime> createdAt,
       Value<DateTime?> readAt,
+      Value<DateTime?> clearedAt,
       Value<String> dedupeKey,
       Value<String> payloadJson,
     });
@@ -20468,6 +20524,12 @@ class $$NotificationsTableFilterComposer
   ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get readAt =>
       $composableBuilder(
         column: $table.readAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get clearedAt =>
+      $composableBuilder(
+        column: $table.clearedAt,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -20516,6 +20578,11 @@ class $$NotificationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get clearedAt => $composableBuilder(
+    column: $table.clearedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get dedupeKey => $composableBuilder(
     column: $table.dedupeKey,
     builder: (column) => ColumnOrderings(column),
@@ -20553,6 +20620,9 @@ class $$NotificationsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<DateTime?, String> get readAt =>
       $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, String> get clearedAt =>
+      $composableBuilder(column: $table.clearedAt, builder: (column) => column);
 
   GeneratedColumn<String> get dedupeKey =>
       $composableBuilder(column: $table.dedupeKey, builder: (column) => column);
@@ -20599,6 +20669,7 @@ class $$NotificationsTableTableManager
                 Value<LocalDate> occurredOn = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> readAt = const Value.absent(),
+                Value<DateTime?> clearedAt = const Value.absent(),
                 Value<String> dedupeKey = const Value.absent(),
                 Value<String> payloadJson = const Value.absent(),
               }) => NotificationsCompanion(
@@ -20607,6 +20678,7 @@ class $$NotificationsTableTableManager
                 occurredOn: occurredOn,
                 createdAt: createdAt,
                 readAt: readAt,
+                clearedAt: clearedAt,
                 dedupeKey: dedupeKey,
                 payloadJson: payloadJson,
               ),
@@ -20617,6 +20689,7 @@ class $$NotificationsTableTableManager
                 required LocalDate occurredOn,
                 required DateTime createdAt,
                 Value<DateTime?> readAt = const Value.absent(),
+                Value<DateTime?> clearedAt = const Value.absent(),
                 required String dedupeKey,
                 required String payloadJson,
               }) => NotificationsCompanion.insert(
@@ -20625,6 +20698,7 @@ class $$NotificationsTableTableManager
                 occurredOn: occurredOn,
                 createdAt: createdAt,
                 readAt: readAt,
+                clearedAt: clearedAt,
                 dedupeKey: dedupeKey,
                 payloadJson: payloadJson,
               ),

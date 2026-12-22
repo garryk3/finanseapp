@@ -3902,7 +3902,7 @@ abstract class AppLocalizations {
   /// Подпись колокольчика со счётчиком непрочитанных (23.11).
   ///
   /// In ru, this message translates to:
-  /// **'Уведомления, {count} непрочитанных'**
+  /// **'Уведомления, непрочитанных: {count}'**
   String notificationsTooltipUnread(int count);
 
   /// Уведомление о просроченном счёте (23.11).
@@ -3922,6 +3922,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Автооперация'**
   String get notificationsAutoOperationTitle;
+
+  /// Заголовок уведомления о регулярном платеже (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярный платёж'**
+  String get notificationsAutoOperationFixed;
 
   /// Уведомление об отложенной автооперации (23.11).
   ///

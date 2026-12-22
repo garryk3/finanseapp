@@ -11,6 +11,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/exchange_rate_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -156,27 +157,31 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
     );
   }
 
-  Widget _list(List<ExchangeRate> rates, AppLocalizations l10n) =>
-      AppListView.builder(
-        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-        itemCount: rates.length,
-        itemBuilder: (context, index) {
-          final rate = rates[index];
-          final source = switch (rate.source) {
-            ExchangeRateSource.cbr => l10n.ratesHistorySourceCbr,
-            ExchangeRateSource.manual => l10n.ratesHistorySourceManual,
-          };
-          // Курс — через presentation-форматтер, не сырой Decimal (22.34):
-          // разделитель локали и ограниченная точность; семантика тайла
-          // ниже собирается из тех же строк и совпадает с видимым текстом.
-          final formattedRate = const ExchangeRateFormatter().format(
-            rate.rateToRub,
-            locale: Localizations.localeOf(context).toLanguageTag(),
-          );
-          final title = '${rate.currencyCode} · $formattedRate ₽';
-          final subtitle =
-              '${const DateFormatter().format(rate.date)} · $source';
-          return AppListTile(
+  Widget _list(
+    List<ExchangeRate> rates,
+    AppLocalizations l10n,
+  ) => AppListView.builder(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    itemCount: rates.length,
+    itemBuilder: (context, index) {
+      final rate = rates[index];
+      final source = switch (rate.source) {
+        ExchangeRateSource.cbr => l10n.ratesHistorySourceCbr,
+        ExchangeRateSource.manual => l10n.ratesHistorySourceManual,
+      };
+      // Курс — через presentation-форматтер, не сырой Decimal (22.34):
+      // разделитель локали и ограниченная точность; семантика тайла
+      // ниже собирается из тех же строк и совпадает с видимым текстом.
+      final formattedRate = const ExchangeRateFormatter().format(
+        rate.rateToRub,
+        locale: Localizations.localeOf(context).toLanguageTag(),
+      );
+      final title = '${rate.currencyCode} · $formattedRate ₽';
+      final subtitle = '${const DateFormatter().format(rate.date)} · $source';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppListTile(
             key: ValueKey(rate.id),
             title: title,
             subtitle: subtitle,
@@ -188,9 +193,13 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
               tooltip: l10n.ratesHistoryEdit,
               onPressed: () => unawaited(_editRate(rate)),
             ),
-          );
-        },
+          ),
+          if (index < rates.length - 1)
+            const AppDivider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+        ],
       );
+    },
+  );
 
   Future<void> _editRate(ExchangeRate rate) async {
     final l10n = AppLocalizations.of(context);

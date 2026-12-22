@@ -8,6 +8,7 @@ import 'package:finanseapp/core/features/goals/ui/goals_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
@@ -144,7 +145,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         for (final (title, items) in groups)
           if (items.isNotEmpty) ...[
             AppSectionHeader(title: title),
-            for (final view in items)
+            for (var i = 0; i < items.length; i++) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
@@ -152,8 +153,14 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   AppSpacing.md,
                   AppSpacing.sm,
                 ),
-                child: _card(context, vm, l10n, view),
+                child: _card(context, vm, l10n, items[i]),
               ),
+              if (i < items.length - 1)
+                const AppDivider(
+                  indent: AppSpacing.md,
+                  endIndent: AppSpacing.md,
+                ),
+            ],
           ],
       ],
     );

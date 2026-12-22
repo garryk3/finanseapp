@@ -9,6 +9,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
@@ -173,27 +174,37 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
                       pending,
                       vm.today,
                     );
-                    return AppListTile(
-                      leading: AppIcon(
-                        income
-                            ? shadcn.LucideIcons.trendingUp
-                            : shadcn.LucideIcons.trendingDown,
-                        semanticLabel: null,
-                      ),
-                      title: title,
-                      subtitle: subtitle,
-                      trailing: ExcludeSemantics(
-                        child: auto
-                            ? AppChip(label: l10n.recurringAutoChip)
-                            : AppMoneyText(
-                                amount,
-                                tone: income
-                                    ? AppMoneyTone.income
-                                    : AppMoneyTone.expense,
-                              ),
-                      ),
-                      onTap: () => _open(rule),
-                      semanticLabel: _semantic(title, amount, subtitle),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppListTile(
+                          leading: AppIcon(
+                            income
+                                ? shadcn.LucideIcons.trendingUp
+                                : shadcn.LucideIcons.trendingDown,
+                            semanticLabel: null,
+                          ),
+                          title: title,
+                          subtitle: subtitle,
+                          trailing: ExcludeSemantics(
+                            child: auto
+                                ? AppChip(label: l10n.recurringAutoChip)
+                                : AppMoneyText(
+                                    amount,
+                                    tone: income
+                                        ? AppMoneyTone.income
+                                        : AppMoneyTone.expense,
+                                  ),
+                          ),
+                          onTap: () => _open(rule),
+                          semanticLabel: _semantic(title, amount, subtitle),
+                        ),
+                        if (index < rules.length - 1)
+                          const AppDivider(
+                            indent: AppSpacing.md,
+                            endIndent: AppSpacing.md,
+                          ),
+                      ],
                     );
                   },
                 );

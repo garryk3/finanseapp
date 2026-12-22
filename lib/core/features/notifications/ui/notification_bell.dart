@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/notifications/domain/notification_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -42,8 +43,8 @@ class NotificationBell extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: scheme.error,
-                      borderRadius: BorderRadius.circular(999),
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minWidth: 18),
@@ -55,7 +56,7 @@ class NotificationBell extends StatelessWidget {
                         child: AppText(
                           unread > 9 ? '9+' : '$unread',
                           style: theme.textTheme.labelSmall.copyWith(
-                            color: scheme.onError,
+                            color: scheme.onPrimary,
                           ),
                           textAlign: TextAlign.center,
                           maxLines: 1,

@@ -2554,6 +2554,20 @@
             }
           },
           {
+            "name": "cleared_at",
+            "getter_name": "clearedAt",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const UtcTimestampConverter()",
+              "dart_type_name": "DateTime"
+            }
+          },
+          {
             "name": "dedupe_key",
             "getter_name": "dedupeKey",
             "moor_type": "string",
@@ -3528,7 +3542,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"notifications\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"type\" TEXT NOT NULL, \"occurred_on\" TEXT NOT NULL, \"created_at\" TEXT NOT NULL, \"read_at\" TEXT NULL, \"dedupe_key\" TEXT NOT NULL UNIQUE, \"payload_json\" TEXT NOT NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"notifications\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"type\" TEXT NOT NULL, \"occurred_on\" TEXT NOT NULL, \"created_at\" TEXT NOT NULL, \"read_at\" TEXT NULL, \"cleared_at\" TEXT NULL, \"dedupe_key\" TEXT NOT NULL UNIQUE, \"payload_json\" TEXT NOT NULL);"
         }
       ]
     },

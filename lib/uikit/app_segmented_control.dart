@@ -52,7 +52,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   static const double _trackInsets = 8;
 
   /// Горизонтальный отступ подписи внутри сегмента.
-  static const double _labelPadding = AppSpacing.sm;
+  static const double _labelPadding = AppSpacing.xs;
 
   /// Размер иконки сегмента.
   static const double _iconSize = 18;
@@ -63,57 +63,63 @@ class AppSegmentedControl<T> extends StatelessWidget {
     final scheme = AppTheme.of(context).colorScheme;
     // Все переключатели — высотой с компактные фильтры 40dp (23.5).
     final controlHeight = height ?? AppSpacing.controlHeight;
+    // При системном шрифте 1.3 фиксированная высота обрезала бы подписи
+    // сегментов: тогда контрол растёт по содержимому (design review H2).
+    final textScaled = MediaQuery.textScalerOf(context).scale(14) > 14.5;
     return AppShadcnLocalTheme(
       child: SizedBox(
         width: double.infinity,
-        height: controlHeight,
-        // Ширина сегмента известна только здесь: внутри `Expanded` до
-        // содержимого кнопки ограничения по ширине не доходят, поэтому
-        // подпись получает явный лимит (22.71).
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final segmentWidth =
-                constraints.hasBoundedWidth && segments.isNotEmpty
-                ? (constraints.maxWidth - _trackInsets) / segments.length
-                : null;
-            // `expands` в shadcn растягивает группу по поперечной оси (высоте
-            // для горизонтальной группы) и снимает IntrinsicHeight. Внутри
-            // вертикального скролла высота не ограничена — infinite height.
-            // Ширину растягивают сами `Expanded`-сегменты.
-            final control = ButtonGroup.horizontal(
-              expands: false,
-              children: <Widget>[
-                for (final segment in segments)
-                  Expanded(
-                    child: _segment(
-                      segment,
-                      selectedValue,
-                      scheme,
-                      controlHeight,
-                      segmentWidth == null
-                          ? null
-                          : segmentWidth -
-                                _labelPadding * 2 -
-                                (segment.icon == null
-                                    ? 0
-                                    : _iconSize + AppSpacing.xs),
+        height: textScaled ? null : controlHeight,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: controlHeight),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final segmentWidth =
+                  constraints.hasBoundedWidth && segments.isNotEmpty
+                  ? (constraints.maxWidth - _trackInsets) / segments.length
+                  : null;
+              // `expands` в shadcn растягивает группу по поперечной оси (высоте
+              // для горизонтальной группы) и снимает IntrinsicHeight. Внутри
+              // вертикального скролла высота не ограничена — infinite height.
+              // Ширину растягивают сами `Expanded`-сегменты.
+              final control = ButtonGroup.horizontal(
+                expands: false,
+                children: <Widget>[
+                  for (final segment in segments)
+                    Expanded(
+                      child: _segment(
+                        segment,
+                        selectedValue,
+                        scheme,
+                        controlHeight,
+                        segmentWidth == null
+                            ? null
+                            : segmentWidth -
+                                  _labelPadding * 2 -
+                                  (segment.icon == null
+                                      ? 0
+                                      : _iconSize + AppSpacing.xs),
+                      ),
                     ),
-                  ),
-              ],
-            );
-            // Трек группы: невыбранные сегменты не должны сливаться с фоном
-            // страницы (22.9). Заливка `surfaceContainerHighest` (muted
-            // shadcn) + граница читаются в тёмной и светлой теме; выбранный
-            // сегмент — «пилюля» цвета surface.
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: AppRadii.input,
-                border: Border.all(color: scheme.outlineVariant),
-              ),
-              child: Padding(padding: const EdgeInsets.all(3), child: control),
-            );
-          },
+                ],
+              );
+              // Трек группы: невыбранные сегменты не должны сливаться с фоном
+              // страницы (22.9). Заливка `surfaceContainerHighest` (muted
+              // shadcn) + граница читаются в тёмной и светлой теме; выбранный
+              // сегмент — «пилюля» цвета surface.
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: AppRadii.input,
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: control,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -129,8 +135,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
     // Высота сегмента — заданная высота контрола минус рамка трека (1+1)
     // и его внутренний отступ (3+3) (22.60/22.79).
     final segmentHeight = controlHeight - _trackInsets;
-    return SizedBox(
-      height: segmentHeight,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: segmentHeight),
       child: SelectedButton(
         value: segment.value == selected,
         onChanged: (_) => onSelectionChanged({segment.value}),

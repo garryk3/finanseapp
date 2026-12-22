@@ -12,17 +12,19 @@ class NotificationsDao extends DatabaseAccessor<AppDatabase>
   NotificationsDao(super.db);
 
   Stream<List<NotificationRow>> watchAll() =>
-      (select(notifications)..orderBy([
-            (n) => OrderingTerm.desc(n.occurredOn),
-            (n) => OrderingTerm.desc(n.id),
-          ]))
+      (select(notifications)
+            ..where((n) => n.clearedAt.isNull())
+            ..orderBy([
+              (n) => OrderingTerm.desc(n.occurredOn),
+              (n) => OrderingTerm.desc(n.id),
+            ]))
           .watch();
 
   Stream<int> watchUnreadCount() {
     final count = notifications.id.count();
     final query = selectOnly(notifications)
       ..addColumns([count])
-      ..where(notifications.readAt.isNull());
+      ..where(notifications.readAt.isNull() & notifications.clearedAt.isNull());
     return query.watchSingle().map((row) => row.read(count) ?? 0);
   }
 
@@ -45,17 +47,24 @@ class NotificationsDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> markRead(int id) async {
-    await (update(notifications)
-          ..where((n) => n.id.equals(id) & n.readAt.isNull()))
+    await (update(notifications)..where(
+          (n) => n.id.equals(id) & n.readAt.isNull() & n.clearedAt.isNull(),
+        ))
         .write(NotificationsCompanion(readAt: Value(attachedDatabase.clock())));
   }
 
   Future<void> markAllRead() async {
-    await (update(notifications)..where((n) => n.readAt.isNull())).write(
-      NotificationsCompanion(readAt: Value(attachedDatabase.clock())),
-    );
+    await (update(notifications)
+          ..where((n) => n.readAt.isNull() & n.clearedAt.isNull()))
+        .write(NotificationsCompanion(readAt: Value(attachedDatabase.clock())));
   }
 
-  /// Очистка ленты после просмотра пользователем.
-  Future<void> clearAll() => delete(notifications).go();
+  /// Мягкая очистка ленты после просмотра пользователем: dedupeKey
+  /// сохраняется, чтобы sync не «воскрешал» просмотренные события.
+  Future<void> clearAll() async {
+    final now = attachedDatabase.clock();
+    await (update(notifications)..where((n) => n.clearedAt.isNull())).write(
+      NotificationsCompanion(clearedAt: Value(now)),
+    );
+  }
 }

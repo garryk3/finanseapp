@@ -20,6 +20,11 @@ class Notifications extends Table {
   TextColumn get readAt =>
       text().map(const UtcTimestampConverter()).nullable()();
 
+  /// Мягкая очистка после просмотра (23.11): строка остаётся для dedupe,
+  /// но не показывается в ленте и не возвращается следующим sync.
+  TextColumn get clearedAt =>
+      text().map(const UtcTimestampConverter()).nullable()();
+
   TextColumn get dedupeKey => text().unique()();
 
   TextColumn get payloadJson => text()();

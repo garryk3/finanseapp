@@ -830,6 +830,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
         builder: (context, state) => NotificationsScreen(
           viewModel: NotificationsViewModel(
             repository: locator.get<NotificationRepository>(),
+            currencyRepository: locator.get<CurrencyRepository>(),
           ),
         ),
       ),

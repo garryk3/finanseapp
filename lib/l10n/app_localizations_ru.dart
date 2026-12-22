@@ -2119,7 +2119,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String notificationsTooltipUnread(int count) {
-    return 'Уведомления, $count непрочитанных';
+    return 'Уведомления, непрочитанных: $count';
   }
 
   @override
@@ -2134,6 +2134,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsAutoOperationTitle => 'Автооперация';
+
+  @override
+  String get notificationsAutoOperationFixed => 'Регулярный платёж';
 
   @override
   String notificationsAutoOperationPending(String reason) {

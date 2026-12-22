@@ -54,26 +54,27 @@ class AppInkWell extends StatelessWidget {
               decoration: WidgetStateProperty.resolveWith<Decoration?>((
                 states,
               ) {
-                if (selected) {
-                  return BoxDecoration(
-                    color: scheme.secondaryContainer,
-                    borderRadius: radius,
-                  );
-                }
                 final bool pressed = states.contains(WidgetState.pressed);
                 final bool hovered = states.contains(WidgetState.hovered);
                 final bool focused = states.contains(WidgetState.focused);
-                if (!pressed && !hovered && !focused) return null;
-                return BoxDecoration(
-                  color: scheme.onSurface.withValues(
-                    alpha: pressed
-                        ? 0.12
-                        : hovered
-                        ? 0.04
-                        : 0.08,
-                  ),
-                  borderRadius: radius,
+                final bool active = pressed || hovered || focused;
+                final overlay = scheme.onSurface.withValues(
+                  alpha: pressed
+                      ? 0.12
+                      : hovered
+                      ? 0.04
+                      : 0.08,
                 );
+                if (selected) {
+                  return BoxDecoration(
+                    color: active
+                        ? Color.alphaBlend(overlay, scheme.secondaryContainer)
+                        : scheme.secondaryContainer,
+                    borderRadius: radius,
+                  );
+                }
+                if (!active) return null;
+                return BoxDecoration(color: overlay, borderRadius: radius);
               }),
               child: child,
             ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/notifications/domain/notification.dart';
 import 'package:finanseapp/core/features/notifications/ui/notifications_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
@@ -43,9 +44,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     _viewModel.init();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_viewModel.markAllRead());
-    });
   }
 
   @override
@@ -85,7 +83,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         if (ruleId != null && ruleId > 0) {
           await context.push(AppRoutes.recurringEditPath(ruleId));
         } else {
-          await context.push('${AppRoutes.analytics}?period=3m');
+          await context.push(AppRoutes.ratesHistory);
         }
       case AppNotificationType.goalReached:
         final id = notification.intPayload('goalId');
@@ -150,17 +148,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ),
               Expanded(
-                child: AppListView(
-                  children: [
-                    for (var i = 0; i < items.length; i++) ...[
-                      _tile(context, l10n, vm, items[i]),
-                      if (i < items.length - 1)
+                child: AppListView.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, index) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _tile(context, l10n, vm, items[index]),
+                      if (index < items.length - 1)
                         const AppDivider(
                           indent: AppSpacing.md,
                           endIndent: AppSpacing.md,
                         ),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -182,17 +182,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final date = const DateFormatter().format(notification.occurredOn);
     final name = notification.stringPayload('name') ?? '';
     final reason = _reasonLabel(l10n, notification.stringPayload('reason'));
+    final endDate = _formatIsoDate(
+      notification.stringPayload('endDate'),
+      fallback: date,
+    );
     final title = switch (notification.type) {
       AppNotificationType.accountOverdue => l10n.notificationsAccountOverdue(
         name,
-        notification.stringPayload('endDate') ?? date,
+        endDate,
       ),
       AppNotificationType.accountEndingSoon =>
-        l10n.notificationsAccountEndingSoon(
-          name,
-          notification.stringPayload('endDate') ?? date,
-        ),
-      AppNotificationType.autoOperation => l10n.notificationsAutoOperationTitle,
+        l10n.notificationsAccountEndingSoon(name, endDate),
+      AppNotificationType.autoOperation =>
+        notification.stringPayload('strategy') == 'depositInterest'
+            ? l10n.recurringAutoInterestTitle
+            : l10n.notificationsAutoOperationFixed,
       AppNotificationType.autoOperationPending =>
         l10n.notificationsAutoOperationPending(reason),
       AppNotificationType.goalReached => l10n.notificationsGoalReached(name),
@@ -225,6 +229,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       selected: unread,
       onTap: () => unawaited(_open(notification)),
     );
+  }
+
+  static String _formatIsoDate(String? iso, {required String fallback}) {
+    if (iso == null) return fallback;
+    final parts = iso.split('-');
+    if (parts.length != 3) return fallback;
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year == null || month == null || day == null) return fallback;
+    return const DateFormatter().format(LocalDate(year, month, day));
   }
 
   static String _reasonLabel(AppLocalizations l10n, String? reason) =>
