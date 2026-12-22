@@ -2976,6 +2976,24 @@ abstract class AppLocalizations {
   /// **'Фильтры'**
   String get cashflowFilters;
 
+  /// Кнопка раскрытия дополнительных фильтров на вкладках Операций (23.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все фильтры'**
+  String get operationsFiltersShow;
+
+  /// Кнопка сворачивания дополнительных фильтров на вкладках Операций (23.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть фильтры'**
+  String get operationsFiltersHide;
+
+  /// Кнопка раскрытия фильтров со счётчиком активных дополнительных фильтров (23.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все фильтры ({count})'**
+  String operationsFiltersShowCount(int count);
+
   /// Тултип крестика чипа выбранного фильтра в журнале.
   ///
   /// In ru, this message translates to:

@@ -35,9 +35,11 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dar
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
+import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -355,8 +357,12 @@ Future<void> _pumpDetailsWithRouter(
   await tester.pump(const Duration(milliseconds: 300));
 }
 
-Future<void> _pump(WidgetTester tester, Widget child) async {
-  tester.view.physicalSize = const Size(1000, 1800);
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  Size size = const Size(1000, 1800),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -440,7 +446,12 @@ void main() {
     final kind = find.byType(AppSegmentedControl<AssetTransactionKind?>);
     expect(tester.getRect(kind).width, closeTo(1000 - AppSpacing.md * 2, 1));
     expect(tester.getRect(kind).height, closeTo(AppSpacing.controlHeight, 0.5));
+    // Остальные фильтры скрыты до раскрытия панели (23.3).
+    expect(find.byType(AppSearchField), findsNothing);
+    expect(find.byType(AppPeriodField), findsNothing);
 
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
     final search = find.byType(AppSearchField);
     expect(tester.getRect(search).width, closeTo(1000 - AppSpacing.md * 2, 1));
     expect(
@@ -465,6 +476,94 @@ void main() {
     );
   });
 
+  testWidgets('23.3: под табами только вид операций, фильтры сворачиваются', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final vm = TransactionsViewModel(
+      repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    expect(
+      find.byType(AppSegmentedControl<AssetTransactionKind?>),
+      findsOneWidget,
+    );
+    expect(find.byType(AppSearchField), findsNothing);
+    expect(find.byType(AppPeriodField), findsNothing);
+    expect(find.byType(AppMultiSelect<int>), findsNothing);
+    expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.byType(AppButton))
+          .getSemanticsData()
+          .flagsCollection
+          .isExpanded
+          .toBoolOrNull(),
+      isFalse,
+    );
+
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    expect(find.byType(AppSearchField), findsOneWidget);
+    expect(find.byType(AppPeriodField), findsOneWidget);
+    expect(find.byType(AppMultiSelect<int>), findsOneWidget);
+    expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.byType(AppButton))
+          .getSemanticsData()
+          .flagsCollection
+          .isExpanded
+          .toBoolOrNull(),
+      isTrue,
+    );
+
+    vm.setAssetIds({1});
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.operationsFiltersHide));
+    await tester.pump();
+    expect(find.text(l10n.operationsFiltersShowCount(1)), findsOneWidget);
+    expect(find.byType(AppMultiSelect<int>), findsNothing);
+    expect(vm.assetIds.value, {1});
+
+    await tester.tap(find.text(l10n.operationsFiltersShowCount(1)));
+    await tester.pump();
+    expect(find.byType(AppMultiSelect<int>), findsOneWidget);
+    expect(vm.assetIds.value, {1});
+    semantics.dispose();
+  });
+
+  testWidgets('23.3: 360x640/1.3 раскрытая панель фильтров без overflow', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final vm = TransactionsViewModel(
+      repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+      size: const Size(360, 640),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    expect(find.byType(AppSearchField), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('мультиселект активов с подгруппой фильтрует журнал (22.22)', (
     tester,
   ) async {
@@ -485,6 +584,8 @@ void main() {
       TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
     );
 
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
     expect(find.text(l10n.transactionsFilterAssets), findsOneWidget);
     expect(find.text(l10n.transactionsFilterAssetsPlaceholder), findsOneWidget);
 
