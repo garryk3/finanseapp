@@ -224,6 +224,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Вид активов — табы/сегменты всегда выше полей фильтров (23.9);
+        // на всю ширину контейнера, длинная подпись — бегущей строкой
+        // (22.36/22.71/22.72).
+        AppSegmentedControl<AssetKind?>(
+          selected: {vm.kind.value},
+          onSelectionChanged: (values) => vm.selectKind(values.single),
+          segments: [
+            AppSegment<AssetKind?>(value: null, label: l10n.analyticsKindAll),
+            for (final kind in AssetKind.values)
+              AppSegment<AssetKind?>(
+                value: kind,
+                label: _kindLabel(l10n, kind),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -246,21 +262,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 onChanged: vm.setRange,
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        // Вид активов — сегмент-селект (22.36); на всю ширину
-        // контейнера, длинная подпись — бегущей строкой (22.71/22.72).
-        AppSegmentedControl<AssetKind?>(
-          selected: {vm.kind.value},
-          onSelectionChanged: (values) => vm.selectKind(values.single),
-          segments: [
-            AppSegment<AssetKind?>(value: null, label: l10n.analyticsKindAll),
-            for (final kind in AssetKind.values)
-              AppSegment<AssetKind?>(
-                value: kind,
-                label: _kindLabel(l10n, kind),
-              ),
           ],
         ),
       ],
