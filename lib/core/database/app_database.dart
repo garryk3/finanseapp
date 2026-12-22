@@ -19,6 +19,7 @@ import 'package:finanseapp/core/database/daos/audit_dao.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
 import 'package:finanseapp/core/database/daos/currencies_dao.dart';
 import 'package:finanseapp/core/database/daos/goals_dao.dart';
+import 'package:finanseapp/core/database/daos/notifications_dao.dart';
 import 'package:finanseapp/core/database/daos/references_dao.dart';
 import 'package:finanseapp/core/database/daos/recurring_dao.dart';
 import 'package:finanseapp/core/database/daos/settings_dao.dart';
@@ -40,6 +41,7 @@ import 'package:finanseapp/core/database/tables/exchange_rates.dart';
 import 'package:finanseapp/core/database/tables/goal_assets.dart';
 import 'package:finanseapp/core/database/tables/goals.dart';
 import 'package:finanseapp/core/database/tables/investment_locked_amounts.dart';
+import 'package:finanseapp/core/database/tables/notifications.dart';
 import 'package:finanseapp/core/database/tables/recurring_cashflow_rules.dart';
 import 'package:finanseapp/core/database/tables/subgroups.dart';
 
@@ -49,7 +51,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x464E4150;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 6;
+const appDatabaseSchemaVersion = 7;
 
 /// Схема v1 FinanseApp (data_schema).
 ///
@@ -76,6 +78,7 @@ const appDatabaseSchemaVersion = 6;
     AppSettings,
     RecurringCashflowRules,
     InvestmentLockedAmounts,
+    Notifications,
   ],
   daos: [
     AssetsDao,
@@ -88,6 +91,7 @@ const appDatabaseSchemaVersion = 6;
     GoalsDao,
     SettingsDao,
     AuditDao,
+    NotificationsDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -167,6 +171,11 @@ class AppDatabase extends _$AppDatabase {
           'WHERE strategy = ?)',
           ['deposit_interest'],
         );
+      }
+      if (from < 7) {
+        // Лента уведомлений (23.11).
+        await m.createTable(notifications);
+        await m.create(notificationsReadAt);
       }
     },
     beforeOpen: (details) async {

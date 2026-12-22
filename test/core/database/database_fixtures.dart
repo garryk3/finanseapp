@@ -35,6 +35,7 @@ Future<int> createAccount(
   String currencyCode = 'RUB',
   int openingValueMinor = 0,
   int? bankId,
+  LocalDate? endDate,
 }) async {
   final bank = bankId ?? await _ensureSubgroup(db, SubgroupKind.bank, 'Банк');
   return db.assetsDao.create(
@@ -46,6 +47,7 @@ Future<int> createAccount(
       bankId: bank,
       annualRate: Decimal.zero,
       startDate: LocalDate(2026, 1, 1),
+      endDate: Value(endDate),
     ),
   );
 }

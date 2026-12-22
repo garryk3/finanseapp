@@ -22,6 +22,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/goals/ui/goal_details_screen.dart';
 import 'package:finanseapp/core/features/goals/ui/goal_form_screen.dart';
 import 'package:finanseapp/core/features/goals/ui/goals_screen.dart';
+import 'package:finanseapp/core/features/notifications/ui/notifications_screen.dart';
 import 'package:finanseapp/core/features/recurring/domain/recurring_rule.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rule_form_screen.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_screen.dart';
@@ -132,6 +133,7 @@ void main() {
       (path: AppRoutes.goalDetailsPath(goalId), screen: GoalDetailsScreen),
       (path: AppRoutes.goalNew, screen: GoalFormScreen),
       (path: AppRoutes.more, screen: MoreScreen),
+      (path: AppRoutes.notifications, screen: NotificationsScreen),
       (path: AppRoutes.analytics, screen: AnalyticsScreen),
       (path: AppRoutes.comparison, screen: AssetComparisonScreen),
       (path: AppRoutes.settings, screen: SettingsScreen),

@@ -11,6 +11,7 @@ import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/cashflow/logic/cashflow_commands.dart';
 import 'package:finanseapp/core/features/cashflow/logic/linked_cashflow_writer.dart';
+import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/recurring/domain/recurring_rule.dart';
@@ -22,12 +23,42 @@ final class RecurringGenerationReport {
   const RecurringGenerationReport({
     required this.generated,
     required this.pending,
+    this.generatedOperations = const [],
   });
 
-  const RecurringGenerationReport.empty() : generated = 0, pending = const [];
+  const RecurringGenerationReport.empty()
+    : generated = 0,
+      pending = const [],
+      generatedOperations = const [];
 
   final int generated;
   final List<RecurringPending> pending;
+
+  /// Созданные за прогон автооперации (23.11): для ленты уведомлений.
+  final List<RecurringGeneratedOperation> generatedOperations;
+}
+
+/// Созданная генератором автооперация (не ручная запись пользователя).
+final class RecurringGeneratedOperation {
+  const RecurringGeneratedOperation({
+    required this.ruleId,
+    required this.cashflowEntryId,
+    required this.occurredOn,
+    required this.strategy,
+    required this.amountMinor,
+    required this.currencyCode,
+    required this.kind,
+    this.transactionId,
+  });
+
+  final int ruleId;
+  final int cashflowEntryId;
+  final int? transactionId;
+  final LocalDate occurredOn;
+  final RecurringStrategy strategy;
+  final int amountMinor;
+  final String currencyCode;
+  final CashflowKind kind;
 }
 
 /// Период, который правило не смогло сгенерировать.
@@ -75,6 +106,7 @@ final class RecurringGenerator {
   Future<RecurringGenerationReport> run({int chunkSize = 200}) async {
     var generated = 0;
     final pending = <RecurringPending>[];
+    final generatedOperations = <RecurringGeneratedOperation>[];
     try {
       final assets = await _assetsById();
       final accountDetails = await _accountDetailsById();
@@ -86,6 +118,7 @@ final class RecurringGenerator {
         return RecurringGenerationReport(
           generated: generated,
           pending: pending,
+          generatedOperations: generatedOperations,
         );
       }
       final today = db.today();
@@ -144,6 +177,7 @@ final class RecurringGenerator {
           task: task,
           currencies: currencies,
           accountDetails: accountDetails,
+          generatedOperations: generatedOperations,
         );
         if (result == _PeriodResult.created) {
           generated++;
@@ -170,7 +204,11 @@ final class RecurringGenerator {
         stackTrace: stackTrace,
       );
     }
-    return RecurringGenerationReport(generated: generated, pending: pending);
+    return RecurringGenerationReport(
+      generated: generated,
+      pending: pending,
+      generatedOperations: generatedOperations,
+    );
   }
 
   /// Создаёт/восстанавливает автоправило процентов для каждого активного
@@ -259,6 +297,7 @@ final class RecurringGenerator {
     required _PeriodTask task,
     required Map<String, Currency> currencies,
     required Map<int, AccountDetailRow> accountDetails,
+    required List<RecurringGeneratedOperation> generatedOperations,
   }) async {
     final rule = task.rule;
     final date = task.date;
@@ -320,9 +359,11 @@ final class RecurringGenerator {
         rate,
       ).minorUnits;
 
+      late int cashflowEntryId;
+      int? transactionId;
       await db.transaction(() async {
         if (rule.affectsBalance && rule.accountId != null) {
-          await LinkedCashflowWriter(db).create(
+          cashflowEntryId = await LinkedCashflowWriter(db).create(
             kind: rule.kind,
             categoryId: rule.categoryId,
             amount: amount,
@@ -334,8 +375,12 @@ final class RecurringGenerator {
             recurringRuleId: rule.id,
             comment: comment,
           );
+          final entry = await (db.select(
+            db.cashflowEntries,
+          )..where((e) => e.id.equals(cashflowEntryId))).getSingleOrNull();
+          transactionId = entry?.assetTransactionId;
         } else {
-          await db.cashflowDao.create(
+          cashflowEntryId = await db.cashflowDao.create(
             CashflowEntryInput(
               kind: rule.kind,
               categoryId: rule.categoryId,
@@ -357,6 +402,18 @@ final class RecurringGenerator {
           RecurringSchedule.periodKey(date),
         );
       });
+      generatedOperations.add(
+        RecurringGeneratedOperation(
+          ruleId: rule.id,
+          cashflowEntryId: cashflowEntryId,
+          transactionId: transactionId,
+          occurredOn: date,
+          strategy: rule.strategy,
+          amountMinor: amountMinor,
+          currencyCode: rule.currencyCode,
+          kind: rule.kind,
+        ),
+      );
       return _PeriodResult.created;
     } on DomainException catch (error) {
       developer.log(

@@ -2102,6 +2102,65 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboardAddExpense => 'Добавить расход';
 
   @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get notificationsEmptyTitle => 'Уведомлений нет';
+
+  @override
+  String get notificationsEmptyMessage =>
+      'Здесь появятся события по счетам, автооперациям и целям.';
+
+  @override
+  String get notificationsMarkAllRead => 'Прочитать все';
+
+  @override
+  String get notificationsTooltip => 'Уведомления';
+
+  @override
+  String notificationsTooltipUnread(int count) {
+    return 'Уведомления, $count непрочитанных';
+  }
+
+  @override
+  String notificationsAccountOverdue(String name, String date) {
+    return 'Счёт «$name» просрочен ($date)';
+  }
+
+  @override
+  String notificationsAccountEndingSoon(String name, String date) {
+    return 'Срок счёта «$name» истекает $date';
+  }
+
+  @override
+  String get notificationsAutoOperationTitle => 'Автооперация';
+
+  @override
+  String notificationsAutoOperationPending(String reason) {
+    return 'Автооперация не создана: $reason';
+  }
+
+  @override
+  String get notificationsPendingRateUnavailable => 'нет курса';
+
+  @override
+  String get notificationsPendingNegativeBalance => 'недостаточно средств';
+
+  @override
+  String get notificationsPendingCategoryUnavailable => 'категория недоступна';
+
+  @override
+  String get notificationsPendingAssetArchived => 'актив в архиве';
+
+  @override
+  String get notificationsPendingValidation => 'ошибка данных';
+
+  @override
+  String notificationsGoalReached(String name) {
+    return 'Цель «$name» достигнута';
+  }
+
+  @override
   String get dashboardCashflowDynamics => 'По неделям';
 
   @override

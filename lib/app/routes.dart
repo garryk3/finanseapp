@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const assets = '/assets';
   static const goals = '/goals';
   static const more = '/more';
+  static const notifications = '/notifications';
   static const notFound = '/not-found';
   static const applockManage = '/applock';
 

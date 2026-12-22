@@ -11,6 +11,8 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.d
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
+import 'package:finanseapp/core/features/notifications/domain/notification_repository.dart';
+import 'package:finanseapp/core/features/notifications/ui/notification_bell.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
@@ -34,9 +36,17 @@ import 'package:signals_flutter/signals_flutter.dart';
 
 /// Главная: net worth, quick actions, цели и последние операции (10.1).
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, required this.viewModel});
+  const DashboardScreen({
+    super.key,
+    required this.viewModel,
+    this.notificationRepository,
+  });
 
   final DashboardViewModel viewModel;
+
+  /// Лента уведомлений (23.11); null — колокольчик не показывается
+  /// (точечные тесты без DI).
+  final NotificationRepository? notificationRepository;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -110,6 +120,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             appBar: AppTopAppBar(
               title: l10n.navDashboard,
               actions: [
+                if (widget.notificationRepository case final repository?)
+                  NotificationBell(repository: repository),
                 // Иконка = действие, как у остальных тумблеров (22.10):
                 // видимые суммы → eyeOff («скрыть»), скрытые → eye («показать»).
                 AppIconButton(
