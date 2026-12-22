@@ -9127,6 +9127,470 @@ class InvestmentLockedAmountsCompanion
   }
 }
 
+class $NotificationsTable extends Notifications
+    with TableInfo<$NotificationsTable, NotificationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> occurredOn =
+      GeneratedColumn<String>(
+        'occurred_on',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($NotificationsTable.$converteroccurredOn);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> createdAt =
+      GeneratedColumn<String>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($NotificationsTable.$convertercreatedAt);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, String> readAt =
+      GeneratedColumn<String>(
+        'read_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($NotificationsTable.$converterreadAtn);
+  static const VerificationMeta _dedupeKeyMeta = const VerificationMeta(
+    'dedupeKey',
+  );
+  @override
+  late final GeneratedColumn<String> dedupeKey = GeneratedColumn<String>(
+    'dedupe_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    occurredOn,
+    createdAt,
+    readAt,
+    dedupeKey,
+    payloadJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NotificationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('dedupe_key')) {
+      context.handle(
+        _dedupeKeyMeta,
+        dedupeKey.isAcceptableOrUnknown(data['dedupe_key']!, _dedupeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dedupeKeyMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NotificationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotificationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      occurredOn: $NotificationsTable.$converteroccurredOn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}occurred_on'],
+        )!,
+      ),
+      createdAt: $NotificationsTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+      readAt: $NotificationsTable.$converterreadAtn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}read_at'],
+        ),
+      ),
+      dedupeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dedupe_key'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+    );
+  }
+
+  @override
+  $NotificationsTable createAlias(String alias) {
+    return $NotificationsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<LocalDate, String> $converteroccurredOn =
+      const LocalDateConverter();
+  static TypeConverter<DateTime, String> $convertercreatedAt =
+      const UtcTimestampConverter();
+  static TypeConverter<DateTime, String> $converterreadAt =
+      const UtcTimestampConverter();
+  static TypeConverter<DateTime?, String?> $converterreadAtn =
+      NullAwareTypeConverter.wrap($converterreadAt);
+}
+
+class NotificationRow extends DataClass implements Insertable<NotificationRow> {
+  final int id;
+  final String type;
+  final LocalDate occurredOn;
+  final DateTime createdAt;
+  final DateTime? readAt;
+  final String dedupeKey;
+  final String payloadJson;
+  const NotificationRow({
+    required this.id,
+    required this.type,
+    required this.occurredOn,
+    required this.createdAt,
+    this.readAt,
+    required this.dedupeKey,
+    required this.payloadJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['type'] = Variable<String>(type);
+    {
+      map['occurred_on'] = Variable<String>(
+        $NotificationsTable.$converteroccurredOn.toSql(occurredOn),
+      );
+    }
+    {
+      map['created_at'] = Variable<String>(
+        $NotificationsTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    if (!nullToAbsent || readAt != null) {
+      map['read_at'] = Variable<String>(
+        $NotificationsTable.$converterreadAtn.toSql(readAt),
+      );
+    }
+    map['dedupe_key'] = Variable<String>(dedupeKey);
+    map['payload_json'] = Variable<String>(payloadJson);
+    return map;
+  }
+
+  NotificationsCompanion toCompanion(bool nullToAbsent) {
+    return NotificationsCompanion(
+      id: Value(id),
+      type: Value(type),
+      occurredOn: Value(occurredOn),
+      createdAt: Value(createdAt),
+      readAt: readAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readAt),
+      dedupeKey: Value(dedupeKey),
+      payloadJson: Value(payloadJson),
+    );
+  }
+
+  factory NotificationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotificationRow(
+      id: serializer.fromJson<int>(json['id']),
+      type: serializer.fromJson<String>(json['type']),
+      occurredOn: serializer.fromJson<LocalDate>(json['occurredOn']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      readAt: serializer.fromJson<DateTime?>(json['readAt']),
+      dedupeKey: serializer.fromJson<String>(json['dedupeKey']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'type': serializer.toJson<String>(type),
+      'occurredOn': serializer.toJson<LocalDate>(occurredOn),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'readAt': serializer.toJson<DateTime?>(readAt),
+      'dedupeKey': serializer.toJson<String>(dedupeKey),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+    };
+  }
+
+  NotificationRow copyWith({
+    int? id,
+    String? type,
+    LocalDate? occurredOn,
+    DateTime? createdAt,
+    Value<DateTime?> readAt = const Value.absent(),
+    String? dedupeKey,
+    String? payloadJson,
+  }) => NotificationRow(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    occurredOn: occurredOn ?? this.occurredOn,
+    createdAt: createdAt ?? this.createdAt,
+    readAt: readAt.present ? readAt.value : this.readAt,
+    dedupeKey: dedupeKey ?? this.dedupeKey,
+    payloadJson: payloadJson ?? this.payloadJson,
+  );
+  NotificationRow copyWithCompanion(NotificationsCompanion data) {
+    return NotificationRow(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      occurredOn: data.occurredOn.present
+          ? data.occurredOn.value
+          : this.occurredOn,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      dedupeKey: data.dedupeKey.present ? data.dedupeKey.value : this.dedupeKey,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationRow(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('occurredOn: $occurredOn, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('readAt: $readAt, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('payloadJson: $payloadJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    occurredOn,
+    createdAt,
+    readAt,
+    dedupeKey,
+    payloadJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotificationRow &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.occurredOn == this.occurredOn &&
+          other.createdAt == this.createdAt &&
+          other.readAt == this.readAt &&
+          other.dedupeKey == this.dedupeKey &&
+          other.payloadJson == this.payloadJson);
+}
+
+class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
+  final Value<int> id;
+  final Value<String> type;
+  final Value<LocalDate> occurredOn;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> readAt;
+  final Value<String> dedupeKey;
+  final Value<String> payloadJson;
+  const NotificationsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.occurredOn = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.dedupeKey = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+  });
+  NotificationsCompanion.insert({
+    this.id = const Value.absent(),
+    required String type,
+    required LocalDate occurredOn,
+    required DateTime createdAt,
+    this.readAt = const Value.absent(),
+    required String dedupeKey,
+    required String payloadJson,
+  }) : type = Value(type),
+       occurredOn = Value(occurredOn),
+       createdAt = Value(createdAt),
+       dedupeKey = Value(dedupeKey),
+       payloadJson = Value(payloadJson);
+  static Insertable<NotificationRow> custom({
+    Expression<int>? id,
+    Expression<String>? type,
+    Expression<String>? occurredOn,
+    Expression<String>? createdAt,
+    Expression<String>? readAt,
+    Expression<String>? dedupeKey,
+    Expression<String>? payloadJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (occurredOn != null) 'occurred_on': occurredOn,
+      if (createdAt != null) 'created_at': createdAt,
+      if (readAt != null) 'read_at': readAt,
+      if (dedupeKey != null) 'dedupe_key': dedupeKey,
+      if (payloadJson != null) 'payload_json': payloadJson,
+    });
+  }
+
+  NotificationsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? type,
+    Value<LocalDate>? occurredOn,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? readAt,
+    Value<String>? dedupeKey,
+    Value<String>? payloadJson,
+  }) {
+    return NotificationsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      occurredOn: occurredOn ?? this.occurredOn,
+      createdAt: createdAt ?? this.createdAt,
+      readAt: readAt ?? this.readAt,
+      dedupeKey: dedupeKey ?? this.dedupeKey,
+      payloadJson: payloadJson ?? this.payloadJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (occurredOn.present) {
+      map['occurred_on'] = Variable<String>(
+        $NotificationsTable.$converteroccurredOn.toSql(occurredOn.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(
+        $NotificationsTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<String>(
+        $NotificationsTable.$converterreadAtn.toSql(readAt.value),
+      );
+    }
+    if (dedupeKey.present) {
+      map['dedupe_key'] = Variable<String>(dedupeKey.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('occurredOn: $occurredOn, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('readAt: $readAt, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('payloadJson: $payloadJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9161,6 +9625,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $InvestmentLockedAmountsTable investmentLockedAmounts =
       $InvestmentLockedAmountsTable(this);
+  late final $NotificationsTable notifications = $NotificationsTable(this);
   late final Index assetsKindArchived = Index(
     'assets_kind_archived',
     'CREATE INDEX assets_kind_archived ON assets (kind, archived_at)',
@@ -9297,6 +9762,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'recurring_property',
     'CREATE INDEX recurring_property ON recurring_cashflow_rules (property_id)',
   );
+  late final Index notificationsReadAt = Index(
+    'notifications_read_at',
+    'CREATE INDEX notifications_read_at ON notifications (read_at)',
+  );
   late final AssetsDao assetsDao = AssetsDao(this as AppDatabase);
   late final ValuationsDao valuationsDao = ValuationsDao(this as AppDatabase);
   late final TransactionsDao transactionsDao = TransactionsDao(
@@ -9309,6 +9778,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final GoalsDao goalsDao = GoalsDao(this as AppDatabase);
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
   late final AuditDao auditDao = AuditDao(this as AppDatabase);
+  late final NotificationsDao notificationsDao = NotificationsDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9333,6 +9805,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     goalAssets,
     appSettings,
     investmentLockedAmounts,
+    notifications,
     assetsKindArchived,
     assetsCurrency,
     assetsArchivedName,
@@ -9367,6 +9840,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recurringDeleted,
     recurringAccount,
     recurringProperty,
+    notificationsReadAt,
   ];
 }
 
@@ -19939,6 +20413,255 @@ typedef $$InvestmentLockedAmountsTableProcessedTableManager =
       InvestmentLockedAmountRow,
       PrefetchHooks Function({bool assetId, bool currencyCode})
     >;
+typedef $$NotificationsTableCreateCompanionBuilder =
+    NotificationsCompanion Function({
+      Value<int> id,
+      required String type,
+      required LocalDate occurredOn,
+      required DateTime createdAt,
+      Value<DateTime?> readAt,
+      required String dedupeKey,
+      required String payloadJson,
+    });
+typedef $$NotificationsTableUpdateCompanionBuilder =
+    NotificationsCompanion Function({
+      Value<int> id,
+      Value<String> type,
+      Value<LocalDate> occurredOn,
+      Value<DateTime> createdAt,
+      Value<DateTime?> readAt,
+      Value<String> dedupeKey,
+      Value<String> payloadJson,
+    });
+
+class $$NotificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $NotificationsTable> {
+  $$NotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get occurredOn =>
+      $composableBuilder(
+        column: $table.occurredOn,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get createdAt =>
+      $composableBuilder(
+        column: $table.createdAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get readAt =>
+      $composableBuilder(
+        column: $table.readAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NotificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotificationsTable> {
+  $$NotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurredOn => $composableBuilder(
+    column: $table.occurredOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NotificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotificationsTable> {
+  $$NotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get occurredOn =>
+      $composableBuilder(
+        column: $table.occurredOn,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, String> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumn<String> get dedupeKey =>
+      $composableBuilder(column: $table.dedupeKey, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+}
+
+class $$NotificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NotificationsTable,
+          NotificationRow,
+          $$NotificationsTableFilterComposer,
+          $$NotificationsTableOrderingComposer,
+          $$NotificationsTableAnnotationComposer,
+          $$NotificationsTableCreateCompanionBuilder,
+          $$NotificationsTableUpdateCompanionBuilder,
+          (
+            NotificationRow,
+            BaseReferences<_$AppDatabase, $NotificationsTable, NotificationRow>,
+          ),
+          NotificationRow,
+          PrefetchHooks Function()
+        > {
+  $$NotificationsTableTableManager(_$AppDatabase db, $NotificationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotificationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<LocalDate> occurredOn = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> readAt = const Value.absent(),
+                Value<String> dedupeKey = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+              }) => NotificationsCompanion(
+                id: id,
+                type: type,
+                occurredOn: occurredOn,
+                createdAt: createdAt,
+                readAt: readAt,
+                dedupeKey: dedupeKey,
+                payloadJson: payloadJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String type,
+                required LocalDate occurredOn,
+                required DateTime createdAt,
+                Value<DateTime?> readAt = const Value.absent(),
+                required String dedupeKey,
+                required String payloadJson,
+              }) => NotificationsCompanion.insert(
+                id: id,
+                type: type,
+                occurredOn: occurredOn,
+                createdAt: createdAt,
+                readAt: readAt,
+                dedupeKey: dedupeKey,
+                payloadJson: payloadJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NotificationsTable, NotificationRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NotificationsTable,
+                    NotificationRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NotificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NotificationsTable,
+      NotificationRow,
+      $$NotificationsTableFilterComposer,
+      $$NotificationsTableOrderingComposer,
+      $$NotificationsTableAnnotationComposer,
+      $$NotificationsTableCreateCompanionBuilder,
+      $$NotificationsTableUpdateCompanionBuilder,
+      (
+        NotificationRow,
+        BaseReferences<_$AppDatabase, $NotificationsTable, NotificationRow>,
+      ),
+      NotificationRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -19993,4 +20716,6 @@ class $AppDatabaseManager {
         _db,
         _db.investmentLockedAmounts,
       );
+  $$NotificationsTableTableManager get notifications =>
+      $$NotificationsTableTableManager(_db, _db.notifications);
 }

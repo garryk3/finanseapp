@@ -94,6 +94,9 @@ import 'package:finanseapp/core/features/recurring/ui/recurring_rule_form_screen
 import 'package:finanseapp/core/features/recurring/ui/recurring_rule_form_view_model.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_screen.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_view_model.dart';
+import 'package:finanseapp/core/features/notifications/domain/notification_repository.dart';
+import 'package:finanseapp/core/features/notifications/ui/notifications_screen.dart';
+import 'package:finanseapp/core/features/notifications/ui/notifications_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/more_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dart';
@@ -125,6 +128,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                 name: 'dashboard',
                 builder: (context, state) => DashboardScreen(
                   viewModel: locator.get<DashboardViewModel>(),
+                  notificationRepository: locator.get<NotificationRepository>(),
                 ),
               ),
             ],
@@ -819,6 +823,15 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                   ),
                 );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: 'notifications',
+        builder: (context, state) => NotificationsScreen(
+          viewModel: NotificationsViewModel(
+            repository: locator.get<NotificationRepository>(),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.cashflowEdit,

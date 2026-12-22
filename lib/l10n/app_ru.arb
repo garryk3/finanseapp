@@ -2869,6 +2869,89 @@
   "@dashboardAddExpense": {
     "description": "CTA пустого cashflow месяца."
   },
+  "notificationsTitle": "Уведомления",
+  "@notificationsTitle": {
+    "description": "Заголовок экрана уведомлений (23.11)."
+  },
+  "notificationsEmptyTitle": "Уведомлений нет",
+  "@notificationsEmptyTitle": {
+    "description": "Пустое состояние ленты уведомлений (23.11)."
+  },
+  "notificationsEmptyMessage": "Здесь появятся события по счетам, автооперациям и целям.",
+  "@notificationsEmptyMessage": {
+    "description": "Пояснение пустого состояния уведомлений (23.11)."
+  },
+  "notificationsMarkAllRead": "Прочитать все",
+  "@notificationsMarkAllRead": {
+    "description": "Действие экрана уведомлений: отметить все прочитанными (23.11)."
+  },
+  "notificationsTooltip": "Уведомления",
+  "@notificationsTooltip": {
+    "description": "Подпись колокольчика без непрочитанных (23.11)."
+  },
+  "notificationsTooltipUnread": "Уведомления, {count} непрочитанных",
+  "@notificationsTooltipUnread": {
+    "description": "Подпись колокольчика со счётчиком непрочитанных (23.11).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsAccountOverdue": "Счёт «{name}» просрочен ({date})",
+  "@notificationsAccountOverdue": {
+    "description": "Уведомление о просроченном счёте (23.11).",
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "notificationsAccountEndingSoon": "Срок счёта «{name}» истекает {date}",
+  "@notificationsAccountEndingSoon": {
+    "description": "Уведомление о скором окончании срока счёта (23.11).",
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "notificationsAutoOperationTitle": "Автооперация",
+  "@notificationsAutoOperationTitle": {
+    "description": "Заголовок уведомления об автооперации (23.11)."
+  },
+  "notificationsAutoOperationPending": "Автооперация не создана: {reason}",
+  "@notificationsAutoOperationPending": {
+    "description": "Уведомление об отложенной автооперации (23.11).",
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "notificationsPendingRateUnavailable": "нет курса",
+  "@notificationsPendingRateUnavailable": {
+    "description": "Причина pending-автооперации: нет курса (23.11)."
+  },
+  "notificationsPendingNegativeBalance": "недостаточно средств",
+  "@notificationsPendingNegativeBalance": {
+    "description": "Причина pending-автооперации: отрицательный баланс (23.11)."
+  },
+  "notificationsPendingCategoryUnavailable": "категория недоступна",
+  "@notificationsPendingCategoryUnavailable": {
+    "description": "Причина pending-автооперации: категория недоступна (23.11)."
+  },
+  "notificationsPendingAssetArchived": "актив в архиве",
+  "@notificationsPendingAssetArchived": {
+    "description": "Причина pending-автооперации: актив в архиве (23.11)."
+  },
+  "notificationsPendingValidation": "ошибка данных",
+  "@notificationsPendingValidation": {
+    "description": "Причина pending-автооперации: ошибка валидации (23.11)."
+  },
+  "notificationsGoalReached": "Цель «{name}» достигнута",
+  "@notificationsGoalReached": {
+    "description": "Уведомление о достигнутой цели (23.11).",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "dashboardCashflowDifferenceTitle": "Доходы и расходы за 3 месяца",
   "@dashboardCashflowDifferenceTitle": {
     "description": "Заголовок блока разницы доходов и расходов за 3 месяца на Главной (23.1)."

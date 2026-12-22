@@ -36,11 +36,11 @@ void main() {
       expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
     });
 
-    test('application_id = FNAP, schemaVersion = 6', () async {
+    test('application_id = FNAP, schemaVersion = 7', () async {
       final appId = await db.customSelect('PRAGMA application_id').getSingle();
       expect(appId.read<int>('application_id'), appDatabaseApplicationId);
       expect(appDatabaseApplicationId, 0x464E4150);
-      expect(db.schemaVersion, 6);
+      expect(db.schemaVersion, 7);
     });
 
     test('goals CHECK допускает mixed (21.1)', () async {
@@ -97,6 +97,7 @@ void main() {
           'goal_assets',
           'app_settings',
           'recurring_cashflow_rules',
+          'notifications',
         ]),
       );
     });
