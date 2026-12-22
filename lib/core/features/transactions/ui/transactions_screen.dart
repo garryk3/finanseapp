@@ -12,6 +12,7 @@ import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
@@ -397,17 +398,27 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         final isTransfer =
             transaction.kind == AssetTransactionKind.transferIn ||
             transaction.kind == AssetTransactionKind.transferOut;
-        return AppOperationListTile(
-          key: ValueKey(transaction.id),
-          title: vm.assetName(transaction),
-          typeLabel: _kindLabel(l10n, transaction.kind),
-          icon: _kindIcon(transaction.kind),
-          amountText: '${incoming ? '+' : '−'}${vm.formatAmount(transaction)}',
-          dateText: '',
-          tone: isTransfer
-              ? AppMoneyTone.transfer
-              : (incoming ? AppMoneyTone.income : AppMoneyTone.expense),
-          onTap: () => _open(transaction.id),
+        final hasNextInSameDay =
+            index + 1 < items.length && items[index + 1] is AssetTransaction;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppOperationListTile(
+              key: ValueKey(transaction.id),
+              title: vm.assetName(transaction),
+              typeLabel: _kindLabel(l10n, transaction.kind),
+              icon: _kindIcon(transaction.kind),
+              amountText:
+                  '${incoming ? '+' : '−'}${vm.formatAmount(transaction)}',
+              dateText: '',
+              tone: isTransfer
+                  ? AppMoneyTone.transfer
+                  : (incoming ? AppMoneyTone.income : AppMoneyTone.expense),
+              onTap: () => _open(transaction.id),
+            ),
+            if (hasNextInSameDay)
+              const AppDivider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+          ],
         );
       },
     );

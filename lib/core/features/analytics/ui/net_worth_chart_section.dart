@@ -8,13 +8,14 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chart_frame.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
+import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_metric.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_summary_card.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
@@ -101,9 +102,9 @@ class _NetWorthChartSectionState extends State<NetWorthChartSection> {
       );
     }
 
-    final visible = _expanded
-        ? points.reversed
-        : points.reversed.take(_collapsedCount);
+    final visible =
+        (_expanded ? points.reversed : points.reversed.take(_collapsedCount))
+            .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -147,29 +148,22 @@ class _NetWorthChartSectionState extends State<NetWorthChartSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final point in visible)
-                MergeSemantics(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xxs,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: AppText(
-                            const DateFormatter().format(point.date),
-                            style: textTheme.bodyMedium,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        AppMoneyText(
-                          widget.formatMoney(point.value),
-                          style: textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
+              for (var i = 0; i < visible.length; i++) ...[
+                AppListTile(
+                  title: const DateFormatter().format(visible[i].date),
+                  // Актуальная (последняя) точка выделена фоном (23.7).
+                  selected: i == 0,
+                  trailing: AppMoneyText(
+                    widget.formatMoney(visible[i].value),
+                    style: textTheme.bodyMedium,
                   ),
                 ),
+                if (i < visible.length - 1)
+                  const AppDivider(
+                    indent: AppSpacing.md,
+                    endIndent: AppSpacing.md,
+                  ),
+              ],
               if (points.length > _collapsedCount)
                 AppButton(
                   label: _expanded

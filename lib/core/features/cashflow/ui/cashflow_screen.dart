@@ -17,6 +17,7 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
@@ -511,18 +512,27 @@ class _CashflowScreenState extends State<CashflowScreen> {
         }
         final entry = item as CashflowEntry;
         final income = entry.kind == CashflowKind.income;
-        return AppOperationListTile(
-          key: ValueKey(entry.id),
-          title: vm.categoryName(entry.categoryId),
-          typeLabel: income ? l10n.cashflowIncome : l10n.cashflowExpense,
-          icon: income
-              ? shadcn.LucideIcons.arrowDownLeft
-              : shadcn.LucideIcons.arrowUpRight,
-          amountText: '${income ? '+' : '−'}${vm.formatAmount(entry)}',
-          dateText: '',
-          tone: income ? AppMoneyTone.income : AppMoneyTone.expense,
-          comment: entry.comment,
-          onTap: () => _open(entry.id),
+        final hasNextInSameDay =
+            index < items.length && items[index] is CashflowEntry;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppOperationListTile(
+              key: ValueKey(entry.id),
+              title: vm.categoryName(entry.categoryId),
+              typeLabel: income ? l10n.cashflowIncome : l10n.cashflowExpense,
+              icon: income
+                  ? shadcn.LucideIcons.arrowDownLeft
+                  : shadcn.LucideIcons.arrowUpRight,
+              amountText: '${income ? '+' : '−'}${vm.formatAmount(entry)}',
+              dateText: '',
+              tone: income ? AppMoneyTone.income : AppMoneyTone.expense,
+              comment: entry.comment,
+              onTap: () => _open(entry.id),
+            ),
+            if (hasNextInSameDay)
+              const AppDivider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+          ],
         );
       },
     );
