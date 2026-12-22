@@ -54,7 +54,7 @@
 | 20 | Исправления по полному QA release candidate v0.9.0 | 20.1–20.2 | ✅ | 2026-11-23 |
 | 21 | Смешанные цели, переводы с инвестициями, курсы, приватность сумм, налог, биометрия | 21.1–21.8 | ✅ | 2026-11-27 |
 | 22 | Миграция дизайн-системы на shadcn_flutter + доработки по TASKS.md | 22.1–22.82 | ✅ | 2026-12-12…2026-12-21: все 22.1–22.82 закрыты (`[x]`+дата в секциях), PR #98–#184 влиты в `release/0.11.0` |
-| 23 | Компактность UI, фильтры, списки и уведомления по TASKS.md | 23.1–23.11 | 📋 | 2026-12-22 — запланирован из `TASKS.md` |
+| 23 | Компактность UI, фильтры, списки и уведомления по TASKS.md | 23.1–23.11 | ✅ | 2026-12-22: все 23.1–23.11 закрыты (`[x]`+дата), PR #186–#196 влиты в `release/0.12.0` |
 
 ## Текущий этап — этап 23: Доработки по TASKS.md (компактность UI, фильтры, списки, уведомления)
 
@@ -155,9 +155,14 @@
   `lib/uikit/app_section.dart`, `lib/uikit/app_card.dart`,
   `lib/uikit/app_list_tile.dart`, `lib/uikit/app_operation_list_tile.dart`,
   плотные виджеты Главной (`dashboard_*`), `DESIGN.md`.
+  Фактически также: `lib/core/features/cashflow/ui/cashflow_screen.dart`,
+  `lib/uikit/app_select.dart`, `app_cashflow_chart/summary`, `app_chart_frame`,
+  `app_line_chart`, `app_summary_card`, `app_form_section`, `app_masonry_grid`,
+  `app_section`, `lib/uikit/design/foundations.md`.
   Test: `test/app/theme/shadcn_theme_test.dart`,
   `test/uikit/primitives_test.dart`, `test/uikit/layout_test.dart`,
-  `test/core/features/dashboard/ui/dashboard_screen_test.dart` + smoke-тесты
+  `test/core/features/dashboard/ui/dashboard_screen_test.dart`,
+  `test/accessibility/app_accessibility_test.dart` + smoke-тесты
   основных экранов на 360×640/1.3.
 - **DoD:** общий DoD; все роли текста, заголовки, табы, селекты, поля и
   числовые суммы визуально меньше; строки и вертикальные отступы уплотнены;
@@ -203,7 +208,11 @@
      операции, раскрытие/сворачивание, индикатор активных фильтров, отсутствие
      overflow на 360×640/1.3, состояние фильтров при переключении вкладок.
 - **Files:** Modify: `lib/core/features/transactions/ui/transactions_screen.dart`,
-  `lib/core/features/cashflow/ui/cashflow_screen.dart`, `lib/l10n/app_ru.arb`.
+  `lib/core/features/cashflow/ui/cashflow_screen.dart`,
+  `lib/core/features/transactions/ui/transactions_view_model.dart`,
+  `lib/core/features/cashflow/ui/cashflow_view_model.dart`,
+  `lib/core/features/cashflow/ui/operations_tabs.dart`,
+  `lib/uikit/design/inputs.md`, `lib/l10n/app_ru.arb`.
   Test: `test/core/features/transactions/ui/transactions_journal_test.dart`,
   `test/core/features/cashflow/ui/cashflow_journal_test.dart`,
   `test/core/features/cashflow/ui/operations_tabs_test.dart` (+ layout-тест).
@@ -340,8 +349,7 @@
      destination — координаты/размеры совпадают; нет overflow/clipping;
      подписи читаемы; callback/семантика работают.
 - **Files:** Modify: `lib/uikit/app_navigation_bar.dart`.
-  Test: `test/uikit/layout_test.dart`, `test/uikit/primitives_test.dart`,
-  `test/app/shell_screen_test.dart`.
+  Test: `test/uikit/layout_test.dart`, `test/app/shell_screen_test.dart`.
 - **DoD:** общий DoD; при переключении любого пункта нижнего меню на узком
   экране (320/360dp, в т.ч. шрифт 1.3) геометрия всех пунктов не меняется;
   нет переполнений; тесты зелёные.
@@ -392,8 +400,8 @@
 - **Files:** Modify: `lib/uikit/app_ink_well.dart`, `app_list_tile.dart`,
   `app_operation_list_tile.dart`, `lib/core/features/analytics/ui/net_worth_chart_section.dart`,
   `lib/core/features/analytics/ui/cashflow_period_list.dart`,
-  `lib/core/features/settings/ui/more_screen.dart`,
-  `lib/core/features/settings/ui/settings_screen.dart`,
+  `lib/core/features/settings/ui/more_screen.dart` (`settings_screen.dart`
+  не менялся: там один tile в карточке),
   `lib/core/features/transactions/ui/transactions_screen.dart`,
   `lib/core/features/cashflow/ui/cashflow_screen.dart` и другие списочные
   экраны с `AppListTile` (точечно — аудит/детали уже с разделителями).
@@ -590,14 +598,15 @@
        или отсутствующие курсы валют (не дублировать баннер Главной);
        ежемесячный дайджест. В первой версии реализации: просроченные
        счета, автооперации, pending-ошибки, счёт скоро закончится и цель
-       достигнута (без спама при повторных sync); остальные — задокументировать
-       в `PLAN.md`/`DESIGN.md` как отложенные.
+       достигнута (без спама при повторных sync); остальные кандидаты
+       (налог за год, backup-напоминание, подушка ниже цели, устаревшие курсы,
+       дайджест, дедлайн цели) — отложены на следующие этапы.
   3. **Синхронизация событий.** `NotificationSyncService.sync()` —
-     идемпотентный запуск в транзакции: после `catchUp()` (старт/возврат
-     приложения, уже есть точки в `app.dart` lifecycle) + после изменений
-     активов/правил/целей/настроек; генерирует недостающие события по
-     запросам БД и отчёту генератора; не создаёт дублей; не плодит события
-     для удалённых/архивных сущностей. Зарегистрировать в DI.
+     идемпотентный запуск: вызывается из `RecurringCatchupService.catchUp()`
+     (старт/возврат приложения, смена курсов, команды регулярных платежей и
+     сохранение счёта), генерирует недостающие события по запросам БД и
+     отчёту генератора; не создаёт дублей; не плодит события для
+     удалённых/архивных сущностей. Зарегистрировать в DI.
   4. **UI.**
      - На Главной в `AppTopAppBar.actions` — `AppIconButton` с
        `LucideIcons.bell` и бейджем непрочитанных (число/9+, скрыт при 0;
@@ -612,6 +621,10 @@
        учётом скрытых сумм), тап помечает прочитанным и ведёт по payload
        (счёт/операция/правило/цель), непрочитанные визуально выделены,
        прочитанные — приглушены; пустое состояние «Уведомлений нет».
+     - **Очистка после просмотра (требование владельца):** при открытии
+       экрана непрочитанные отмечаются прочитанными (`markAllRead`), при
+       уходе с экрана лента очищается (`clearAll`), чтобы уведомления не
+       накапливались и бейдж сбрасывался после просмотра.
      - Все строки — в `app_ru.arb`; значки — Lucide через `AppIcon`.
   5. **Тесты:** миграция v6→v7 + сохранность данных; репозиторий
      (dedupe/идемпотентность, markRead/markAllRead, watchUnreadCount);
@@ -624,27 +637,27 @@
   `lib/core/features/notifications/domain/notification.dart`,
   `notification_repository.dart`,
   `lib/core/features/notifications/data/notification_repository_impl.dart`,
-  `lib/core/features/notifications/logic/notification_service.dart`,
   `lib/core/features/notifications/logic/notification_sync_service.dart`,
   `lib/core/features/notifications/ui/notifications_screen.dart`,
   `notifications_view_model.dart`, `notification_bell.dart`.
   Modify: `lib/core/database/app_database.dart`, `lib/app/routes.dart`,
   `lib/app/router.dart`, `lib/core/di/register_core_services.dart`,
-  `lib/app/app.dart`/`lib/main.dart`,
   `lib/core/features/recurring/logic/recurring_generator.dart`,
   `recurring_catchup_service.dart`,
   `lib/core/features/dashboard/ui/dashboard_screen.dart`,
-  `lib/core/features/settings/ui/more_screen.dart` (если нужна точка входа
-  помимо колокольчика — по решению), `lib/l10n/app_ru.arb`,
-  `drift_schemas/drift_schema_v7.json` (generated), backup-совместимость.
+  `lib/l10n/app_ru.arb`, `drift_schemas/drift_schema_v7.json` (generated),
+  backup-совместимость. (`app.dart`/`main.dart` не менялись — sync встроен в
+  существующий catchUp; `more_screen.dart` не менялся — вход только через
+  колокольчик; отдельный `notification_service.dart` не понадобился.)
   Test: `test/core/database/**`,
   `test/core/features/notifications/**`,
   `test/core/features/recurring/**`,
   `test/core/features/dashboard/ui/dashboard_screen_test.dart`,
-  `test/app/routes_test.dart`/`router_test.dart`, `test/uikit/**`.
+  `test/accessibility/app_accessibility_test.dart`, `test/uikit/**`.
 - **DoD:** общий DoD; колокольчик с бейджем непрочитанных на Главной;
-  уведомления сохраняются/переживают перезапуск, не дублируются; события
-  просроченных счетов и всех автоопераций (проценты/капитализация +
+  уведомления сохраняются до просмотра и не дублируются; после просмотра
+  пользователем сбрасываются в прочитанные и лента очищается (`clearAll`);
+  события просроченных счетов и всех автоопераций (проценты/капитализация +
   регулярные платежи) создаются; pending-ошибки/скоро срок/цель достигнута —
   по плану; экран списка с mark read/mark all read и переходами; миграция
   v6→v7 и backup/schema dump проверены; скрытые суммы/семантика/a11y/узкие
