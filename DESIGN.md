@@ -170,4 +170,5 @@ Empty/single/zero range обрабатываются без бесконечны
   вне `lib/uikit` и theme-зон, нет hex/gradient/glass в feature UI, нет
   error-color для обычного расхода.
 - Все states и accessibility matrix из `patterns.md` проверены; design-reviewer получил
-  только diff UI/docs и не выдал REDESIGN REQUIRED.
+  только diff UI/docs: вердикт не `REDESIGN REQUIRED`, а не закрытые `High` из
+  `APPROVE WITH FIXES` исправлены до слияния в `main`.

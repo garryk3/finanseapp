@@ -28,7 +28,7 @@ flutter build apk --release
 ```
 
 - Single test: `flutter test test/<path>_test.dart`. e2e (`integration_test/`) в CI не прогоняются — локально `flutter test integration_test -d linux` (долго на холодном прогоне; подробности — детали).
-- Stack: Flutter/Dart stable (без пина), `drift`, `signals`/`signals_flutter`, `go_router`, `fl_chart`, `flutter_localizations`, виджеты из `package:material_ui`. Окружение и подводные камни — `docs/AGENTS_DETAILS.md`.
+- Stack: Flutter/Dart stable (без пина), `drift`, `signals`/`signals_flutter`, `go_router`, `fl_chart`, `flutter_localizations`, UI-ядро `shadcn_flutter` (`ShadcnApp`), виджеты — из `lib/uikit/`. Окружение и подводные камни — `docs/AGENTS_DETAILS.md`.
 
 ## Workflow & conventions
 
@@ -41,7 +41,7 @@ flutter build apk --release
 - **Перед публикацией релизного тега спросите владельца, нужен ли полный QA-прогон android-tester** (~час; иначе релиз на unit-тестах и CI). Отказ не блокирует релиз; молчать нельзя.
 - **Гейты ревью (субагенты, `.agents/agents/`) — один раз на релиз, в релизной ветке:**
   - Перед слиянием `release/<version>` → `main` — **`task-reviewer`** по релизному диффу (`git diff --name-status origin/main...release/<version>`); вердикт `DO NOT SHIP` блокирует слияние.
-  - Если в релизе есть UI-изменения в `lib/` — также **`design-reviewer`** по тем же diff-файлам; вердикт `REDESIGN REQUIRED` блокирует.
+  - Если в релизе есть UI-изменения в `lib/` — также **`design-reviewer`** по тем же diff-файлам; вердикт `REDESIGN REQUIRED` блокирует, а не закрытые `High` из `APPROVE WITH FIXES` обязательны до слияния в `main`.
   - Область ревью — только изменённые/новые файлы; generated исключён (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/app_localizations*.dart`, `test/generated_migrations/**`, `drift_schemas/**`). Ревьюеры **не** запускают полный `flutter test`/`flutter analyze` (это CI) — только точечные проверки под гипотезу; родитель передаёт им готовый дифф/список файлов в промпте.
   - **Перед релизом — `plan-review`** (задачи с `[x]`+датой и рабочими планами в `PLAN.md`).
   - **Слияние и публикация — `release-manager`**: `release/<version>` → `main`, версия, тег; **после релиза** сжимает `PLAN.md` (завершённые этапы → `PLAN_ARCHIVE.md`, индекс и нумерация сохраняются).
