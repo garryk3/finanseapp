@@ -104,6 +104,53 @@ void main() {
     }
   });
 
+  testWidgets('320dp/1.3: пункты меню не смещаются при выборе (23.6)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    final locator = await buildTestLocator();
+    await tester.pumpWidget(FinanseApp(locator: locator));
+    await tester.pumpAndSettle();
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 20));
+    });
+
+    final bar = find.byType(AppNavigationBar);
+    final items = find.descendant(
+      of: bar,
+      matching: find.byType(shadcn.NavigationItem),
+    );
+    expect(items, findsNWidgets(5));
+    final before = [for (var i = 0; i < 5; i++) tester.getRect(items.at(i))];
+    for (final label in [
+      l10n.navOperations,
+      l10n.navAssets,
+      l10n.navGoals,
+      l10n.navMore,
+      l10n.navDashboard,
+    ]) {
+      final labelFinder = find.descendant(of: bar, matching: find.text(label));
+      expect(labelFinder, findsOneWidget, reason: label);
+      await tester.tap(labelFinder);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 5; i++) {
+        final rect = tester.getRect(items.at(i));
+        expect(rect.left, closeTo(before[i].left, 0.5), reason: label);
+        expect(rect.top, closeTo(before[i].top, 0.5), reason: label);
+        expect(rect.width, closeTo(before[i].width, 0.5), reason: label);
+        expect(rect.height, closeTo(before[i].height, 0.5), reason: label);
+      }
+      expect(tester.takeException(), isNull, reason: label);
+    }
+  });
+
   testWidgets('medium >=600dp показывает NavigationRail', (tester) async {
     tester.view.physicalSize = const Size(900, 860);
     tester.view.devicePixelRatio = 1;

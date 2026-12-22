@@ -230,23 +230,101 @@ void main() {
       );
       expect(items, findsNWidgets(5));
       final rects = [for (var i = 0; i < 5; i++) tester.getRect(items.at(i))];
-      final barRect = tester.getRect(find.byType(AppNavigationBar));
-      // spaceEvenly: все межпунктные зазоры равны, краевые (с внутренним
-      // отступом бара) — между собой; при дефолтном alignment.start
-      // пункты жались к левому краю, правый зазор был огромным.
-      final innerGaps = <double>[
-        for (var i = 0; i < rects.length - 1; i++)
-          rects[i + 1].left - rects[i].right,
-      ];
-      final leftGap = rects.first.left - barRect.left;
-      final rightGap = barRect.right - rects.last.right;
-      for (final gap in innerGaps) {
-        expect(gap, closeTo(innerGaps.first, 2));
+      // Равные слоты (23.6): ширина и шаг центров одинаковы у всех пунктов.
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].width, closeTo(rects.first.width, 0.5));
+        expect(
+          rects[i].center.dx - rects[i - 1].center.dx,
+          closeTo(rects.first.width, 0.5),
+        );
       }
-      expect(rightGap, closeTo(leftGap, 2));
-      expect(innerGaps.first, greaterThan(0));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      '360dp/1.3: выбор любого пункта не меняет Rect пунктов (23.6)',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        const labels = ['Главная', 'Операции', 'Активы', 'Цели', 'Ещё'];
+        var selected = 0;
+        late StateSetter setHostState;
+        await tester.pumpWidget(
+          testApp(
+            StatefulBuilder(
+              builder: (context, setState) {
+                setHostState = setState;
+                return Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    width: 360,
+                    child: AppNavigationBar(
+                      destinations: [
+                        for (var i = 0; i < labels.length; i++)
+                          AppNavigationDestination(
+                            label: labels[i],
+                            icon: shadcn.LucideIcons.house,
+                          ),
+                      ],
+                      selectedIndex: selected,
+                      onDestinationSelected: (index) =>
+                          setState(() => selected = index),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final items = find.descendant(
+          of: find.byType(AppNavigationBar),
+          matching: find.byType(shadcn.NavigationItem),
+        );
+        expect(items, findsNWidgets(5));
+        final before = [
+          for (var i = 0; i < 5; i++) tester.getRect(items.at(i)),
+        ];
+        for (var i = 0; i < labels.length; i++) {
+          expect(
+            find.descendant(
+              of: find.byType(AppNavigationBar),
+              matching: find.text(labels[i]),
+            ),
+            findsOneWidget,
+            reason: labels[i],
+          );
+          await tester.tap(find.text(labels[i]));
+          await tester.pump();
+          expect(selected, i);
+          for (var j = 0; j < 5; j++) {
+            final rect = tester.getRect(items.at(j));
+            expect(rect.left, closeTo(before[j].left, 0.5), reason: labels[j]);
+            expect(rect.top, closeTo(before[j].top, 0.5), reason: labels[j]);
+            expect(
+              rect.width,
+              closeTo(before[j].width, 0.5),
+              reason: labels[j],
+            );
+            expect(
+              rect.height,
+              closeTo(before[j].height, 0.5),
+              reason: labels[j],
+            );
+          }
+          expect(tester.takeException(), isNull);
+        }
+        // Хост реально перестроился (setState не потерялся).
+        setHostState(() {});
+        await tester.pump();
+        expect(selected, labels.length - 1);
+      },
+    );
   });
 
   group('AppMasonryGrid (22.17)', () {
