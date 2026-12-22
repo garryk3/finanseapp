@@ -28,6 +28,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -404,6 +405,28 @@ void main() {
       expect(find.text(l10n.analyticsCategoryFilterLabel), findsOneWidget);
     },
   );
+
+  testWidgets('фильтры Аналитики компактной высоты 40dp (23.5)', (
+    tester,
+  ) async {
+    final queries = _Queries();
+    await _pump(tester, _viewModel(queries), width: 360);
+
+    final periodField = find.descendant(
+      of: find.byType(AppPeriodField),
+      matching: find.byType(shadcn.Clickable),
+    );
+    expect(
+      tester.getRect(periodField).height,
+      closeTo(AppSpacing.controlHeight, 0.5),
+    );
+    final kindControl = find.byType(AppSegmentedControl<AssetKind?>);
+    expect(
+      tester.getRect(kindControl).height,
+      closeTo(AppSpacing.controlHeight, 0.5),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('ошибка курса: фильтры и ручной ввод доступны', (tester) async {
     final queries = _Queries(

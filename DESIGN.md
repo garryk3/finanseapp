@@ -84,6 +84,10 @@ title 1.3, body 1.35, meta 1.3, labels 1.2. Системный масштаб ш
 - Touch targets ≥48×48dp и gaps ≥8dp. List tiles ≥48dp (вертикальный padding 6dp у
   `AppListTile`, 8dp у `AppOperationListTile`); standalone иконки, FAB и primary CTA —
   ≥48dp; иконка в trailing имеет собственный target и tooltip.
+- Компактные контролы фильтров и форм — единая высота 40dp (`AppSpacing.controlHeight`,
+  этап 23.5): табы/сегменты, селекты и мультиселекты, текстовые поля и поиск, период,
+  поле фильтров и чипсы фильтров. Это осознанное исключение из 48dp по решению
+  владельца; кнопка очистки поиска сохраняет ширину ≥48dp, standalone-действия — ≥48dp.
 
 ## 5. Компонентные правила
 

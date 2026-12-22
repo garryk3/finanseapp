@@ -14,7 +14,7 @@ import 'package:finanseapp/uikit/app_text.dart';
 
 /// Хром поля-триггера select/date: контейнер в стиле shadcn-поля (border,
 /// радиус [AppRadii.input]), отображаемое значение, опциональные leading/
-/// trailing, inline error/helper снизу. Touch target ≥48dp.
+/// trailing, inline error/helper снизу. Компактная высота 40dp (23.5).
 ///
 /// Хром поля даты (`AppDatePickerField`); селекты с 22.6 — shadcn `Select`
 /// (см. `AppSelectControl`).
@@ -47,7 +47,7 @@ class AppSelectField extends StatelessWidget {
         children: <Widget>[
           ConstrainedBox(
             constraints: const BoxConstraints(
-              minHeight: AppSpacing.minTouchTarget,
+              minHeight: AppSpacing.controlHeight,
             ),
             child: Clickable(
               onPressed: onTap,
@@ -61,11 +61,10 @@ class AppSelectField extends StatelessWidget {
                 ),
               ),
               padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                // Компактный текст этапа 23.2: итоговая высота поля 48dp,
-                // как у инпута/селекта (22.61).
+                // Компактная высота поля 40dp, как у инпута/селекта (23.5).
                 const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
                 ),
               ),
               child: Row(
@@ -382,11 +381,9 @@ class AppSelectControl<T> extends StatelessWidget {
               Select<T>(
                 value: value,
                 enabled: enabled,
-                // Триггер не ниже 48dp (22.69): высота из
-                // padding+контента в реальном шрифте может
-                // оказаться ниже стандарта полей (22.61).
+                // Триггер не ниже компактной высоты полей 40dp (23.5).
                 constraints: const BoxConstraints(
-                  minHeight: AppSpacing.minTouchTarget,
+                  minHeight: AppSpacing.controlHeight,
                 ),
                 onChanged: enabled
                     ? (selected) {
@@ -423,11 +420,11 @@ class AppSelectControl<T> extends StatelessWidget {
                     ),
                   ),
                   borderRadius: AppRadii.input,
-                  // Padding триггера (22.61); нижняя граница высоты
-                  // 48dp — constraints выше (22.69).
+                  // Padding триггера (23.5); нижняя граница высоты
+                  // 40dp — constraints выше.
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.sm - 0.5,
+                    vertical: AppSpacing.xxs,
                   ),
                   decoration: (context, states, decoration) {
                     final base = decoration is BoxDecoration
@@ -635,17 +632,16 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
         label: _summary(),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: AppSpacing.minTouchTarget,
+            minHeight: AppSpacing.controlHeight,
           ),
           child: Clickable(
             key: _anchorKey,
             onPressed: widget.enabled ? _open : null,
             padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-              // Компактный текст этапа 23.2: итоговая высота поля 48dp,
-              // как у инпута/селекта (22.61).
+              // Компактная высота поля 40dp, как у инпута/селекта (23.5).
               EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.xs,
               ),
             ),
             decoration: WidgetStatePropertyAll<Decoration>(

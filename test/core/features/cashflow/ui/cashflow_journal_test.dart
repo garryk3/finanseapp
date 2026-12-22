@@ -15,6 +15,7 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_screen.dart';
+import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
@@ -22,6 +23,9 @@ import 'package:finanseapp/core/features/categories/domain/category_repository.d
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
+import 'package:finanseapp/uikit/app_filter_field.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
+import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -282,6 +286,62 @@ void main() {
     assetRepository: FakeAssets(),
     today: LocalDate(2026, 1, 3),
   );
+
+  testWidgets('фильтры Операций одной компактной высоты 40dp (23.5)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    const expected = AppSpacing.controlHeight;
+    expect(
+      tester.getRect(find.byType(OperationsTabs)).height,
+      closeTo(expected, 0.5),
+    );
+    expect(
+      tester
+          .getRect(
+            find.descendant(
+              of: find.byType(AppSearchField),
+              matching: find.byType(shadcn.TextField),
+            ),
+          )
+          .height,
+      closeTo(expected, 0.5),
+    );
+    final kindSelect = find.descendant(
+      of: find.byType(AppSelect<CashflowKind?>),
+      matching: find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString().startsWith('Select<'),
+      ),
+    );
+    expect(tester.getRect(kindSelect).height, closeTo(expected, 0.5));
+    final periodField = find.descendant(
+      of: find.byType(AppPeriodField),
+      matching: find.byType(shadcn.Clickable),
+    );
+    expect(tester.getRect(periodField).height, closeTo(expected, 0.5));
+    expect(
+      tester.getRect(find.byType(AppFilterField)).height,
+      closeTo(expected, 0.5),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'диалог фильтров: отступ между категорией и недвижимостью (22.48)',

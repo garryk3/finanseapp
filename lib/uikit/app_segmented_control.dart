@@ -25,9 +25,9 @@ class AppSegment<T> {
 /// обрезается по центру (без постоянной анимации).
 ///
 /// [height] задаёт высоту всего контрола (по умолчанию
-/// `AppSpacing.minTouchTarget` 48dp — вровень с полями поиска/селектов,
-/// 22.60/22.79; сегменты получают высоту минус рамка и внутренний отступ
-/// трека).
+/// `AppSpacing.controlHeight` 40dp — вровень с компактными полями
+/// поиска/селектов, этап 23.5; сегменты получают высоту минус рамка и
+/// внутренний отступ трека).
 ///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
 /// CategoriesScreen (доходы/расходы), AuditScreen (asset tx / cashflow),
@@ -45,7 +45,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
 
-  /// Высота всего контрола; null — стандартная 48dp (22.79).
+  /// Высота всего контрола; null — компактная [AppSpacing.controlHeight] 40dp.
   final double? height;
 
   /// Рамка трека (1+1) и его внутренний отступ (3+3).
@@ -61,8 +61,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectedValue = selected.single;
     final scheme = AppTheme.of(context).colorScheme;
-    // Все переключатели — высотой с фильтры 48dp (22.79), а не интринсивные.
-    final controlHeight = height ?? AppSpacing.minTouchTarget;
+    // Все переключатели — высотой с компактные фильтры 40dp (23.5).
+    final controlHeight = height ?? AppSpacing.controlHeight;
     return AppShadcnLocalTheme(
       child: SizedBox(
         width: double.infinity,

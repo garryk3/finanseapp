@@ -70,6 +70,7 @@ abstract final class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
   static const double minTouchTarget = 48;
+  static const double controlHeight = 40;
   static const double listTileVertical = 6;
   static const double contentMaxWidth = 1200;
   static const double formMaxWidth = 640;
@@ -90,6 +91,11 @@ abstract final class AppRadii {
   operation tile vertical 8dp; inputs/buttons 12 (радиусы shadcn-компонентов —
   дефолты пакета, триггерный хром селектов задаётся `SelectTheme`), sheets 24 top
   corners.
+- Компактные фильтры/поля/сегменты — высота 40dp (`AppSpacing.controlHeight`, 23.5):
+  `AppSegmentedControl`, `AppTextField` (single-line), `AppSearchField`, `AppPeriodField`,
+  `AppSelect`, `AppMultiSelect`, `AppFilterField`, `AppFilterChip`, `AppFilterBar`.
+  Исключение из 48dp только для этих контролов; standalone иконки, FAB, primary CTA,
+  `AppSwitch`, list actions и очистка поиска (ширина) остаются ≥48dp.
 - Elevation преимущественно 0; иерархия через surfaceContainer roles и 1dp outlineVariant.
 - FAB — композиция shadcn `PrimaryButton` внутри тела `AppScaffold`
   (`Positioned` справа внизу, отступ 16); декоративных теней нет, тени определяет
@@ -155,6 +161,7 @@ Grid/axis — outlineVariant/onSurfaceVariant. Конкретные raw chart co
 - Light/dark токены доступны на обеих темах (`AppTheme.of`, `AppSemanticColors.of`)
   и lerp семантики не возвращает null.
 - Contrast test проверяет вычисленные pairs ролей, не hardcoded ожидание hex.
-- 48dp constraints для button/icon/switch/list actions; font scale 1.3 не меняет tokens.
+- 48dp constraints для button/icon/switch/list actions; компактные контролы — 40dp
+  (`controlHeight`); font scale 1.3 не меняет tokens.
 - Seed (в `AppTheme.seedColor`) остаётся единственным literal app brand color вне
   chart/test fixtures и палитры `app_color_scheme.dart`.

@@ -277,7 +277,8 @@ class AppFormSection extends StatelessWidget {
 Single-select control запрещает пустой selected; multi-select используется только filters.
 При 320dp сегменты делят ширину поровну; не влезающая подпись обрезается с ellipsis и прокручивается `OverflowMarquee` по наведению (22.72/22.80).
 FilterBar использует horizontal scroll/Wrap и показывает Reset только при activeCount>0.
-FormSection задаёт 16/24dp rhythm, errors не сдвигают label за пределы viewport.
+FormSection задаёт компактный rhythm 12dp, errors не сдвигают label за пределы viewport.
+Компактные фильтры/поля/сегменты — единая высота 40dp (`AppSpacing.controlHeight`, 23.5).
 
 ## 5. Input tests
 
@@ -285,6 +286,6 @@ FormSection задаёт 16/24dp rhythm, errors не сдвигают label за
   error/helper и disabled reason читаются Semantics.
 - Date limits и RU locale; returned date один раз. Select empty/value missing/long list,
   archived disabled и search.
-- Keyboard done/next, clear button 48dp, error restoration после исправления.
+- Keyboard done/next, clear button width 48dp (height 40dp в поле), error restoration после исправления.
 - Segments single selection не становится empty; filters Reset сбрасывает один callback.
 - Все inputs: light/dark, font scale 1.3, 320dp, длинный label/error без overflow.

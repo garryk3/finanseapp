@@ -52,7 +52,7 @@ class AppFilterField extends StatelessWidget {
         excludeSemantics: empty,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: AppSpacing.minTouchTarget,
+            minHeight: AppSpacing.controlHeight,
           ),
           child: Clickable(
             onPressed: onTap,
@@ -63,12 +63,12 @@ class AppFilterField extends StatelessWidget {
                 borderRadius: AppRadii.input,
               ),
             ),
-            // Padding как у селекта (22.61) с компактным текстом 23.2;
+            // Компактная высота поля 40dp, как у селекта (23.5);
             // чипы растягивают блок.
             padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
               EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.xs,
               ),
             ),
             child: empty
