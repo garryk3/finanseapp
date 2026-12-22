@@ -5,6 +5,7 @@ import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -20,20 +21,24 @@ Widget _app(
   int ratePercent = 13,
   double textScale = 1.3,
   double width = 320,
+  bool hidden = false,
 }) => shadcn.ShadcnApp(
   theme: AppShadcnTheme.light(),
   darkTheme: AppShadcnTheme.dark(),
   themeMode: shadcn.ThemeMode.light,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-    child: SizedBox(
-      width: width,
-      child: DashboardTaxEstimate(
-        estimate: estimate,
-        ratePercent: ratePercent,
-        error: error,
-        l10n: l10n,
-        formatMoney: _formatMoney,
+    child: AppMoneyVisibility(
+      hidden: hidden,
+      child: SizedBox(
+        width: width,
+        child: DashboardTaxEstimate(
+          estimate: estimate,
+          ratePercent: ratePercent,
+          error: error,
+          l10n: l10n,
+          formatMoney: _formatMoney,
+        ),
       ),
     ),
   ),
@@ -77,6 +82,27 @@ void main() {
 
     expect(find.byType(shadcn.TextField), findsNothing);
     expect(find.text(l10n.dashboardTaxRateValue(20)), findsOneWidget);
+  });
+
+  testWidgets('23.8: скрытие сумм не меняет высоту блока налога', (
+    tester,
+  ) async {
+    final estimate = TaxEstimate.calculate(
+      base: _rubles(10000),
+      ratePercent: 13,
+    );
+    await tester.pumpWidget(_app(l10n, estimate: estimate));
+    await tester.pump();
+    final visible = tester.getSize(find.byType(DashboardTaxEstimate));
+
+    await tester.pumpWidget(_app(l10n, estimate: estimate, hidden: true));
+    await tester.pump();
+    final hidden = tester.getSize(find.byType(DashboardTaxEstimate));
+    expect(hidden.width, closeTo(visible.width, 0.5));
+    expect(hidden.height, closeTo(visible.height, 0.5));
+    expect(find.text(_formatMoney(estimate.tax)), findsNothing);
+    expect(find.text(_formatMoney(estimate.base)), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('инфо-диалог показывает формулу расчёта', (tester) async {

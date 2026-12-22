@@ -10,6 +10,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -39,18 +40,22 @@ Widget _app(
   SafetyCushion cushion, {
   double textScale = 1.3,
   bool dark = false,
+  bool hidden = false,
 }) => shadcn.ShadcnApp(
   theme: AppShadcnTheme.light(),
   darkTheme: AppShadcnTheme.dark(),
   themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-    child: SizedBox(
-      width: 288,
-      child: DashboardSafetyCushion(
-        cushion: cushion,
-        l10n: l10n,
-        formatMoney: _formatMoney,
+    child: AppMoneyVisibility(
+      hidden: hidden,
+      child: SizedBox(
+        width: 288,
+        child: DashboardSafetyCushion(
+          cushion: cushion,
+          l10n: l10n,
+          formatMoney: _formatMoney,
+        ),
       ),
     ),
   ),
@@ -61,6 +66,23 @@ void main() {
 
   setUp(() async {
     l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+  });
+
+  testWidgets('23.8: скрытие сумм не меняет высоту блока подушки', (
+    tester,
+  ) async {
+    final cushion = _cushion(months: 3, monthsToTarget: 5, cashMinor: 300);
+    await tester.pumpWidget(_app(l10n, cushion));
+    await tester.pump();
+    final visible = tester.getSize(find.byType(DashboardSafetyCushion));
+
+    await tester.pumpWidget(_app(l10n, cushion, hidden: true));
+    await tester.pump();
+    final hidden = tester.getSize(find.byType(DashboardSafetyCushion));
+    expect(hidden.width, closeTo(visible.width, 0.5));
+    expect(hidden.height, closeTo(visible.height, 0.5));
+    expect(find.text('100 ₽'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('больше года — заголовок годы+месяцы, без дублирующих мес', (
