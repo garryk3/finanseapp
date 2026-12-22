@@ -33,6 +33,7 @@ class AppOperationListTile extends StatelessWidget {
     this.deletedLabel,
     this.showDeletedBadge = true,
     this.onTap,
+    this.selected = false,
   }) : assert(!deleted || deletedLabel != null);
 
   final String title, typeLabel;
@@ -46,6 +47,9 @@ class AppOperationListTile extends StatelessWidget {
   /// Бейдж «удалено» можно скрыть, когда контекст задаёт сам экран (аудит).
   final bool showDeletedBadge;
   final VoidCallback? onTap;
+
+  /// Выбранная/активная строка (23.7).
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -65,8 +69,10 @@ class AppOperationListTile extends StatelessWidget {
     ].where((part) => part.trim().isNotEmpty).join(', ');
     return Semantics(
       label: semanticLabel,
+      selected: selected ? true : null,
       child: AppInkWell(
         onTap: onTap,
+        selected: selected,
         borderRadius: BorderRadius.circular(AppRadii.md),
         child: Padding(
           padding: const EdgeInsets.symmetric(

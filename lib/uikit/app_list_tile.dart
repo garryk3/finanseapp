@@ -23,6 +23,7 @@ class AppListTile extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.semanticLabel,
+    this.selected = false,
   });
 
   final String title;
@@ -31,6 +32,10 @@ class AppListTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool enabled;
   final String? semanticLabel;
+
+  /// Выбранная/активная строка: фон `secondaryContainer` и семантика
+  /// `selected` (23.7).
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -94,21 +99,46 @@ class AppListTile extends StatelessWidget {
         child: Clickable(
           onPressed: callback,
           decoration: WidgetStateProperty.resolveWith<Decoration?>((states) {
+            if (selected) {
+              return BoxDecoration(
+                color: scheme.secondaryContainer,
+                borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
+              );
+            }
+            final bool pressed = states.contains(WidgetState.pressed);
             final bool hovered = states.contains(WidgetState.hovered);
             final bool focused = states.contains(WidgetState.focused);
-            if (!hovered && !focused) return null;
+            if (!pressed && !hovered && !focused) return null;
             return BoxDecoration(
-              color: scheme.onSurface.withValues(alpha: hovered ? 0.04 : 0.08),
+              color: scheme.onSurface.withValues(
+                alpha: pressed
+                    ? 0.12
+                    : hovered
+                    ? 0.04
+                    : 0.08,
+              ),
               borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
             );
           }),
           child: content,
         ),
       );
+    } else if (selected) {
+      content = DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer,
+          borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
+        ),
+        child: content,
+      );
     }
-    return semanticLabel == null
-        ? content
-        : Semantics(container: true, label: semanticLabel, child: content);
+    if (semanticLabel == null && !selected) return content;
+    return Semantics(
+      container: true,
+      label: semanticLabel,
+      selected: selected ? true : null,
+      child: content,
+    );
   }
 }
 

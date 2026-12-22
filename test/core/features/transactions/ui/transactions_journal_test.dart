@@ -36,6 +36,8 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_view_model
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
+import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
@@ -419,6 +421,26 @@ void main() {
     expect(repository.filters.last.kind, AssetTransactionKind.deposit);
     expect(find.textContaining('Первая'), findsNothing);
     expect(find.textContaining('Пополнение'), findsOneWidget);
+  });
+
+  testWidgets('23.7: разделитель между операциями внутри одной даты', (
+    tester,
+  ) async {
+    final vm = TransactionsViewModel(
+      repository: FakeTransactions([
+        _transaction(id: 1, comment: 'Первая'),
+        _transaction(id: 2, comment: 'Вторая'),
+      ]),
+      assetRepository: FakeAssets([_account(1, 'Счёт')]),
+      today: LocalDate(2026, 1, 3),
+    );
+    await _pump(
+      tester,
+      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+    );
+
+    expect(find.byType(AppOperationListTile), findsNWidgets(2));
+    expect(find.byType(AppDivider), findsOneWidget);
   });
 
   test('подпись поиска операций говорит про комментарий (22.76)', () {

@@ -3,6 +3,7 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -66,10 +67,18 @@ class _MoreScreenState extends State<MoreScreen> {
                       leading: const AppIcon(shadcn.LucideIcons.chartLine),
                       onTap: () => context.push(AppRoutes.analytics),
                     ),
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
+                    ),
                     AppListTile(
                       title: l10n.comparisonTitle,
                       leading: const AppIcon(shadcn.LucideIcons.gitCompare),
                       onTap: () => context.push(AppRoutes.comparison),
+                    ),
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
                     ),
                     AppListTile(
                       title: l10n.auditTitle,
@@ -93,11 +102,19 @@ class _MoreScreenState extends State<MoreScreen> {
                       onTap: () =>
                           context.push(AppRoutes.categoriesPath('expense')),
                     ),
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
+                    ),
                     AppListTile(
                       title: l10n.subgroupsTitle,
                       leading: const AppIcon(shadcn.LucideIcons.landmark),
                       onTap: () =>
                           context.push(AppRoutes.subgroupsPath('bank')),
+                    ),
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
                     ),
                     AppListTile(
                       title: l10n.currenciesTitle,
@@ -121,6 +138,10 @@ class _MoreScreenState extends State<MoreScreen> {
                       title: l10n.settingsTitle,
                       leading: const AppIcon(shadcn.LucideIcons.settings),
                       onTap: () => context.push(AppRoutes.settings),
+                    ),
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
                     ),
                     AppListTile(
                       title: l10n.aboutTitle,
