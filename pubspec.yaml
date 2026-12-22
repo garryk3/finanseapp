@@ -1,7 +1,7 @@
 name: finanseapp
 description: "FinanseApp — учёт личных финансов (offline-first, Android 12+, Material 3, RU)."
 publish_to: 'none'
-version: 0.11.0+6
+version: 0.12.0+7
 
 environment:
   sdk: ^3.14.0
