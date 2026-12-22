@@ -99,6 +99,12 @@ class DashboardViewModel {
   final Signal<CashflowSummary?> cashflowSummary = signal(null);
   final Signal<List<CashflowPeriodPoint>> cashflowPoints = signal(const []);
   final Signal<DomainErrorCode?> cashflowError = signal(null);
+
+  /// Разница доходов и расходов за три календарных месяца, включая
+  /// текущий (23.1), в базовой валюте; null — ещё не посчитана/ошибка.
+  final Signal<CashflowSummary?> cashflowDifference = signal(null);
+  final Signal<DomainErrorCode?> cashflowDifferenceError = signal(null);
+  final Signal<bool> cashflowDifferenceLoading = signal(true);
   final Signal<LocalDate> today = signal(
     LocalDate.fromDateTime(DateTime.now()),
   );
@@ -160,6 +166,7 @@ class DashboardViewModel {
   int _goalToken = 0;
   int _netWorthToken = 0;
   int _cashflowToken = 0;
+  int _cashflowDifferenceToken = 0;
   int _lockedToken = 0;
   bool _assetsReady = false;
   bool _fatal = false;
@@ -174,6 +181,7 @@ class DashboardViewModel {
   StreamSubscription<List<AssetTransaction>>? _transactionsSubscription;
   StreamSubscription<Currency>? _baseSubscription;
   StreamSubscription<List<CashflowEntry>>? _cashflowSubscription;
+  StreamSubscription<List<CashflowEntry>>? _cashflowDifferenceSubscription;
   StreamSubscription<List<CashflowEntry>>? _safetySubscription;
   StreamSubscription<List<CashflowEntry>>? _taxSubscription;
   StreamSubscription<int>? _taxRateSubscription;
@@ -194,6 +202,7 @@ class DashboardViewModel {
   LocalDate? _staleNetWorth;
   LocalDate? _staleLocked;
   LocalDate? _staleCashflow;
+  LocalDate? _staleCashflowDifference;
   LocalDate? _staleSafety;
   LocalDate? _staleTax;
 
@@ -207,6 +216,7 @@ class DashboardViewModel {
     _staleNetWorth = null;
     _staleLocked = null;
     _staleCashflow = null;
+    _staleCashflowDifference = null;
     _staleSafety = null;
     _staleTax = null;
     _assetsReady = false;
@@ -235,6 +245,7 @@ class DashboardViewModel {
       unawaited(_reloadNetWorth());
       unawaited(_reloadLocked());
       unawaited(_reloadCashflow());
+      unawaited(_reloadCashflowDifference());
       unawaited(_reloadSafety());
       unawaited(_reloadTax());
       unawaited(_recomputeGoals());
@@ -245,6 +256,17 @@ class DashboardViewModel {
         .listen(
           (_) => unawaited(_reloadCashflow()),
           onError: _failLocalCashflow,
+        );
+    cashflowDifference.value = null;
+    cashflowDifferenceError.value = null;
+    cashflowDifferenceLoading.value = true;
+    _cashflowDifferenceToken++;
+    _cashflowDifferenceSubscription?.cancel();
+    _cashflowDifferenceSubscription = cashflowRepository
+        .watch(CashflowFilter(period: cashflowDifferenceRange))
+        .listen(
+          (_) => unawaited(_reloadCashflowDifference()),
+          onError: (_) => _failLocalCashflowDifference(),
         );
     _safetySummary = null;
     _safetyCash = null;
@@ -373,6 +395,7 @@ class DashboardViewModel {
     ) {
       baseCurrency.value = currency;
       unawaited(_reloadCashflow());
+      unawaited(_reloadCashflowDifference());
       unawaited(_reloadNetWorth());
       unawaited(_reloadLocked());
       unawaited(_reloadSafety());
@@ -384,6 +407,10 @@ class DashboardViewModel {
       analyticsRange(period: AnalyticsPeriod.month, today: today.value);
 
   DateRange get _monthRange => cashflowRange;
+
+  /// Три календарных месяца, включая текущий (как AnalyticsPeriod.threeMonths).
+  DateRange get cashflowDifferenceRange =>
+      analyticsRange(period: AnalyticsPeriod.threeMonths, today: today.value);
 
   /// Три полных месяца до текущего (например, для 23.11 — август–октябрь).
   DateRange get _safetyRange {
@@ -439,6 +466,48 @@ class DashboardViewModel {
     _staleCashflow = null;
     _recomputeStaleRateDate();
     _cashflowReady = true;
+    _emit();
+  }
+
+  Future<void> _reloadCashflowDifference() async {
+    final token = ++_cashflowDifferenceToken;
+    cashflowDifferenceLoading.value = true;
+    final filter = CashflowFilter(period: cashflowDifferenceRange);
+    try {
+      final summary = await queries.cashflow(filter);
+      if (_disposed || token != _cashflowDifferenceToken) return;
+      cashflowDifference.value = summary;
+      cashflowDifferenceError.value = null;
+      _staleCashflowDifference = summary.staleRateDate;
+      _recomputeStaleRateDate();
+      cashflowDifferenceLoading.value = false;
+      _emit();
+    } on DomainException catch (error) {
+      if (_disposed || token != _cashflowDifferenceToken) return;
+      cashflowDifference.value = null;
+      cashflowDifferenceError.value = error.code;
+      _staleCashflowDifference = null;
+      _recomputeStaleRateDate();
+      cashflowDifferenceLoading.value = false;
+      _emit();
+    } on Exception {
+      if (_disposed || token != _cashflowDifferenceToken) return;
+      cashflowDifference.value = null;
+      cashflowDifferenceError.value = DomainErrorCode.storageFailure;
+      _staleCashflowDifference = null;
+      _recomputeStaleRateDate();
+      cashflowDifferenceLoading.value = false;
+      _emit();
+    }
+  }
+
+  void _failLocalCashflowDifference() {
+    if (_disposed) return;
+    cashflowDifference.value = null;
+    cashflowDifferenceError.value = DomainErrorCode.storageFailure;
+    _staleCashflowDifference = null;
+    _recomputeStaleRateDate();
+    cashflowDifferenceLoading.value = false;
     _emit();
   }
 
@@ -818,6 +887,7 @@ class DashboardViewModel {
       _staleNetWorth,
       _staleLocked,
       _staleCashflow,
+      _staleCashflowDifference,
       _staleSafety,
       _staleTax,
     ]) {
@@ -947,12 +1017,14 @@ class DashboardViewModel {
     _goalToken++;
     _netWorthToken++;
     _lockedToken++;
+    _cashflowDifferenceToken++;
     _safetyToken++;
     _taxToken++;
     _assetsSubscription?.cancel();
     _goalsSubscription?.cancel();
     _transactionsSubscription?.cancel();
     _cashflowSubscription?.cancel();
+    _cashflowDifferenceSubscription?.cancel();
     _safetySubscription?.cancel();
     _taxSubscription?.cancel();
     _taxRateSubscription?.cancel();
