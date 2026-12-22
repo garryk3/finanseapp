@@ -106,4 +106,14 @@ void main() {
 
     expect(await repository.getTaxRatePercent(), defaultTaxRatePercent);
   });
+
+  test('поток ставки налога: дефолт, изменения и мусор (23.4)', () async {
+    expect(await repository.watchTaxRatePercent().first, defaultTaxRatePercent);
+
+    await repository.setTaxRatePercent(20);
+    expect(await repository.watchTaxRatePercent().first, 20);
+
+    await db.settingsDao.setValue(taxRatePercentSettingKey, 'abc');
+    expect(await repository.watchTaxRatePercent().first, defaultTaxRatePercent);
+  });
 }

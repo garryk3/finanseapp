@@ -2015,10 +2015,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboardTaxBaseLabel => 'Проценты по вкладам за год:';
 
   @override
-  String get dashboardTaxRateLabel => 'Ставка налога, %';
-
-  @override
-  String get dashboardTaxRateInvalid => 'Введите число от 0 до 100';
+  String dashboardTaxRateValue(int percent) {
+    return 'Ставка: $percent%';
+  }
 
   @override
   String get dashboardTaxRateUnavailable => 'Не удалось рассчитать: нет курса';

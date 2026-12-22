@@ -296,7 +296,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               error: vm.taxError.value,
               l10n: l10n,
               formatMoney: vm.formatMoney,
-              onRateChanged: vm.setTaxRatePercent,
             ),
           DashboardGoals(
             goals: vm.goals.value,

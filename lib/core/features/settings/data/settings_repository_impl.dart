@@ -46,6 +46,9 @@ final class SettingsRepositoryImpl
   Future<int> getTaxRatePercent() => _dao.getTaxRatePercent();
 
   @override
+  Stream<int> watchTaxRatePercent() => _dao.watchTaxRatePercent();
+
+  @override
   Future<void> setTaxRatePercent(int percent) =>
       _dao.setTaxRatePercent(percent);
 

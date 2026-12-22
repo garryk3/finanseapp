@@ -36,6 +36,7 @@ import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/core/features/goals/domain/goal_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
+import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
@@ -345,11 +346,13 @@ final class _Cashflows implements CashflowRepository {
 final class _Settings implements SettingsRepository {
   _Settings({
     this.controller,
+    this.taxController,
     this.base = _rub,
     this.taxRatePercent = defaultTaxRatePercent,
   });
 
   final StreamController<Currency>? controller;
+  final StreamController<int>? taxController;
   final Currency base;
   int taxRatePercent;
 
@@ -367,7 +370,14 @@ final class _Settings implements SettingsRepository {
   Future<int> getTaxRatePercent() async => taxRatePercent;
 
   @override
-  Future<void> setTaxRatePercent(int percent) async => taxRatePercent = percent;
+  Stream<int> watchTaxRatePercent() =>
+      taxController?.stream ?? Stream.value(taxRatePercent);
+
+  @override
+  Future<void> setTaxRatePercent(int percent) async {
+    taxRatePercent = percent;
+    taxController?.add(percent);
+  }
 }
 
 final class _DisplaySettings implements DisplaySettingsRepository {
@@ -657,6 +667,7 @@ void main() {
     StreamController<bool>? amountsController,
     int? depositInterestId = 1,
     int taxRatePercent = defaultTaxRatePercent,
+    _Settings? settings,
     RateRefreshService? rateRefreshService,
   }) => DashboardViewModel(
     queries:
@@ -682,11 +693,13 @@ void main() {
       controller: transactionController,
     ),
     cashflowRepository: _Cashflows(),
-    settingsRepository: _Settings(
-      controller: settingsController,
-      base: base,
-      taxRatePercent: taxRatePercent,
-    ),
+    settingsRepository:
+        settings ??
+        _Settings(
+          controller: settingsController,
+          base: base,
+          taxRatePercent: taxRatePercent,
+        ),
     displaySettings: _DisplaySettings(
       hidden: amountsHidden,
       controller: amountsController,
@@ -719,6 +732,7 @@ void main() {
     StreamController<bool>? amountsController,
     int? depositInterestId = 1,
     int taxRatePercent = defaultTaxRatePercent,
+    _Settings? settings,
     RateRefreshService? rateRefreshService,
   }) async {
     final vm = viewModel(
@@ -738,6 +752,7 @@ void main() {
       amountsController: amountsController,
       depositInterestId: depositInterestId,
       taxRatePercent: taxRatePercent,
+      settings: settings,
       rateRefreshService: rateRefreshService,
     );
     tester.view.physicalSize = Size(width, 2000);
@@ -2476,21 +2491,41 @@ void main() {
     expect(find.text(l10n.dashboardTaxBaseLabel), findsNothing);
   });
 
-  testWidgets('налог: изменение ставки пересчитывает', (tester) async {
+  testWidgets('налог: смена ставки в Настройках пересчитывает Главную', (
+    tester,
+  ) async {
+    final settings = _Settings(
+      taxController: StreamController<int>.broadcast(),
+    );
+    addTearDown(settings.taxController!.close);
     final queries = _Queries(_rubles(3000), taxBase: _rubles(10000));
     final vm = await pump(
       tester,
       width: 427,
       queries: queries,
       snapshots: [_snapshot(1, _rubles(3000))],
+      settings: settings,
     );
     expect(vm.taxEstimate.value?.tax, _rubles(1300));
+    // На Главной ставка только отображается — поля ввода нет (23.4).
+    expect(find.byType(shadcn.TextField), findsNothing);
+    expect(find.text(l10n.dashboardTaxRateValue(13)), findsOneWidget);
 
-    await tester.enterText(find.byType(shadcn.TextField), '20');
+    // Единственный редактор — Настройки (SettingsViewModel).
+    final settingsVm = SettingsViewModel(
+      repository: settings,
+      display: _DisplaySettings(),
+    );
+    addTearDown(settingsVm.dispose);
+    settingsVm.init();
+    await tester.pump();
+    await settingsVm.setTaxRatePercentRaw('20');
     await tester.pump();
 
     expect(vm.taxRatePercent.value, 20);
     expect(vm.taxEstimate.value?.tax, _rubles(2000));
+    expect(find.text(vm.formatMoney(_rubles(2000))), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxRateValue(20)), findsOneWidget);
   });
 
   testWidgets('налог: ошибка курса — inline, блок не исчезает', (tester) async {
