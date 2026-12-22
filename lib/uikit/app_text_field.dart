@@ -65,13 +65,12 @@ class AppTextField extends StatelessWidget {
         children: <Widget>[
           AppText(label, style: textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.labelGap),
-          // Высота одиночного поля — 48dp, как у селектов и поиска
-          // (22.61): раньше инпут был 39dp против 49dp у селекта.
-          // Минимум (не фикс): многострочное поле и helper/error
-          // снизу могут расти по контенту.
+          // Высота одиночного поля — компактные 40dp, как у селектов,
+          // поиска и фильтров (23.5). Минимум (не фикс): многострочное поле
+          // и helper/error снизу могут расти по контенту.
           ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: maxLines == 1 ? AppSpacing.minTouchTarget : 0,
+              minHeight: maxLines == 1 ? AppSpacing.controlHeight : 0,
             ),
             child: TextField(
               // Контроллер может смениться на той же позиции в списке полей
@@ -90,7 +89,16 @@ class AppTextField extends StatelessWidget {
               enabled: enabled,
               readOnly: readOnly,
               obscureText: obscureText,
-              // Текст одиночного поля по центру высоты 48dp (22.61);
+              // Явный компактный padding для однострочного поля (23.5):
+              // дефолтный padding shadcn (densityGap) при масштабе 1.25
+              // поднимал высоту до 42dp вместо 40dp.
+              padding: maxLines == 1
+                  ? const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xxs,
+                    )
+                  : null,
+              // Текст одиночного поля по центру высоты 40dp (23.5);
               // без этого растянутый минимум уводит текст вверх на ~4dp.
               textAlignVertical: maxLines == 1
                   ? TextAlignVertical.center

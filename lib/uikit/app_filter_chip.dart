@@ -10,8 +10,8 @@ import 'package:finanseapp/uikit/app_text.dart';
 /// Chip фильтра с опциональной иконкой и счётчиком совпадений.
 ///
 /// Собран на [Clickable] с центрированной строкой «иконка + текст»:
-/// shadcn-`Chip` с `leading` при min-height 48dp уводит иконку и текст
-/// на разные вертикальные оси (22.43).
+/// shadcn-`Chip` с `leading` уводит иконку и текст на разные вертикальные
+/// оси (22.43). Компактная высота фильтра — 40dp (23.5).
 ///
 /// Экраны: фильтры журналов и аналитики — Операции (тип/категория/счёт),
 /// Активы (вид/архив), Аналитика (период/kind/категория), Аудит (тип).
@@ -38,9 +38,9 @@ class AppFilterChip extends StatelessWidget {
     final text = count == null ? label : '$label ($count)';
     final foreground = selected ? scheme.onPrimary : scheme.onSurface;
     return AppShadcnLocalTheme(
-      // Высота хит-зоны — не ниже контракта 48dp (22.30).
+      // Компактная высота фильтра — 40dp (23.5).
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+        constraints: const BoxConstraints(minHeight: AppSpacing.controlHeight),
         child: Clickable(
           onPressed: () => onSelected(!selected),
           decoration: WidgetStatePropertyAll<Decoration>(

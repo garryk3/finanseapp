@@ -418,7 +418,7 @@ void main() {
     expect(l10n.transactionsSearchLabel.toLowerCase(), contains('комментари'));
   });
 
-  testWidgets('фильтры на всю ширину контейнера и одной высоты 48dp (22.79)', (
+  testWidgets('фильтры на всю ширину контейнера и одной высоты 40dp (23.5)', (
     tester,
   ) async {
     final vm = TransactionsViewModel(
@@ -435,11 +435,11 @@ void main() {
     // одиночные ряды тянутся на всю ширину и совпадают по левому краю.
     final tabs = tester.getRect(find.byType(OperationsTabs));
     expect(tabs.width, closeTo(1000 - AppSpacing.md * 2, 1));
-    expect(tabs.height, closeTo(48, 0.5));
+    expect(tabs.height, closeTo(AppSpacing.controlHeight, 0.5));
 
     final kind = find.byType(AppSegmentedControl<AssetTransactionKind?>);
     expect(tester.getRect(kind).width, closeTo(1000 - AppSpacing.md * 2, 1));
-    expect(tester.getRect(kind).height, closeTo(48, 0.5));
+    expect(tester.getRect(kind).height, closeTo(AppSpacing.controlHeight, 0.5));
 
     final search = find.byType(AppSearchField);
     expect(tester.getRect(search).width, closeTo(1000 - AppSpacing.md * 2, 1));
@@ -452,14 +452,17 @@ void main() {
             ),
           )
           .height,
-      closeTo(48, 0.5),
+      closeTo(AppSpacing.controlHeight, 0.5),
     );
 
     final periodField = find.descendant(
       of: find.byType(AppPeriodField),
       matching: find.byType(shadcn.Clickable),
     );
-    expect(tester.getRect(periodField).height, closeTo(48, 0.5));
+    expect(
+      tester.getRect(periodField).height,
+      closeTo(AppSpacing.controlHeight, 0.5),
+    );
   });
 
   testWidgets('мультиселект активов с подгруппой фильтрует журнал (22.22)', (

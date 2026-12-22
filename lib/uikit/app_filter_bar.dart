@@ -122,7 +122,7 @@ class _AppFilterBarState extends State<AppFilterBar> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SizedBox(
-          height: AppSpacing.minTouchTarget,
+          height: AppSpacing.controlHeight,
           child: Stack(
             children: [
               // shadcn Scrollbar читает shadcn-тему; в dual-режиме выше

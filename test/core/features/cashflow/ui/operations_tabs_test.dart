@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
@@ -13,7 +14,7 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('ru'));
   });
 
-  testWidgets('320dp/1.3: на всю ширину, высота 48dp, без overflow (22.60)', (
+  testWidgets('320dp/1.3: на всю ширину, высота 40dp, без overflow (23.5)', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 900);
@@ -48,10 +49,10 @@ void main() {
     expect(find.text(l10n.operationsTransactionsTab), findsOneWidget);
     expect(find.text(l10n.operationsRecurringTab), findsOneWidget);
 
-    // Весь контрол растянут по ширине экрана и имеет высоту полей (48dp).
+    // Весь контрол растянут по ширине экрана и имеет высоту полей (40dp).
     final tabsRect = tester.getRect(find.byType(OperationsTabs));
     expect(tabsRect.width, closeTo(320, 1));
-    expect(tabsRect.height, closeTo(48, 0.5));
+    expect(tabsRect.height, closeTo(AppSpacing.controlHeight, 0.5));
 
     await tester.tap(find.text(l10n.operationsCashflowTab));
     await tester.pumpAndSettle();
