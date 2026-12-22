@@ -25,6 +25,10 @@ abstract interface class SettingsRepository {
   /// [defaultTaxRatePercent].
   Future<int> getTaxRatePercent();
 
+  /// Поток ставки налога для реактивного пересчёта на Главной (23.4).
+  /// Отсутствие/мусор трактуются так же, как в [getTaxRatePercent].
+  Stream<int> watchTaxRatePercent();
+
   /// Сохраняет ставку налога; вне [minTaxRatePercent]..[maxTaxRatePercent] —
   /// `DomainException(validation)`.
   Future<void> setTaxRatePercent(int percent);

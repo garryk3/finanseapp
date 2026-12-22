@@ -12,8 +12,8 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 /// пустоты на высоту соседа (в отличие от построчной `AppAdaptiveGrid`).
 ///
 /// Поведение по ширине — то же, что у сетки (LayoutBuilder, DESIGN.md §4):
-/// - `< 600dp` — одна колонка (порядок = порядок списка);
-/// - `>= 600dp` — [maxColumns] равные колонки, gap `lg` (иначе `md`).
+/// - `< 600dp` — одна колонка (порядок = порядок списка), gap `sm`;
+/// - `>= 600dp` — [maxColumns] равные колонки, gap `md`.
 ///
 /// Контент центрируется с ограничением ширины [maxWidth], горизонтальные
 /// отступы — `AppSpacing.screenPadding(width)`. Ширина на входе должна быть
@@ -43,7 +43,7 @@ class AppMasonryGrid extends StatelessWidget {
         final expanded =
             maxColumns > 1 && width >= AppSpacing.twoColumnBreakpoint;
         final columns = expanded ? maxColumns : 1;
-        final gap = expanded ? AppSpacing.lg : AppSpacing.md;
+        final gap = expanded ? AppSpacing.md : AppSpacing.sm;
 
         return Align(
           alignment: Alignment.topCenter,

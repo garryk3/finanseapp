@@ -19,7 +19,7 @@ class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.padding = const EdgeInsets.all(AppSpacing.sm),
     this.onTap,
     this.semanticLabel,
     this.outlined = true,

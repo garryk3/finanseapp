@@ -41,53 +41,92 @@ class AppNavigationBar extends StatelessWidget {
     return AppShadcnLocalTheme(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
-          // При увеличенном шрифте подпись оставляем только у выбранного
-          // раздела, а на 320dp дополнительно ограничиваем масштаб до 1.0,
-          // чтобы даже «Операции» оставались в одну строку.
-          final compact = textScale > 1.15;
+          // Клампинг масштаба зависит только от ширины, не от выбранного
+          // пункта: геометрия бара одинакова в любом состоянии (23.6).
           final maxScale = constraints.maxWidth < 340 ? 1.0 : 1.1;
           final tokens = AppTheme.of(context);
           final textTheme = tokens.textTheme;
           return MediaQuery.withClampedTextScaling(
             maxScaleFactor: maxScale,
-            child: NavigationBar(
-              // Равномерное распределение по ширине (22.14): без alignment
-              // shadcn берёт start — пункты жались к левому краю.
-              alignment: NavigationBarAlignment.spaceEvenly,
-              selectedKey: ValueKey<int>(selectedIndex),
-              labelType: compact
-                  ? NavigationLabelType.selected
-                  : NavigationLabelType.all,
-              onSelected: (key) {
-                if (key is ValueKey<int>) onDestinationSelected(key.value);
-              },
-              children: <Widget>[
-                for (var i = 0; i < destinations.length; i++)
-                  NavigationItem(
-                    key: ValueKey<int>(i),
-                    // Без заливки контейнера (22.59): активный пункт
-                    // выделяется цветом иконки, а не «пилюлей» вокруг.
-                    selectedStyle: const ButtonStyle.ghost(
-                      density: ButtonDensity.icon,
-                    ),
-                    label: AppText(
-                      destinations[i].label,
+            child: Builder(
+              builder: (context) {
+                // Общий коэффициент ужатия подписей: измеряем самую широкую
+                // подпись при текущем масштабе и даём всем одинаковую ширину
+                // внутри FittedBox, чтобы «Цели»/«Ещё» не оставались крупнее
+                // «Главной»/«Операций» (design review M3).
+                final scaler = MediaQuery.textScalerOf(context);
+                final direction = Directionality.of(context);
+                var maxLabelWidth = 0.0;
+                for (final destination in destinations) {
+                  final painter = TextPainter(
+                    text: TextSpan(
+                      text: destination.label,
                       style: textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                    child: AppIcon(
-                      i == selectedIndex
-                          ? (destinations[i].selectedIcon ??
-                                destinations[i].icon)
-                          : destinations[i].icon,
-                      color: i == selectedIndex
-                          ? tokens.colorScheme.primary
-                          : null,
-                    ),
-                  ),
-              ],
+                    maxLines: 1,
+                    textDirection: direction,
+                    textScaler: scaler,
+                  )..layout();
+                  if (painter.width > maxLabelWidth) {
+                    maxLabelWidth = painter.width;
+                  }
+                  painter.dispose();
+                }
+                return NavigationBar(
+                  // Равные слоты через Expanded ниже; alignment не влияет на
+                  // геометрию, но оставляем равномерное распределение (22.14).
+                  alignment: NavigationBarAlignment.spaceEvenly,
+                  selectedKey: ValueKey<int>(selectedIndex),
+                  // Подписи всегда у всех пунктов: переключение labelType при
+                  // выборе меняло ширину и высоту пунктов и заставляло их
+                  // «скакать» (23.6).
+                  labelType: NavigationLabelType.all,
+                  onSelected: (key) {
+                    if (key is ValueKey<int>) onDestinationSelected(key.value);
+                  },
+                  children: <Widget>[
+                    for (var i = 0; i < destinations.length; i++)
+                      Expanded(
+                        child: NavigationItem(
+                          key: ValueKey<int>(i),
+                          // style и selectedStyle совпадают по размерам и
+                          // padding; без заливки контейнера (22.59) активный
+                          // пункт выделяется только цветом/иконкой.
+                          style: const ButtonStyle.ghost(
+                            density: ButtonDensity.icon,
+                          ),
+                          selectedStyle: const ButtonStyle.ghost(
+                            density: ButtonDensity.icon,
+                          ),
+                          // Без marquee-анимации: подпись масштабируется в слот.
+                          overflow: NavigationOverflow.ellipsis,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: maxLabelWidth > 0 ? maxLabelWidth : null,
+                              child: AppText(
+                                destinations[i].label,
+                                style: textTheme.bodySmall,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          child: AppIcon(
+                            i == selectedIndex
+                                ? (destinations[i].selectedIcon ??
+                                      destinations[i].icon)
+                                : destinations[i].icon,
+                            color: i == selectedIndex
+                                ? tokens.colorScheme.primary
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           );
         },

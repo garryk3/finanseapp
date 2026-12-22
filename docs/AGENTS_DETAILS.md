@@ -58,9 +58,9 @@ ln -sf ../../.agents/agents/design-reviewer.md .opencode/agents/design-reviewer.
 
 ## Как запустить дизайн-ревью (`design-reviewer`)
 
-- Агент `.agents/agents/design-reviewer.md` — ревью UI против `DESIGN.md` по методу скилла `.agents/skills/impeccable`: фаза A — дизайн (visual hierarchy, composition, типографика, цвет, состояния, microcopy, affordance, анти-«AI slop»), фаза B — техаудит (a11y/touch targets, theming/хардкод, `restrict_raw_flutter`, перф UI, консистентность с `lib/uikit/`).
-- Запуск: «запусти design-reviewer: ревью экрана <путь в lib/features/.../ui/>» (или ветки/задачи `NN.NN`). Формат отчёта и правила отсечения находок — в самом агенте; код агент не правит.
-- Область ревью по умолчанию (запуск из-под релизной ветки) — **только изменённые и новые UI-файлы релиза** (`git diff --name-status origin/main...release/<version>`), generated исключён; полный экран — по запросу владельца.
+- Агент `.agents/agents/design-reviewer.md` — ревью UI против `DESIGN.md` по методу скилла `.agents/skills/impeccable` (только native-референсы `audit.native.md`/`android.md`): фаза A — дизайн (visual hierarchy, composition, типографика, цвет, состояния, microcopy, affordance, анти-«AI slop», mobile-минимум), фаза B — техаудит (a11y/touch targets, theming/хардкод, `restrict_raw_flutter`, перф UI, консистентность с `lib/uikit/`). Вердикт `REDESIGN REQUIRED` и не закрытые `High` из `APPROVE WITH FIXES` блокируют слияние в `main`.
+- Запуск: «запусти design-reviewer: ревью экрана <путь в lib/core/features/.../ui/>» (или ветки/задачи `NN.NN`). Формат отчёта, шкала severity и правила отсечения находок — в самом агенте; код агент не правит.
+- Область ревью по умолчанию (запуск из-под релизной ветки) — **только изменённые и новые UI-файлы релиза** (`git diff --name-status origin/main...release/<version>`): `lib/core/features/**/ui/**`, `lib/uikit/**`, `lib/app/theme/**`, UI-shell/router и `lib/l10n/app_ru.arb`; generated исключён; фокус прогона — 1–3 экрана/компонента; полный экран — по запросу владельца.
 - Запуск с готовым диффом в промпте; полный `flutter test`/`flutter analyze` агент не гоняет (это CI).
 - В opencode суб-агенты второго уровня недоступны (лимит глубины 1) — штатный режим двухфазный инлайн: вывод фазы A фиксируется текстом до детерминированной фазы B; degraded-banner не требуется.
 - Скриншоты: если эмулятор доступен (`adb devices`) — агент снимает их сам по протоколу `android-tester`; иначе ревью по коду с явной пометкой «без визуального подтверждения». Полноценное редизайн-ревью экрана — со скриншотами.

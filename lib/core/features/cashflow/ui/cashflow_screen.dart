@@ -17,6 +17,7 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
@@ -28,6 +29,7 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -55,6 +57,10 @@ class CashflowScreen extends StatefulWidget {
 class _CashflowScreenState extends State<CashflowScreen> {
   late CashflowViewModel _viewModel = widget.viewModel;
   final _search = TextEditingController();
+
+  /// Дополнительные фильтры свёрнуты по умолчанию (23.3); под табами
+  /// всегда виден только вид операций.
+  bool _filtersExpanded = false;
 
   @override
   void initState() {
@@ -197,221 +203,269 @@ class _CashflowScreenState extends State<CashflowScreen> {
         tooltip: l10n.cashflowAdd,
         onPressed: _add,
       ),
-      body: Column(
-        children: [
-          Padding(
-            // Горизонтальный отступ как у фильтров ниже (md), чтобы
-            // левый край табов совпадал с поиском и селектами (22.79).
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            // Одиночный ряд табов — на всю ширину контейнера (22.79).
-            child: OperationsTabs(
-              current: 'cashflow',
-              onChanged: widget.onTabChanged,
-            ),
-          ),
-          SignalBuilder(
-            builder: (context) {
-              final vm = _viewModel;
-              final state = vm.state.value;
-              if (state is! ViewData<List<CashflowEntry>> ||
-                  (state.value.isEmpty && !vm.filtersActive)) {
-                return const SizedBox.shrink();
-              }
-              final listEmpty = state.value.isEmpty;
-              // Поля фильтров собираются в фазе build (чтение сигналов
-              // подписывает SignalBuilder); LayoutBuilder только раскладывает.
-              final kindField = AppSelect<CashflowKind?>(
-                label: l10n.cashflowFilterKindLabel,
-                value: vm.kind.value,
-                hint: l10n.cashflowFilterAll,
-                items: [
-                  AppSelectItem<CashflowKind?>(
-                    value: null,
-                    label: l10n.cashflowFilterAll,
-                  ),
-                  AppSelectItem<CashflowKind?>(
-                    value: CashflowKind.income,
-                    label: l10n.cashflowIncome,
-                  ),
-                  AppSelectItem<CashflowKind?>(
-                    value: CashflowKind.expense,
-                    label: l10n.cashflowExpense,
-                  ),
-                ],
-                onChanged: vm.setKind,
-              );
-              final periodField = AppPeriodField(
-                label: l10n.cashflowFilterPeriodLabel,
-                value: vm.effectiveRange,
-                today: vm.today,
-                earliest: vm.earliestDate.value,
-                onSelected: (selection) {
-                  if (selection.preset == AppPeriodPreset.custom) {
-                    vm.setCustomPeriod(selection.range);
-                  } else {
-                    vm.setPeriod(switch (selection.preset) {
-                      AppPeriodPreset.month => CashflowJournalPeriod.month,
-                      AppPeriodPreset.year => CashflowJournalPeriod.year,
-                      _ => CashflowJournalPeriod.all,
-                    });
+      body: LayoutBuilder(
+        builder: (context, bodyConstraints) {
+          // Заголовок фильтров (табы 64 + вид операций 40 + переключатель 48
+          // + зазор 4) и минимум списка (120) резервируются; раскрытая панель
+          // скроллится внутри остатка, чтобы на 360×640/1.3 не было overflow.
+          const headerHeight = 64 + 40 + 4 + 48;
+          final double? maxPanelHeight = bodyConstraints.hasBoundedHeight
+              ? (bodyConstraints.maxHeight - headerHeight - 120).clamp(
+                  0.0,
+                  double.infinity,
+                )
+              : null;
+          return Column(
+            children: [
+              Padding(
+                // Горизонтальный отступ как у фильтров ниже (md), чтобы
+                // левый край табов совпадал с поиском и селектами (22.79).
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                // Одиночный ряд табов — на всю ширину контейнера (22.79).
+                child: OperationsTabs(
+                  current: 'cashflow',
+                  onChanged: widget.onTabChanged,
+                ),
+              ),
+              SignalBuilder(
+                builder: (context) {
+                  final vm = _viewModel;
+                  final state = vm.state.value;
+                  if (state is! ViewData<List<CashflowEntry>> ||
+                      (state.value.isEmpty && !vm.filtersActive)) {
+                    return const SizedBox.shrink();
                   }
-                },
-                onChanged: vm.setCustomPeriod,
-              );
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppSearchField(
-                      controller: _search,
-                      label: l10n.cashflowSearchLabel,
-                      hint: l10n.cashflowSearchHint,
-                      onChanged: vm.setQuery,
-                      onClear: () => vm.setQuery(''),
-                      clearTooltip: l10n.cashflowSearchClear,
+                  final listEmpty = state.value.isEmpty;
+                  // Под табами всегда только вид операций (23.3); остальные
+                  // фильтры скрыты до нажатия «Показать все фильтры».
+                  final kindControl = AppSegmentedControl<CashflowKind?>(
+                    selected: {vm.kind.value},
+                    onSelectionChanged: (values) => vm.setKind(values.single),
+                    segments: [
+                      AppSegment<CashflowKind?>(
+                        value: null,
+                        label: l10n.cashflowFilterAll,
+                      ),
+                      AppSegment<CashflowKind?>(
+                        value: CashflowKind.income,
+                        label: l10n.cashflowIncome,
+                      ),
+                      AppSegment<CashflowKind?>(
+                        value: CashflowKind.expense,
+                        label: l10n.cashflowExpense,
+                      ),
+                    ],
+                  );
+                  final activeAdditional = vm.additionalFiltersCount;
+                  final toggleLabel = _filtersExpanded
+                      ? l10n.operationsFiltersHide
+                      : activeAdditional > 0
+                      ? l10n.operationsFiltersShowCount(activeAdditional)
+                      : l10n.operationsFiltersShow;
+                  final header = Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    // Селект вида и период: в ряд на широком экране, на
-                    // компактном — столбцом во всю ширину (22.80).
-                    LayoutBuilder(
-                      builder: (context, constraints) =>
-                          constraints.maxWidth < AppSpacing.twoColumnBreakpoint
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                kindField,
-                                const SizedBox(height: AppSpacing.sm),
-                                periodField,
-                              ],
-                            )
-                          : Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: kindField),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(child: periodField),
-                              ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        kindControl,
+                        const SizedBox(height: AppSpacing.xxs),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: MergeSemantics(
+                            child: Semantics(
+                              expanded: _filtersExpanded,
+                              child: AppButton(
+                                label: toggleLabel,
+                                icon: _filtersExpanded
+                                    ? shadcn.LucideIcons.chevronUp
+                                    : shadcn.LucideIcons.chevronDown,
+                                variant: AppButtonVariant.text,
+                                onPressed: () => setState(
+                                  () => _filtersExpanded = !_filtersExpanded,
+                                ),
+                              ),
                             ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    // Общий фильтр — полноширинное поле как у селекта
-                    // (22.77): пусто — плейсхолдер «Все фильтры», выбрано —
-                    // чипы с крестиком, блок растёт по высоте.
-                    AppFilterField(
-                      placeholder: l10n.cashflowAllFilters,
-                      semanticLabel: l10n.cashflowFilters,
-                      onTap: _openAdvancedFilters,
-                      chips: [
-                        if (vm.categoryId.value case final categoryId?)
-                          AppChip(
-                            label:
-                                vm.categories.value
-                                    .where((c) => c.id == categoryId)
-                                    .firstOrNull
-                                    ?.name ??
-                                l10n.cashflowCategoryLabel,
-                            onDeleted: () => vm.setCategory(null),
-                            deleteTooltip: l10n.cashflowFilterChipClear,
-                          ),
-                        if (vm.propertyId.value case final propertyId?)
-                          AppChip(
-                            label:
-                                vm.properties.value
-                                    .where((p) => p.id == propertyId)
-                                    .firstOrNull
-                                    ?.name ??
-                                l10n.cashflowPropertyLabel,
-                            onDeleted: () => vm.setProperty(null),
-                            deleteTooltip: l10n.cashflowFilterChipClear,
-                          ),
-                        if (vm.accountId.value case final accountId?)
-                          AppChip(
-                            label:
-                                vm.accounts.value
-                                    .where((a) => a.id == accountId)
-                                    .firstOrNull
-                                    ?.name ??
-                                l10n.cashflowAccountLabel,
-                            onDeleted: () => vm.setAccount(null),
-                            deleteTooltip: l10n.cashflowFilterChipClear,
-                          ),
-                        if (vm.currencyCode.value case final code?)
-                          AppChip(
-                            label: code,
-                            onDeleted: () => vm.setCurrency(null),
-                            deleteTooltip: l10n.cashflowFilterChipClear,
+                  );
+                  // Поля фильтров собираются в фазе build (чтение сигналов
+                  // подписывает SignalBuilder); LayoutBuilder только раскладывает.
+                  final periodField = AppPeriodField(
+                    label: l10n.cashflowFilterPeriodLabel,
+                    value: vm.effectiveRange,
+                    today: vm.today,
+                    earliest: vm.earliestDate.value,
+                    onSelected: (selection) {
+                      if (selection.preset == AppPeriodPreset.custom) {
+                        vm.setCustomPeriod(selection.range);
+                      } else {
+                        vm.setPeriod(switch (selection.preset) {
+                          AppPeriodPreset.month => CashflowJournalPeriod.month,
+                          AppPeriodPreset.year => CashflowJournalPeriod.year,
+                          _ => CashflowJournalPeriod.all,
+                        });
+                      }
+                    },
+                    onChanged: vm.setCustomPeriod,
+                  );
+                  final filters = Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppSearchField(
+                          controller: _search,
+                          label: l10n.cashflowSearchLabel,
+                          hint: l10n.cashflowSearchHint,
+                          onChanged: vm.setQuery,
+                          onClear: () => vm.setQuery(''),
+                          clearTooltip: l10n.cashflowSearchClear,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        periodField,
+                        const SizedBox(height: AppSpacing.xs),
+                        // Общий фильтр — полноширинное поле как у селекта
+                        // (22.77): пусто — плейсхолдер «Все фильтры», выбрано —
+                        // чипы с крестиком, блок растёт по высоте.
+                        AppFilterField(
+                          placeholder: l10n.cashflowAllFilters,
+                          semanticLabel: l10n.cashflowFilters,
+                          onTap: _openAdvancedFilters,
+                          chips: [
+                            if (vm.categoryId.value case final categoryId?)
+                              AppChip(
+                                label:
+                                    vm.categories.value
+                                        .where((c) => c.id == categoryId)
+                                        .firstOrNull
+                                        ?.name ??
+                                    l10n.cashflowCategoryLabel,
+                                onDeleted: () => vm.setCategory(null),
+                                deleteTooltip: l10n.cashflowFilterChipClear,
+                              ),
+                            if (vm.propertyId.value case final propertyId?)
+                              AppChip(
+                                label:
+                                    vm.properties.value
+                                        .where((p) => p.id == propertyId)
+                                        .firstOrNull
+                                        ?.name ??
+                                    l10n.cashflowPropertyLabel,
+                                onDeleted: () => vm.setProperty(null),
+                                deleteTooltip: l10n.cashflowFilterChipClear,
+                              ),
+                            if (vm.accountId.value case final accountId?)
+                              AppChip(
+                                label:
+                                    vm.accounts.value
+                                        .where((a) => a.id == accountId)
+                                        .firstOrNull
+                                        ?.name ??
+                                    l10n.cashflowAccountLabel,
+                                onDeleted: () => vm.setAccount(null),
+                                deleteTooltip: l10n.cashflowFilterChipClear,
+                              ),
+                            if (vm.currencyCode.value case final code?)
+                              AppChip(
+                                label: code,
+                                onDeleted: () => vm.setCurrency(null),
+                                deleteTooltip: l10n.cashflowFilterChipClear,
+                              ),
+                          ],
+                        ),
+                        if (vm.filtersActive && !listEmpty)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: AppButton(
+                              label: l10n.cashflowResetFilters,
+                              variant: AppButtonVariant.text,
+                              onPressed: _resetFilters,
+                            ),
                           ),
                       ],
                     ),
-                    if (vm.filtersActive && !listEmpty)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: AppButton(
-                          label: l10n.cashflowResetFilters,
-                          variant: AppButtonVariant.text,
-                          onPressed: _resetFilters,
+                  );
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      header,
+                      if (_filtersExpanded)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: maxPanelHeight ?? double.infinity,
+                          ),
+                          child: SingleChildScrollView(child: filters),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              Expanded(
+                child: SignalBuilder(
+                  builder: (context) {
+                    final vm = _viewModel;
+                    return switch (vm.state.value) {
+                      ViewLoading() => Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < 4; i++) ...[
+                              const AppSkeleton(
+                                width: double.infinity,
+                                height: 56,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                          ],
                         ),
                       ),
-                  ],
+                      ViewError() => AppErrorState(
+                        title: l10n.errorStateTitle,
+                        message: l10n.errorStateMessage,
+                        errorLabel: l10n.errorLabel,
+                        retryLabel: l10n.retry,
+                        onRetry: vm.init,
+                      ),
+                      ViewData(:final value) =>
+                        value.isEmpty
+                            ? AppListView(
+                                children: [
+                                  if (vm.filtersActive)
+                                    AppEmptyState(
+                                      icon: shadcn.LucideIcons.searchX,
+                                      title: l10n.cashflowFilteredEmptyTitle,
+                                      message:
+                                          l10n.cashflowFilteredEmptyMessage,
+                                      actionLabel: l10n.cashflowResetFilters,
+                                      onAction: _resetFilters,
+                                    )
+                                  else
+                                    AppEmptyState(
+                                      icon: shadcn.LucideIcons.receiptText,
+                                      title: l10n.cashflowEmptyTitle,
+                                      message: l10n.cashflowEmptyMessage,
+                                      actionLabel: l10n.cashflowAdd,
+                                      onAction: _add,
+                                    ),
+                                ],
+                              )
+                            : _journal(context, l10n, vm, value),
+                    };
+                  },
                 ),
-              );
-            },
-          ),
-          Expanded(
-            child: SignalBuilder(
-              builder: (context) {
-                final vm = _viewModel;
-                return switch (vm.state.value) {
-                  ViewLoading() => Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < 4; i++) ...[
-                          const AppSkeleton(width: double.infinity, height: 56),
-                          const SizedBox(height: AppSpacing.sm),
-                        ],
-                      ],
-                    ),
-                  ),
-                  ViewError() => AppErrorState(
-                    title: l10n.errorStateTitle,
-                    message: l10n.errorStateMessage,
-                    errorLabel: l10n.errorLabel,
-                    retryLabel: l10n.retry,
-                    onRetry: vm.init,
-                  ),
-                  ViewData(:final value) =>
-                    value.isEmpty
-                        ? AppListView(
-                            children: [
-                              if (vm.filtersActive)
-                                AppEmptyState(
-                                  icon: shadcn.LucideIcons.searchX,
-                                  title: l10n.cashflowFilteredEmptyTitle,
-                                  message: l10n.cashflowFilteredEmptyMessage,
-                                  actionLabel: l10n.cashflowResetFilters,
-                                  onAction: _resetFilters,
-                                )
-                              else
-                                AppEmptyState(
-                                  icon: shadcn.LucideIcons.receiptText,
-                                  title: l10n.cashflowEmptyTitle,
-                                  message: l10n.cashflowEmptyMessage,
-                                  actionLabel: l10n.cashflowAdd,
-                                  onAction: _add,
-                                ),
-                            ],
-                          )
-                        : _journal(context, l10n, vm, value),
-                };
-              },
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -458,18 +512,27 @@ class _CashflowScreenState extends State<CashflowScreen> {
         }
         final entry = item as CashflowEntry;
         final income = entry.kind == CashflowKind.income;
-        return AppOperationListTile(
-          key: ValueKey(entry.id),
-          title: vm.categoryName(entry.categoryId),
-          typeLabel: income ? l10n.cashflowIncome : l10n.cashflowExpense,
-          icon: income
-              ? shadcn.LucideIcons.arrowDownLeft
-              : shadcn.LucideIcons.arrowUpRight,
-          amountText: '${income ? '+' : '−'}${vm.formatAmount(entry)}',
-          dateText: '',
-          tone: income ? AppMoneyTone.income : AppMoneyTone.expense,
-          comment: entry.comment,
-          onTap: () => _open(entry.id),
+        final hasNextInSameDay =
+            index < items.length && items[index] is CashflowEntry;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppOperationListTile(
+              key: ValueKey(entry.id),
+              title: vm.categoryName(entry.categoryId),
+              typeLabel: income ? l10n.cashflowIncome : l10n.cashflowExpense,
+              icon: income
+                  ? shadcn.LucideIcons.arrowDownLeft
+                  : shadcn.LucideIcons.arrowUpRight,
+              amountText: '${income ? '+' : '−'}${vm.formatAmount(entry)}',
+              dateText: '',
+              tone: income ? AppMoneyTone.income : AppMoneyTone.expense,
+              comment: entry.comment,
+              onTap: () => _open(entry.id),
+            ),
+            if (hasNextInSameDay)
+              const AppDivider(indent: AppSpacing.md, endIndent: AppSpacing.md),
+          ],
         );
       },
     );

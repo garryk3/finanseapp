@@ -175,6 +175,39 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('23.7: AppListTile selected — фон и семантика selected', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        testApp(AppListTile(title: 'Валюты', selected: true, onTap: () {})),
+      );
+      final context = tester.element(find.byType(AppListTile));
+      final scheme = AppTheme.of(context).colorScheme;
+      final clickable = tester.widget<shadcn.Clickable>(
+        find.descendant(
+          of: find.byType(AppListTile),
+          matching: find.byType(shadcn.Clickable),
+        ),
+      );
+      final selectedDecoration =
+          clickable.decoration?.resolve(<WidgetState>{}) as BoxDecoration?;
+      expect(selectedDecoration?.color, scheme.secondaryContainer);
+      final pressedDecoration = clickable.decoration?.resolve(<WidgetState>{
+        WidgetState.pressed,
+      }) as BoxDecoration?;
+      expect(pressedDecoration?.color, isNotNull);
+      expect(
+        tester
+            .getSemantics(find.byType(AppListTile))
+            .flagsCollection
+            .isSelected
+            .toBoolOrNull(),
+        isTrue,
+      );
+      handle.dispose();
+    });
+
     testWidgets('AppListTile disabled не вызывает callback', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
@@ -186,6 +219,50 @@ void main() {
       await tester.pump();
       expect(taps, 0);
     });
+
+    testWidgets(
+      'компактные размеры: AppCard padding 12, AppListTile 48dp, шапка секции (23.2)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppSectionHeader(title: 'Секция'),
+                AppCard(child: SizedBox(height: 20)),
+                SizedBox(width: 360, child: AppListTile(title: 'Валюты')),
+              ],
+            ),
+          ),
+        );
+
+        final card = tester.widget<AppCard>(find.byType(AppCard));
+        expect(card.padding, const EdgeInsets.all(AppSpacing.sm));
+
+        final headerPadding = tester.widget<Padding>(
+          find
+              .descendant(
+                of: find.byType(AppSectionHeader),
+                matching: find.byType(Padding),
+              )
+              .first,
+        );
+        expect(
+          headerPadding.padding,
+          const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
+        );
+
+        expect(
+          tester.getSize(find.byType(AppListTile)).height,
+          AppSpacing.minTouchTarget,
+        );
+      },
+    );
   });
 
   group('AppChip', () {

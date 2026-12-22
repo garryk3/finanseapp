@@ -15,13 +15,21 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_screen.dart';
+import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
+import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
+import 'package:finanseapp/uikit/app_filter_field.dart';
+import 'package:finanseapp/uikit/app_operation_list_tile.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
+import 'package:finanseapp/uikit/app_search_field.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -236,19 +244,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Продукты'), findsOneWidget);
 
-    // Вид выбирается селектом (22.15): триггер → пункт «Доход».
+    // Вид операции — сегмент под табами (23.3): выбираем «Доход».
     await tester.tap(
       find.descendant(
-        of: find.byType(AppSelect<CashflowKind?>),
-        matching: find.byWidgetPredicate(
-          (w) => w.runtimeType.toString().startsWith('Select<'),
-        ),
+        of: find.byType(AppSegmentedControl<CashflowKind?>),
+        matching: find.text(l10n.cashflowIncome),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text(l10n.cashflowIncome).last);
-    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text(l10n.cashflowFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.cashflowEmptyTitle), findsNothing);
@@ -261,8 +264,8 @@ void main() {
     expect(find.text('Продукты'), findsOneWidget);
   });
 
-  CashflowEntry entryAt(LocalDate date) => CashflowEntry(
-    id: 1,
+  CashflowEntry entryAt(LocalDate date, {int id = 1}) => CashflowEntry(
+    id: id,
     kind: CashflowKind.expense,
     categoryId: 20,
     amount: const Money(minorUnits: 10000, currencyCode: 'RUB'),
@@ -282,6 +285,194 @@ void main() {
     assetRepository: FakeAssets(),
     today: LocalDate(2026, 1, 3),
   );
+
+  testWidgets('23.7: разделитель между операциями внутри одной даты', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = viewModel([
+      entryAt(LocalDate(2026, 1, 2), id: 1),
+      entryAt(LocalDate(2026, 1, 2), id: 2),
+    ]);
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(AppOperationListTile), findsNWidgets(2));
+    expect(find.byType(AppDivider), findsOneWidget);
+  });
+
+  testWidgets('фильтры Операций одной компактной высоты 40dp (23.5)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    const expected = AppSpacing.controlHeight;
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    expect(
+      tester.getRect(find.byType(OperationsTabs)).height,
+      closeTo(expected, 0.5),
+    );
+    final kindControl = find.byType(AppSegmentedControl<CashflowKind?>);
+    expect(tester.getRect(kindControl).height, closeTo(expected, 0.5));
+    // Остальные фильтры скрыты до раскрытия панели (23.3).
+    expect(find.byType(AppSearchField), findsNothing);
+    expect(find.byType(AppPeriodField), findsNothing);
+    expect(find.byType(AppFilterField), findsNothing);
+
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    expect(
+      tester
+          .getRect(
+            find.descendant(
+              of: find.byType(AppSearchField),
+              matching: find.byType(shadcn.TextField),
+            ),
+          )
+          .height,
+      closeTo(expected, 0.5),
+    );
+    final periodField = find.descendant(
+      of: find.byType(AppPeriodField),
+      matching: find.byType(shadcn.Clickable),
+    );
+    expect(tester.getRect(periodField).height, closeTo(expected, 0.5));
+    expect(
+      tester.getRect(find.byType(AppFilterField)).height,
+      closeTo(expected, 0.5),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('23.3: под табами только вид операций, фильтры сворачиваются', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(AppSegmentedControl<CashflowKind?>), findsOneWidget);
+    expect(find.byType(AppSearchField), findsNothing);
+    expect(find.byType(AppPeriodField), findsNothing);
+    expect(find.byType(AppFilterField), findsNothing);
+    expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.byType(AppButton))
+          .getSemanticsData()
+          .flagsCollection
+          .isExpanded
+          .toBoolOrNull(),
+      isFalse,
+    );
+
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    expect(find.byType(AppSearchField), findsOneWidget);
+    expect(find.byType(AppPeriodField), findsOneWidget);
+    expect(find.byType(AppFilterField), findsOneWidget);
+    expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.byType(AppButton))
+          .getSemanticsData()
+          .flagsCollection
+          .isExpanded
+          .toBoolOrNull(),
+      isTrue,
+    );
+
+    // Активные дополнительные фильтры отражаются счётчиком на свёрнутой
+    // кнопке, а выбор сохраняется при сворачивании/раскрытии.
+    vm.setCategory(20);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.operationsFiltersHide));
+    await tester.pump();
+    expect(find.text(l10n.operationsFiltersShowCount(1)), findsOneWidget);
+    expect(find.byType(AppChip), findsNothing);
+    expect(vm.categoryId.value, 20);
+
+    await tester.tap(find.text(l10n.operationsFiltersShowCount(1)));
+    await tester.pump();
+    expect(find.byType(AppChip), findsOneWidget);
+    expect(vm.categoryId.value, 20);
+    semantics.dispose();
+  });
+
+  testWidgets('23.3: 360x640/1.3 раскрытая панель фильтров без overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    expect(find.byType(AppFilterField), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'диалог фильтров: отступ между категорией и недвижимостью (22.48)',
@@ -305,6 +496,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
       // Попап открывает иконка фильтров (22.64), а не текстовая кнопка.
       await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters));
       await tester.pump(const Duration(milliseconds: 300));
@@ -347,6 +540,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
       // Текстовой кнопки «Фильтры» больше нет — только иконка/чипы.
       expect(find.text(l10n.cashflowFilters), findsNothing);
       expect(find.byType(AppChip), findsNothing);

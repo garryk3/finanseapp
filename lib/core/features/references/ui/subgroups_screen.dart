@@ -7,6 +7,7 @@ import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:finanseapp/core/features/references/ui/subgroups_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
@@ -155,33 +156,43 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
         itemCount: items.length,
         itemBuilder: (context, index) {
           final item = items[index];
-          return AppListTile(
-            key: ValueKey(item.subgroup.id),
-            title: item.subgroup.name,
-            subtitle: l10n.subgroupAssetsCount(item.assetCount),
-            leading: AppIcon(_kindIcon),
-            semanticLabel:
-                '${item.subgroup.name}, '
-                '${l10n.subgroupAssetsCount(item.assetCount)}',
-            trailing: AppPopupMenu<_SubgroupAction>(
-              tooltip: l10n.subgroupActionsTooltip,
-              items: [
-                AppPopupMenuItem(
-                  value: _SubgroupAction.rename,
-                  label: l10n.subgroupEditTooltip,
-                  icon: shadcn.LucideIcons.pencil,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppListTile(
+                key: ValueKey(item.subgroup.id),
+                title: item.subgroup.name,
+                subtitle: l10n.subgroupAssetsCount(item.assetCount),
+                leading: AppIcon(_kindIcon),
+                semanticLabel:
+                    '${item.subgroup.name}, '
+                    '${l10n.subgroupAssetsCount(item.assetCount)}',
+                trailing: AppPopupMenu<_SubgroupAction>(
+                  tooltip: l10n.subgroupActionsTooltip,
+                  items: [
+                    AppPopupMenuItem(
+                      value: _SubgroupAction.rename,
+                      label: l10n.subgroupEditTooltip,
+                      icon: shadcn.LucideIcons.pencil,
+                    ),
+                    AppPopupMenuItem(
+                      value: _SubgroupAction.delete,
+                      label: l10n.subgroupDeleteTooltip,
+                      icon: shadcn.LucideIcons.trash2,
+                    ),
+                  ],
+                  onSelected: (action) => switch (action) {
+                    _SubgroupAction.rename => _rename(item),
+                    _SubgroupAction.delete => _delete(items, item),
+                  },
                 ),
-                AppPopupMenuItem(
-                  value: _SubgroupAction.delete,
-                  label: l10n.subgroupDeleteTooltip,
-                  icon: shadcn.LucideIcons.trash2,
+              ),
+              if (index < items.length - 1)
+                const AppDivider(
+                  indent: AppSpacing.md,
+                  endIndent: AppSpacing.md,
                 ),
-              ],
-              onSelected: (action) => switch (action) {
-                _SubgroupAction.rename => _rename(item),
-                _SubgroupAction.delete => _delete(items, item),
-              },
-            ),
+            ],
           );
         },
       );

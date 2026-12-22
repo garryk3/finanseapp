@@ -5,10 +5,10 @@
 ## Каркас и пути
 
 - Git-корень = Flutter-пакет (`pubspec.yaml`, `lib/`, `test/`, `integration_test/`). Все `flutter`/`dart` команды — из корня репозитория.
-- `lib/main.dart` → `lib/app/` (`MaterialApp.router`, темы, ru-локаль), `lib/app/router.dart` (go_router), `lib/app/theme/` (дизайн-токены).
+- `lib/main.dart` → `lib/app/` (`ShadcnApp.router`, темы, ru-локаль), `lib/app/router.dart` (go_router), `lib/app/theme/` (дизайн-токены).
 - `lib/core/`: `di/service_locator.dart` (manual DI), `features/<feature>/{data,ui}/` — контекстные виджеты в `ui/`.
 - `lib/uikit/` — единый источник базовых компонентов (`AppScaffold`, `AppText`, `AppButton`, `AppSection`/`AppSectionHeader`, `AppCard`, `AppListTile`, `AppDialog`, `AppSpinner` и др. — полный список в `AGENTS.md`). Новый UI собирается только из них.
-- Импорты виджетного слоя — `package:material_ui/material_ui.dart` (Flutter 3.50; `flutter/material` deprecated, ловится `--fatal-infos`). Делегаты локализации — `GlobalMaterialLocalizations.delegates` из material_ui + `AppLocalizations.delegate`.
+- Импорты вне `lib/uikit/` и `lib/app/theme/` — `package:flutter/widgets.dart` (базовые виджеты) и `package:shadcn_flutter/shadcn_flutter.dart` только через контракты `lib/uikit/`; сырые виджеты пакета в feature UI запрещены `restrict_raw_flutter`. Делегат локализации — `AppLocalizations.delegate`.
 - Видимые строки — только через `lib/l10n/app_ru.arb` (ключи, не «голые» строки). Тесты проверяют русские строки `AppLocalizations`.
 
 ## Трекеры
@@ -31,7 +31,7 @@
 
 - Ревью запускается **один раз на релиз, в релизной ветке** `release/<version>` (до слияния в `main`), по релизному диффу; generated-файлы вне области ревью.
 - `task-reviewer` — ревью релизного диффа (вердикт SHIP / SHIP WITH FIXES / DO NOT SHIP).
-- `design-reviewer` — ревью UI по `DESIGN.md` (вердикт APPROVE / APPROVE WITH FIXES / REDESIGN REQUIRED).
+- `design-reviewer` — ревью UI по `DESIGN.md` (вердикт APPROVE / APPROVE WITH FIXES / REDESIGN REQUIRED; не закрытые `High` из APPROVE WITH FIXES и `REDESIGN REQUIRED` блокируют слияние в `main`).
 - `plan-review` — проверка `PLAN.md` перед релизом.
 - `release-manager` — публикация релизов (слияние `release/<version>` → `main`, теги `v*`), сжатие `PLAN.md` после релиза.
 - `android-tester` — ручной QA в Android-эмуляторе, ведёт `TEST_PLAN.md` (короткие прогоны — пачкой на этап).

@@ -221,7 +221,7 @@ class DashboardSafetyCushion extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: AppText(phrase, style: textTheme.headlineSmall),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs),
                   // D21.4/H3: подпись среднего расхода остаётся читаемой —
                   // блюрится только сумма.
                   Wrap(

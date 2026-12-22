@@ -9,6 +9,7 @@ import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.d
 import 'package:finanseapp/core/features/currencies/ui/currencies_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
@@ -169,42 +170,52 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
             if (isBase) l10n.baseCurrencyCurrent,
             if (!currency.isEnabled) l10n.currencyDisabledLabel,
           ].join(' · ');
-          return AppListTile(
-            key: ValueKey(currency.code),
-            title: '${currency.code} · ${currency.name}',
-            subtitle: meta,
-            enabled: currency.isEnabled,
-            semanticLabel: '${currency.code} · ${currency.name}, $meta',
-            leading: const AppIcon(shadcn.LucideIcons.banknote),
-            trailing: AppPopupMenu<_CurrencyAction>(
-              tooltip: l10n.currencyActionsTooltip,
-              items: [
-                AppPopupMenuItem(
-                  value: _CurrencyAction.toggle,
-                  label: currency.isEnabled
-                      ? l10n.currencyToggleDisable
-                      : l10n.currencyToggleEnable,
-                  icon: currency.isEnabled
-                      ? shadcn.LucideIcons.eyeOff
-                      : shadcn.LucideIcons.eye,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppListTile(
+                key: ValueKey(currency.code),
+                title: '${currency.code} · ${currency.name}',
+                subtitle: meta,
+                enabled: currency.isEnabled,
+                semanticLabel: '${currency.code} · ${currency.name}, $meta',
+                leading: const AppIcon(shadcn.LucideIcons.banknote),
+                trailing: AppPopupMenu<_CurrencyAction>(
+                  tooltip: l10n.currencyActionsTooltip,
+                  items: [
+                    AppPopupMenuItem(
+                      value: _CurrencyAction.toggle,
+                      label: currency.isEnabled
+                          ? l10n.currencyToggleDisable
+                          : l10n.currencyToggleEnable,
+                      icon: currency.isEnabled
+                          ? shadcn.LucideIcons.eyeOff
+                          : shadcn.LucideIcons.eye,
+                    ),
+                    AppPopupMenuItem(
+                      value: _CurrencyAction.rename,
+                      label: l10n.currencyRename,
+                      icon: shadcn.LucideIcons.pencil,
+                    ),
+                    AppPopupMenuItem(
+                      value: _CurrencyAction.delete,
+                      label: l10n.currencyDelete,
+                      icon: shadcn.LucideIcons.trash2,
+                    ),
+                  ],
+                  onSelected: (action) => switch (action) {
+                    _CurrencyAction.toggle => _toggle(currency),
+                    _CurrencyAction.rename => _rename(currency),
+                    _CurrencyAction.delete => _delete(currency),
+                  },
                 ),
-                AppPopupMenuItem(
-                  value: _CurrencyAction.rename,
-                  label: l10n.currencyRename,
-                  icon: shadcn.LucideIcons.pencil,
+              ),
+              if (index < currencies.length - 1)
+                const AppDivider(
+                  indent: AppSpacing.md,
+                  endIndent: AppSpacing.md,
                 ),
-                AppPopupMenuItem(
-                  value: _CurrencyAction.delete,
-                  label: l10n.currencyDelete,
-                  icon: shadcn.LucideIcons.trash2,
-                ),
-              ],
-              onSelected: (action) => switch (action) {
-                _CurrencyAction.toggle => _toggle(currency),
-                _CurrencyAction.rename => _rename(currency),
-                _CurrencyAction.delete => _delete(currency),
-              },
-            ),
+            ],
           );
         },
       );

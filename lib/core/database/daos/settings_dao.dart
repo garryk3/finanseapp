@@ -76,9 +76,15 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
         _ => AppThemePreference.system,
       };
 
+  /// Поток ставки налога с процентов, % (23.4); отсутствие/мусор — дефолт.
+  Stream<int> watchTaxRatePercent() =>
+      watchValue(taxRatePercentSettingKey).map(_parseTaxRatePercent);
+
   /// Ставка налога с процентов, % (D21.6/X2); отсутствие/мусор — дефолт.
-  Future<int> getTaxRatePercent() async {
-    final raw = await getValue(taxRatePercentSettingKey);
+  Future<int> getTaxRatePercent() async =>
+      _parseTaxRatePercent(await getValue(taxRatePercentSettingKey));
+
+  static int _parseTaxRatePercent(String? raw) {
     final parsed = raw == null ? null : int.tryParse(raw);
     if (parsed == null ||
         parsed < minTaxRatePercent ||

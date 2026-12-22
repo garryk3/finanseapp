@@ -6,6 +6,7 @@ import 'package:finanseapp/core/database/daos/audit_dao.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
 import 'package:finanseapp/core/database/daos/currencies_dao.dart';
 import 'package:finanseapp/core/database/daos/goals_dao.dart';
+import 'package:finanseapp/core/database/daos/notifications_dao.dart';
 import 'package:finanseapp/core/database/daos/references_dao.dart';
 import 'package:finanseapp/core/database/daos/recurring_dao.dart';
 import 'package:finanseapp/core/database/daos/settings_dao.dart';
@@ -46,6 +47,9 @@ import 'package:finanseapp/core/features/recurring/data/recurring_repository_imp
 import 'package:finanseapp/core/features/recurring/domain/recurring_repository.dart';
 import 'package:finanseapp/core/features/recurring/logic/recurring_catchup_service.dart';
 import 'package:finanseapp/core/features/recurring/logic/recurring_generator.dart';
+import 'package:finanseapp/core/features/notifications/data/notification_repository_impl.dart';
+import 'package:finanseapp/core/features/notifications/domain/notification_repository.dart';
+import 'package:finanseapp/core/features/notifications/logic/notification_sync_service.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_view_model.dart';
 import 'package:finanseapp/core/features/settings/data/settings_repository_impl.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
@@ -75,6 +79,10 @@ Future<ServiceLocator> registerCoreServices(
   locator.register<SettingsDao>(db.settingsDao);
   locator.register<AuditDao>(db.auditDao);
   locator.register<RecurringDao>(db.recurringDao);
+  locator.register<NotificationsDao>(db.notificationsDao);
+  locator.register<NotificationRepository>(
+    NotificationRepositoryImpl(db.notificationsDao),
+  );
 
   locator.register<SubgroupRepository>(
     SubgroupRepositoryImpl(db.referencesDao),
@@ -147,8 +155,17 @@ Future<ServiceLocator> registerCoreServices(
       currencyRepository: locator.get<CurrencyRepository>(),
     ),
   );
+  locator.register<NotificationSyncService>(
+    NotificationSyncService(
+      db: db,
+      repository: locator.get<NotificationRepository>(),
+    ),
+  );
   locator.register<RecurringCatchupService>(
-    RecurringCatchupService(generator: locator.get<RecurringGenerator>()),
+    RecurringCatchupService(
+      generator: locator.get<RecurringGenerator>(),
+      notificationSync: locator.get<NotificationSyncService>(),
+    ),
   );
   locator.registerFactory<RecurringRulesViewModel>(
     () => RecurringRulesViewModel(

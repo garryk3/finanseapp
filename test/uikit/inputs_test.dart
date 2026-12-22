@@ -25,17 +25,20 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
-  group('высоты полей форм — единые 48dp (22.61)', () {
+  group('высоты полей форм — единые 40dp (23.5)', () {
     Widget framed(Widget child) => Align(
       alignment: Alignment.topLeft,
       child: SizedBox(width: 360, child: child),
     );
 
-    testWidgets('AppTextField: инпут 48dp, текст по центру', (tester) async {
+    testWidgets('AppTextField: инпут 40dp, текст по центру', (tester) async {
       await tester.pumpWidget(testApp(framed(AppTextField(label: 'Название'))));
       await tester.pump();
       final field = find.byType(shadcn.TextField);
-      expect(tester.getRect(field).height, closeTo(48, 0.5));
+      expect(
+        tester.getRect(field).height,
+        closeTo(AppSpacing.controlHeight, 0.5),
+      );
       final offset =
           (tester.getCenter(find.byType(shadcn.EditableText)).dy -
                   tester.getCenter(field).dy)
@@ -43,7 +46,7 @@ void main() {
       expect(offset, lessThan(1.5));
     });
 
-    testWidgets('AppSelect: триггер 48dp', (tester) async {
+    testWidgets('AppSelect: триггер 40dp', (tester) async {
       await tester.pumpWidget(
         testApp(
           framed(
@@ -59,11 +62,11 @@ void main() {
       await tester.pump();
       expect(
         tester.getRect(find.byType(shadcn.Select<String>)).height,
-        closeTo(48, 0.5),
+        closeTo(AppSpacing.controlHeight, 0.5),
       );
     });
 
-    testWidgets('AppSelect с placeholder: триггер не ниже 48dp (22.69)', (
+    testWidgets('AppSelect с placeholder: триггер не ниже 40dp (23.5)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -85,18 +88,18 @@ void main() {
       await tester.pump();
       expect(
         tester.getRect(find.byType(shadcn.Select<String?>)).height,
-        greaterThanOrEqualTo(48 - 0.5),
+        greaterThanOrEqualTo(AppSpacing.controlHeight - 0.5),
       );
     });
 
-    testWidgets('AppSelectField и AppMultiSelect: поля 48dp', (tester) async {
+    testWidgets('AppSelectField и AppMultiSelect: поля 40dp', (tester) async {
       await tester.pumpWidget(
         testApp(framed(const AppSelectField(valueText: '01.11.2026'))),
       );
       await tester.pump();
       expect(
         tester.getRect(find.byType(shadcn.Clickable)).height,
-        closeTo(48, 0.5),
+        closeTo(AppSpacing.controlHeight, 0.5),
       );
 
       await tester.pumpWidget(
@@ -114,11 +117,11 @@ void main() {
       await tester.pump();
       expect(
         tester.getRect(find.byType(shadcn.Clickable)).height,
-        closeTo(48, 0.5),
+        closeTo(AppSpacing.controlHeight, 0.5),
       );
     });
 
-    testWidgets('AppSearchField и AppPeriodField: поля 48dp (22.79)', (
+    testWidgets('AppSearchField и AppPeriodField: поля 40dp (23.5)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -131,7 +134,7 @@ void main() {
       await tester.pump();
       expect(
         tester.getRect(find.byType(shadcn.TextField)).height,
-        closeTo(48, 0.5),
+        closeTo(AppSpacing.controlHeight, 0.5),
       );
 
       await tester.pumpWidget(
@@ -152,11 +155,11 @@ void main() {
       await tester.pump();
       expect(
         tester.getRect(find.byType(shadcn.Clickable)).height,
-        closeTo(48, 0.5),
+        closeTo(AppSpacing.controlHeight, 0.5),
       );
     });
 
-    testWidgets('AppSwitch: строка фильтра 48dp (22.79)', (tester) async {
+    testWidgets('AppSwitch: строка 48dp по-прежнему (23.5)', (tester) async {
       await tester.pumpWidget(
         testApp(
           framed(
@@ -564,7 +567,7 @@ void main() {
       },
     );
 
-    testWidgets('высота по умолчанию 48dp без явного height (22.79)', (
+    testWidgets('высота по умолчанию 40dp без явного height (23.5)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -589,7 +592,7 @@ void main() {
       final controlRect = tester.getRect(
         find.byType(AppSegmentedControl<String>),
       );
-      expect(controlRect.height, closeTo(48, 0.5));
+      expect(controlRect.height, closeTo(AppSpacing.controlHeight, 0.5));
       expect(controlRect.width, closeTo(360, 0.5));
     });
 
@@ -662,15 +665,30 @@ void main() {
       expect((iconCenter - textCenter).abs(), lessThan(2));
     });
 
-    testWidgets('высота чипса фильтра не ниже 48dp (22.30)', (tester) async {
+    testWidgets('высота чипса фильтра — 40dp (23.5)', (tester) async {
       await tester.pumpWidget(
         testApp(
-          AppFilterChip(label: 'Расходы', selected: true, onSelected: (_) {}),
+          Align(
+            alignment: Alignment.topLeft,
+            child: AppFilterBar(
+              children: [
+                AppFilterChip(
+                  label: 'Расходы',
+                  selected: true,
+                  onSelected: (_) {},
+                ),
+              ],
+            ),
+          ),
         ),
       );
       expect(
+        tester.getSize(find.byType(AppFilterBar)).height,
+        closeTo(AppSpacing.controlHeight, 0.5),
+      );
+      expect(
         tester.getSize(find.byType(AppFilterChip)).height,
-        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+        closeTo(AppSpacing.controlHeight, 0.5),
       );
     });
 
@@ -777,7 +795,7 @@ void main() {
   });
 
   group('AppFilterField (22.77)', () {
-    testWidgets('пусто: плейсхолдер, высота 48dp, тап открывает фильтры', (
+    testWidgets('пусто: плейсхолдер, высота 40dp, тап открывает фильтры', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -804,7 +822,7 @@ void main() {
 
       expect(find.text('Все фильтры'), findsOneWidget);
       final rect = tester.getRect(find.byType(AppFilterField));
-      expect(rect.height, closeTo(48, 1));
+      expect(rect.height, closeTo(AppSpacing.controlHeight, 0.5));
       expect(find.bySemanticsLabel('Фильтры'), findsOneWidget);
 
       await tester.tap(find.text('Все фильтры'));
@@ -849,7 +867,7 @@ void main() {
       expect(find.text('Все фильтры'), findsNothing);
       expect(
         tester.getRect(find.byType(AppFilterField)).height,
-        greaterThan(48),
+        greaterThan(AppSpacing.controlHeight),
       );
 
       await tester.tap(

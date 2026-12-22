@@ -18,8 +18,19 @@ abstract final class AppSpacing {
   /// как отсутствие отступа, поэтому подпись отделяется шагом xs.
   static const double labelGap = xs;
 
-  /// Минимальный touch target (WCAG 2.2 AA).
+  /// Минимальный touch target (WCAG 2.2 AA) для самостоятельных действий
+  /// (иконки, FAB, primary CTA, список).
   static const double minTouchTarget = 48;
+
+  /// Высота компактных фильтров, полей и сегментов (этап 23.5): единое
+  /// уменьшенное значение для табов, селектов, инпутов, поиска, периода и
+  /// поля фильтров. Осознанное исключение из [minTouchTarget] по решению
+  /// владельца; standalone-кнопки остаются ≥48dp.
+  static const double controlHeight = 40;
+
+  /// Вертикальный padding строки списка: компактнее прежних 8dp, чтобы
+  /// строки умещались при сохранении touch target ≥48dp (этап 23.2).
+  static const double listTileVertical = 6;
 
   /// Максимальная ширина контентных сеток (dashboard, аналитика).
   static const double contentMaxWidth = 1200;

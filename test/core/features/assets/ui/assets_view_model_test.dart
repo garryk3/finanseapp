@@ -137,6 +137,9 @@ final class _StreamSettings implements SettingsRepository {
   Future<int> getTaxRatePercent() async => defaultTaxRatePercent;
 
   @override
+  Stream<int> watchTaxRatePercent() => Stream.value(defaultTaxRatePercent);
+
+  @override
   Future<void> setTaxRatePercent(int percent) async {}
 }
 

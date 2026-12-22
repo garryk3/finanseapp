@@ -15,6 +15,7 @@ import 'package:finanseapp/core/features/settings/ui/settings_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_switch.dart';
@@ -63,6 +64,9 @@ final class _Settings implements SettingsRepository {
   Future<void> setBaseCurrency(String code) async {}
   @override
   Future<int> getTaxRatePercent() async => taxRatePercent;
+
+  @override
+  Stream<int> watchTaxRatePercent() => Stream.value(taxRatePercent);
 
   @override
   Future<void> setTaxRatePercent(int percent) async => taxRatePercent = percent;
@@ -365,6 +369,8 @@ void main() {
 
           final tiles = find.byType(AppListTile);
           expect(tester.widgetList(tiles), hasLength(9));
+          // Разделители между строками групп, без хвостовых (23.7).
+          expect(find.byType(AppDivider), findsNWidgets(5));
           // Каждый пункт — внутри карточки секции (видимое отделение
           // от фона, в тёмной теме особенно).
           expect(

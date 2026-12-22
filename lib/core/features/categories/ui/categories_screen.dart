@@ -10,6 +10,7 @@ import 'package:finanseapp/core/features/categories/ui/categories_view_model.dar
 import 'package:finanseapp/core/features/categories/ui/category_conflict_dialog.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
@@ -167,45 +168,55 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             if (category.isPreset) l10n.categoryPresetBadge,
             if (category.archivedAt != null) l10n.categoryArchivedBadge,
           ].join(' · ');
-          return AppListTile(
-            key: ValueKey(category.id),
-            title: category.name,
-            subtitle: badges.isEmpty ? null : badges,
-            enabled: category.archivedAt == null,
-            semanticLabel: badges.isEmpty
-                ? category.name
-                : '${category.name}, $badges',
-            leading: AppIcon(
-              category.kind == CashflowKind.income
-                  ? shadcn.LucideIcons.trendingUp
-                  : shadcn.LucideIcons.trendingDown,
-            ),
-            trailing: AppPopupMenu<_CategoryAction>(
-              tooltip: l10n.categoryActionsTooltip,
-              items: [
-                AppPopupMenuItem(
-                  value: _CategoryAction.rename,
-                  label: l10n.commonRename,
-                  icon: shadcn.LucideIcons.pencil,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppListTile(
+                key: ValueKey(category.id),
+                title: category.name,
+                subtitle: badges.isEmpty ? null : badges,
+                enabled: category.archivedAt == null,
+                semanticLabel: badges.isEmpty
+                    ? category.name
+                    : '${category.name}, $badges',
+                leading: AppIcon(
+                  category.kind == CashflowKind.income
+                      ? shadcn.LucideIcons.trendingUp
+                      : shadcn.LucideIcons.trendingDown,
                 ),
-                if (category.archivedAt == null)
-                  AppPopupMenuItem(
-                    value: _CategoryAction.archive,
-                    label: l10n.categoryArchiveAction,
-                    icon: shadcn.LucideIcons.archive,
-                  ),
-                AppPopupMenuItem(
-                  value: _CategoryAction.delete,
-                  label: l10n.commonDelete,
-                  icon: shadcn.LucideIcons.trash2,
+                trailing: AppPopupMenu<_CategoryAction>(
+                  tooltip: l10n.categoryActionsTooltip,
+                  items: [
+                    AppPopupMenuItem(
+                      value: _CategoryAction.rename,
+                      label: l10n.commonRename,
+                      icon: shadcn.LucideIcons.pencil,
+                    ),
+                    if (category.archivedAt == null)
+                      AppPopupMenuItem(
+                        value: _CategoryAction.archive,
+                        label: l10n.categoryArchiveAction,
+                        icon: shadcn.LucideIcons.archive,
+                      ),
+                    AppPopupMenuItem(
+                      value: _CategoryAction.delete,
+                      label: l10n.commonDelete,
+                      icon: shadcn.LucideIcons.trash2,
+                    ),
+                  ],
+                  onSelected: (action) => switch (action) {
+                    _CategoryAction.rename => _rename(category),
+                    _CategoryAction.archive => _archive(category),
+                    _CategoryAction.delete => _delete(categories, category),
+                  },
                 ),
-              ],
-              onSelected: (action) => switch (action) {
-                _CategoryAction.rename => _rename(category),
-                _CategoryAction.archive => _archive(category),
-                _CategoryAction.delete => _delete(categories, category),
-              },
-            ),
+              ),
+              if (index < categories.length - 1)
+                const AppDivider(
+                  indent: AppSpacing.md,
+                  endIndent: AppSpacing.md,
+                ),
+            ],
           );
         },
       );

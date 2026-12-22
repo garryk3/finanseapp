@@ -195,11 +195,15 @@ class TransactionsViewModel {
     _subscribe();
   }
 
-  bool get filtersActive =>
-      query.value.trim().isNotEmpty ||
-      kind.value != null ||
-      periodRange.value != null ||
-      assetIds.value.isNotEmpty;
+  /// Число активных дополнительных фильтров (без вида операций, который
+  /// всегда виден под табами) — для счётчика на кнопке «Показать все
+  /// фильтры» (23.3).
+  int get additionalFiltersCount =>
+      (query.value.trim().isNotEmpty ? 1 : 0) +
+      (periodRange.value != null ? 1 : 0) +
+      (assetIds.value.isNotEmpty ? 1 : 0);
+
+  bool get filtersActive => kind.value != null || additionalFiltersCount > 0;
 
   void resetFilters() {
     query.value = '';

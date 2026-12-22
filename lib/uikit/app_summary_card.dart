@@ -92,7 +92,7 @@ class AppSummaryCard extends StatelessWidget {
             ),
           ],
           if (footer != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             footer!,
           ],
         ],

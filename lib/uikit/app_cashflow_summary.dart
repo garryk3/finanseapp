@@ -70,13 +70,13 @@ class AppCashflowSummary extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 softWrap: true,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     for (var i = 0; i < metrics.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(width: AppSpacing.lg),
+                      if (i > 0) const SizedBox(width: AppSpacing.md),
                       // Равные колонки — только в широкой ветке (finance.md §1).
                       Expanded(child: metrics[i]),
                     ],
@@ -88,7 +88,7 @@ class AppCashflowSummary extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     for (var i = 0; i < metrics.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: AppSpacing.md),
+                      if (i > 0) const SizedBox(height: AppSpacing.sm),
                       metrics[i],
                     ],
                   ],

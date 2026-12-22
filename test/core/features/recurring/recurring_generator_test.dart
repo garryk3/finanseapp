@@ -97,6 +97,15 @@ void main() {
 
     expect(report.generated, 3);
     expect(report.pending, isEmpty);
+    expect(report.generatedOperations, hasLength(3));
+    expect(
+      report.generatedOperations.map((op) => op.ruleId),
+      everyElement(ruleId),
+    );
+    expect(
+      report.generatedOperations.map((op) => op.cashflowEntryId).toSet(),
+      hasLength(3),
+    );
     final entries = await entriesOf(ruleId);
     expect(entries.map((entry) => entry.occurredOn.toIsoString()), [
       '2026-09-15',

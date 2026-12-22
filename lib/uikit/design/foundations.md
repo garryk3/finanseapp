@@ -70,6 +70,8 @@ abstract final class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
   static const double minTouchTarget = 48;
+  static const double controlHeight = 40;
+  static const double listTileVertical = 6;
   static const double contentMaxWidth = 1200;
   static const double formMaxWidth = 640;
 }
@@ -83,9 +85,17 @@ abstract final class AppRadii {
 }
 ```
 
-- Screen padding compact 16dp, expanded 24dp; section gap 24dp; item gap 8/12dp.
-- Card radius 16, inputs/buttons 12 (радиусы shadcn-компонентов — дефолты пакета,
-  триггерный хром селектов задаётся `SelectTheme`), sheets 24 top corners.
+- Screen padding compact 16dp, expanded 24dp; section header top 16/bottom 8;
+  masonry compact gap 12dp / expanded 16dp; form field gap 12dp; item gap 8/12dp.
+- Card radius 16, default padding 12dp; list tile minHeight 48dp (vertical 6dp),
+  operation tile vertical 8dp; inputs/buttons 12 (радиусы shadcn-компонентов —
+  дефолты пакета, триггерный хром селектов задаётся `SelectTheme`), sheets 24 top
+  corners.
+- Компактные фильтры/поля/сегменты — высота 40dp (`AppSpacing.controlHeight`, 23.5):
+  `AppSegmentedControl`, `AppTextField` (single-line), `AppSearchField`, `AppPeriodField`,
+  `AppSelect`, `AppMultiSelect`, `AppFilterField`, `AppFilterChip`, `AppFilterBar`.
+  Исключение из 48dp только для этих контролов; standalone иконки, FAB, primary CTA,
+  `AppSwitch`, list actions и очистка поиска (ширина) остаются ≥48dp.
 - Elevation преимущественно 0; иерархия через surfaceContainer roles и 1dp outlineVariant.
 - FAB — композиция shadcn `PrimaryButton` внутри тела `AppScaffold`
   (`Positioned` справа внизу, отступ 16); декоративных теней нет, тени определяет
@@ -93,8 +103,19 @@ abstract final class AppRadii {
 
 ## 3. Типографика
 
-Роли — в именах прежнего Material type scale, значения собираются из примитивов
-shadcn `Typography` (`AppTextTheme.fromShadcn`) без самостоятельного font family:
+Роли — в именах прежнего Material type scale; компактная шкала собирается из
+примитивов shadcn `Typography` (`AppTextTheme.compactTypography` +
+`fromShadcn`) без самостоятельного font family. Минимум 11sp, высоты строк
+заданы явно (display 1.15, headline 1.25, title 1.3, body 1.35, meta 1.3,
+labels 1.2):
+
+| Роль | Размер |
+|---|---|
+| displayLarge / Medium / Small | 36 / 30 / 24 |
+| headlineLarge / Medium / Small | 24 / 20 / 20 |
+| titleLarge / Medium / Small | 17 / 14 / 13 |
+| bodyLarge / Medium / Small | 14 / 13 / 11 |
+| labelLarge / Medium / Small | 13 / 11 / 11 |
 
 | Назначение | Theme style |
 |---|---|
@@ -140,6 +161,7 @@ Grid/axis — outlineVariant/onSurfaceVariant. Конкретные raw chart co
 - Light/dark токены доступны на обеих темах (`AppTheme.of`, `AppSemanticColors.of`)
   и lerp семантики не возвращает null.
 - Contrast test проверяет вычисленные pairs ролей, не hardcoded ожидание hex.
-- 48dp constraints для button/icon/switch/list actions; font scale 1.3 не меняет tokens.
+- 48dp constraints для button/icon/switch/list actions; компактные контролы — 40dp
+  (`controlHeight`); font scale 1.3 не меняет tokens.
 - Seed (в `AppTheme.seedColor`) остаётся единственным literal app brand color вне
   chart/test fixtures и палитры `app_color_scheme.dart`.

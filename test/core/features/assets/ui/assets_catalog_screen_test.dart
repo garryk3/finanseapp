@@ -6,6 +6,7 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_draft.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
@@ -135,6 +136,9 @@ final class FakeSettings implements SettingsRepository {
   Future<void> setBaseCurrency(String code) async {}
   @override
   Future<int> getTaxRatePercent() async => defaultTaxRatePercent;
+
+  @override
+  Stream<int> watchTaxRatePercent() => Stream.value(defaultTaxRatePercent);
 
   @override
   Future<void> setTaxRatePercent(int percent) async {}
@@ -336,9 +340,9 @@ void main() {
     );
     expect(selectRect.top, closeTo(searchRect.top, 1));
     expect(selectRect.height, closeTo(searchRect.height, 1));
-    // Высоты полей — стандарт 48dp (22.69).
-    expect(searchRect.height, closeTo(48, 0.5));
-    expect(selectRect.height, closeTo(48, 0.5));
+    // Высоты полей — компактный стандарт 40dp (23.5).
+    expect(searchRect.height, closeTo(AppSpacing.controlHeight, 0.5));
+    expect(selectRect.height, closeTo(AppSpacing.controlHeight, 0.5));
 
     // Триггер → пункт «Счёт»: остаются только счета.
     await tester.tap(

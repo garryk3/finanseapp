@@ -92,37 +92,22 @@ class AppTopAppBar extends StatelessWidget {
               color: tokens.colorScheme.onSurface,
             )
           : tokens.textTheme.titleLarge,
-      maxLines: 2,
+      // Не рвём короткий/длинный заголовок посреди слова на узких экранах
+      // при шрифте 1.3: одна строка с многоточием (23.10/design review).
+      maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      softWrap: true,
+      softWrap: false,
     );
-    // Корневой (таб) экран без стрелки: равные слоты слева и справа —
-    // заголовок точно по центру экрана даже при действиях справа
-    // (Главная с иконкой глаза, 22.66). Пуш-страницы со стрелкой —
-    // прежняя раскладка 22.58 (центр между leading и actions).
-    final titleRow = resolvedLeading == null && !large
-        ? Row(
-            children: <Widget>[
-              const Expanded(child: SizedBox.shrink()),
-              Expanded(child: titleText),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: actions,
-                ),
-              ),
-            ],
-          )
-        : Row(
-            children: <Widget>[
-              if (resolvedLeading != null) ...<Widget>[
-                resolvedLeading,
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Expanded(child: titleText),
-              ...actions,
-            ],
-          );
+    // Заголовок центрируется относительно полной ширины шапки при любом
+    // составе: root/pushed, со стрелкой «назад», с 0/1/2 actions и large
+    // (23.10). Боковой резерв симметричен и равен максимальной из ширин
+    // leading/actions + gap, поэтому заголовок не заезжает под них и не
+    // смещается при появлении стрелки или действий.
+    final titleRow = _CenteredTitleBar(
+      leading: resolvedLeading,
+      actions: actions,
+      title: titleText,
+    );
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,7 +125,10 @@ class AppTopAppBar extends StatelessWidget {
             child: Align(
               alignment: Alignment.bottomLeft,
               child: Padding(
-                padding: const EdgeInsets.only(right: 16, bottom: 20),
+                // Только нижний отступ: горизонтальные поля AppBar уже
+                // симметричны, поэтому центр заголовка совпадает с центром
+                // экрана и в large-варианте (23.10).
+                padding: const EdgeInsets.only(bottom: 20),
                 child: content,
               ),
             ),
@@ -150,4 +138,102 @@ class AppTopAppBar extends StatelessWidget {
     // локальная обёртка ставит её точечно; под `ShadcnApp` проходит насквозь.
     return AppShadcnLocalTheme(child: bar);
   }
+}
+
+/// Строка шапки: заголовок по центру полной ширины, leading слева,
+/// actions справа (23.10).
+///
+/// Ширины leading/actions измеряются фактически (`CustomMultiChildLayout`),
+/// поэтому заголовок не наезжает на широкие действия (design/task review).
+class _CenteredTitleBar extends StatelessWidget {
+  const _CenteredTitleBar({
+    required this.leading,
+    required this.actions,
+    required this.title,
+  });
+
+  final Widget? leading;
+  final List<Widget> actions;
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: CustomMultiChildLayout(
+        delegate: _CenteredTitleBarDelegate(),
+        children: <Widget>[
+          if (leading != null)
+            LayoutId(id: _TitleBarSlot.leading, child: leading!),
+          LayoutId(id: _TitleBarSlot.title, child: title),
+          if (actions.isNotEmpty)
+            LayoutId(
+              id: _TitleBarSlot.actions,
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _TitleBarSlot { leading, title, actions }
+
+class _CenteredTitleBarDelegate extends MultiChildLayoutDelegate {
+  _CenteredTitleBarDelegate();
+
+  @override
+  void performLayout(Size size) {
+    final leadingSize = hasChild(_TitleBarSlot.leading)
+        ? layoutChild(
+            _TitleBarSlot.leading,
+            BoxConstraints(maxHeight: size.height),
+          )
+        : Size.zero;
+    final actionsSize = hasChild(_TitleBarSlot.actions)
+        ? layoutChild(
+            _TitleBarSlot.actions,
+            BoxConstraints(maxHeight: size.height),
+          )
+        : Size.zero;
+    final side = leadingSize.width > actionsSize.width
+        ? leadingSize.width
+        : actionsSize.width;
+    final reserve = side > 0 ? side + AppSpacing.sm : 0.0;
+    final titleMaxWidth = (size.width - reserve * 2).clamp(0.0, size.width);
+    final titleSize = layoutChild(
+      _TitleBarSlot.title,
+      BoxConstraints(maxWidth: titleMaxWidth, maxHeight: size.height),
+    );
+    positionChild(
+      _TitleBarSlot.title,
+      Offset(
+        (size.width - titleSize.width) / 2,
+        (size.height - titleSize.height) / 2,
+      ),
+    );
+    if (hasChild(_TitleBarSlot.leading)) {
+      positionChild(
+        _TitleBarSlot.leading,
+        Offset(0, (size.height - leadingSize.height) / 2),
+      );
+    }
+    if (hasChild(_TitleBarSlot.actions)) {
+      positionChild(
+        _TitleBarSlot.actions,
+        Offset(
+          size.width - actionsSize.width,
+          (size.height - actionsSize.height) / 2,
+        ),
+      );
+    }
+  }
+
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.constrain(
+    Size(constraints.maxWidth, AppSpacing.minTouchTarget),
+  );
+
+  @override
+  bool shouldRelayout(_CenteredTitleBarDelegate oldDelegate) => false;
 }

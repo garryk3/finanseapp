@@ -1594,6 +1594,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cashflowFilters => 'Фильтры';
 
   @override
+  String get operationsFiltersShow => 'Показать все фильтры';
+
+  @override
+  String get operationsFiltersHide => 'Скрыть фильтры';
+
+  @override
+  String operationsFiltersShowCount(int count) {
+    return 'Показать все фильтры ($count)';
+  }
+
+  @override
   String get cashflowFilterChipClear => 'Сбросить фильтр';
 
   @override
@@ -2004,10 +2015,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboardTaxBaseLabel => 'Проценты по вкладам за год:';
 
   @override
-  String get dashboardTaxRateLabel => 'Ставка налога, %';
-
-  @override
-  String get dashboardTaxRateInvalid => 'Введите число от 0 до 100';
+  String dashboardTaxRateValue(int percent) {
+    return 'Ставка: $percent%';
+  }
 
   @override
   String get dashboardTaxRateUnavailable => 'Не удалось рассчитать: нет курса';
@@ -2090,6 +2100,94 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashboardAddExpense => 'Добавить расход';
+
+  @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get notificationsEmptyTitle => 'Уведомлений нет';
+
+  @override
+  String get notificationsEmptyMessage =>
+      'Здесь появятся события по счетам, автооперациям и целям.';
+
+  @override
+  String get notificationsMarkAllRead => 'Прочитать все';
+
+  @override
+  String get notificationsTooltip => 'Уведомления';
+
+  @override
+  String notificationsTooltipUnread(int count) {
+    return 'Уведомления, непрочитанных: $count';
+  }
+
+  @override
+  String notificationsAccountOverdue(String name, String date) {
+    return 'Счёт «$name» просрочен ($date)';
+  }
+
+  @override
+  String notificationsAccountEndingSoon(String name, String date) {
+    return 'Срок счёта «$name» истекает $date';
+  }
+
+  @override
+  String get notificationsAutoOperationTitle => 'Автооперация';
+
+  @override
+  String get notificationsAutoOperationFixed => 'Регулярный платёж';
+
+  @override
+  String notificationsAutoOperationPending(String reason) {
+    return 'Автооперация не создана: $reason';
+  }
+
+  @override
+  String get notificationsPendingRateUnavailable => 'нет курса';
+
+  @override
+  String get notificationsPendingNegativeBalance => 'недостаточно средств';
+
+  @override
+  String get notificationsPendingCategoryUnavailable => 'категория недоступна';
+
+  @override
+  String get notificationsPendingAssetArchived => 'актив в архиве';
+
+  @override
+  String get notificationsPendingValidation => 'ошибка данных';
+
+  @override
+  String notificationsGoalReached(String name) {
+    return 'Цель «$name» достигнута';
+  }
+
+  @override
+  String get dashboardCashflowDifferenceTitle => 'Доходы и расходы за 3 месяца';
+
+  @override
+  String get dashboardCashflowDifferencePositivePrefix =>
+      'Доходы превышают расходы на';
+
+  @override
+  String get dashboardCashflowDifferenceNegativePrefix =>
+      'Расходы превышают доходы на';
+
+  @override
+  String get dashboardCashflowDifferenceIncreaseIncome =>
+      'Надо увеличить доходы для выхода в 0';
+
+  @override
+  String get dashboardCashflowDifferenceZero => 'Доходы равны расходам';
+
+  @override
+  String get dashboardCashflowDifferenceRateUnavailable =>
+      'Итоги 3 месяцев недоступны без курса.';
+
+  @override
+  String get dashboardCashflowDifferenceUnavailable =>
+      'Не удалось рассчитать разницу за 3 месяца.';
 
   @override
   String get dashboardCashflowDynamics => 'По неделям';

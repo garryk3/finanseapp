@@ -12,7 +12,7 @@
   int64 `minorUnits`; округление half away from zero один раз на итоге.
 - `go_router`, `fl_chart`, `flutter_localizations` + `intl`, русская локаль.
 - Manual DI через конструкторы, feature-first внутри `lib/core/features/`.
-- Material 3 через `package:material_ui/material_ui.dart`; светлая и тёмная темы.
+- UI-ядро `shadcn_flutter` (`ShadcnApp.router`, пресет Zinc + бренд-токен primary); светлая и тёмная темы, M3-имена ролей сохранены только как совместимость токенов.
 - `video_player` — только видео-заставка холодного старта (`assets/video/finsplash.mp4`,
   muted, ≤2.5 с, Android only); на Linux подменяется статичным/пропускается.
 - UI только через `lib/uikit/`; analyzer guard `restrict_raw_flutter` обязателен.

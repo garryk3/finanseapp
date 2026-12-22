@@ -110,14 +110,18 @@ class CashflowViewModel {
 
   void reload() => _subscribe();
 
-  bool get filtersActive =>
-      query.value.trim().isNotEmpty ||
-      kind.value != null ||
-      period.value != CashflowJournalPeriod.all ||
-      categoryId.value != null ||
-      accountId.value != null ||
-      currencyCode.value != null ||
-      propertyId.value != null;
+  /// Число активных дополнительных фильтров (без вида операций, который
+  /// всегда виден под табами) — для счётчика на кнопке «Показать все
+  /// фильтры» (23.3).
+  int get additionalFiltersCount =>
+      (query.value.trim().isNotEmpty ? 1 : 0) +
+      (period.value != CashflowJournalPeriod.all ? 1 : 0) +
+      (categoryId.value != null ? 1 : 0) +
+      (accountId.value != null ? 1 : 0) +
+      (currencyCode.value != null ? 1 : 0) +
+      (propertyId.value != null ? 1 : 0);
+
+  bool get filtersActive => kind.value != null || additionalFiltersCount > 0;
 
   void setQuery(String value) {
     query.value = value;

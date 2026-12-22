@@ -2976,6 +2976,24 @@ abstract class AppLocalizations {
   /// **'Фильтры'**
   String get cashflowFilters;
 
+  /// Кнопка раскрытия дополнительных фильтров на вкладках Операций (23.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все фильтры'**
+  String get operationsFiltersShow;
+
+  /// Кнопка сворачивания дополнительных фильтров на вкладках Операций (23.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть фильтры'**
+  String get operationsFiltersHide;
+
+  /// Кнопка раскрытия фильтров со счётчиком активных дополнительных фильтров (23.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать все фильтры ({count})'**
+  String operationsFiltersShowCount(int count);
+
   /// Тултип крестика чипа выбранного фильтра в журнале.
   ///
   /// In ru, this message translates to:
@@ -3701,17 +3719,11 @@ abstract class AppLocalizations {
   /// **'Проценты по вкладам за год:'**
   String get dashboardTaxBaseLabel;
 
-  /// Поле ставки налога с процентов по вкладам.
+  /// Read-only подпись ставки налога на Главной; меняется в Настройках (23.4).
   ///
   /// In ru, this message translates to:
-  /// **'Ставка налога, %'**
-  String get dashboardTaxRateLabel;
-
-  /// Ошибка нечисловой/вне диапазона ставки налога.
-  ///
-  /// In ru, this message translates to:
-  /// **'Введите число от 0 до 100'**
-  String get dashboardTaxRateInvalid;
+  /// **'Ставка: {percent}%'**
+  String dashboardTaxRateValue(int percent);
 
   /// Inline-состояние блока налога при неустранимой ошибке курса (D21.6/X5).
   ///
@@ -3856,6 +3868,150 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить расход'**
   String get dashboardAddExpense;
+
+  /// Заголовок экрана уведомлений (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get notificationsTitle;
+
+  /// Пустое состояние ленты уведомлений (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомлений нет'**
+  String get notificationsEmptyTitle;
+
+  /// Пояснение пустого состояния уведомлений (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся события по счетам, автооперациям и целям.'**
+  String get notificationsEmptyMessage;
+
+  /// Действие экрана уведомлений: отметить все прочитанными (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитать все'**
+  String get notificationsMarkAllRead;
+
+  /// Подпись колокольчика без непрочитанных (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get notificationsTooltip;
+
+  /// Подпись колокольчика со счётчиком непрочитанных (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления, непрочитанных: {count}'**
+  String notificationsTooltipUnread(int count);
+
+  /// Уведомление о просроченном счёте (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт «{name}» просрочен ({date})'**
+  String notificationsAccountOverdue(String name, String date);
+
+  /// Уведомление о скором окончании срока счёта (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок счёта «{name}» истекает {date}'**
+  String notificationsAccountEndingSoon(String name, String date);
+
+  /// Заголовок уведомления об автооперации (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Автооперация'**
+  String get notificationsAutoOperationTitle;
+
+  /// Заголовок уведомления о регулярном платеже (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярный платёж'**
+  String get notificationsAutoOperationFixed;
+
+  /// Уведомление об отложенной автооперации (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Автооперация не создана: {reason}'**
+  String notificationsAutoOperationPending(String reason);
+
+  /// Причина pending-автооперации: нет курса (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'нет курса'**
+  String get notificationsPendingRateUnavailable;
+
+  /// Причина pending-автооперации: отрицательный баланс (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'недостаточно средств'**
+  String get notificationsPendingNegativeBalance;
+
+  /// Причина pending-автооперации: категория недоступна (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'категория недоступна'**
+  String get notificationsPendingCategoryUnavailable;
+
+  /// Причина pending-автооперации: актив в архиве (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'актив в архиве'**
+  String get notificationsPendingAssetArchived;
+
+  /// Причина pending-автооперации: ошибка валидации (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'ошибка данных'**
+  String get notificationsPendingValidation;
+
+  /// Уведомление о достигнутой цели (23.11).
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель «{name}» достигнута'**
+  String notificationsGoalReached(String name);
+
+  /// Заголовок блока разницы доходов и расходов за 3 месяца на Главной (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы и расходы за 3 месяца'**
+  String get dashboardCashflowDifferenceTitle;
+
+  /// Положительная разница за 3 месяца: префикс перед суммой (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы превышают расходы на'**
+  String get dashboardCashflowDifferencePositivePrefix;
+
+  /// Отрицательная разница за 3 месяца: префикс перед суммой (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы превышают доходы на'**
+  String get dashboardCashflowDifferenceNegativePrefix;
+
+  /// Подсказка при отрицательной разнице за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Надо увеличить доходы для выхода в 0'**
+  String get dashboardCashflowDifferenceIncreaseIncome;
+
+  /// Нулевая разница доходов и расходов за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы равны расходам'**
+  String get dashboardCashflowDifferenceZero;
+
+  /// Ошибка курса в блоке разницы за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги 3 месяцев недоступны без курса.'**
+  String get dashboardCashflowDifferenceRateUnavailable;
+
+  /// Ошибка расчёта разницы за 3 месяца (23.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось рассчитать разницу за 3 месяца.'**
+  String get dashboardCashflowDifferenceUnavailable;
 
   /// Подзаголовок недельного графика cashflow на главной.
   ///

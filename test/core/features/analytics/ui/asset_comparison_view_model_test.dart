@@ -13,6 +13,8 @@ import 'package:finanseapp/core/features/analytics/ui/asset_comparison_view_mode
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
+import 'package:finanseapp/uikit/app_period_field.dart';
+import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_draft.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
@@ -149,6 +151,9 @@ final class _Settings implements SettingsRepository {
   Future<void> setBaseCurrency(String code) async {}
   @override
   Future<int> getTaxRatePercent() async => defaultTaxRatePercent;
+
+  @override
+  Stream<int> watchTaxRatePercent() => Stream.value(defaultTaxRatePercent);
 
   @override
   Future<void> setTaxRatePercent(int percent) async {}
@@ -304,6 +309,13 @@ void main() {
 
     expect(find.text(l10n.comparisonChartTitle), findsOneWidget);
     expect(find.byType(AppLineChart), findsOneWidget);
+    // Табы режима всегда выше поля периода (23.9).
+    expect(
+      tester
+          .getTopLeft(find.byType(AppSegmentedControl<AssetComparisonMode>))
+          .dy,
+      lessThan(tester.getTopLeft(find.byType(AppPeriodField)).dy),
+    );
     expect(find.text('Первый'), findsWidgets);
     expect(find.text('Второй'), findsWidgets);
     await tester.scrollUntilVisible(
