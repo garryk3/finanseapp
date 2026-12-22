@@ -132,9 +132,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       children: [
                         AppSkeleton(width: double.infinity, height: 120),
-                        SizedBox(height: AppSpacing.md),
-                        AppSkeleton(width: double.infinity, height: 56),
                         SizedBox(height: AppSpacing.sm),
+                        AppSkeleton(width: double.infinity, height: 56),
+                        SizedBox(height: AppSpacing.xs),
                         AppSkeleton(width: double.infinity, height: 56),
                       ],
                     ),
@@ -184,7 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ];
     final staleDate = vm.staleRateDate.value;
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       // Masonry (22.17): «Быстрые действия» и блок денежного потока —
       // всегда вверху списка; остальные блоки распределяются по колонкам
       // по высоте (на compact — одна колонка в этом же порядке).

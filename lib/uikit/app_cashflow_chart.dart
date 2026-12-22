@@ -34,8 +34,12 @@ class AppCashflowChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = AppTheme.of(context).colorScheme;
+    final theme = AppTheme.of(context);
+    final scheme = theme.colorScheme;
     final semantic = AppSemanticColors.of(context);
+    final tooltipStyle = theme.textTheme.bodySmall.copyWith(
+      color: scheme.onInverseSurface,
+    );
     final disableAnimations = MediaQuery.of(context).disableAnimations;
 
     final maxValue = groups.fold<double>(
@@ -58,8 +62,9 @@ class AppCashflowChart extends StatelessWidget {
             // Шаг подписей считаем по фактической ширине текста и слоту:
             // fl_chart для BarChart рисует подпись на каждую группу и interval
             // не фильтрует, поэтому пропуск делается в getTitlesWidget.
-            final labelStyle = AppTheme.of(context).textTheme.labelSmall
-                .copyWith(color: scheme.onSurfaceVariant);
+            final labelStyle = theme.textTheme.labelSmall.copyWith(
+              color: scheme.onSurfaceVariant,
+            );
             final textScaler = MediaQuery.textScalerOf(context);
             var labelWidth = 0.0;
             for (final group in groups) {
@@ -139,12 +144,7 @@ class AppCashflowChart extends StatelessWidget {
                         };
                         return BarTooltipItem(
                           '${g.label}\n$text',
-                          TextStyle(
-                            color: AppTheme.of(context)
-                                .colorScheme
-                                .onInverseSurface,
-                            fontSize: 12,
-                          ),
+                          tooltipStyle,
                         );
                       },
                     ),

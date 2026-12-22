@@ -4,6 +4,7 @@
 import 'dart:ui' as ui;
 
 import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 
 /// Как прячется значение при скрытых суммах (22.25).
@@ -67,11 +68,13 @@ class AppAmountBlur extends StatelessWidget {
 class _Dots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final style = DefaultTextStyle.of(context).style;
-    final fontSize = (style.fontSize ?? 14) * 1.8;
+    // Роль темы вместо локального copyWith(fontSize:) — точки следуют
+    // компактной шкале (этап 23.2); высоту строки задаёт роль.
+    final style = DefaultTextStyle.of(context).style
+        .merge(AppTheme.of(context).textTheme.headlineSmall);
     return Text(
       AppAmountBlur.hiddenDots,
-      style: style.copyWith(fontSize: fontSize, letterSpacing: 2),
+      style: style.copyWith(letterSpacing: 2),
       maxLines: 1,
     );
   }

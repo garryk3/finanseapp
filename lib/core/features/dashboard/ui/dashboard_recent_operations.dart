@@ -48,7 +48,7 @@ class DashboardRecentOperations extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText(l10n.dashboardRecentEmpty),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 AppButton(
                   label: l10n.dashboardAllOperations,
                   variant: AppButtonVariant.outlined,
@@ -61,7 +61,7 @@ class DashboardRecentOperations extends StatelessWidget {
               children: [
                 for (final operation in operations)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                     child: AppListTile(
                       title: assetNames[operation.assetId] ?? unknownAssetName,
                       subtitle:

@@ -3,15 +3,17 @@
 // См. DESIGN.md, AGENTS.md «Сырые Material-виджеты».
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_text_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 
 /// shadcn-тема FinanseApp: пресет Zinc пакета + бренд-токен на primary.
 ///
 /// Вид компонентов shadcn принимается как есть (решение владельца
-/// 2026-12-12): радиусы, размеры и типографика — дефолты пакета. Под токены
-/// приложения настраиваются только цвета: `primary` = [AppTheme.seedColor]
-/// (тот же сид, что у M3-схемы), `primaryForeground` — белый для контраста.
+/// 2026-12-12): радиусы и размеры — дефолты пакета. Под токены приложения
+/// настраиваются цвета (`primary` = [AppTheme.seedColor], `primaryForeground`
+/// — белый для контраста) и компактная типографическая шкала [AppTextTheme]
+/// (этап 23.2), чтобы сырые контролы shadcn были меньше вместе с ролями.
 abstract final class AppShadcnTheme {
   /// Режим shadcn-темы по выбору пользователя в настройках (22.19).
   static ThemeMode themeModeOf(AppThemePreference preference) =>
@@ -48,7 +50,9 @@ abstract final class AppShadcnTheme {
           ? () => const Color(0xFF52525B)
           : null,
     ),
-    // radius/scaling/typography — дефолты пакета: вид shadcn как есть.
+    // Компактная шкала этапа 23.2: сырые табы/селекты/кнопки/поля тоже
+    // берут уменьшенные размеры, а не дефолт пакета.
+    typography: AppTextTheme.compactTypography(const Typography.geist()),
   );
 }
 

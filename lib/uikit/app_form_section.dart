@@ -7,8 +7,8 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Секция формы: заголовок (titleMedium), опциональный subtitle, общая
-/// ошибка секции и поля с ритмом 16dp. Errors не сдвигают label за
-/// пределы viewport (inputs.md §4).
+/// ошибка секции и поля с компактным ритмом 12dp. Errors не сдвигают label
+/// за пределы viewport (inputs.md §4).
 ///
 /// Экраны: все формы — AccountForm, InvestmentForm, PropertyForm,
 /// TransactionForm, TransferForm, CashflowForm, ValuationForm, GoalForm,
@@ -49,9 +49,9 @@ class AppFormSection extends StatelessWidget {
             style: textTheme.bodySmall.copyWith(color: scheme.error),
           ),
         ],
-        SizedBox(height: children.isEmpty ? 0 : AppSpacing.md),
+        SizedBox(height: children.isEmpty ? 0 : AppSpacing.sm),
         for (var i = 0; i < children.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: AppSpacing.md),
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
           children[i],
         ],
       ],

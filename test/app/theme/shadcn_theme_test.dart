@@ -2,6 +2,7 @@
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_text_theme.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_theme_tokens.dart';
 import 'package:flutter/widgets.dart';
@@ -67,6 +68,71 @@ void main() {
     expect(tokens.colorScheme.brightness, Brightness.light);
     expect(AppSemanticColors.of(ctx).income, tokens.colorScheme.primary);
     expect(AppSemanticColors.of(ctx).expense, tokens.colorScheme.tertiary);
+  });
+
+  group('компактная типографическая шкала (23.2)', () {
+    test('shadcn-тема отдаёт уменьшенные размеры сырым контролам', () {
+      for (final theme in [AppShadcnTheme.light(), AppShadcnTheme.dark()]) {
+        final t = theme.typography;
+        expect(t.xSmall.fontSize, 11);
+        expect(t.small.fontSize, 13);
+        expect(t.base.fontSize, 14);
+        expect(t.xLarge.fontSize, 17);
+        expect(t.x2Large.fontSize, 20);
+        expect(t.x3Large.fontSize, 24);
+        expect(t.x5Large.fontSize, 36);
+        // Высоты строк заданы явно, чтобы строки не разъезжались.
+        for (final style in [t.xSmall, t.small, t.base, t.xLarge, t.x2Large]) {
+          expect(style.height, isNotNull);
+        }
+      }
+    });
+
+    test('роли AppTextTheme: размеры и высоты строк', () {
+      for (final theme in [AppShadcnTheme.light(), AppShadcnTheme.dark()]) {
+        final tokens = AppThemeTokens.fromShadcn(theme);
+        final t = tokens.textTheme;
+        expect(t.displayLarge.fontSize, 36);
+        expect(t.displayMedium.fontSize, 30);
+        expect(t.displaySmall.fontSize, 24);
+        expect(t.headlineLarge.fontSize, 24);
+        expect(t.headlineMedium.fontSize, 20);
+        expect(t.headlineSmall.fontSize, 20);
+        expect(t.titleLarge.fontSize, 17);
+        expect(t.titleMedium.fontSize, 14);
+        expect(t.titleSmall.fontSize, 13);
+        expect(t.bodyLarge.fontSize, 14);
+        expect(t.bodyMedium.fontSize, 13);
+        expect(t.bodySmall.fontSize, 11);
+        expect(t.labelLarge.fontSize, 13);
+        expect(t.labelMedium.fontSize, 11);
+        expect(t.labelSmall.fontSize, 11);
+        expect(t.headlineSmall.height, AppTextTheme.headlineHeight);
+        expect(t.titleLarge.height, AppTextTheme.titleHeight);
+        expect(t.bodyMedium.height, AppTextTheme.bodyHeight);
+        expect(t.labelSmall.height, AppTextTheme.labelHeight);
+        // Минимальный размер текста — 11sp.
+        for (final style in [
+          t.displayLarge,
+          t.displayMedium,
+          t.displaySmall,
+          t.headlineLarge,
+          t.headlineMedium,
+          t.headlineSmall,
+          t.titleLarge,
+          t.titleMedium,
+          t.titleSmall,
+          t.bodyLarge,
+          t.bodyMedium,
+          t.bodySmall,
+          t.labelLarge,
+          t.labelMedium,
+          t.labelSmall,
+        ]) {
+          expect(style.fontSize, greaterThanOrEqualTo(11));
+        }
+      }
+    });
   });
 
   testWidgets('shadcn-компонент рендерится в корне ShadcnApp', (tester) async {

@@ -47,12 +47,18 @@ destructive и не окрашиваются error. Контраст текст 
 
 ## 3. Типографика и числа
 
-Типографика shadcn (дефолты пакета, без обязательного custom font); роли
-собираются в `AppTextTheme` из примитивов shadcn `Typography` под прежними
-M3-именами (`headlineSmall`, `bodyMedium`, … — см. `foundations.md` §3).
-Заголовок страницы —
-headlineSmall/large top bar, секции — titleMedium, основной текст — bodyMedium, meta —
-bodySmall. Главная сумма headlineSmall с tabular figures, сумма списка titleSmall.
+Компактная типографика shadcn (этап 23.2, без обязательного custom font):
+`AppTextTheme.compactTypography` уменьшает шкалу `Typography` пакета и ставит
+её в shadcn-тему, поэтому сырые контролы (табы, селекты, кнопки, поля) берут
+те же размеры; роли собираются в `AppTextTheme` под прежними M3-именами
+(`headlineSmall`, `bodyMedium`, … — см. `foundations.md` §3).
+Шкала: display 36/30/24, headline 24/20/20, title 17/14/13, body 14/13/11,
+labels 13/11/11; минимум 11sp. Явные высоты строк: display 1.15, headline 1.25,
+title 1.3, body 1.35, meta 1.3, labels 1.2. Системный масштаб шрифта
+сохраняется. Заголовок страницы — headlineSmall top bar (24px в hero/large),
+секции — titleMedium, основной текст — bodyMedium, meta — bodySmall. Главная
+сумма headlineSmall с tabular figures, сумма списка titleSmall. Локальные
+`copyWith(fontSize:)` не используются — только роли темы.
 
 - Русские labels не сокращаются до непонятных аббревиатур. Валюта и знак не отрываются от
   суммы; тысячи и decimal separator форматирует presentation layer.
@@ -65,16 +71,19 @@ bodySmall. Главная сумма headlineSmall с tabular figures, сумм�
 
 - Spacing scale 4/8/12/16/24/32/48. Compact screen 16, expanded 24; form max width 640,
   content max 1200.
-- Card radius 16, default padding 16, border outlineVariant, elevation 0. Sections
-  разделяются 24dp, связанные элементы 8/12dp.
+- Card radius 16, default padding 12 (компактные карточки этапа 23.2), border
+  outlineVariant, elevation 0. Заголовок секции: сверху 16, снизу 8;
+  masonry/секции Главной: 12 compact / 16 expanded; поля формы разделяются 12dp;
+  связанные элементы 8/12dp.
 - Compact NavigationBar, >=600 NavigationRail; пять destinations в фиксированном порядке.
 - Dashboard на expanded использует две колонки, forms остаются одной колонкой. Единая
   точка входа сетки — `AppAdaptiveGrid` (uikit): `<600dp` одна колонка, `>=600dp` две
   (fold/планшет), центрирование contentMaxWidth/formMaxWidth. Приложение зафиксировано
   в вертикальной ориентации (`screenOrientation="portrait"`); адаптивность — по ширине,
   не по повороту.
-- Touch targets ≥48×48dp и gaps ≥8dp. Основные list tiles обычно ≥56dp; иконка в trailing
-  имеет собственный target и tooltip.
+- Touch targets ≥48×48dp и gaps ≥8dp. List tiles ≥48dp (вертикальный padding 6dp у
+  `AppListTile`, 8dp у `AppOperationListTile`); standalone иконки, FAB и primary CTA —
+  ≥48dp; иконка в trailing имеет собственный target и tooltip.
 
 ## 5. Компонентные правила
 

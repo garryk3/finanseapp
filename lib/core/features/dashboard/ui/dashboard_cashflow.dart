@@ -64,7 +64,7 @@ class DashboardCashflow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText(l10n.dashboardCashflowEmpty),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 AppButton(
                   label: l10n.dashboardAddExpense,
                   variant: AppButtonVariant.outlined,
@@ -85,7 +85,7 @@ class DashboardCashflow extends StatelessWidget {
                   netLabel: l10n.cashflowTotalsNet,
                   onTap: onOpenAnalytics,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 // D21.4: заголовок «Динамика» не блюрится — прячем только
                 // сам график (bars + тултипы сумм) и его денежную сводку.
                 AppChartFrame(

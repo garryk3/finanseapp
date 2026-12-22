@@ -59,7 +59,7 @@ class AppGoalCard extends StatelessWidget {
                 ),
               ),
               if (statusLabel != null) ...<Widget>[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -81,12 +81,12 @@ class AppGoalCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           AppProgress(
             value: ratio,
             semanticLabel: hidden ? null : '$progressText из $targetText',
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             children: <Widget>[
               Expanded(
@@ -100,7 +100,7 @@ class AppGoalCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: AppAmountBlur(
                   child: AppText(
