@@ -37,40 +37,41 @@ class AppTextTheme {
   static const double metaHeight = 1.3;
   static const double labelHeight = 1.2;
 
-  /// Компактная типографическая шкала shadcn (этап 23.2).
+  /// Компактная типографическая шкала shadcn (этап 23.2, углублена в 24.2).
   ///
-  /// Размеры: заголовки 30→24/24→20, titleLarge 20→17, titleMedium/bodyLarge
-  /// 16→14, bodyMedium/titleSmall 14→13, bodySmall/labels 12→11; display —
-  /// на шаг ниже, минимум 11sp. Высоты строк заданы явно, чтобы блоки и
-  /// строки списков становились ниже пропорционально.
+  /// Максимум 26sp (согласовано с владельцем): метки/xSmall 11, small 12,
+  /// base 13, large 14, xLarge 15, x2Large 20, x3Large 24, x4Large/x5Large
+  /// 26; h1 24, h2 20, h3 17, h4 14, p 13; x6–x9 также capped 26. Высоты
+  /// строк заданы явно, чтобы блоки и строки оставались плотными и не
+  /// обрезались при системном масштабе.
   static shadcn.Typography compactTypography(shadcn.Typography base) {
     TextStyle sized(TextStyle style, double fontSize, double height) =>
         style.copyWith(fontSize: fontSize, height: height);
     return base.copyWith(
       xSmall: () => sized(base.xSmall, 11, metaHeight),
-      small: () => sized(base.small, 13, metaHeight),
-      base: () => sized(base.base, 14, bodyHeight),
-      large: () => sized(base.large, 16, bodyHeight),
-      xLarge: () => sized(base.xLarge, 17, titleHeight),
+      small: () => sized(base.small, 12, metaHeight),
+      base: () => sized(base.base, 13, bodyHeight),
+      large: () => sized(base.large, 14, bodyHeight),
+      xLarge: () => sized(base.xLarge, 15, titleHeight),
       x2Large: () => sized(base.x2Large, 20, headlineHeight),
       x3Large: () => sized(base.x3Large, 24, headlineHeight),
-      x4Large: () => sized(base.x4Large, 30, displayHeight),
-      x5Large: () => sized(base.x5Large, 36, displayHeight),
-      x6Large: () => sized(base.x6Large, 44, displayHeight),
-      x7Large: () => sized(base.x7Large, 48, displayHeight),
-      x8Large: () => sized(base.x8Large, 64, displayHeight),
-      x9Large: () => sized(base.x9Large, 96, displayHeight),
-      h1: () => sized(base.h1, 30, headlineHeight),
-      h2: () => sized(base.h2, 24, headlineHeight),
-      h3: () => sized(base.h3, 20, headlineHeight),
-      h4: () => sized(base.h4, 16, titleHeight),
-      p: () => sized(base.p, 14, bodyHeight),
-      blockQuote: () => sized(base.blockQuote, 14, bodyHeight),
-      inlineCode: () => sized(base.inlineCode, 13, metaHeight),
-      lead: () => sized(base.lead, 16, bodyHeight),
-      textLarge: () => sized(base.textLarge, 17, titleHeight),
-      textSmall: () => sized(base.textSmall, 13, metaHeight),
-      textMuted: () => sized(base.textMuted, 13, metaHeight),
+      x4Large: () => sized(base.x4Large, 26, displayHeight),
+      x5Large: () => sized(base.x5Large, 26, displayHeight),
+      x6Large: () => sized(base.x6Large, 26, displayHeight),
+      x7Large: () => sized(base.x7Large, 26, displayHeight),
+      x8Large: () => sized(base.x8Large, 26, displayHeight),
+      x9Large: () => sized(base.x9Large, 26, displayHeight),
+      h1: () => sized(base.h1, 24, headlineHeight),
+      h2: () => sized(base.h2, 20, headlineHeight),
+      h3: () => sized(base.h3, 17, headlineHeight),
+      h4: () => sized(base.h4, 14, titleHeight),
+      p: () => sized(base.p, 13, bodyHeight),
+      blockQuote: () => sized(base.blockQuote, 13, bodyHeight),
+      inlineCode: () => sized(base.inlineCode, 12, metaHeight),
+      lead: () => sized(base.lead, 14, bodyHeight),
+      textLarge: () => sized(base.textLarge, 15, titleHeight),
+      textSmall: () => sized(base.textSmall, 12, metaHeight),
+      textMuted: () => sized(base.textMuted, 12, metaHeight),
     );
   }
 
@@ -96,7 +97,11 @@ class AppTextTheme {
         fontWeight: semiBold,
         height: headlineHeight,
       ),
-      headlineSmall: t.x2Large.copyWith(height: headlineHeight),
+      // Заголовок экрана/hero-итог — крупный (24sp), остальные роли компактны.
+      headlineSmall: t.x3Large.copyWith(
+        fontWeight: semiBold,
+        height: headlineHeight,
+      ),
       titleLarge: t.xLarge.copyWith(fontWeight: semiBold, height: titleHeight),
       titleMedium: t.base.copyWith(fontWeight: semiBold, height: titleHeight),
       titleSmall: t.small.copyWith(fontWeight: semiBold, height: titleHeight),

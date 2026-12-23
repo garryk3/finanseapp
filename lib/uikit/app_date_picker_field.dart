@@ -50,22 +50,37 @@ class AppDatePickerField extends StatelessWidget {
         children: <Widget>[
           AppText(label, style: textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.labelGap),
-          DatePicker(
-            value: null,
-            enabled: enabled,
-            placeholder: AppText(
-              valueText,
-              style: textTheme.bodyLarge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          // Компактный триггер 32dp (24.2): дефолтная обвязка OutlineButton
+          // в shadcn-пикере даёт ~42dp; вертикальный padding xxs — вровень
+          // с остальными контролами полей, а внешняя высота фиксирует
+          // controlHeight при любом line-height.
+          SizedBox(
+            height: AppSpacing.controlHeight,
+            child: ComponentTheme<OutlineButtonTheme>(
+              data: OutlineButtonTheme(
+                padding: (context, states, resolved) => EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xxs,
+                ),
+              ),
+              child: DatePicker(
+                value: null,
+                enabled: enabled,
+                placeholder: AppText(
+                  valueText,
+                  style: textTheme.bodyLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                stateBuilder: (DateTime date) =>
+                    (date.isBefore(firstDate) || date.isAfter(lastDate))
+                    ? DateState.disabled
+                    : DateState.enabled,
+                onChanged: (DateTime? picked) {
+                  if (picked != null) onChanged(picked);
+                },
+              ),
             ),
-            stateBuilder: (DateTime date) =>
-                (date.isBefore(firstDate) || date.isAfter(lastDate))
-                ? DateState.disabled
-                : DateState.enabled,
-            onChanged: (DateTime? picked) {
-              if (picked != null) onChanged(picked);
-            },
           ),
           if (below != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xxs),

@@ -7,7 +7,7 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
 /// Секция с заголовком — стандартный ритм экрана: заголовок (titleMedium) +
-/// контент. Отступ заголовка секции сверху 16dp, снизу 8dp (DESIGN.md §4).
+/// контент. Отступ заголовка секции сверху 12dp, снизу 4dp (24.2, DESIGN.md §4).
 ///
 /// Экраны: все экраны с группировкой контента — Dashboard, Настройки,
 /// детали активов/операций, Аналитика, Ещё.
@@ -60,9 +60,9 @@ class AppSectionHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         padded ? AppSpacing.md : 0,
-        AppSpacing.md,
+        AppSpacing.sm,
         padded ? AppSpacing.md : 0,
-        AppSpacing.xs,
+        AppSpacing.xxs,
       ),
       child: AppText(title, style: style),
     );

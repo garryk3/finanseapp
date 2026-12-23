@@ -14,7 +14,7 @@ import 'package:finanseapp/uikit/app_text.dart';
 
 /// Хром поля-триггера select/date: контейнер в стиле shadcn-поля (border,
 /// радиус [AppRadii.input]), отображаемое значение, опциональные leading/
-/// trailing, inline error/helper снизу. Компактная высота 40dp (23.5).
+/// trailing, inline error/helper снизу. Компактная высота 32dp (24.2).
 ///
 /// Хром поля даты (`AppDatePickerField`); селекты с 22.6 — shadcn `Select`
 /// (см. `AppSelectControl`).
@@ -61,10 +61,10 @@ class AppSelectField extends StatelessWidget {
                 ),
               ),
               padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                // Компактная высота поля 40dp, как у инпута/селекта (23.5).
+                // Компактная высота поля 32dp, как у инпута/селекта (24.2).
                 const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
                 ),
               ),
               child: Row(
@@ -381,7 +381,7 @@ class AppSelectControl<T> extends StatelessWidget {
               Select<T>(
                 value: value,
                 enabled: enabled,
-                // Триггер не ниже компактной высоты полей 40dp (23.5).
+                // Триггер не ниже компактной высоты полей 32dp (24.2).
                 constraints: const BoxConstraints(
                   minHeight: AppSpacing.controlHeight,
                 ),
@@ -403,7 +403,9 @@ class AppSelectControl<T> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                expandIcon: const Icon(LucideIcons.chevronsUpDown),
+                // Иконка 16dp: дефолтные 24dp + padding поднимали триггер
+                // выше компактных 32dp (24.2).
+                expandIcon: const Icon(LucideIcons.chevronsUpDown, size: 16),
                 theme: SelectTheme(
                   // Дефолтная конфигурация попапа Select, но без follow:
                   // follow тикает каждый кадр за якорем, и на desktop
@@ -420,8 +422,8 @@ class AppSelectControl<T> extends StatelessWidget {
                     ),
                   ),
                   borderRadius: AppRadii.input,
-                  // Padding триггера (23.5); нижняя граница высоты
-                  // 40dp — constraints выше.
+                  // Padding триггера (24.2); нижняя граница высоты
+                  // 32dp — constraints выше.
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                     vertical: AppSpacing.xxs,
@@ -638,10 +640,10 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
             key: _anchorKey,
             onPressed: widget.enabled ? _open : null,
             padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-              // Компактная высота поля 40dp, как у инпута/селекта (23.5).
+              // Компактная высота поля 32dp, как у инпута/селекта (24.2).
               EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
+                vertical: AppSpacing.xxs,
               ),
             ),
             decoration: WidgetStatePropertyAll<Decoration>(

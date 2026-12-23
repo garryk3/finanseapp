@@ -113,12 +113,26 @@ class AppButton extends StatelessWidget {
         child: content,
       ),
     };
-    // Высота — не ниже контракта 48dp (22.30): дефолт shadcn ~38dp.
-    final wrapped = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
-      child: expanded
-          ? SizedBox(width: double.infinity, child: button)
-          : button,
+    // Компактная визуальная кнопка 32dp (24.2) внутри хит-зоны 48dp
+    // (22.30): тап по верхней/нижней полосе тоже срабатывает, а standalone
+    // цель остаётся ≥48dp. Экранные панели/формы берут тот же размер.
+    final visual = expanded
+        ? SizedBox(
+            width: double.infinity,
+            height: AppSpacing.compactButtonHeight,
+            child: button,
+          )
+        : SizedBox(height: AppSpacing.compactButtonHeight, child: button);
+    final wrapped = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: callback,
+      child: SizedBox(
+        height: AppSpacing.minTouchTarget,
+        // widthFactor: 1 — вне bounded-ширины (Row) кнопка не растягивается
+        // на весь экран, в Expanded/Column stretch — заполняет ширину.
+        child: Center(widthFactor: 1, child: visual),
+      ),
     );
     return AppShadcnLocalTheme(
       child: Semantics(

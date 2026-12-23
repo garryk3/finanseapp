@@ -9,7 +9,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_tooltip.dart';
 
-/// Поле поиска с иконкой поиска и кнопкой очистки (высота 40dp, ширина
+/// Поле поиска с иконкой поиска и кнопкой очистки (высота 32dp, ширина
 /// кнопки очистки ≥48dp, этап 23.5).
 /// Видимость clear-кнопки синхронизируется с controller; дефолтный clear
 /// дополнительно сообщает feature пустое значение через [onChanged].
@@ -76,7 +76,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
         children: <Widget>[
           AppText(widget.label, style: textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.labelGap),
-          // Компактная высота поля 40dp (23.5) — вровень с селектами и
+          // Компактная высота поля 32dp (24.2) — вровень с селектами и
           // остальными фильтрами.
           SizedBox(
             height: AppSpacing.controlHeight,
@@ -91,8 +91,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
               enabled: widget.enabled,
               textInputAction: TextInputAction.search,
               hintText: widget.hint,
-              // Компактный padding (23.5): при масштабе 1.25 и тексте 1.3
-              // дефолтный densityGap не помещался в высоту 40dp.
+              // Компактный padding (24.2): при масштабе 1.25 и тексте 1.3
+              // дефолтный densityGap не помещался в высоту 32dp.
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
                 vertical: AppSpacing.xxs,

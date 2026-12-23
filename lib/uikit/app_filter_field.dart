@@ -63,12 +63,12 @@ class AppFilterField extends StatelessWidget {
                 borderRadius: AppRadii.input,
               ),
             ),
-            // Компактная высота поля 40dp, как у селекта (23.5);
+            // Компактная высота поля 32dp, как у селекта (24.2);
             // чипы растягивают блок.
             padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
               EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
+                vertical: AppSpacing.xxs,
               ),
             ),
             child: empty

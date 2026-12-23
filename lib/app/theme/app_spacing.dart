@@ -22,15 +22,19 @@ abstract final class AppSpacing {
   /// (иконки, FAB, primary CTA, список).
   static const double minTouchTarget = 48;
 
-  /// Высота компактных фильтров, полей и сегментов (этап 23.5): единое
-  /// уменьшенное значение для табов, селектов, инпутов, поиска, периода и
-  /// поля фильтров. Осознанное исключение из [minTouchTarget] по решению
-  /// владельца; standalone-кнопки остаются ≥48dp.
-  static const double controlHeight = 40;
+  /// Высота компактных фильтров, полей и сегментов (этап 23.5, уменьшена
+  /// до 32dp в 24.2): единое значение для табов, селектов, инпутов, поиска,
+  /// периода и поля фильтров. Осознанное исключение из [minTouchTarget] по
+  /// решению владельца; standalone-кнопки остаются ≥48dp.
+  static const double controlHeight = 32;
 
   /// Вертикальный padding строки списка: компактнее прежних 8dp, чтобы
   /// строки умещались при сохранении touch target ≥48dp (этап 23.2).
   static const double listTileVertical = 6;
+
+  /// Вертикальный padding плотной кнопки/панели (24.2): визуальная высота
+  /// 32–36dp при сохранении внешней hit-area.
+  static const double compactButtonHeight = 32;
 
   /// Максимальная ширина контентных сеток (dashboard, аналитика).
   static const double contentMaxWidth = 1200;
