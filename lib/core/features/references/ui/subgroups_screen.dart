@@ -19,6 +19,7 @@ import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
@@ -91,58 +92,54 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
         tooltip: l10n.subgroupAdd,
         onPressed: _create,
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenPadding(width),
-              vertical: AppSpacing.sm,
-            ),
-            // Одиночный ряд табов — на всю ширину контейнера (22.79).
-            child: AppSegmentedControl<SubgroupKind>(
-              segments: [
-                AppSegment(
-                  value: SubgroupKind.bank,
-                  label: l10n.subgroupsBankTab,
-                ),
-                AppSegment(
-                  value: SubgroupKind.broker,
-                  label: l10n.subgroupsBrokerTab,
-                ),
-              ],
-              selected: {_viewModel.kind.value},
-              onSelectionChanged: (selection) {
-                widget.onKindChanged(selection.single);
-              },
-            ),
+      body: AppScrollAwareSection(
+        header: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPadding(width),
+            vertical: AppSpacing.sm,
           ),
-          Expanded(
-            child: SignalBuilder(
-              builder: (context) => switch (_viewModel.state.value) {
-                ViewLoading() => const _LoadingList(),
-                ViewError() => AppErrorState(
-                  title: l10n.errorStateTitle,
-                  message: l10n.errorStateMessage,
-                  errorLabel: l10n.errorLabel,
-                  retryLabel: l10n.retry,
-                  onRetry: _viewModel.retry,
-                ),
-                ViewData(:final value) =>
-                  value.isEmpty
-                      ? AppEmptyState(
-                          icon: _kindIcon,
-                          title: l10n.subgroupEmptyTitle,
-                          message: _isBank
-                              ? l10n.subgroupEmptyMessageBank
-                              : l10n.subgroupEmptyMessageBroker,
-                          actionLabel: l10n.subgroupAdd,
-                          onAction: _create,
-                        )
-                      : _list(value, l10n),
-              },
-            ),
+          // Одиночный ряд табов — на всю ширину контейнера (22.79).
+          child: AppSegmentedControl<SubgroupKind>(
+            segments: [
+              AppSegment(
+                value: SubgroupKind.bank,
+                label: l10n.subgroupsBankTab,
+              ),
+              AppSegment(
+                value: SubgroupKind.broker,
+                label: l10n.subgroupsBrokerTab,
+              ),
+            ],
+            selected: {_viewModel.kind.value},
+            onSelectionChanged: (selection) {
+              widget.onKindChanged(selection.single);
+            },
           ),
-        ],
+        ),
+        child: SignalBuilder(
+          builder: (context) => switch (_viewModel.state.value) {
+            ViewLoading() => const _LoadingList(),
+            ViewError() => AppErrorState(
+              title: l10n.errorStateTitle,
+              message: l10n.errorStateMessage,
+              errorLabel: l10n.errorLabel,
+              retryLabel: l10n.retry,
+              onRetry: _viewModel.retry,
+            ),
+            ViewData(:final value) =>
+              value.isEmpty
+                  ? AppEmptyState(
+                      icon: _kindIcon,
+                      title: l10n.subgroupEmptyTitle,
+                      message: _isBank
+                          ? l10n.subgroupEmptyMessageBank
+                          : l10n.subgroupEmptyMessageBroker,
+                      actionLabel: l10n.subgroupAdd,
+                      onAction: _create,
+                    )
+                  : _list(value, l10n),
+          },
+        ),
       ),
     );
   }

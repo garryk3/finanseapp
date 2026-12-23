@@ -7,6 +7,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
+import 'package:finanseapp/uikit/app_navigation_back_scope.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -58,9 +59,15 @@ class AppTopAppBar extends StatelessWidget {
     final bool pageCanPop = route != null
         ? !route.isFirst
         : (navigator?.canPop() ?? false);
+    final shellBack = AppNavigationBackScope.maybeOf(context)?.onBack;
+    final VoidCallback? backAction = pageCanPop
+        ? () => navigator?.maybePop()
+        : (route == null || route.isFirst)
+        ? shellBack
+        : null;
     final Widget? resolvedLeading =
         leading ??
-        (pageCanPop
+        (backAction != null
             ? AppIconButton(
                 icon: LucideIcons.arrowLeft,
                 // Fallback — только для дерева без делегата локализации
@@ -75,7 +82,7 @@ class AppTopAppBar extends StatelessWidget {
                 // Действие очевидно: плашка на hover не нужна (22.11),
                 // семантика «Назад» для TalkBack сохраняется.
                 showVisualTooltip: false,
-                onPressed: () => navigator?.maybePop(),
+                onPressed: backAction,
               )
             : null);
     // Раскладка (22.42): хлебные крошки — верхней строкой, ниже —
@@ -87,11 +94,11 @@ class AppTopAppBar extends StatelessWidget {
       title,
       // Заголовок по центру доступной строки шапки (22.58).
       textAlign: TextAlign.center,
-      style: large
-          ? tokens.textTheme.headlineSmall.copyWith(
-              color: tokens.colorScheme.onSurface,
-            )
-          : tokens.textTheme.titleLarge,
+      // Заголовок страницы — headlineSmall (DESIGN.md §3): выше заголовков
+      // секций (titleMedium/titleLarge на Главной, 24.15/24.17).
+      style: tokens.textTheme.headlineSmall.copyWith(
+        color: tokens.colorScheme.onSurface,
+      ),
       // Не рвём короткий/длинный заголовок посреди слова на узких экранах
       // при шрифте 1.3: одна строка с многоточием (23.10/design review).
       maxLines: 1,

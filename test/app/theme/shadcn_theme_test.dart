@@ -70,17 +70,46 @@ void main() {
     expect(AppSemanticColors.of(ctx).expense, tokens.colorScheme.tertiary);
   });
 
-  group('компактная типографическая шкала (23.2)', () {
+  group('компактная типографическая шкала (23.2/24.2)', () {
     test('shadcn-тема отдаёт уменьшенные размеры сырым контролам', () {
       for (final theme in [AppShadcnTheme.light(), AppShadcnTheme.dark()]) {
         final t = theme.typography;
         expect(t.xSmall.fontSize, 11);
-        expect(t.small.fontSize, 13);
-        expect(t.base.fontSize, 14);
-        expect(t.xLarge.fontSize, 17);
+        expect(t.small.fontSize, 12);
+        expect(t.base.fontSize, 13);
+        expect(t.large.fontSize, 14);
+        expect(t.xLarge.fontSize, 15);
         expect(t.x2Large.fontSize, 20);
         expect(t.x3Large.fontSize, 24);
-        expect(t.x5Large.fontSize, 36);
+        expect(t.x4Large.fontSize, 26);
+        expect(t.x5Large.fontSize, 26);
+        expect(t.h1.fontSize, 24);
+        expect(t.h2.fontSize, 20);
+        expect(t.h3.fontSize, 17);
+        expect(t.p.fontSize, 13);
+        // Максимум шкалы — 26sp (согласовано с владельцем в 24.2).
+        for (final style in [
+          t.xSmall,
+          t.small,
+          t.base,
+          t.large,
+          t.xLarge,
+          t.x2Large,
+          t.x3Large,
+          t.x4Large,
+          t.x5Large,
+          t.x6Large,
+          t.x7Large,
+          t.x8Large,
+          t.x9Large,
+          t.h1,
+          t.h2,
+          t.h3,
+          t.h4,
+          t.p,
+        ]) {
+          expect(style.fontSize, lessThanOrEqualTo(26));
+        }
         // Высоты строк заданы явно, чтобы строки не разъезжались.
         for (final style in [t.xSmall, t.small, t.base, t.xLarge, t.x2Large]) {
           expect(style.height, isNotNull);
@@ -92,19 +121,19 @@ void main() {
       for (final theme in [AppShadcnTheme.light(), AppShadcnTheme.dark()]) {
         final tokens = AppThemeTokens.fromShadcn(theme);
         final t = tokens.textTheme;
-        expect(t.displayLarge.fontSize, 36);
-        expect(t.displayMedium.fontSize, 30);
+        expect(t.displayLarge.fontSize, 26);
+        expect(t.displayMedium.fontSize, 26);
         expect(t.displaySmall.fontSize, 24);
         expect(t.headlineLarge.fontSize, 24);
         expect(t.headlineMedium.fontSize, 20);
-        expect(t.headlineSmall.fontSize, 20);
-        expect(t.titleLarge.fontSize, 17);
-        expect(t.titleMedium.fontSize, 14);
-        expect(t.titleSmall.fontSize, 13);
-        expect(t.bodyLarge.fontSize, 14);
-        expect(t.bodyMedium.fontSize, 13);
+        expect(t.headlineSmall.fontSize, 24);
+        expect(t.titleLarge.fontSize, 15);
+        expect(t.titleMedium.fontSize, 13);
+        expect(t.titleSmall.fontSize, 12);
+        expect(t.bodyLarge.fontSize, 13);
+        expect(t.bodyMedium.fontSize, 12);
         expect(t.bodySmall.fontSize, 11);
-        expect(t.labelLarge.fontSize, 13);
+        expect(t.labelLarge.fontSize, 12);
         expect(t.labelMedium.fontSize, 11);
         expect(t.labelSmall.fontSize, 11);
         expect(t.headlineSmall.height, AppTextTheme.headlineHeight);

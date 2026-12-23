@@ -1,6 +1,7 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
@@ -25,13 +26,13 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
-  group('высоты полей форм — единые 40dp (23.5)', () {
+  group('высоты полей форм — единые 32dp (24.2)', () {
     Widget framed(Widget child) => Align(
       alignment: Alignment.topLeft,
       child: SizedBox(width: 360, child: child),
     );
 
-    testWidgets('AppTextField: инпут 40dp, текст по центру', (tester) async {
+    testWidgets('AppTextField: инпут 32dp, текст по центру', (tester) async {
       await tester.pumpWidget(testApp(framed(AppTextField(label: 'Название'))));
       await tester.pump();
       final field = find.byType(shadcn.TextField);
@@ -46,7 +47,7 @@ void main() {
       expect(offset, lessThan(1.5));
     });
 
-    testWidgets('AppSelect: триггер 40dp', (tester) async {
+    testWidgets('AppSelect: триггер 32dp', (tester) async {
       await tester.pumpWidget(
         testApp(
           framed(
@@ -66,7 +67,7 @@ void main() {
       );
     });
 
-    testWidgets('AppSelect с placeholder: триггер не ниже 40dp (23.5)', (
+    testWidgets('AppSelect с placeholder: триггер не ниже 32dp (24.2)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -92,7 +93,7 @@ void main() {
       );
     });
 
-    testWidgets('AppSelectField и AppMultiSelect: поля 40dp', (tester) async {
+    testWidgets('AppSelectField и AppMultiSelect: поля 32dp', (tester) async {
       await tester.pumpWidget(
         testApp(framed(const AppSelectField(valueText: '01.11.2026'))),
       );
@@ -121,45 +122,67 @@ void main() {
       );
     });
 
-    testWidgets('AppSearchField и AppPeriodField: поля 40dp (23.5)', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        testApp(
-          framed(
-            AppSearchField(controller: TextEditingController(), label: 'Поиск'),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(
-        tester.getRect(find.byType(shadcn.TextField)).height,
-        closeTo(AppSpacing.controlHeight, 0.5),
-      );
-
-      await tester.pumpWidget(
-        testApp(
-          framed(
-            AppPeriodField(
-              label: 'Период',
-              value: DateRange(
-                start: LocalDate(2026, 12, 1),
-                end: LocalDate(2026, 12, 15),
+    testWidgets(
+      'AppSearchField, AppPeriodField и AppDatePickerField: поля 32dp (24.2)',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            framed(
+              AppSearchField(
+                controller: TextEditingController(),
+                label: 'Поиск',
               ),
-              today: LocalDate(2026, 12, 15),
-              onChanged: (_) {},
             ),
           ),
-        ),
-      );
-      await tester.pump();
-      expect(
-        tester.getRect(find.byType(shadcn.Clickable)).height,
-        closeTo(AppSpacing.controlHeight, 0.5),
-      );
-    });
+        );
+        await tester.pump();
+        expect(
+          tester.getRect(find.byType(shadcn.TextField)).height,
+          closeTo(AppSpacing.controlHeight, 0.5),
+        );
 
-    testWidgets('AppSwitch: строка 48dp по-прежнему (23.5)', (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            framed(
+              AppPeriodField(
+                label: 'Период',
+                value: DateRange(
+                  start: LocalDate(2026, 12, 1),
+                  end: LocalDate(2026, 12, 15),
+                ),
+                today: LocalDate(2026, 12, 15),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(
+          tester.getRect(find.byType(shadcn.Clickable)).height,
+          closeTo(AppSpacing.controlHeight, 0.5),
+        );
+
+        await tester.pumpWidget(
+          testApp(
+            framed(
+              AppDatePickerField(
+                label: 'Дата',
+                valueText: '15.12.2026',
+                firstDate: DateTime(2026, 1, 1),
+                lastDate: DateTime(2026, 12, 31),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        // Поле даты — такой же компактный контрол 32dp (24.2).
+        final dateRect = tester.getRect(find.byType(shadcn.DatePicker));
+        expect(dateRect.height, closeTo(AppSpacing.controlHeight, 0.5));
+      },
+    );
+
+    testWidgets('AppSwitch: строка 48dp по-прежнему (24.2)', (tester) async {
       await tester.pumpWidget(
         testApp(
           framed(
@@ -493,9 +516,11 @@ void main() {
         // Три сегмента равной ширины (Expanded), суммарно — внутренняя ширина трека.
         expect(widths[1], closeTo(widths[0], 0.5));
         expect(widths[2], closeTo(widths[0], 0.5));
+        // Трек: рамка (1+1) + внутренний отступ (2+2) = 8, из которых в
+        // ширину раскладки входят только отступы 2+2 (24.3).
         expect(
           widths.fold<double>(0, (sum, w) => sum + w),
-          closeTo(controlRect.width - 8, 3),
+          closeTo(controlRect.width - 4, 0.5),
         );
         // Подписи по центру своих сегментов (22.71).
         for (var i = 0; i < 3; i++) {
@@ -567,7 +592,7 @@ void main() {
       },
     );
 
-    testWidgets('высота по умолчанию 40dp без явного height (23.5)', (
+    testWidgets('высота по умолчанию 32dp без явного height (24.2)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -595,6 +620,108 @@ void main() {
       expect(controlRect.height, closeTo(AppSpacing.controlHeight, 0.5));
       expect(controlRect.width, closeTo(360, 0.5));
     });
+
+    testWidgets(
+      'светлая и тёмная темы: подписи сегментов не обрезаются снизу (24.3)',
+      (tester) async {
+        Future<void> check({
+          required double width,
+          required double textScale,
+          bool dark = false,
+        }) async {
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await tester.pumpWidget(
+            testApp(
+              dark: dark,
+              Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: AppSegmentedControl<String>(
+                    segments: const <AppSegment<String>>[
+                      AppSegment<String>(value: 'a', label: 'Все'),
+                      AppSegment<String>(value: 'b', label: 'Доход'),
+                      AppSegment<String>(value: 'c', label: 'Расход'),
+                      AppSegment<String>(value: 'd', label: 'Перевод'),
+                      AppSegment<String>(value: 'e', label: 'Пополнение'),
+                    ],
+                    selected: const <String>{'a'},
+                    onSelectionChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          final controlRect = tester.getRect(
+            find.byType(AppSegmentedControl<String>),
+          );
+          final buttons = find.byType(shadcn.SelectedButton);
+          expect(buttons, findsNWidgets(5));
+          for (var i = 0; i < 5; i++) {
+            final button = buttons.at(i);
+            final segmentRect = tester.getRect(button);
+            final labelRect = tester.getRect(
+              find
+                  .descendant(of: button, matching: find.byType(shadcn.Text))
+                  .first,
+            );
+            expect(
+              segmentRect.top,
+              greaterThanOrEqualTo(controlRect.top - 0.5),
+            );
+            expect(
+              segmentRect.bottom,
+              lessThanOrEqualTo(controlRect.bottom + 0.5),
+            );
+            expect(
+              labelRect.top,
+              greaterThanOrEqualTo(segmentRect.top - 0.5),
+              reason: 'верх подписи #$i внутри сегмента',
+            );
+            expect(
+              labelRect.bottom,
+              lessThanOrEqualTo(segmentRect.bottom + 0.5),
+              reason: 'низ подписи #$i не обрезается сегментом',
+            );
+            expect(
+              labelRect.bottom,
+              lessThanOrEqualTo(controlRect.bottom + 0.5),
+              reason: 'низ подписи #$i внутри контрола',
+            );
+            // RenderParagraph не должен быть вжат по высоте: иначе
+            // textPainter рисует глифы, обрезанные снизу (24.3).
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find
+                  .descendant(of: button, matching: find.byType(RichText))
+                  .first,
+            );
+            final painter = TextPainter(
+              text: paragraph.text,
+              textDirection: paragraph.textDirection,
+              textScaler: paragraph.textScaler,
+              maxLines: paragraph.maxLines,
+              textHeightBehavior: paragraph.textHeightBehavior,
+            )..layout();
+            addTearDown(painter.dispose);
+            expect(
+              paragraph.size.height,
+              greaterThanOrEqualTo(painter.height - 0.5),
+              reason:
+                  'высота RenderParagraph #$i (${paragraph.size.height}) '
+                  'не меньше строки (${painter.height})',
+            );
+          }
+        }
+
+        await check(width: 360, textScale: 1.0);
+        await check(width: 360, textScale: 1.3);
+        await check(width: 360, textScale: 1.0, dark: true);
+        await check(width: 360, textScale: 1.3, dark: true);
+      },
+    );
 
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,
@@ -636,6 +763,11 @@ void main() {
         const <WidgetState>{},
       ) as BoxDecoration;
       expect(pill.color, scheme.surface);
+      // 24.1.1: радиус подсветки концентричен треку (12dp - отступ 2dp).
+      expect(
+        pill.borderRadius,
+        const BorderRadius.all(Radius.circular(AppRadii.md - 2)),
+      );
     });
   });
 
@@ -665,7 +797,27 @@ void main() {
       expect((iconCenter - textCenter).abs(), lessThan(2));
     });
 
-    testWidgets('высота чипса фильтра — 40dp (23.5)', (tester) async {
+    testWidgets('высота чипса фильтра — 32dp standalone и в баре (24.2)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: AppFilterChip(
+              label: 'Доходы',
+              icon: shadcn.LucideIcons.arrowUp,
+              selected: false,
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(AppFilterChip)).height,
+        closeTo(AppSpacing.controlHeight, 0.5),
+      );
+
       await tester.pumpWidget(
         testApp(
           Align(
@@ -795,7 +947,7 @@ void main() {
   });
 
   group('AppFilterField (22.77)', () {
-    testWidgets('пусто: плейсхолдер, высота 40dp, тап открывает фильтры', (
+    testWidgets('пусто: плейсхолдер, высота 32dp, тап открывает фильтры', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();

@@ -75,7 +75,7 @@ class AppPeriodField extends StatelessWidget {
     final text =
         '${formatter.format(value.start)}–${formatter.format(value.end)}';
     final field = ConstrainedBox(
-      // Высота фильтра = 40dp, как у остальных компактных контролов (23.5).
+      // Высота фильтра = 32dp, как у остальных компактных контролов (24.2).
       constraints: const BoxConstraints(minHeight: AppSpacing.controlHeight),
       child: Clickable(
         onPressed: enabled ? () => _open(context) : null,
@@ -89,7 +89,7 @@ class AppPeriodField extends StatelessWidget {
         padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
           EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
+            vertical: AppSpacing.xxs,
           ),
         ),
         child: Row(

@@ -21,6 +21,7 @@ import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
@@ -50,6 +51,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   /// Выбор таба «Расходы/Доходы» переживает unmount секции на время reload.
   CashflowKind _categoryKind = CashflowKind.expense;
+  bool _headerFocused = false;
 
   /// Была хотя бы одна успешная загрузка: при перезагрузках после
   /// переключения фильтров прежний контент остаётся на месте
@@ -108,112 +110,126 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
-        child: AppListView(
-          padding: const EdgeInsets.only(
-            top: AppSpacing.sm,
-            bottom: AppSpacing.xl,
+        child: AppScrollAwareSection(
+          header: Focus(
+            onFocusChange: (focused) {
+              if (_headerFocused != focused) {
+                setState(() => _headerFocused = focused);
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: AppSpacing.md,
+              ),
+              child: _filters(l10n, vm),
+            ),
           ),
-          children: [
-            _filters(l10n, vm),
-            const SizedBox(height: AppSpacing.md),
-            if (state is ViewLoading && !_loadedOnce)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Column(
-                  children: [
-                    const AppSkeleton(width: double.infinity, height: 240),
-                    const SizedBox(height: AppSpacing.sm),
-                    for (var i = 0; i < 3; i++) ...[
-                      const AppSkeleton(width: double.infinity, height: 40),
-                      const SizedBox(height: AppSpacing.xs),
-                    ],
-                  ],
-                ),
-              )
-            else if (state case ViewError(:final errorCode))
-              _errorState(context, l10n, vm, errorCode)
-            else if (!vm.hasAnyAssets.value && !vm.hasAnyCashflow.value)
-              AppEmptyState(
-                icon: shadcn.LucideIcons.wallet,
-                title: l10n.analyticsNoAssetsTitle,
-                message: l10n.analyticsNoAssetsMessage,
-                actionLabel: l10n.navAssets,
-                onAction: () => context.go(AppRoutes.assets),
-              )
-            else ...[
-              if (points.isNotEmpty && base != null)
-                NetWorthChartSection(
-                  points: points,
-                  baseCurrency: base,
-                  periodLabel: _effectivePeriodLabel(l10n, vm),
-                  l10n: l10n,
-                  formatMoney: vm.formatMoney,
-                  onShowAllTime:
-                      vm.customRange.value == null &&
-                          vm.period.value == AnalyticsPeriod.all
-                      ? null
-                      : () => vm.selectPeriod(AnalyticsPeriod.all),
-                )
-              else if (vm.hasAnyAssets.value)
-                AppEmptyState(
-                  icon: shadcn.LucideIcons.chartLine,
-                  title: l10n.analyticsEmptyTitle,
-                  message: l10n.analyticsEmptyMessage,
-                  actionLabel: vm.filtersActive
-                      ? l10n.assetsResetFilters
-                      : null,
-                  onAction: vm.filtersActive ? vm.resetFilters : null,
-                ),
-              const SizedBox(height: AppSpacing.lg),
-              _cashflowFilters(l10n, vm),
-              const SizedBox(height: AppSpacing.sm),
-              if (base != null &&
-                  vm.cashflowSummary.value != null &&
-                  vm.cashflowPoints.value.isNotEmpty)
-                CashflowChartSection(
-                  summary: vm.cashflowSummary.value!,
-                  points: vm.cashflowPoints.value,
-                  baseCurrency: base,
-                  periodLabel: _effectivePeriodLabel(l10n, vm),
-                  l10n: l10n,
-                  formatMoney: vm.formatMoney,
-                ),
-              // Зазор между легендой графика и тайлом «Детализация» (22.75):
-              // без него hover-фон тайла прилипал к легенде.
-              if (base != null) const SizedBox(height: AppSpacing.sm),
-              if (base != null)
-                AppListTile(
-                  title: l10n.analyticsDetailsTitle,
-                  trailing: const AppIcon(
-                    shadcn.LucideIcons.chevronRight,
-                    semanticLabel: null,
+          forceVisible: _headerFocused,
+          child: AppListView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            children: [
+              if (state is ViewLoading && !_loadedOnce)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
                   ),
-                  onTap: () => context.push(
-                    AppRoutes.analyticsDetailsPath(
-                      period: _periodToken(vm.period.value),
-                      kind: _cashflowKindToken(vm.cashflowKind.value),
-                      categoryId: vm.categoryId.value,
+                  child: Column(
+                    children: [
+                      const AppSkeleton(width: double.infinity, height: 240),
+                      const SizedBox(height: AppSpacing.sm),
+                      for (var i = 0; i < 3; i++) ...[
+                        const AppSkeleton(width: double.infinity, height: 40),
+                        const SizedBox(height: AppSpacing.xs),
+                      ],
+                    ],
+                  ),
+                )
+              else if (state case ViewError(:final errorCode))
+                _errorState(context, l10n, vm, errorCode)
+              else if (!vm.hasAnyAssets.value && !vm.hasAnyCashflow.value)
+                AppEmptyState(
+                  icon: shadcn.LucideIcons.wallet,
+                  title: l10n.analyticsNoAssetsTitle,
+                  message: l10n.analyticsNoAssetsMessage,
+                  actionLabel: l10n.navAssets,
+                  onAction: () => context.go(AppRoutes.assets),
+                )
+              else ...[
+                if (points.isNotEmpty && base != null)
+                  NetWorthChartSection(
+                    points: points,
+                    baseCurrency: base,
+                    periodLabel: _effectivePeriodLabel(l10n, vm),
+                    l10n: l10n,
+                    formatMoney: vm.formatMoney,
+                    onShowAllTime:
+                        vm.customRange.value == null &&
+                            vm.period.value == AnalyticsPeriod.all
+                        ? null
+                        : () => vm.selectPeriod(AnalyticsPeriod.all),
+                  )
+                else if (vm.hasAnyAssets.value)
+                  AppEmptyState(
+                    icon: shadcn.LucideIcons.chartLine,
+                    title: l10n.analyticsEmptyTitle,
+                    message: l10n.analyticsEmptyMessage,
+                    actionLabel: vm.filtersActive
+                        ? l10n.assetsResetFilters
+                        : null,
+                    onAction: vm.filtersActive ? vm.resetFilters : null,
+                  ),
+                const SizedBox(height: AppSpacing.lg),
+                _cashflowFilters(l10n, vm),
+                const SizedBox(height: AppSpacing.sm),
+                if (base != null &&
+                    vm.cashflowSummary.value != null &&
+                    vm.cashflowPoints.value.isNotEmpty)
+                  CashflowChartSection(
+                    summary: vm.cashflowSummary.value!,
+                    points: vm.cashflowPoints.value,
+                    baseCurrency: base,
+                    periodLabel: _effectivePeriodLabel(l10n, vm),
+                    l10n: l10n,
+                    formatMoney: vm.formatMoney,
+                  ),
+                // Зазор между легендой графика и тайлом «Детализация» (22.75):
+                // без него hover-фон тайла прилипал к легенде.
+                if (base != null) const SizedBox(height: AppSpacing.sm),
+                if (base != null)
+                  AppListTile(
+                    title: l10n.analyticsDetailsTitle,
+                    trailing: const AppIcon(
+                      shadcn.LucideIcons.chevronRight,
+                      semanticLabel: null,
+                    ),
+                    onTap: () => context.push(
+                      AppRoutes.analyticsDetailsPath(
+                        period: _periodToken(vm.period.value),
+                        kind: _cashflowKindToken(vm.cashflowKind.value),
+                        categoryId: vm.categoryId.value,
+                      ),
                     ),
                   ),
-                ),
-              if (base != null)
-                CategoryTotalsSection(
-                  totals: vm.categoryTotals.value,
-                  categories: vm.categories.value,
-                  cashflowKind: vm.cashflowKind.value,
-                  selectedKind: _categoryKind,
-                  onKindChanged: (kind) {
-                    if (kind != _categoryKind) {
-                      setState(() => _categoryKind = kind);
-                    }
-                  },
-                  l10n: l10n,
-                  formatMoney: vm.formatMoney,
-                  shareOf: vm.categoryShare,
-                  showShare: vm.categoryId.value == null,
-                ),
+                if (base != null)
+                  CategoryTotalsSection(
+                    totals: vm.categoryTotals.value,
+                    categories: vm.categories.value,
+                    cashflowKind: vm.cashflowKind.value,
+                    selectedKind: _categoryKind,
+                    onKindChanged: (kind) {
+                      if (kind != _categoryKind) {
+                        setState(() => _categoryKind = kind);
+                      }
+                    },
+                    l10n: l10n,
+                    formatMoney: vm.formatMoney,
+                    shareOf: vm.categoryShare,
+                    showShare: vm.categoryId.value == null,
+                  ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

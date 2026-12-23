@@ -415,8 +415,20 @@ void main() {
     expect(find.text('01.01.2026'), findsOneWidget);
     expect(find.textContaining('Счёт'), findsWidgets);
 
-    await tester.tap(find.text(l10n.transactionsFilterDeposit));
-    await tester.pump(const Duration(milliseconds: 300));
+    // 24.6: вид операции — селект в раскрываемой панели фильтров.
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    await tester.tap(find.byType(AppSelect<TransactionKindFilterOption>));
+    await tester.pumpAndSettle();
+    final depositOption = find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is shadcn.SelectItemButton<TransactionKindFilterOption>,
+      ),
+      matching: find.text(l10n.transactionsFilterDeposit),
+    );
+    expect(depositOption, findsOneWidget);
+    await tester.tap(depositOption);
+    await tester.pumpAndSettle();
 
     expect(repository.filters.last.kind, AssetTransactionKind.deposit);
     expect(find.textContaining('Первая'), findsNothing);
@@ -449,120 +461,202 @@ void main() {
     expect(l10n.transactionsSearchLabel.toLowerCase(), contains('комментари'));
   });
 
-  testWidgets('фильтры на всю ширину контейнера и одной высоты 40dp (23.5)', (
-    tester,
-  ) async {
-    final vm = TransactionsViewModel(
-      repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
-      assetRepository: FakeAssets([_account(1, 'Счёт')]),
-      today: LocalDate(2026, 1, 3),
-    );
-    await _pump(
-      tester,
-      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
-    );
+  testWidgets(
+    'фильтры на всю ширину контейнера и одной высоты 32dp (24.2/24.6)',
+    (tester) async {
+      final vm = TransactionsViewModel(
+        repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+        assetRepository: FakeAssets([_account(1, 'Счёт')]),
+        today: LocalDate(2026, 1, 3),
+      );
+      await _pump(
+        tester,
+        TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+      );
 
-    // Ширина экрана в _pump — 1000dp: табы и фильтры по md-полям;
-    // одиночные ряды тянутся на всю ширину и совпадают по левому краю.
-    final tabs = tester.getRect(find.byType(OperationsTabs));
-    expect(tabs.width, closeTo(1000 - AppSpacing.md * 2, 1));
-    expect(tabs.height, closeTo(AppSpacing.controlHeight, 0.5));
+      // Ширина экрана в _pump — 1000dp: табы и фильтры по md-полям;
+      // одиночные ряды тянутся на всю ширину и совпадают по левому краю.
+      final tabs = tester.getRect(find.byType(OperationsTabs));
+      expect(tabs.width, closeTo(1000 - AppSpacing.md * 2, 1));
+      expect(tabs.height, closeTo(AppSpacing.controlHeight, 0.5));
 
-    final kind = find.byType(AppSegmentedControl<AssetTransactionKind?>);
-    expect(tester.getRect(kind).width, closeTo(1000 - AppSpacing.md * 2, 1));
-    expect(tester.getRect(kind).height, closeTo(AppSpacing.controlHeight, 0.5));
-    // Остальные фильтры скрыты до раскрытия панели (23.3).
-    expect(find.byType(AppSearchField), findsNothing);
-    expect(find.byType(AppPeriodField), findsNothing);
+      expect(
+        find.byType(AppSegmentedControl<AssetTransactionKind?>),
+        findsNothing,
+      );
+      // Все фильтры, включая вид операций, скрыты до раскрытия панели (24.6).
+      expect(find.byType(AppSelect<TransactionKindFilterOption>), findsNothing);
+      expect(find.byType(AppSearchField), findsNothing);
+      expect(find.byType(AppPeriodField), findsNothing);
 
-    await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
-    final search = find.byType(AppSearchField);
-    expect(tester.getRect(search).width, closeTo(1000 - AppSpacing.md * 2, 1));
-    expect(
-      tester
-          .getRect(
-            find.descendant(
-              of: search,
-              matching: find.byType(shadcn.TextField),
-            ),
-          )
-          .height,
-      closeTo(AppSpacing.controlHeight, 0.5),
-    );
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      final kindSelect = find.byType(
+        shadcn.Select<TransactionKindFilterOption>,
+      );
+      expect(
+        tester.getRect(kindSelect).width,
+        closeTo(1000 - AppSpacing.md * 2, 1),
+      );
+      expect(
+        tester.getRect(kindSelect).height,
+        closeTo(AppSpacing.controlHeight, 0.5),
+      );
+      final search = find.byType(AppSearchField);
+      expect(
+        tester.getRect(search).width,
+        closeTo(1000 - AppSpacing.md * 2, 1),
+      );
+      expect(
+        tester
+            .getRect(
+              find.descendant(
+                of: search,
+                matching: find.byType(shadcn.TextField),
+              ),
+            )
+            .height,
+        closeTo(AppSpacing.controlHeight, 0.5),
+      );
 
-    final periodField = find.descendant(
-      of: find.byType(AppPeriodField),
-      matching: find.byType(shadcn.Clickable),
-    );
-    expect(
-      tester.getRect(periodField).height,
-      closeTo(AppSpacing.controlHeight, 0.5),
-    );
-  });
+      final periodField = find.descendant(
+        of: find.byType(AppPeriodField),
+        matching: find.byType(shadcn.Clickable),
+      );
+      expect(
+        tester.getRect(periodField).height,
+        closeTo(AppSpacing.controlHeight, 0.5),
+      );
+    },
+  );
 
-  testWidgets('23.3: под табами только вид операций, фильтры сворачиваются', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final vm = TransactionsViewModel(
-      repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
-      assetRepository: FakeAssets([_account(1, 'Счёт')]),
-      today: LocalDate(2026, 1, 3),
-    );
-    await _pump(
-      tester,
-      TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
-    );
+  testWidgets(
+    '24.6: вид операции — селект в панели, под табами только переключатель',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final vm = TransactionsViewModel(
+        repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+        assetRepository: FakeAssets([_account(1, 'Счёт')]),
+        today: LocalDate(2026, 1, 3),
+      );
+      await _pump(
+        tester,
+        TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+      );
 
-    expect(
-      find.byType(AppSegmentedControl<AssetTransactionKind?>),
-      findsOneWidget,
-    );
-    expect(find.byType(AppSearchField), findsNothing);
-    expect(find.byType(AppPeriodField), findsNothing);
-    expect(find.byType(AppMultiSelect<int>), findsNothing);
-    expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
-    expect(
-      tester
-          .getSemantics(find.byType(AppButton))
-          .getSemanticsData()
-          .flagsCollection
-          .isExpanded
-          .toBoolOrNull(),
-      isFalse,
-    );
+      expect(
+        find.byType(AppSegmentedControl<AssetTransactionKind?>),
+        findsNothing,
+      );
+      expect(find.byType(AppSelect<TransactionKindFilterOption>), findsNothing);
+      expect(find.byType(AppSearchField), findsNothing);
+      expect(find.byType(AppPeriodField), findsNothing);
+      expect(find.byType(AppMultiSelect<int>), findsNothing);
+      expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.byType(AppButton))
+            .getSemanticsData()
+            .flagsCollection
+            .isExpanded
+            .toBoolOrNull(),
+        isFalse,
+      );
 
-    await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
-    expect(find.byType(AppSearchField), findsOneWidget);
-    expect(find.byType(AppPeriodField), findsOneWidget);
-    expect(find.byType(AppMultiSelect<int>), findsOneWidget);
-    expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
-    expect(
-      tester
-          .getSemantics(find.byType(AppButton))
-          .getSemanticsData()
-          .flagsCollection
-          .isExpanded
-          .toBoolOrNull(),
-      isTrue,
-    );
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      expect(
+        find.byType(AppSelect<TransactionKindFilterOption>),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.cashflowFilterKindLabel), findsOneWidget);
+      expect(find.byType(AppSearchField), findsOneWidget);
+      expect(find.byType(AppPeriodField), findsOneWidget);
+      expect(find.byType(AppMultiSelect<int>), findsOneWidget);
+      expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.byType(AppButton))
+            .getSemanticsData()
+            .flagsCollection
+            .isExpanded
+            .toBoolOrNull(),
+        isTrue,
+      );
 
-    vm.setAssetIds({1});
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.operationsFiltersHide));
-    await tester.pump();
-    expect(find.text(l10n.operationsFiltersShowCount(1)), findsOneWidget);
-    expect(find.byType(AppMultiSelect<int>), findsNothing);
-    expect(vm.assetIds.value, {1});
+      // В селекте пять опций; «Все» сбрасывает фильтр вида операции.
+      await tester.tap(find.byType(shadcn.Select<TransactionKindFilterOption>));
+      await tester.pumpAndSettle();
+      final options = find.byWidgetPredicate(
+        (w) => w is shadcn.SelectItemButton<TransactionKindFilterOption>,
+      );
+      expect(options, findsNWidgets(5));
+      for (final label in [
+        l10n.transactionsFilterAll,
+        l10n.transactionsFilterDeposit,
+        l10n.transactionsFilterWithdrawal,
+        l10n.transactionsFilterTransferOut,
+        l10n.transactionsFilterTransferIn,
+      ]) {
+        expect(
+          find.descendant(of: options, matching: find.text(label)),
+          findsOneWidget,
+          reason: label,
+        );
+      }
+      await tester.tap(
+        find.descendant(
+          of: options,
+          matching: find.text(l10n.transactionsFilterDeposit),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.kind.value, AssetTransactionKind.deposit);
 
-    await tester.tap(find.text(l10n.operationsFiltersShowCount(1)));
-    await tester.pump();
-    expect(find.byType(AppMultiSelect<int>), findsOneWidget);
-    expect(vm.assetIds.value, {1});
-    semantics.dispose();
-  });
+      await tester.tap(find.byType(shadcn.Select<TransactionKindFilterOption>));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is shadcn.SelectItemButton<TransactionKindFilterOption>,
+          ),
+          matching: find.text(l10n.transactionsFilterAll),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.kind.value, isNull);
+
+      // Счётчик учитывает вид операции вместе с активами, выбор сохраняется
+      // при сворачивании/раскрытии панели.
+      await tester.tap(find.byType(shadcn.Select<TransactionKindFilterOption>));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is shadcn.SelectItemButton<TransactionKindFilterOption>,
+          ),
+          matching: find.text(l10n.transactionsFilterWithdrawal),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.kind.value, AssetTransactionKind.withdrawal);
+      vm.setAssetIds({1});
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.operationsFiltersHide));
+      await tester.pump();
+      expect(find.text(l10n.operationsFiltersShowCount(2)), findsOneWidget);
+      expect(find.byType(AppMultiSelect<int>), findsNothing);
+      expect(vm.assetIds.value, {1});
+      expect(vm.kind.value, AssetTransactionKind.withdrawal);
+
+      await tester.tap(find.text(l10n.operationsFiltersShowCount(2)));
+      await tester.pump();
+      expect(find.byType(AppMultiSelect<int>), findsOneWidget);
+      expect(vm.assetIds.value, {1});
+      expect(vm.kind.value, AssetTransactionKind.withdrawal);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('23.3: 360x640/1.3 раскрытая панель фильтров без overflow', (
     tester,
@@ -585,6 +679,7 @@ void main() {
 
     await tester.tap(find.text(l10n.operationsFiltersShow));
     await tester.pump();
+    expect(find.byType(AppSelect<TransactionKindFilterOption>), findsOneWidget);
     expect(find.byType(AppSearchField), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

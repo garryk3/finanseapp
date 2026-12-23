@@ -41,6 +41,7 @@ class DashboardRecentOperations extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppSection(
+      emphasized: true,
       header: l10n.dashboardRecentTitle,
       padded: padded,
       child: operations.isEmpty

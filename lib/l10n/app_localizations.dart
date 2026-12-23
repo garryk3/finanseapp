@@ -3785,6 +3785,12 @@ abstract class AppLocalizations {
   /// **'Обзор'**
   String get dashboardOverview;
 
+  /// Заголовок группы информационных блоков на Главной (24.13).
+  ///
+  /// In ru, this message translates to:
+  /// **'Информация'**
+  String get dashboardInfoTitle;
+
   /// Секция-предупреждение о счетах с истёкшим сроком.
   ///
   /// In ru, this message translates to:
@@ -3839,10 +3845,10 @@ abstract class AppLocalizations {
   /// **'{percent}% от инвестиций'**
   String dashboardLockedShare(String percent);
 
-  /// Пояснение к блоку заблокированных активов.
+  /// Определение и пояснение к блоку заблокированных активов.
   ///
   /// In ru, this message translates to:
-  /// **'Заблокированные суммы не уменьшают стоимость инвестиций и чистый капитал. Показаны в базовой валюте; процент — от общей стоимости инвестиций.'**
+  /// **'Заблокированные активы — часть стоимости инвестиций, недоступная по внешним причинам (например, из-за ограничений брокера или обременения). Показана сумма всех отметок по неархивным инвестициям в базовой валюте; процент — от общей стоимости инвестиций. Заблокированные суммы не уменьшают стоимость инвестиций и чистый капитал.'**
   String get dashboardLockedTooltip;
 
   /// Доступная подпись info-иконки блока заблокированных активов.
@@ -3851,19 +3857,19 @@ abstract class AppLocalizations {
   /// **'О заблокированных активах'**
   String get dashboardLockedInfoLabel;
 
-  /// Секция cashflow месяца на главной.
+  /// Секция cashflow года на главной.
   ///
   /// In ru, this message translates to:
   /// **'Денежный поток'**
   String get dashboardCashflowTitle;
 
-  /// Пустой cashflow месяца.
+  /// Пустой cashflow года.
   ///
   /// In ru, this message translates to:
-  /// **'В этом месяце нет операций'**
+  /// **'В этом году нет операций'**
   String get dashboardCashflowEmpty;
 
-  /// CTA пустого cashflow месяца.
+  /// CTA пустого cashflow года.
   ///
   /// In ru, this message translates to:
   /// **'Добавить расход'**
@@ -3989,12 +3995,6 @@ abstract class AppLocalizations {
   /// **'Расходы превышают доходы на'**
   String get dashboardCashflowDifferenceNegativePrefix;
 
-  /// Подсказка при отрицательной разнице за 3 месяца (23.1).
-  ///
-  /// In ru, this message translates to:
-  /// **'Надо увеличить доходы для выхода в 0'**
-  String get dashboardCashflowDifferenceIncreaseIncome;
-
   /// Нулевая разница доходов и расходов за 3 месяца (23.1).
   ///
   /// In ru, this message translates to:
@@ -4013,11 +4013,83 @@ abstract class AppLocalizations {
   /// **'Не удалось рассчитать разницу за 3 месяца.'**
   String get dashboardCashflowDifferenceUnavailable;
 
-  /// Подзаголовок недельного графика cashflow на главной.
+  /// Подзаголовок помесячного графика cashflow за год на главной.
   ///
   /// In ru, this message translates to:
-  /// **'По неделям'**
+  /// **'По месяцам'**
   String get dashboardCashflowDynamics;
+
+  /// Месяц графика: январь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Январь'**
+  String get monthJanuary;
+
+  /// Месяц графика: февраль.
+  ///
+  /// In ru, this message translates to:
+  /// **'Февраль'**
+  String get monthFebruary;
+
+  /// Месяц графика: март.
+  ///
+  /// In ru, this message translates to:
+  /// **'Март'**
+  String get monthMarch;
+
+  /// Месяц графика: апрель.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апрель'**
+  String get monthApril;
+
+  /// Месяц графика: май.
+  ///
+  /// In ru, this message translates to:
+  /// **'Май'**
+  String get monthMay;
+
+  /// Месяц графика: июнь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июнь'**
+  String get monthJune;
+
+  /// Месяц графика: июль.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июль'**
+  String get monthJuly;
+
+  /// Месяц графика: август.
+  ///
+  /// In ru, this message translates to:
+  /// **'Август'**
+  String get monthAugust;
+
+  /// Месяц графика: сентябрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сентябрь'**
+  String get monthSeptember;
+
+  /// Месяц графика: октябрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Октябрь'**
+  String get monthOctober;
+
+  /// Месяц графика: ноябрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноябрь'**
+  String get monthNovember;
+
+  /// Месяц графика: декабрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Декабрь'**
+  String get monthDecember;
 
   /// Тултип иконки, прячущей денежные суммы на главной блюром.
   ///
@@ -4394,13 +4466,13 @@ abstract class AppLocalizations {
   /// Ошибка курса в блоке денежного потока.
   ///
   /// In ru, this message translates to:
-  /// **'Итоги месяца недоступны без курса.'**
+  /// **'Итоги года недоступны без курса.'**
   String get dashboardCashflowRateUnavailable;
 
   /// Ошибка расчёта денежного потока.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось рассчитать итоги месяца.'**
+  /// **'Не удалось рассчитать итоги года.'**
   String get dashboardCashflowUnavailable;
 
   /// Пагинация журналов.

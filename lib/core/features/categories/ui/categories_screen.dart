@@ -22,6 +22,7 @@ import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
@@ -90,67 +91,62 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         tooltip: l10n.categoryAdd,
         onPressed: () => context.push(AppRoutes.categoryNewFor(_kindValue)),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: AppSegmentedControl<CashflowKind>(
-              segments: [
-                AppSegment(
-                  value: CashflowKind.income,
-                  label: l10n.categoriesIncomeTab,
-                ),
-                AppSegment(
-                  value: CashflowKind.expense,
-                  label: l10n.categoriesExpenseTab,
-                ),
-              ],
-              selected: {_viewModel.kind.value},
-              onSelectionChanged: (selection) {
-                widget.onKindChanged(selection.single);
-              },
-            ),
+      body: AppScrollAwareSection(
+        header: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
-          Expanded(
-            child: SignalBuilder(
-              builder: (context) => switch (_viewModel.state.value) {
-                ViewLoading() => Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < 4; i++) ...[
-                        const AppSkeleton(width: double.infinity, height: 56),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                    ],
-                  ),
-                ),
-                ViewError() => AppErrorState(
-                  title: l10n.errorStateTitle,
-                  message: l10n.errorStateMessage,
-                  errorLabel: l10n.errorLabel,
-                  retryLabel: l10n.retry,
-                  onRetry: _viewModel.retry,
-                ),
-                ViewData(:final value) =>
-                  value.isEmpty
-                      ? AppEmptyState(
-                          icon: shadcn.LucideIcons.shapes,
-                          title: l10n.categoryEmptyTitle,
-                          message: l10n.categoryEmptyMessage,
-                          actionLabel: l10n.categoryAdd,
-                          onAction: () => context.push(
-                            AppRoutes.categoryNewFor(_kindValue),
-                          ),
-                        )
-                      : _list(value, l10n),
-              },
-            ),
+          child: AppSegmentedControl<CashflowKind>(
+            segments: [
+              AppSegment(
+                value: CashflowKind.income,
+                label: l10n.categoriesIncomeTab,
+              ),
+              AppSegment(
+                value: CashflowKind.expense,
+                label: l10n.categoriesExpenseTab,
+              ),
+            ],
+            selected: {_viewModel.kind.value},
+            onSelectionChanged: (selection) {
+              widget.onKindChanged(selection.single);
+            },
           ),
-        ],
+        ),
+        child: SignalBuilder(
+          builder: (context) => switch (_viewModel.state.value) {
+            ViewLoading() => Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    const AppSkeleton(width: double.infinity, height: 56),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                ],
+              ),
+            ),
+            ViewError() => AppErrorState(
+              title: l10n.errorStateTitle,
+              message: l10n.errorStateMessage,
+              errorLabel: l10n.errorLabel,
+              retryLabel: l10n.retry,
+              onRetry: _viewModel.retry,
+            ),
+            ViewData(:final value) =>
+              value.isEmpty
+                  ? AppEmptyState(
+                      icon: shadcn.LucideIcons.shapes,
+                      title: l10n.categoryEmptyTitle,
+                      message: l10n.categoryEmptyMessage,
+                      actionLabel: l10n.categoryAdd,
+                      onAction: () =>
+                          context.push(AppRoutes.categoryNewFor(_kindValue)),
+                    )
+                  : _list(value, l10n),
+          },
+        ),
       ),
     );
   }

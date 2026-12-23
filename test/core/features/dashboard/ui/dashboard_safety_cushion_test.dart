@@ -1,12 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
@@ -15,6 +17,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/uikit/app_section.dart';
 
 SafetyCushion _cushion({
   required int months,
@@ -179,21 +182,21 @@ void main() {
     expect(find.text(message), findsNothing);
   });
 
-  testWidgets('иконка «i» в углу карточки, выше строки текста (22.51)', (
+  testWidgets('24.14: иконка «i» по центру карточки по вертикали', (
     tester,
   ) async {
     await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
     await tester.pump();
 
     final iconCenter = tester.getCenter(find.byIcon(shadcn.LucideIcons.info));
-    final corner = tester.getTopRight(find.byType(AppCard));
-    // Центр touch target у самого угла карточки (не в ряду текста).
-    expect(corner.dx - iconCenter.dx, lessThan(30));
-    expect(iconCenter.dy - corner.dy, lessThan(30));
+    final card = tester.getRect(find.byType(AppCard));
+    // Карточка padding 12 + половина 48dp-кнопки: иконка в правом краю
+    // и по вертикальному центру всей карточки.
     expect(
-      iconCenter.dy,
-      lessThan(tester.getCenter(find.text(l10n.dashboardSafetyRunway)).dy),
+      card.right - iconCenter.dx,
+      closeTo(AppSpacing.sm + AppSpacing.minTouchTarget / 2, 1),
     );
+    expect(iconCenter.dy, closeTo(card.center.dy, 1));
   });
 
   testWidgets('ровно 2 года — без «0 мес»', (tester) async {
@@ -357,5 +360,49 @@ void main() {
 
     expect(find.text(l10n.dashboardSafetyTitle), findsOneWidget);
     expect(find.text(l10n.retry), findsNothing);
+  });
+
+  testWidgets('24.13: embedded — без AppSection/AppCard, заголовок и статус', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        home: SizedBox(
+          width: 288,
+          child: DashboardSafetyCushion(
+            cushion: _cushion(months: 3, monthsToTarget: 5, cashMinor: 300),
+            l10n: l10n,
+            formatMoney: _formatMoney,
+            embedded: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(l10n.dashboardSafetyTitle), findsOneWidget);
+    expect(find.text(l10n.dashboardSafetyRunway), findsOneWidget);
+    expect(find.byType(AppSection), findsNothing);
+    expect(find.byType(AppCard), findsNothing);
+  });
+  testWidgets('24.17: скрытые суммы не попадают в тултип и диалог подушки', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(l10n, _cushion(months: 3, cashMinor: 300), hidden: true),
+    );
+    await tester.pump();
+    await tester.tap(find.byIcon(shadcn.LucideIcons.info));
+    await tester.pumpAndSettle();
+
+    final masked = AppAmountBlur.hiddenDots;
+    expect(
+      find.text(l10n.dashboardSafetyTooltip(masked, masked, masked)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('300 ₽'), findsNothing);
+    expect(find.textContaining('100 ₽'), findsNothing);
   });
 }

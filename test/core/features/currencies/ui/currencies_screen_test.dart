@@ -18,6 +18,7 @@ import 'package:finanseapp/core/features/currencies/ui/manual_rate_dialog.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,6 +268,51 @@ void main() {
     expect(settings.code, 'EUR');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
+  });
+  testWidgets('24.14: кнопка сохранения базовой валюты выше бара', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final viewModel = BaseCurrencyViewModel(
+      currencyRepository: FakeCurrencyRepository(),
+      settingsRepository: FakeSettingsRepository('RUB'),
+    );
+    addTearDown(viewModel.dispose);
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: AppScaffold(
+          bottomNavigationBar: AppNavigationBar(
+            destinations: const [
+              AppNavigationDestination(
+                label: 'Главная',
+                icon: shadcn.LucideIcons.house,
+              ),
+              AppNavigationDestination(
+                label: 'Ещё',
+                icon: shadcn.LucideIcons.ellipsis,
+              ),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+          ),
+          body: BaseCurrencyScreen(viewModel: viewModel),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    final save = tester.getRect(
+      find.widgetWithText(AppButton, l10n.baseCurrencySave),
+    );
+    final bar = tester.getRect(find.byType(AppNavigationBar));
+    expect(save.bottom, lessThanOrEqualTo(bar.top));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('ручной курс: невалидный ввод не закрывает диалог', (

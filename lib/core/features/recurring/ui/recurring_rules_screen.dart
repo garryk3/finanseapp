@@ -17,6 +17,7 @@ import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
@@ -94,124 +95,120 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
         tooltip: l10n.recurringAdd,
         onPressed: _add,
       ),
-      body: Column(
-        children: [
-          Padding(
-            // Горизонтальный отступ как у фильтров ниже (md), чтобы
-            // левый край табов совпадал с поиском и селектами (22.79).
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            // Одиночный ряд табов — на всю ширину контейнера (22.79).
-            child: OperationsTabs(
-              current: 'recurring',
-              onChanged: widget.onTabChanged,
-            ),
+      body: AppScrollAwareSection(
+        header: Padding(
+          // Горизонтальный отступ как у фильтров ниже (md), чтобы
+          // левый край табов совпадал с поиском и селектами (22.79).
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
-          Expanded(
-            child: SignalBuilder(
-              builder: (context) {
-                final vm = _viewModel;
-                final state = vm.state.value;
-                if (state is ViewError<List<RecurringRule>>) {
-                  return AppErrorState(
-                    title: l10n.errorStateTitle,
-                    message: l10n.errorStateMessage,
-                    errorLabel: l10n.errorLabel,
-                    retryLabel: l10n.retry,
-                    onRetry: vm.reload,
-                  );
-                }
-                if (state is! ViewData<List<RecurringRule>>) {
-                  return Center(
-                    child: AppSpinner(semanticLabel: l10n.commonLoading),
-                  );
-                }
-                final rules = state.value;
-                if (rules.isEmpty) {
-                  return AppEmptyState(
-                    icon: shadcn.LucideIcons.calendarSync,
-                    title: l10n.recurringEmpty,
-                    message: l10n.recurringEmptyHint,
-                    actionLabel: l10n.recurringAdd,
-                    onAction: _add,
-                  );
-                }
-                // Читаем справочники во внешнем SignalBuilder: itemBuilder
-                // вызывается вне зоны трекинга, и без этих чтений список не
-                // обновлялся после асинхронной загрузки (TC-123).
-                final categories = vm.categoryNames.value;
-                final assets = vm.assets.value;
-                final currencies = vm.currencies.value;
-                final pendingIds = vm.ratePending.value;
-                return AppListView.builder(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-                  itemCount: rules.length,
-                  itemBuilder: (context, index) {
-                    final rule = rules[index];
-                    final pending = pendingIds.contains(rule.id);
-                    final next = vm.nextPayment(rule);
-                    final targetId = rule.accountId ?? rule.propertyId;
-                    final target = targetId == null
-                        ? ''
-                        : (assets[targetId]?.name ?? '');
-                    final auto = vm.isAuto(rule);
-                    final income = rule.kind == CashflowKind.income;
-                    final title = auto
-                        ? l10n.recurringAutoInterestTitle
-                        : (categories[rule.categoryId] ?? '—');
-                    final amount = auto
-                        ? l10n.recurringAutoChip
-                        : '${income ? '+' : '−'}'
-                              '${_amountText(rule, currencies)}';
-                    final subtitle = _subtitle(
-                      l10n,
-                      rule,
-                      target,
-                      next,
-                      auto,
-                      pending,
-                      vm.today,
-                    );
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppListTile(
-                          leading: AppIcon(
-                            income
-                                ? shadcn.LucideIcons.trendingUp
-                                : shadcn.LucideIcons.trendingDown,
-                            semanticLabel: null,
-                          ),
-                          title: title,
-                          subtitle: subtitle,
-                          trailing: ExcludeSemantics(
-                            child: auto
-                                ? AppChip(label: l10n.recurringAutoChip)
-                                : AppMoneyText(
-                                    amount,
-                                    tone: income
-                                        ? AppMoneyTone.income
-                                        : AppMoneyTone.expense,
-                                  ),
-                          ),
-                          onTap: () => _open(rule),
-                          semanticLabel: _semantic(title, amount, subtitle),
-                        ),
-                        if (index < rules.length - 1)
-                          const AppDivider(
-                            indent: AppSpacing.md,
-                            endIndent: AppSpacing.md,
-                          ),
-                      ],
-                    );
-                  },
+          // Одиночный ряд табов — на всю ширину контейнера (22.79).
+          child: OperationsTabs(
+            current: 'recurring',
+            onChanged: widget.onTabChanged,
+          ),
+        ),
+        child: SignalBuilder(
+          builder: (context) {
+            final vm = _viewModel;
+            final state = vm.state.value;
+            if (state is ViewError<List<RecurringRule>>) {
+              return AppErrorState(
+                title: l10n.errorStateTitle,
+                message: l10n.errorStateMessage,
+                errorLabel: l10n.errorLabel,
+                retryLabel: l10n.retry,
+                onRetry: vm.reload,
+              );
+            }
+            if (state is! ViewData<List<RecurringRule>>) {
+              return Center(
+                child: AppSpinner(semanticLabel: l10n.commonLoading),
+              );
+            }
+            final rules = state.value;
+            if (rules.isEmpty) {
+              return AppEmptyState(
+                icon: shadcn.LucideIcons.calendarSync,
+                title: l10n.recurringEmpty,
+                message: l10n.recurringEmptyHint,
+                actionLabel: l10n.recurringAdd,
+                onAction: _add,
+              );
+            }
+            // Читаем справочники во внешнем SignalBuilder: itemBuilder
+            // вызывается вне зоны трекинга, и без этих чтений список не
+            // обновлялся после асинхронной загрузки (TC-123).
+            final categories = vm.categoryNames.value;
+            final assets = vm.assets.value;
+            final currencies = vm.currencies.value;
+            final pendingIds = vm.ratePending.value;
+            return AppListView.builder(
+              padding: const EdgeInsets.only(bottom: 88),
+              itemCount: rules.length,
+              itemBuilder: (context, index) {
+                final rule = rules[index];
+                final pending = pendingIds.contains(rule.id);
+                final next = vm.nextPayment(rule);
+                final targetId = rule.accountId ?? rule.propertyId;
+                final target = targetId == null
+                    ? ''
+                    : (assets[targetId]?.name ?? '');
+                final auto = vm.isAuto(rule);
+                final income = rule.kind == CashflowKind.income;
+                final title = auto
+                    ? l10n.recurringAutoInterestTitle
+                    : (categories[rule.categoryId] ?? '—');
+                final amount = auto
+                    ? l10n.recurringAutoChip
+                    : '${income ? '+' : '−'}'
+                          '${_amountText(rule, currencies)}';
+                final subtitle = _subtitle(
+                  l10n,
+                  rule,
+                  target,
+                  next,
+                  auto,
+                  pending,
+                  vm.today,
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppListTile(
+                      leading: AppIcon(
+                        income
+                            ? shadcn.LucideIcons.trendingUp
+                            : shadcn.LucideIcons.trendingDown,
+                        semanticLabel: null,
+                      ),
+                      title: title,
+                      subtitle: subtitle,
+                      trailing: ExcludeSemantics(
+                        child: auto
+                            ? AppChip(label: l10n.recurringAutoChip)
+                            : AppMoneyText(
+                                amount,
+                                tone: income
+                                    ? AppMoneyTone.income
+                                    : AppMoneyTone.expense,
+                              ),
+                      ),
+                      onTap: () => _open(rule),
+                      semanticLabel: _semantic(title, amount, subtitle),
+                    ),
+                    if (index < rules.length - 1)
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                  ],
                 );
               },
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

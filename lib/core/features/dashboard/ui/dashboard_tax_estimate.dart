@@ -29,6 +29,7 @@ class DashboardTaxEstimate extends StatelessWidget {
     required this.error,
     required this.l10n,
     required this.formatMoney,
+    this.embedded = false,
   });
 
   /// Расчёт налога; null — нет расчёта (ошибка, см. [error]).
@@ -42,6 +43,9 @@ class DashboardTaxEstimate extends StatelessWidget {
 
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
+
+  /// true — ячейка группы «Информация» (24.13): без AppSection/AppCard.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -72,59 +76,53 @@ class DashboardTaxEstimate extends StatelessWidget {
       );
     }
 
+    final left = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (embedded) ...[
+          AppText(l10n.dashboardTaxTitle, style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        value,
+        if (estimate != null) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          // D21.4/H3: подпись «Проценты по вкладам за год» остаётся
+          // читаемой — блюрится только сумма.
+          Wrap(
+            spacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppText(l10n.dashboardTaxBaseLabel, style: secondary),
+              AppAmountBlur(
+                child: AppText(formatMoney(estimate.base), style: secondary),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xs),
+        AppText(l10n.dashboardTaxRateValue(ratePercent), style: secondary),
+      ],
+    );
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: AppSpacing.sm),
+        AppIconButton(
+          icon: shadcn.LucideIcons.info,
+          tooltip: l10n.dashboardTaxInfoTitle,
+          onPressed: () => _showInfo(context),
+        ),
+      ],
+    );
+    if (embedded) {
+      return Padding(padding: const EdgeInsets.all(AppSpacing.sm), child: row);
+    }
     return AppSection(
       header: l10n.dashboardTaxTitle,
       padded: false,
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      value,
-                      if (estimate != null) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        // D21.4/H3: подпись «Проценты по вкладам за год»
-                        // остаётся читаемой — блюрится только сумма.
-                        Wrap(
-                          spacing: AppSpacing.xxs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            AppText(
-                              l10n.dashboardTaxBaseLabel,
-                              style: secondary,
-                            ),
-                            AppAmountBlur(
-                              child: AppText(
-                                formatMoney(estimate.base),
-                                style: secondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                AppIconButton(
-                  icon: shadcn.LucideIcons.info,
-                  tooltip: l10n.dashboardTaxInfoTitle,
-                  onPressed: () => _showInfo(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            AppText(l10n.dashboardTaxRateValue(ratePercent), style: secondary),
-          ],
-        ),
-      ),
+      child: AppCard(child: row),
     );
   }
 

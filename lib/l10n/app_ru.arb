@@ -2793,6 +2793,10 @@
   "@dashboardOverview": {
     "description": "Заголовок секции net worth."
   },
+  "dashboardInfoTitle": "Информация",
+  "@dashboardInfoTitle": {
+    "description": "Заголовок группы информационных блоков на Главной (24.13)."
+  },
   "dashboardOverdueTitle": "Просроченные счета",
   "@dashboardOverdueTitle": {
     "description": "Секция-предупреждение о счетах с истёкшим сроком."
@@ -2849,9 +2853,9 @@
       }
     }
   },
-  "dashboardLockedTooltip": "Заблокированные суммы не уменьшают стоимость инвестиций и чистый капитал. Показаны в базовой валюте; процент — от общей стоимости инвестиций.",
+  "dashboardLockedTooltip": "Заблокированные активы — часть стоимости инвестиций, недоступная по внешним причинам (например, из-за ограничений брокера или обременения). Показана сумма всех отметок по неархивным инвестициям в базовой валюте; процент — от общей стоимости инвестиций. Заблокированные суммы не уменьшают стоимость инвестиций и чистый капитал.",
   "@dashboardLockedTooltip": {
-    "description": "Пояснение к блоку заблокированных активов."
+    "description": "Определение и пояснение к блоку заблокированных активов."
   },
   "dashboardLockedInfoLabel": "О заблокированных активах",
   "@dashboardLockedInfoLabel": {
@@ -2859,15 +2863,15 @@
   },
   "dashboardCashflowTitle": "Денежный поток",
   "@dashboardCashflowTitle": {
-    "description": "Секция cashflow месяца на главной."
+    "description": "Секция cashflow года на главной."
   },
-  "dashboardCashflowEmpty": "В этом месяце нет операций",
+  "dashboardCashflowEmpty": "В этом году нет операций",
   "@dashboardCashflowEmpty": {
-    "description": "Пустой cashflow месяца."
+    "description": "Пустой cashflow года."
   },
   "dashboardAddExpense": "Добавить расход",
   "@dashboardAddExpense": {
-    "description": "CTA пустого cashflow месяца."
+    "description": "CTA пустого cashflow года."
   },
   "notificationsTitle": "Уведомления",
   "@notificationsTitle": {
@@ -2968,10 +2972,6 @@
   "@dashboardCashflowDifferenceNegativePrefix": {
     "description": "Отрицательная разница за 3 месяца: префикс перед суммой (23.1)."
   },
-  "dashboardCashflowDifferenceIncreaseIncome": "Надо увеличить доходы для выхода в 0",
-  "@dashboardCashflowDifferenceIncreaseIncome": {
-    "description": "Подсказка при отрицательной разнице за 3 месяца (23.1)."
-  },
   "dashboardCashflowDifferenceZero": "Доходы равны расходам",
   "@dashboardCashflowDifferenceZero": {
     "description": "Нулевая разница доходов и расходов за 3 месяца (23.1)."
@@ -2984,9 +2984,57 @@
   "@dashboardCashflowDifferenceUnavailable": {
     "description": "Ошибка расчёта разницы за 3 месяца (23.1)."
   },
-  "dashboardCashflowDynamics": "По неделям",
+  "dashboardCashflowDynamics": "По месяцам",
   "@dashboardCashflowDynamics": {
-    "description": "Подзаголовок недельного графика cashflow на главной."
+    "description": "Подзаголовок помесячного графика cashflow за год на главной."
+  },
+  "monthJanuary": "Январь",
+  "@monthJanuary": {
+    "description": "Месяц графика: январь."
+  },
+  "monthFebruary": "Февраль",
+  "@monthFebruary": {
+    "description": "Месяц графика: февраль."
+  },
+  "monthMarch": "Март",
+  "@monthMarch": {
+    "description": "Месяц графика: март."
+  },
+  "monthApril": "Апрель",
+  "@monthApril": {
+    "description": "Месяц графика: апрель."
+  },
+  "monthMay": "Май",
+  "@monthMay": {
+    "description": "Месяц графика: май."
+  },
+  "monthJune": "Июнь",
+  "@monthJune": {
+    "description": "Месяц графика: июнь."
+  },
+  "monthJuly": "Июль",
+  "@monthJuly": {
+    "description": "Месяц графика: июль."
+  },
+  "monthAugust": "Август",
+  "@monthAugust": {
+    "description": "Месяц графика: август."
+  },
+  "monthSeptember": "Сентябрь",
+  "@monthSeptember": {
+    "description": "Месяц графика: сентябрь."
+  },
+  "monthOctober": "Октябрь",
+  "@monthOctober": {
+    "description": "Месяц графика: октябрь."
+  },
+  "monthNovember": "Ноябрь",
+  "@monthNovember": {
+    "description": "Месяц графика: ноябрь."
+  },
+  "monthDecember": "Декабрь",
+  "@monthDecember": {
+    "description": "Месяц графика: декабрь."
   },
   "dashboardHideAmounts": "Скрыть суммы",
   "@dashboardHideAmounts": {
@@ -3254,11 +3302,11 @@
   "@updateAvailableSimple": {
     "description": "Обновление без тега версии."
   },
-  "dashboardCashflowRateUnavailable": "Итоги месяца недоступны без курса.",
+  "dashboardCashflowRateUnavailable": "Итоги года недоступны без курса.",
   "@dashboardCashflowRateUnavailable": {
     "description": "Ошибка курса в блоке денежного потока."
   },
-  "dashboardCashflowUnavailable": "Не удалось рассчитать итоги месяца.",
+  "dashboardCashflowUnavailable": "Не удалось рассчитать итоги года.",
   "@dashboardCashflowUnavailable": {
     "description": "Ошибка расчёта денежного потока."
   },

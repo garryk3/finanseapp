@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 
 Widget testApp(Widget child, {bool dark = false}) {
   return shadcn.ShadcnApp(
@@ -141,6 +142,92 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets(
+    '24.4: AppSelect в диалоге — попап поверх, поиск и тап вне закрывают только попап',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      int? selected;
+
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (context) => AppButton(
+              label: 'Открыть',
+              onPressed: () => showAppDialog<void>(
+                context: context,
+                builder: (dialogContext) => AppDialog(
+                  title: const AppText('Фильтры'),
+                  content: StatefulBuilder(
+                    builder: (context, setState) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AppText('Выбрано: ${selected ?? '—'}'),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppSelect<int>(
+                          label: 'Категория',
+                          hint: 'Все категории',
+                          value: selected,
+                          searchable: true,
+                          items: const <AppSelectItem<int>>[
+                            AppSelectItem<int>(value: 1, label: 'Продукты'),
+                            AppSelectItem<int>(value: 2, label: 'Транспорт'),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => selected = value),
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: <Widget>[
+                    AppButton(
+                      label: 'Готово',
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Открыть'));
+      await tester.pumpAndSettle();
+      expect(find.text('Фильтры'), findsOneWidget);
+
+      // Попап поверх диалога.
+      await tester.tap(find.text('Все категории'));
+      await tester.pumpAndSettle();
+      expect(find.text('Продукты'), findsOneWidget);
+      expect(find.text('Транспорт'), findsOneWidget);
+
+      // Searchable-фильтр попапа.
+      await tester.enterText(find.byType(shadcn.TextField).last, 'Тран');
+      await tester.pump();
+      expect(find.text('Продукты'), findsNothing);
+      expect(find.text('Транспорт'), findsOneWidget);
+
+      // Тап вне попапа закрывает только попап, диалог остаётся.
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Транспорт'), findsNothing);
+      expect(find.text('Фильтры'), findsOneWidget);
+      expect(find.text('Выбрано: —'), findsOneWidget);
+      expect(selected, isNull);
+
+      // Повторное открытие и выбор применяются сразу, диалог не закрыт.
+      await tester.tap(find.text('Все категории'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Транспорт'));
+      await tester.pumpAndSettle();
+      expect(selected, 2);
+      expect(find.text('Выбрано: 2'), findsOneWidget);
+      expect(find.text('Фильтры'), findsOneWidget);
+    },
+  );
 
   group('AppPopupMenu', () {
     testWidgets('тап мимо меню закрывает его без выбора', (tester) async {

@@ -25,8 +25,8 @@ class AppSegment<T> {
 /// обрезается по центру (без постоянной анимации).
 ///
 /// [height] задаёт высоту всего контрола (по умолчанию
-/// `AppSpacing.controlHeight` 40dp — вровень с компактными полями
-/// поиска/селектов, этап 23.5; сегменты получают высоту минус рамка и
+/// `AppSpacing.controlHeight` 32dp — вровень с компактными полями
+/// поиска/селектов, этап 24.2; сегменты получают высоту минус рамка и
 /// внутренний отступ трека).
 ///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
@@ -45,11 +45,22 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
 
-  /// Высота всего контрола; null — компактная [AppSpacing.controlHeight] 40dp.
+  /// Высота всего контрола; null — компактная [AppSpacing.controlHeight] 32dp.
   final double? height;
 
-  /// Рамка трека (1+1) и его внутренний отступ (3+3).
-  static const double _trackInsets = 8;
+  /// Внутренний отступ трека (2+2): при 32dp и мобильном масштабе шрифта
+  /// подписи (15sp) строка помещается целиком (24.3). Рамка трека в
+  /// раскладке не участвует.
+  static const double _trackInsets = 4;
+
+  /// Внутренний отступ трека вокруг сегментов.
+  static const double _trackPadding = _trackInsets / 2;
+
+  /// Радиус подсветки сегмента: концентричен внешнему радиусу трека
+  /// (`AppRadii.md`) с учётом внутреннего отступа (24.1.1).
+  static const BorderRadius _segmentRadius = BorderRadius.all(
+    Radius.circular(AppRadii.md - _trackPadding),
+  );
 
   /// Горизонтальный отступ подписи внутри сегмента.
   static const double _labelPadding = AppSpacing.xs;
@@ -61,7 +72,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectedValue = selected.single;
     final scheme = AppTheme.of(context).colorScheme;
-    // Все переключатели — высотой с компактные фильтры 40dp (23.5).
+    // Все переключатели — высотой с компактные фильтры 32dp (24.2).
     final controlHeight = height ?? AppSpacing.controlHeight;
     // При системном шрифте 1.3 фиксированная высота обрезала бы подписи
     // сегментов: тогда контрол растёт по содержимому (design review H2).
@@ -114,7 +125,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                   border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(3),
+                  padding: const EdgeInsets.all(_trackPadding),
                   child: control,
                 ),
               );
@@ -132,8 +143,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
     double controlHeight,
     double? labelMaxWidth,
   ) {
-    // Высота сегмента — заданная высота контрола минус рамка трека (1+1)
-    // и его внутренний отступ (3+3) (22.60/22.79).
+    // Минимальная высота сегмента — высота контрола минус внутренний
+    // отступ трека (2+2, 24.3; рамка в раскладку не входит).
     final segmentHeight = controlHeight - _trackInsets;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: segmentHeight),
@@ -141,12 +152,35 @@ class AppSegmentedControl<T> extends StatelessWidget {
         value: segment.value == selected,
         onChanged: (_) => onSelectionChanged({segment.value}),
         // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
-        // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
-        style: ButtonStyle.ghost().withForegroundColor(
-          color: scheme.onSurfaceVariant,
-          hoverColor: scheme.onSurface,
-        ),
+        // «пилюля» цвета surface: контрастна в обеих темах. Радиус сегмента
+        // концентричен треку: radiusMd трека (AppRadii.md) минус внутренний
+        // отступ _trackPadding (24.1.1) — дефолтный shadcn radiusMd (6dp)
+        // не совпадал с блоком и «обрубал» углы подсветки.
+        // Компактный вертикальный padding (24.3): дефолтный `_buttonPadding`
+        // shadcn (8dp сверху/снизу) в сегменте высотой 26dp вжимал строку
+        // подписи до 6dp и обрезал её снизу. С xxs (4dp) строка (до 19.5dp
+        // при мобильном масштабе шрифта 1.25) помещается целиком;
+        // горизонтальный xs — как `_labelPadding`.
+        style: ButtonStyle.ghost()
+            .withPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.xxs,
+              ),
+            )
+            .withBorderRadius(borderRadius: _segmentRadius)
+            .withForegroundColor(
+              color: scheme.onSurfaceVariant,
+              hoverColor: scheme.onSurface,
+            ),
         selectedStyle: ButtonStyle.secondary()
+            .withPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.xxs,
+              ),
+            )
+            .withBorderRadius(borderRadius: _segmentRadius)
             .withBackgroundColor(
               color: scheme.surface,
               hoverColor: scheme.surface,

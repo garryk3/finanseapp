@@ -32,15 +32,172 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('высота кнопки не ниже 48dp (22.30)', (tester) async {
-      await tester.pumpWidget(
-        testApp(AppButton(label: 'Сохранить', onPressed: () {})),
-      );
-      expect(
-        tester.getSize(find.byType(AppButton)).height,
-        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
-      );
-    });
+    testWidgets(
+      'визуальная высота 32dp, хит-зона 48dp и тап по полосе срабатывает (24.2)',
+      (tester) async {
+        var taps = 0;
+        await tester.pumpWidget(
+          testApp(
+            // Align снимает tight-высоту экрана: standalone-кнопка
+            // сохраняет хит-зону 48dp, а не растягивается на весь экран.
+            Align(
+              alignment: Alignment.topCenter,
+              child: AppButton(label: 'Сохранить', onPressed: () => taps++),
+            ),
+          ),
+        );
+        final outer = tester.getRect(find.byType(AppButton));
+        expect(outer.height, AppSpacing.minTouchTarget);
+        final visual = tester.getRect(find.byType(shadcn.PrimaryButton));
+        expect(visual.height, closeTo(AppSpacing.compactButtonHeight, 0.5));
+        expect(visual.center.dy, closeTo(outer.center.dy, 0.5));
+
+        await tester.tap(find.text('Сохранить'));
+        await tester.pump();
+        expect(taps, 1);
+
+        // Тап в верхнюю полосу хит-зоны (вне визуальной кнопки) тоже
+        // запускает действие — цель остаётся 48dp.
+        await tester.tapAt(Offset(outer.center.dx, outer.top + 2));
+        await tester.pump();
+        expect(taps, 2);
+      },
+    );
+
+    testWidgets(
+      '24.1.1: action-кнопки не уже 160dp, подпись по центру; text без минимума',
+      (tester) async {
+        for (final variant in <AppButtonVariant>[
+          AppButtonVariant.filled,
+          AppButtonVariant.tonal,
+          AppButtonVariant.outlined,
+          AppButtonVariant.destructive,
+        ]) {
+          await tester.pumpWidget(
+            testApp(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 300,
+                  child: Wrap(
+                    children: [
+                      AppButton(
+                        label: 'OK',
+                        variant: variant,
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          final visual = tester.getRect(
+            find.descendant(
+              of: find.byType(AppButton),
+              matching: find.byType(shadcn.Button),
+            ),
+          );
+          expect(visual.width, AppSpacing.buttonMinWidth, reason: '$variant');
+          expect(visual.height, AppSpacing.compactButtonHeight);
+          expect(
+            tester.getCenter(find.text('OK')).dx,
+            closeTo(visual.center.dx, 0.5),
+            reason: '$variant: подпись по центру',
+          );
+        }
+
+        // 24.15: в tight-контексте (Column stretch) кнопка заполняет ширину.
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [AppButton(label: 'OK', onPressed: () {})],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byType(shadcn.Button),
+                ),
+              )
+              .width,
+          300,
+        );
+
+        // Text-навигация остаётся по содержимому.
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: Wrap(
+                  children: [
+                    AppButton(
+                      label: 'OK',
+                      variant: AppButtonVariant.text,
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byType(shadcn.Button),
+                ),
+              )
+              .width,
+          lessThan(AppSpacing.buttonMinWidth),
+        );
+
+        // Длинная подпись расширяет кнопку сверх минимума.
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 500,
+                child: Wrap(
+                  children: [
+                    AppButton(
+                      label: 'Очень длинная подпись кнопки действия',
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byType(shadcn.Button),
+                ),
+              )
+              .width,
+          greaterThan(AppSpacing.buttonMinWidth),
+        );
+      },
+    );
 
     testWidgets('disabled и pending не вызывают callback', (tester) async {
       var taps = 0;
@@ -221,7 +378,7 @@ void main() {
     });
 
     testWidgets(
-      'компактные размеры: AppCard padding 12, AppListTile 48dp, шапка секции (23.2)',
+      'компактные размеры: AppCard padding 12, AppListTile 48dp, шапка секции 12/4 (24.2)',
       (tester) async {
         await tester.pumpWidget(
           testApp(
@@ -251,9 +408,9 @@ void main() {
           headerPadding.padding,
           const EdgeInsets.fromLTRB(
             AppSpacing.md,
+            AppSpacing.sm,
             AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.xs,
+            AppSpacing.xxs,
           ),
         );
 
@@ -430,28 +587,70 @@ void main() {
   });
 
   group('AppNavigationBar', () {
+    const destinations = <AppNavigationDestination>[
+      AppNavigationDestination(
+        label: 'Главная',
+        icon: shadcn.LucideIcons.house,
+      ),
+      AppNavigationDestination(
+        label: 'Операции',
+        icon: shadcn.LucideIcons.receiptText,
+      ),
+    ];
+
     testWidgets('отражает selection и вызывает callback', (tester) async {
       var index = -1;
       await tester.pumpWidget(
         testApp(
-          AppNavigationBar(
-            selectedIndex: 0,
-            onDestinationSelected: (i) => index = i,
-            destinations: const <AppNavigationDestination>[
-              AppNavigationDestination(
-                label: 'Главная',
-                icon: shadcn.LucideIcons.house,
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 0,
+                onDestinationSelected: (i) => index = i,
+                destinations: destinations,
               ),
-              AppNavigationDestination(
-                label: 'Операции',
-                icon: shadcn.LucideIcons.receiptText,
-              ),
-            ],
+            ),
           ),
         ),
       );
-      await tester.tap(find.text('Операции'));
+      await tester.tap(find.byType(shadcn.NavigationItem).at(1));
       expect(index, 1);
+    });
+
+    testWidgets('24.1: без подписей, tooltip и Semantics несут название', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 1,
+                onDestinationSelected: (_) {},
+                destinations: destinations,
+              ),
+            ),
+          ),
+        ),
+      );
+      final bar = find.byType(AppNavigationBar);
+      final navigationBar = tester.widget<shadcn.NavigationBar>(
+        find.descendant(of: bar, matching: find.byType(shadcn.NavigationBar)),
+      );
+      expect(navigationBar.labelType, shadcn.NavigationLabelType.none);
+      for (final label in ['Главная', 'Операции']) {
+        // Подписей под иконками нет (24.1).
+        expect(
+          find.descendant(of: bar, matching: find.text(label)),
+          findsNothing,
+        );
+        expect(find.byTooltip(label), findsOneWidget, reason: label);
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
     });
 
     testWidgets('активный пункт подсвечен иконкой, а не контейнером (22.59)', (
@@ -459,19 +658,16 @@ void main() {
     ) async {
       await tester.pumpWidget(
         testApp(
-          AppNavigationBar(
-            selectedIndex: 1,
-            onDestinationSelected: (_) {},
-            destinations: const <AppNavigationDestination>[
-              AppNavigationDestination(
-                label: 'Главная',
-                icon: shadcn.LucideIcons.house,
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 1,
+                onDestinationSelected: (_) {},
+                destinations: destinations,
               ),
-              AppNavigationDestination(
-                label: 'Операции',
-                icon: shadcn.LucideIcons.receiptText,
-              ),
-            ],
+            ),
           ),
         ),
       );
@@ -486,7 +682,7 @@ void main() {
           )
           .toList();
       expect(icons, hasLength(2));
-      expect(icons[0].color, isNull);
+      expect(icons[0].color, scheme.onSurfaceVariant);
       expect(icons[1].color, scheme.primary);
       // Контейнер пункта без заливки: selectedStyle — ghost.
       final items = tester
@@ -498,6 +694,271 @@ void main() {
           )
           .toList();
       expect(items[1].selectedStyle, isNotNull);
+    });
+
+    testWidgets(
+      '24.1.1: иконка по центру пункта, подсветка фона полностью прозрачна',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: 400,
+                child: AppNavigationBar(
+                  selectedIndex: 0,
+                  onDestinationSelected: (_) {},
+                  destinations: destinations,
+                ),
+              ),
+            ),
+          ),
+        );
+        final items = tester
+            .widgetList<shadcn.NavigationItem>(
+              find.descendant(
+                of: find.byType(AppNavigationBar),
+                matching: find.byType(shadcn.NavigationItem),
+              ),
+            )
+            .toList();
+        final itemFinder = find.descendant(
+          of: find.byType(AppNavigationBar),
+          matching: find.byType(shadcn.NavigationItem),
+        );
+        for (var i = 0; i < 2; i++) {
+          final itemRect = tester.getRect(itemFinder.at(i));
+          final iconRect = tester.getRect(
+            find.descendant(
+              of: itemFinder.at(i),
+              matching: find.byType(AppIcon),
+            ),
+          );
+          // Вертикальные отступы сверху/снизу равны: иконка по центру пункта.
+          expect(iconRect.center.dy, closeTo(itemRect.center.dy, 0.5));
+          expect(iconRect.center.dx, closeTo(itemRect.center.dx, 0.5));
+        }
+        final context = tester.element(find.byType(AppNavigationBar));
+        for (final states in <Set<WidgetState>>[
+          <WidgetState>{},
+          <WidgetState>{WidgetState.hovered},
+          <WidgetState>{WidgetState.pressed},
+          <WidgetState>{WidgetState.focused},
+          <WidgetState>{WidgetState.selected},
+        ]) {
+          for (final style in <shadcn.AbstractButtonStyle?>[
+            items.first.style,
+            items.first.selectedStyle,
+          ]) {
+            final decoration =
+                style!.decoration(context, states) as BoxDecoration;
+            expect(
+              decoration.color!.a,
+              0,
+              reason: 'фон пункта без подсветки в состоянии $states',
+            );
+          }
+        }
+      },
+    );
+
+    testWidgets('24.1: плавающая пилюля с blur и полупрозрачным фоном', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                destinations: destinations,
+              ),
+            ),
+          ),
+        ),
+      );
+      final bar = find.byType(AppNavigationBar);
+      final scheme = AppTheme.of(tester.element(bar)).colorScheme;
+      // Blur-фон и клип пилюли.
+      final clip = find
+          .descendant(of: bar, matching: find.byType(ClipRRect))
+          .first;
+      expect(clip, findsOneWidget);
+      expect(
+        (tester.widget<ClipRRect>(clip).borderRadius as BorderRadius).topLeft,
+        const Radius.circular(AppRadii.pill),
+      );
+      expect(
+        find.descendant(of: bar, matching: find.byType(BackdropFilter)),
+        findsOneWidget,
+      );
+      // Полупрозрачная поверхность + тонкая рамка.
+      final barRect = tester.getRect(bar);
+      final pillRect = tester.getRect(clip);
+      expect(pillRect.height, closeTo(AppNavigationBar.height, 0.5));
+      expect(pillRect.left, closeTo(barRect.left + AppSpacing.md, 0.5));
+      expect(pillRect.right, closeTo(barRect.right - AppSpacing.md, 0.5));
+      final pill = tester.widgetList<DecoratedBox>(
+        find.descendant(of: clip, matching: find.byType(DecoratedBox)),
+      );
+      final surface = pill
+          .map((w) => w.decoration)
+          .whereType<BoxDecoration>()
+          .firstWhere(
+            (d) =>
+                d.borderRadius ==
+                const BorderRadius.all(Radius.circular(AppRadii.pill)),
+          );
+      expect(
+        surface.color,
+        scheme.surface.withValues(alpha: AppNavigationBar.backgroundOpacity),
+      );
+      expect(surface.color!.a, lessThan(1));
+      expect(surface.border, isNotNull);
+      expect(surface.border!.top.color, scheme.outlineVariant);
+    });
+  });
+
+  group('AppScaffold floating navigation bar (24.1)', () {
+    const destinations = <AppNavigationDestination>[
+      AppNavigationDestination(
+        label: 'Главная',
+        icon: shadcn.LucideIcons.house,
+      ),
+      AppNavigationDestination(
+        label: 'Операции',
+        icon: shadcn.LucideIcons.receiptText,
+      ),
+    ];
+
+    testWidgets('24.1: floatingFooter, контент под баром и inset для FAB', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      late BuildContext bodyContext;
+      await tester.pumpWidget(
+        testApp(
+          AppScaffold(
+            bottomNavigationBar: AppNavigationBar(
+              destinations: destinations,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+            body: Builder(
+              builder: (context) {
+                bodyContext = context;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      final scaffold = tester.widget<shadcn.Scaffold>(
+        find
+            .descendant(
+              of: find.byType(AppScaffold),
+              matching: find.byType(shadcn.Scaffold),
+            )
+            .first,
+      );
+      expect(scaffold.floatingFooter, isTrue);
+      // Тело не резервирует нижний отступ под баром: контент идёт под ним.
+      expect(MediaQuery.paddingOf(bodyContext).bottom, 0);
+      final barHeight = AppNavigationBar.height + AppNavigationBar.bottomMargin;
+      expect(
+        AppScaffold.bottomNavigationBarInsetOf(bodyContext),
+        closeTo(barHeight, 0.5),
+      );
+    });
+
+    testWidgets(
+      '24.1.1: AppListView сам добавляет inset бара к нижнему padding',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const base = EdgeInsets.all(AppSpacing.md);
+        final footerHeight =
+            AppNavigationBar.height + AppNavigationBar.bottomMargin;
+
+        await tester.pumpWidget(
+          testApp(
+            AppScaffold(
+              bottomNavigationBar: AppNavigationBar(
+                destinations: destinations,
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+              body: AppListView(
+                padding: base,
+                children: const <Widget>[SizedBox(height: 1200)],
+              ),
+            ),
+          ),
+        );
+        final padded =
+            tester.widget<ListView>(find.byType(ListView).last).padding!
+                as EdgeInsets;
+        expect(padded.top, base.top);
+        expect(padded.left, base.left);
+        expect(padded.bottom, base.bottom + footerHeight);
+
+        // Без бара отступ списка не меняется.
+        await tester.pumpWidget(
+          testApp(
+            AppScaffold(
+              body: AppListView(
+                padding: base,
+                children: const <Widget>[SizedBox(height: 1200)],
+              ),
+            ),
+          ),
+        );
+        final plain =
+            tester.widget<ListView>(find.byType(ListView).last).padding!
+                as EdgeInsets;
+        expect(plain.bottom, base.bottom);
+      },
+    );
+
+    testWidgets('24.1: FAB поднят над плавающим баром и не перекрыт', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        testApp(
+          AppScaffold(
+            bottomNavigationBar: AppNavigationBar(
+              destinations: destinations,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+            body: AppScaffold(
+              floatingActionButton: AppFloatingActionButton(
+                icon: shadcn.LucideIcons.plus,
+                tooltip: 'Добавить',
+              ),
+              body: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
+      final barRect = tester.getRect(find.byType(AppNavigationBar));
+      expect(barRect.bottom, closeTo(800, 0.5));
+      // FAB выше бара с зазором AppSpacing.md.
+      expect(fabRect.bottom, closeTo(barRect.top - AppSpacing.md, 0.5));
+      expect(fabRect.overlaps(barRect), isFalse);
     });
   });
 }

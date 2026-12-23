@@ -1,3 +1,4 @@
+import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/core/database/app_database.dart';
@@ -15,17 +16,20 @@ import 'package:finanseapp/core/features/notifications/logic/notification_sync_s
 import 'package:finanseapp/core/features/notifications/ui/notification_bell.dart';
 import 'package:finanseapp/core/features/notifications/ui/notifications_screen.dart';
 import 'package:finanseapp/core/features/notifications/ui/notifications_view_model.dart';
+import 'package:finanseapp/core/features/assets/ui/account_details_screen.dart';
 import 'package:finanseapp/core/features/recurring/domain/recurring_rule.dart';
 import 'package:finanseapp/core/features/recurring/logic/recurring_generator.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
+import '../../../app/test_app_locator.dart';
 import '../../database/database_fixtures.dart';
 
 final class _Currencies implements CurrencyRepository {
@@ -61,6 +65,15 @@ final class _Currencies implements CurrencyRepository {
 
   @override
   Future<void> deleteIfUnused(String code) async {}
+}
+
+Future<void> _settleReal(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 void main() {
@@ -363,4 +376,84 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 20));
   });
+
+  testWidgets(
+    'просроченный счёт из ленты открывает детали, а не пустой экран',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final accountId = await createAccount(
+        db,
+        name: 'Просроченный',
+        openingValueMinor: 100000,
+        endDate: LocalDate(2026, 2, 1),
+      );
+      await NotificationSyncService(db: db, repository: repository).sync();
+      expect(accountId, greaterThan(0));
+
+      final locator = await buildTestLocator(database: db);
+      addTearDown(locator.reset);
+      await tester.pumpWidget(FinanseApp(locator: locator));
+      await _settleReal(tester);
+
+      // Колокольчик открывает ленту push-ем поверх shell (точный сценарий).
+      await tester.tap(find.byType(NotificationBell));
+      await _settleReal(tester);
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+      final tile = find.textContaining('Просроченный').first;
+      await tester.tap(tile);
+      await _settleReal(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AccountDetailsScreen), findsOneWidget);
+      expect(find.text('Просроченный'), findsWidgets);
+      expect(find.byType(AppNavigationBar), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 20));
+    },
+  );
+  testWidgets(
+    '24.10: «Прочитать все» скрывается вниз и возвращается на скролле вверх',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      for (var i = 0; i < 20; i++) {
+        await repository.addIfAbsent(
+          type: AppNotificationType.goalReached,
+          occurredOn: LocalDate(2026, 12, 20),
+          dedupeKey: 'goal_scroll_$i',
+          payload: {'goalId': i + 1, 'name': 'Цель $i'},
+        );
+      }
+      final vm = NotificationsViewModel(repository: repository);
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: NotificationsScreen(viewModel: vm),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final markAll = find.text(l10n.notificationsMarkAllRead);
+      expect(markAll.hitTestable(), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(markAll.hitTestable(), findsNothing);
+
+      await tester.drag(find.byType(ListView), const Offset(0, 150));
+      await tester.pumpAndSettle();
+      expect(markAll.hitTestable(), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 20));
+    },
+  );
 }

@@ -11,6 +11,18 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import 'app/test_app_locator.dart';
 
+/// 24.1: у нижнего бара нет подписей — название пункта в tooltip/Semantics,
+/// клик по нему идёт через NavigationItem внутри AppTooltip.
+Future<void> tapNav(WidgetTester tester, String label) async {
+  final item = find.descendant(
+    of: find.byTooltip(label),
+    matching: find.byType(shadcn.NavigationItem),
+  );
+  expect(item, findsOneWidget, reason: label);
+  await tester.tap(item);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late AppLocalizations l10n;
 
@@ -25,11 +37,11 @@ void main() {
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.navDashboard), findsWidgets);
-    expect(find.text(l10n.navOperations), findsOneWidget);
-    expect(find.text(l10n.navAssets), findsOneWidget);
-    expect(find.text(l10n.navGoals), findsOneWidget);
-    expect(find.text(l10n.navMore), findsOneWidget);
+    expect(find.byTooltip(l10n.navDashboard), findsOneWidget);
+    expect(find.byTooltip(l10n.navOperations), findsOneWidget);
+    expect(find.byTooltip(l10n.navAssets), findsOneWidget);
+    expect(find.byTooltip(l10n.navGoals), findsOneWidget);
+    expect(find.byTooltip(l10n.navMore), findsOneWidget);
     expect(find.byType(DashboardScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 20));
@@ -63,16 +75,13 @@ void main() {
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10n.navGoals));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navGoals);
     expect(find.text(l10n.goalsEmptyTitle), findsOneWidget);
 
-    await tester.tap(find.text(l10n.navMore));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navMore);
     expect(find.text(l10n.categoriesTitle), findsOneWidget);
 
-    await tester.tap(find.text(l10n.navGoals));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navGoals);
     expect(find.text(l10n.goalsEmptyTitle), findsOneWidget);
     // Гасим drift-стрим экрана активов до проверки инвариантов.
     await tester.pumpWidget(const SizedBox());
@@ -84,12 +93,10 @@ void main() {
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10n.navOperations));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navOperations);
     expect(find.text(l10n.cashflowEmptyTitle), findsOneWidget);
 
-    await tester.tap(find.text(l10n.navGoals));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navGoals);
     expect(find.text(l10n.goalsEmptyTitle), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
@@ -103,8 +110,7 @@ void main() {
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10n.navOperations));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navOperations);
     await tester.tap(
       find.descendant(
         of: find.byType(OperationsTabs),
@@ -115,10 +121,8 @@ void main() {
     expect(find.text(l10n.transactionsEmptyTitle), findsOneWidget);
 
     // Уход и возврат сохраняют выбранную вкладку (StatefulShellRoute).
-    await tester.tap(find.text(l10n.navGoals));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.navOperations));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navGoals);
+    await tapNav(tester, l10n.navOperations);
     expect(find.text(l10n.transactionsEmptyTitle), findsOneWidget);
 
     // Гасим drift-стрим журнала операций до проверки инвариантов.
@@ -131,8 +135,7 @@ void main() {
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10n.navGoals));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navGoals);
     final context = tester.element(find.text(l10n.goalsEmptyTitle));
     GoRouter.of(context).push('/goals/new');
     await tester.pumpAndSettle();
@@ -151,8 +154,7 @@ void main() {
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l10n.navMore));
-    await tester.pumpAndSettle();
+    await tapNav(tester, l10n.navMore);
     await tester.dragUntilVisible(
       find.text(l10n.appLockTitle),
       find.descendant(

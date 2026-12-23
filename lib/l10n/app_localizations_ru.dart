@@ -2051,6 +2051,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboardOverview => 'Обзор';
 
   @override
+  String get dashboardInfoTitle => 'Информация';
+
+  @override
   String get dashboardOverdueTitle => 'Просроченные счета';
 
   @override
@@ -2087,7 +2090,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashboardLockedTooltip =>
-      'Заблокированные суммы не уменьшают стоимость инвестиций и чистый капитал. Показаны в базовой валюте; процент — от общей стоимости инвестиций.';
+      'Заблокированные активы — часть стоимости инвестиций, недоступная по внешним причинам (например, из-за ограничений брокера или обременения). Показана сумма всех отметок по неархивным инвестициям в базовой валюте; процент — от общей стоимости инвестиций. Заблокированные суммы не уменьшают стоимость инвестиций и чистый капитал.';
 
   @override
   String get dashboardLockedInfoLabel => 'О заблокированных активах';
@@ -2096,7 +2099,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboardCashflowTitle => 'Денежный поток';
 
   @override
-  String get dashboardCashflowEmpty => 'В этом месяце нет операций';
+  String get dashboardCashflowEmpty => 'В этом году нет операций';
 
   @override
   String get dashboardAddExpense => 'Добавить расход';
@@ -2175,10 +2178,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Расходы превышают доходы на';
 
   @override
-  String get dashboardCashflowDifferenceIncreaseIncome =>
-      'Надо увеличить доходы для выхода в 0';
-
-  @override
   String get dashboardCashflowDifferenceZero => 'Доходы равны расходам';
 
   @override
@@ -2190,7 +2189,43 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось рассчитать разницу за 3 месяца.';
 
   @override
-  String get dashboardCashflowDynamics => 'По неделям';
+  String get dashboardCashflowDynamics => 'По месяцам';
+
+  @override
+  String get monthJanuary => 'Январь';
+
+  @override
+  String get monthFebruary => 'Февраль';
+
+  @override
+  String get monthMarch => 'Март';
+
+  @override
+  String get monthApril => 'Апрель';
+
+  @override
+  String get monthMay => 'Май';
+
+  @override
+  String get monthJune => 'Июнь';
+
+  @override
+  String get monthJuly => 'Июль';
+
+  @override
+  String get monthAugust => 'Август';
+
+  @override
+  String get monthSeptember => 'Сентябрь';
+
+  @override
+  String get monthOctober => 'Октябрь';
+
+  @override
+  String get monthNovember => 'Ноябрь';
+
+  @override
+  String get monthDecember => 'Декабрь';
 
   @override
   String get dashboardHideAmounts => 'Скрыть суммы';
@@ -2397,11 +2432,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashboardCashflowRateUnavailable =>
-      'Итоги месяца недоступны без курса.';
+      'Итоги года недоступны без курса.';
 
   @override
   String get dashboardCashflowUnavailable =>
-      'Не удалось рассчитать итоги месяца.';
+      'Не удалось рассчитать итоги года.';
 
   @override
   String get journalLoadMore => 'Показать ещё';

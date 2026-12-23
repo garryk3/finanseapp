@@ -21,6 +21,7 @@ import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -70,6 +71,7 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final bottomInset = AppScaffold.bottomNavigationBarInsetOf(context);
     return AppScaffold(
       appBar: AppTopAppBar(
         title: l10n.ratesHistoryTitle,
@@ -85,74 +87,84 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
           AppBreadcrumbItem(label: l10n.ratesHistoryTitle),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.sm,
-            ),
-            child: AppText(
-              l10n.ratesHistoryExplanation,
-              style: AppTheme.of(context).textTheme.bodyMedium.copyWith(
-                color: AppTheme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: SignalBuilder(
-              builder: (context) => switch (_viewModel.state.value) {
-                ViewLoading() => Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < 4; i++) ...[
-                        const AppSkeleton(width: double.infinity, height: 56),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                    ],
+      body: AppScrollAwareArea(
+        builder: (context, scroll) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppScrollAwareHeader(
+              controller: scroll,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
+                child: AppText(
+                  l10n.ratesHistoryExplanation,
+                  style: AppTheme.of(context).textTheme.bodyMedium.copyWith(
+                    color: AppTheme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                ViewError() => AppErrorState(
-                  title: l10n.errorStateTitle,
-                  message: l10n.errorStateMessage,
-                  errorLabel: l10n.errorLabel,
-                  retryLabel: l10n.retry,
-                  onRetry: () => unawaited(_viewModel.init()),
-                ),
-                ViewData(:final value) =>
-                  value.isEmpty
-                      ? AppEmptyState(
-                          icon: shadcn.LucideIcons.history,
-                          title: l10n.ratesHistoryEmptyTitle,
-                          message: l10n.ratesHistoryEmptyMessage,
-                        )
-                      : _list(value, l10n),
+              ),
+            ),
+            Expanded(
+              child: SignalBuilder(
+                builder: (context) => switch (_viewModel.state.value) {
+                  ViewLoading() => Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < 4; i++) ...[
+                          const AppSkeleton(width: double.infinity, height: 56),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
+                  ),
+                  ViewError() => AppErrorState(
+                    title: l10n.errorStateTitle,
+                    message: l10n.errorStateMessage,
+                    errorLabel: l10n.errorLabel,
+                    retryLabel: l10n.retry,
+                    onRetry: () => unawaited(_viewModel.init()),
+                  ),
+                  ViewData(:final value) =>
+                    value.isEmpty
+                        ? AppEmptyState(
+                            icon: shadcn.LucideIcons.history,
+                            title: l10n.ratesHistoryEmptyTitle,
+                            message: l10n.ratesHistoryEmptyMessage,
+                          )
+                        : _list(value, l10n),
+                },
+              ),
+            ),
+            SignalBuilder(
+              builder: (context) {
+                if (!_viewModel.hasMore.value) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md + bottomInset,
+                  ),
+                  child: AppButton(
+                    label: l10n.ratesHistoryLoadMore,
+                    variant: AppButtonVariant.tonal,
+                    expanded: true,
+                    pending: _viewModel.loadingMore.value,
+                    pendingLabel: l10n.currenciesRefreshPending,
+                    onPressed: _loadMore,
+                  ),
+                );
               },
             ),
-          ),
-          SignalBuilder(
-            builder: (context) {
-              if (!_viewModel.hasMore.value) {
-                return const SizedBox.shrink();
-              }
-              return Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: AppButton(
-                  label: l10n.ratesHistoryLoadMore,
-                  variant: AppButtonVariant.tonal,
-                  expanded: true,
-                  pending: _viewModel.loadingMore.value,
-                  pendingLabel: l10n.currenciesRefreshPending,
-                  onPressed: _loadMore,
-                ),
-              );
-            },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

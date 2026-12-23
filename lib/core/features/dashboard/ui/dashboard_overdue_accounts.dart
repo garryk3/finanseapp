@@ -45,6 +45,7 @@ class _DashboardOverdueAccountsState extends State<DashboardOverdueAccounts> {
     final more = widget.accounts.length - visible.length;
     final warning = resolveStatusToneColor(context, AppStatusTone.warning);
     return AppSection(
+      emphasized: true,
       header: widget.l10n.dashboardOverdueTitle,
       padded: false,
       child: AppCard(

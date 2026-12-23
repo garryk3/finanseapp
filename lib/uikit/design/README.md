@@ -58,11 +58,12 @@ public API). Экраны — из матрицы `docs/architecture/navigation_
 | Компонент | Экраны |
 |---|---|
 | AppScaffold, AppTopAppBar | Все экраны (каркас); `large` — Dashboard, Аналитика |
+| AppScrollAwareArea/AppScrollAwareHeader | Экраны с закреплёнными фильтрами/табами: Операции, Активы, Категории, Валюты, Справочники, Регулярные (24.9) |
 | AppAdaptiveGrid | Все master-экраны на fold/планшете: Dashboard, Активы, Цели, Аналитика, Настройки, Ещё; формы — `maxColumns: 1` |
 | AppSection/AppSectionHeader | Dashboard, Настройки, детали активов/операций, Аналитика, Ещё |
 | AppCard, AppInkWell | Dashboard, Активы, Цели, Аналитика, Настройки, Ещё |
 | AppListTile, AppListView | Ещё, Настройки, Валюты, Справочники, Аудит, детали |
-| AppNavigationBar/Rail | Адаптивный shell (задача 3.5) — 5 root-разделов |
+| AppNavigationBar | Адаптивный shell (задача 3.5, 24.1) — 5 root-разделов |
 | AppButton, AppIconButton, AppFAB | Все экраны: Save/Create, backup, delete, trailing-действия, добавление операции |
 | AppDialog, AppBottomSheet, showAppSnackBar | Все подтверждения/выборы/commit-toast — формы, Настройки, Операции |
 | AppSpinner, AppSkeleton, AppProgress | Loading-состояния всех экранов; progress — Цели, GoalDetails, импорт |

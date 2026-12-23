@@ -7,6 +7,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class _Gateway implements BackupFileGateway {
@@ -75,6 +76,24 @@ void main() {
     expect(find.text(l10n.backupShare), findsOneWidget);
     expect(find.text(l10n.backupSave), findsOneWidget);
     expect(find.text(l10n.backupImport), findsOneWidget);
+  });
+  testWidgets('24.14: на широком экране кнопки по центру с отступом sm', (
+    tester,
+  ) async {
+    await pump(tester, _viewModel());
+    final rects = [
+      for (final label in [
+        l10n.backupShare,
+        l10n.backupSave,
+        l10n.backupImport,
+      ])
+        tester.getRect(find.widgetWithText(AppButton, label)),
+    ];
+    expect(rects[1].left - rects[0].right, closeTo(AppSpacing.sm, 1));
+    expect(rects[2].left - rects[1].right, closeTo(AppSpacing.sm, 1));
+    final center = (rects.first.left + rects.last.right) / 2;
+    expect(center, closeTo(500, 1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('restoreFailed блокирует действия и даёт restart', (

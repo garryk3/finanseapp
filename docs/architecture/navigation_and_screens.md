@@ -15,11 +15,16 @@
 | 3 | Цели | flag_outlined | `/goals` |
 | 4 | Ещё | more_horiz | `/more` |
 
-- Compact width `< 600dp`: `AppNavigationBar`; medium/expanded `>= 600dp`:
-  `AppNavigationRail`, контент получает bounded width и не растягивает формы на весь экран.
+- На любой ширине (`<600dp` и `>=600dp`) — плавающий нижний `AppNavigationBar`
+  (max 480dp, blur, только иконки + tooltip/Semantics, без подписей; 24.1).
+  `AppNavigationRail` удалён. Контент уходит под бар; `AppListView` и нижние
+  блоки экранов учитывают `AppScaffold.bottomNavigationBarInsetOf`.
 - StatefulShellRoute сохраняет navigation stack каждого раздела. Повторный tap по
   текущему destination возвращает на его root, не создаёт бесконечный стек.
-- Secondary pages отображают back button и не добавляют второй NavigationBar/Rail.
+  `ShellScreen` хранит историю переходов между ветками; корневая страница ветки
+  при наличии предыдущего экрана показывает стрелку «назад» (`AppNavigationBackScope`
+  в `AppTopAppBar`) и возвращает в предыдущую ветку с сохранением её состояния.
+- Secondary pages отображают back button и не добавляют второй NavigationBar.
 - Android back: закрыть dialog/sheet → pop secondary page → root предыдущего раздела →
   системное завершение только на корневом стеке. Unsaved form требует confirm discard.
 - После create/update/delete ViewModel сначала подтверждает commit; только затем View
@@ -158,7 +163,7 @@ VM — ViewModel, создаваемая через DI. «Тест» — мин�
 
 | Экран | VM и данные | Ключевой UI/действия | Обязательный тест |
 |---|---|---|---|
-| Dashboard | DashboardViewModel: net worth, заблокированные активы (если есть отметки), цели, последние операции, cashflow месяца | Summary, блок заблокированных с долей и тултипом, charts teaser, quick add | Пустая БД показывает нули и CTA; блок скрыт без отметок; сумма/доля и ошибка курса; tap ведёт в нужный prefill |
+| Dashboard | DashboardViewModel: net worth, заблокированные активы (если есть отметки), налог/подушка, цели, последние операции, cashflow года с помесячным графиком | Summary, группа «Информация» 2×2, charts teaser, FAB быстрых действий с меню | Пустая БД показывает нули и CTA; блок скрыт без отметок; сумма/доля и ошибка курса; FAB ведёт в нужный prefill; 2×2/1 колонка и равные высоты |
 | CashflowScreen | CashflowViewModel: watch(filter), summary | Фильтры, date groups, add income/expense | Удалённая запись скрыта; transfer отсутствует |
 | TransactionsScreen | TransactionsViewModel: watch(filter) | Deposit/withdrawal/transfer, filters | Связанный расход имеет badge, но не дублирует сумму cashflow |
 | RecurringRulesScreen | RecurringRulesViewModel: watchActive + справочники | Список правил, следующий платёж, «Ожидает курс», CTA | Автоправило процентов ведёт в детали счёта, без правки |
