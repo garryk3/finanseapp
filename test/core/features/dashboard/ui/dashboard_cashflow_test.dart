@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_chart_frame.dart';
+import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
@@ -82,6 +83,7 @@ void main() {
         l10n: l10n,
         formatMoney: _format,
         onOpenAnalytics: () {},
+        onOpenDetails: () {},
         onAddExpense: () {},
         padded: false,
       ),
@@ -129,6 +131,7 @@ void main() {
         l10n: l10n,
         formatMoney: _format,
         onOpenAnalytics: () {},
+        onOpenDetails: () {},
         onAddExpense: () {},
       ),
     );
@@ -159,6 +162,7 @@ void main() {
         l10n: l10n,
         formatMoney: _format,
         onOpenAnalytics: () {},
+        onOpenDetails: () {},
         onAddExpense: () => added = true,
       ),
     );
@@ -167,5 +171,30 @@ void main() {
     expect(find.byType(AppCashflowChart), findsNothing);
     await tester.tap(find.text(l10n.dashboardAddExpense));
     expect(added, isTrue);
+  });
+  testWidgets('24.17: у графика есть легенда и ссылка «Детализация»', (
+    tester,
+  ) async {
+    var details = 0;
+    await pumpWidget(
+      tester,
+      DashboardCashflow(
+        summary: summaryFor(200, 100),
+        points: [point(1, 200, 100)],
+        baseCurrency: _rub,
+        periodLabel: '01.01.2026 – 31.01.2026',
+        l10n: l10n,
+        formatMoney: _format,
+        onOpenAnalytics: () {},
+        onOpenDetails: () => details++,
+        onAddExpense: () {},
+      ),
+    );
+
+    expect(find.byType(AppChartLegend), findsOneWidget);
+    expect(find.text(l10n.cashflowIncome), findsWidgets);
+    expect(find.text(l10n.cashflowExpense), findsWidgets);
+    await tester.tap(find.text(l10n.analyticsDetailsTitle));
+    expect(details, 1);
   });
 }

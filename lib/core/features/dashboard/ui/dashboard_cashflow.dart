@@ -1,4 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
@@ -11,6 +12,7 @@ import 'package:finanseapp/uikit/app_cashflow_chart.dart';
 import 'package:finanseapp/uikit/app_cashflow_summary.dart';
 import 'package:finanseapp/uikit/app_chart_data.dart';
 import 'package:finanseapp/uikit/app_chart_frame.dart';
+import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -27,6 +29,7 @@ class DashboardCashflow extends StatelessWidget {
     required this.l10n,
     required this.formatMoney,
     required this.onOpenAnalytics,
+    required this.onOpenDetails,
     required this.onAddExpense,
     this.padded = true,
   });
@@ -38,6 +41,7 @@ class DashboardCashflow extends StatelessWidget {
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
   final VoidCallback onOpenAnalytics;
+  final VoidCallback onOpenDetails;
   final VoidCallback onAddExpense;
 
   /// false — секция внутри контейнера с готовым горизонтальным отступом.
@@ -103,6 +107,28 @@ class DashboardCashflow extends StatelessWidget {
                       incomeLabel: l10n.cashflowIncome,
                       expenseLabel: l10n.cashflowExpense,
                     ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppChartLegend(
+                  items: [
+                    AppChartLegendItem(
+                      label: l10n.cashflowIncome,
+                      colorKey: AppChartSeriesKey.income,
+                    ),
+                    AppChartLegendItem(
+                      label: l10n.cashflowExpense,
+                      colorKey: AppChartSeriesKey.expense,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppButton(
+                    label: l10n.analyticsDetailsTitle,
+                    variant: AppButtonVariant.text,
+                    onPressed: onOpenDetails,
                   ),
                 ),
               ],

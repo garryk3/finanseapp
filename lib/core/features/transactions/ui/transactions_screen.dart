@@ -143,6 +143,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 )
               : null;
           return AppScrollAwareArea(
+            forceVisible: _filtersExpanded,
             builder: (context, scroll) => Column(
               children: [
                 AppScrollAwareHeader(

@@ -3053,5 +3053,10 @@ void main() {
       final expected = AppTheme.of(tester.element(text)).textTheme.titleLarge;
       expect(widget.style?.fontSize, expected.fontSize, reason: label);
     }
+    final pageTitle = find.text(l10n.navDashboard).first;
+    expect(
+      tester.widget<Text>(pageTitle).style?.fontSize,
+      AppTheme.of(tester.element(pageTitle)).textTheme.headlineSmall.fontSize,
+    );
   });
 }

@@ -237,6 +237,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                 )
               : null;
           return AppScrollAwareArea(
+            forceVisible: _filtersExpanded,
             builder: (context, scroll) => Column(
               children: [
                 AppScrollAwareHeader(

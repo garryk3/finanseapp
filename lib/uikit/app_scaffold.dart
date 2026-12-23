@@ -68,7 +68,6 @@ class AppScaffold extends StatelessWidget {
         (title == null
             ? null
             : AppTopAppBar(title: title!, breadcrumbs: breadcrumbs));
-    final hasBottomNav = bottomNavigationBar != null;
     // Плавающий прозрачный бар навигации: контент идёт под ним.
     final floatingNav = bottomNavigationBar is AppNavigationBar;
     final media = MediaQuery.of(context);
@@ -116,7 +115,7 @@ class AppScaffold extends StatelessWidget {
         child: Scaffold(
           headers: <Widget>[?header],
           footers: <Widget>[?bottomNavigationBar],
-          floatingFooter: hasBottomNav,
+          floatingFooter: floatingNav,
           resizeToAvoidBottomInset: resizeToAvoidBottomInset,
           child: content,
         ),

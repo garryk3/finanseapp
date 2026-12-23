@@ -320,6 +320,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padded: false,
           onOpenAnalytics: () =>
               context.push('${AppRoutes.analytics}?period=year'),
+          onOpenDetails: () =>
+              context.push(AppRoutes.analyticsDetailsPath(period: 'year')),
           onAddExpense: () =>
               context.push('${AppRoutes.cashflowNew}?kind=expense'),
         ),

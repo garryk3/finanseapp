@@ -13,9 +13,22 @@ class AppScrollAwareController extends ChangeNotifier {
   final double threshold;
 
   bool _visible = true;
+  bool _forced = false;
   double _accumulated = 0;
 
   bool get visible => _visible;
+
+  /// Пока шапка удерживается forceVisible (фокус/раскрытая панель), скролл
+  /// не должен менять скрытое состояние: после снятия force у верха/панели
+  /// шапка остаётся видимой (24.16).
+  void force(bool value) {
+    if (_forced == value) return;
+    _forced = value;
+    if (_forced) {
+      _accumulated = 0;
+      _visible = true;
+    }
+  }
 
   void show() {
     _accumulated = 0;
@@ -32,6 +45,7 @@ class AppScrollAwareController extends ChangeNotifier {
   }
 
   bool handleNotification(ScrollNotification notification) {
+    if (_forced) return false;
     if (notification.metrics.axis != Axis.vertical) return false;
     if (notification is ScrollUpdateNotification) {
       final metrics = notification.metrics;
@@ -58,10 +72,18 @@ class AppScrollAwareController extends ChangeNotifier {
 /// передаёт контроллер в [builder] и слушает уведомления потомков. Горизонтальные
 /// скроллы/карусели игнорируются.
 class AppScrollAwareArea extends StatefulWidget {
-  const AppScrollAwareArea({super.key, required this.builder});
+  const AppScrollAwareArea({
+    super.key,
+    required this.builder,
+    this.forceVisible = false,
+  });
 
   final Widget Function(BuildContext context, AppScrollAwareController scroll)
   builder;
+
+  /// Внешний forceVisible (раскрытая панель фильтров): скроллы панели/списка
+  /// не скрывают шапку и не оставляют её скрытой после снятия force.
+  final bool forceVisible;
 
   @override
   State<AppScrollAwareArea> createState() => _AppScrollAwareAreaState();
@@ -69,6 +91,18 @@ class AppScrollAwareArea extends StatefulWidget {
 
 class _AppScrollAwareAreaState extends State<AppScrollAwareArea> {
   final AppScrollAwareController _scroll = AppScrollAwareController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.force(widget.forceVisible);
+  }
+
+  @override
+  void didUpdateWidget(covariant AppScrollAwareArea oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _scroll.force(widget.forceVisible);
+  }
 
   @override
   void dispose() {
@@ -164,6 +198,7 @@ class _AppScrollAwareSectionState extends State<AppScrollAwareSection> {
   @override
   Widget build(BuildContext context) {
     return AppScrollAwareArea(
+      forceVisible: widget.forceVisible,
       builder: (context, scroll) => Column(
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,

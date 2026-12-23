@@ -8,6 +8,12 @@ import 'package:flutter/widgets.dart';
 /// в строке (24.13). Не использует IntrinsicHeight, поэтому поддерживает
 /// детей с LayoutBuilder (например, AppAmountBlur при скрытых суммах).
 ///
+/// Контракт пересчёта: при смене контента ячейки (сигналы/скрытие сумм)
+/// виджет строки пересобирается, `updateRenderObject` вызывает
+/// `markNeedsLayout` и строка заново измеряет максимальную высоту. Внутренний
+/// relayout ребёнка без пересборки ряда не обновляет высоту строки (дети
+/// получают tight height и являются relayout-boundary).
+///
 /// Экраны: Главная (группа «Информация», цели).
 class AppEqualHeightRow extends StatelessWidget {
   const AppEqualHeightRow({

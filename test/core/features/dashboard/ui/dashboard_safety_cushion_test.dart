@@ -8,6 +8,7 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
@@ -385,5 +386,23 @@ void main() {
     expect(find.text(l10n.dashboardSafetyRunway), findsOneWidget);
     expect(find.byType(AppSection), findsNothing);
     expect(find.byType(AppCard), findsNothing);
+  });
+  testWidgets('24.17: скрытые суммы не попадают в тултип и диалог подушки', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(l10n, _cushion(months: 3, cashMinor: 300), hidden: true),
+    );
+    await tester.pump();
+    await tester.tap(find.byIcon(shadcn.LucideIcons.info));
+    await tester.pumpAndSettle();
+
+    final masked = AppAmountBlur.hiddenDots;
+    expect(
+      find.text(l10n.dashboardSafetyTooltip(masked, masked, masked)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('300 ₽'), findsNothing);
+    expect(find.textContaining('100 ₽'), findsNothing);
   });
 }

@@ -103,6 +103,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('24.17: системный Back возвращает по истории веток shell', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    router.go(AppRoutes.assets);
+    await tester.pumpAndSettle();
+    expect(find.byType(AssetsScreen), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+  });
+
+  testWidgets(
+    '24.16: первый переход Главная → Активы показывает стрелку назад',
+    (tester) async {
+      final router = await pumpApp(tester);
+      expect(find.byType(DashboardScreen), findsOneWidget);
+
+      router.go(AppRoutes.assets);
+      await tester.pumpAndSettle();
+      expect(find.byType(AssetsScreen), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
+
+      await tester.tap(find.byIcon(shadcn.LucideIcons.arrowLeft));
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+    },
+  );
+
   testWidgets(
     '24.15: со страницы активов можно вернуться на предыдущий экран',
     (tester) async {
@@ -111,7 +144,8 @@ void main() {
       router.go(AppRoutes.operationsTab(tab: 'transactions'));
       await tester.pumpAndSettle();
       expect(find.byType(TransactionsScreen), findsOneWidget);
-      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+      // Первый переход Главная → Операции уже в истории shell.
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
 
       router.go(AppRoutes.assets);
       await tester.pumpAndSettle();
@@ -121,6 +155,11 @@ void main() {
       await tester.tap(find.byIcon(shadcn.LucideIcons.arrowLeft));
       await tester.pumpAndSettle();
       expect(find.byType(TransactionsScreen), findsOneWidget);
+      // История shell хранит и предыдущий переход: Операции → назад на Главную.
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
+      await tester.tap(find.byIcon(shadcn.LucideIcons.arrowLeft));
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
     },
   );
