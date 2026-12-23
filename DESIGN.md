@@ -60,7 +60,7 @@ inlineCode/textSmall/textMuted 12, lead 14, h4 14, textLarge 15; минимум 
 Роли: display 26/26/24, headline 24/20/24, title 15/13/12, body 13/12/11,
 labels 12/11/11. Явные высоты строк: display 1.15, headline 1.25, title 1.3,
 body 1.35, meta 1.3, labels 1.2. Системный масштаб шрифта сохраняется.
-Заголовок страницы — headlineSmall top bar (24sp), секции — titleMedium,
+Заголовок страницы — headlineSmall top bar (24sp), секции — titleMedium (на Главной — titleLarge, 24.15),
 основной текст — bodyMedium, meta — bodySmall. Главная сумма headlineSmall с
 tabular figures, сумма списка titleSmall. Локальные `copyWith(fontSize:)` не
 используются — только роли темы.

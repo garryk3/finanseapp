@@ -4,7 +4,9 @@ import 'package:finanseapp/core/di/service_locator.dart';
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
+import 'package:finanseapp/core/features/assets/ui/assets_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dart';
 import 'package:finanseapp/app/shell_screen.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -13,6 +15,7 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import 'test_app_locator.dart';
 
@@ -99,6 +102,28 @@ void main() {
     expect(find.text(l10n.analyticsPeriodMonth), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    '24.15: со страницы активов можно вернуться на предыдущий экран',
+    (tester) async {
+      final router = await pumpApp(tester);
+
+      router.go(AppRoutes.operationsTab(tab: 'transactions'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TransactionsScreen), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+
+      router.go(AppRoutes.assets);
+      await tester.pumpAndSettle();
+      expect(find.byType(AssetsScreen), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
+
+      await tester.tap(find.byIcon(shadcn.LucideIcons.arrowLeft));
+      await tester.pumpAndSettle();
+      expect(find.byType(TransactionsScreen), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+    },
+  );
 
   testWidgets('аналитика сохраняет фильтры после возврата с детализации', (
     tester,

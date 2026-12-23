@@ -122,42 +122,51 @@ class AppButton extends StatelessWidget {
     // 24.1.1: action-кнопки получают общую минимальную ширину, чтобы
     // «Сохранить»/«Удалить»/«Изменить» на разных экранах были близки по
     // размеру; длинная подпись может расширить кнопку сверх минимума.
-    // Text-навигация остаётся по содержимому.
-    final visual = expanded
-        ? SizedBox(
-            width: double.infinity,
-            height: AppSpacing.compactButtonHeight,
-            child: button,
-          )
-        : ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: variant == AppButtonVariant.text
-                  ? 0
-                  : AppSpacing.buttonMinWidth,
-            ),
-            child: SizedBox(
-              height: AppSpacing.compactButtonHeight,
-              child: button,
-            ),
-          );
-    final wrapped = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      onTap: callback,
-      child: SizedBox(
-        height: AppSpacing.minTouchTarget,
-        // widthFactor: 1 — вне bounded-ширины (Row) кнопка не растягивается
-        // на весь экран, в Expanded/Column stretch — заполняет ширину.
-        child: Center(widthFactor: 1, child: visual),
-      ),
-    );
+    // Text-навигация остаётся по содержимому. 24.15: в tight-контекстах
+    // (Column stretch, Expanded, список) кнопка снова заполняет ширину,
+    // как до 24.2; в свободных Row/Wrap остаётся intrinsic ≥ buttonMinWidth.
     return AppShadcnLocalTheme(
       child: Semantics(
         label: semanticLabel ?? label,
         button: true,
         enabled: callback != null,
         value: pending ? pendingLabel : null,
-        child: wrapped,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final fillWidth =
+                (expanded || constraints.hasTightWidth) &&
+                constraints.hasBoundedWidth;
+            final visual = fillWidth
+                ? SizedBox(
+                    width: double.infinity,
+                    height: AppSpacing.compactButtonHeight,
+                    child: button,
+                  )
+                : ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: variant == AppButtonVariant.text
+                          ? 0
+                          : AppSpacing.buttonMinWidth,
+                    ),
+                    child: SizedBox(
+                      height: AppSpacing.compactButtonHeight,
+                      child: button,
+                    ),
+                  );
+            final wrapped = GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: callback,
+              child: SizedBox(
+                height: AppSpacing.minTouchTarget,
+                child: fillWidth
+                    ? Center(child: visual)
+                    : Center(widthFactor: 1, child: visual),
+              ),
+            );
+            return wrapped;
+          },
+        ),
       ),
     );
   }
