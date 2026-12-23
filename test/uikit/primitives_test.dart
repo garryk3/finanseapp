@@ -64,6 +64,102 @@ void main() {
       },
     );
 
+    testWidgets(
+      '24.1.1: action-кнопки не уже 160dp, подпись по центру; text без минимума',
+      (tester) async {
+        for (final variant in <AppButtonVariant>[
+          AppButtonVariant.filled,
+          AppButtonVariant.tonal,
+          AppButtonVariant.outlined,
+          AppButtonVariant.destructive,
+        ]) {
+          await tester.pumpWidget(
+            testApp(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 300,
+                  child: AppButton(
+                    label: 'OK',
+                    variant: variant,
+                    onPressed: () {},
+                  ),
+                ),
+              ),
+            ),
+          );
+          final visual = tester.getRect(
+            find.descendant(
+              of: find.byType(AppButton),
+              matching: find.byType(shadcn.Button),
+            ),
+          );
+          expect(visual.width, AppSpacing.buttonMinWidth, reason: '$variant');
+          expect(visual.height, AppSpacing.compactButtonHeight);
+          expect(
+            tester.getCenter(find.text('OK')).dx,
+            closeTo(visual.center.dx, 0.5),
+            reason: '$variant: подпись по центру',
+          );
+        }
+
+        // Text-навигация остаётся по содержимому.
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: AppButton(
+                  label: 'OK',
+                  variant: AppButtonVariant.text,
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byType(shadcn.Button),
+                ),
+              )
+              .width,
+          lessThan(AppSpacing.buttonMinWidth),
+        );
+
+        // Длинная подпись расширяет кнопку сверх минимума.
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: AppButton(
+                  label: 'Очень длинная подпись кнопки действия',
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byType(shadcn.Button),
+                ),
+              )
+              .width,
+          greaterThan(AppSpacing.buttonMinWidth),
+        );
+      },
+    );
+
     testWidgets('disabled и pending не вызывают callback', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
@@ -560,6 +656,72 @@ void main() {
           .toList();
       expect(items[1].selectedStyle, isNotNull);
     });
+
+    testWidgets(
+      '24.1.1: иконка по центру пункта, подсветка фона полностью прозрачна',
+      (tester) async {
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: 400,
+                child: AppNavigationBar(
+                  selectedIndex: 0,
+                  onDestinationSelected: (_) {},
+                  destinations: destinations,
+                ),
+              ),
+            ),
+          ),
+        );
+        final items = tester
+            .widgetList<shadcn.NavigationItem>(
+              find.descendant(
+                of: find.byType(AppNavigationBar),
+                matching: find.byType(shadcn.NavigationItem),
+              ),
+            )
+            .toList();
+        final itemFinder = find.descendant(
+          of: find.byType(AppNavigationBar),
+          matching: find.byType(shadcn.NavigationItem),
+        );
+        for (var i = 0; i < 2; i++) {
+          final itemRect = tester.getRect(itemFinder.at(i));
+          final iconRect = tester.getRect(
+            find.descendant(
+              of: itemFinder.at(i),
+              matching: find.byType(AppIcon),
+            ),
+          );
+          // Вертикальные отступы сверху/снизу равны: иконка по центру пункта.
+          expect(iconRect.center.dy, closeTo(itemRect.center.dy, 0.5));
+          expect(iconRect.center.dx, closeTo(itemRect.center.dx, 0.5));
+        }
+        final context = tester.element(find.byType(AppNavigationBar));
+        for (final states in <Set<WidgetState>>[
+          <WidgetState>{},
+          <WidgetState>{WidgetState.hovered},
+          <WidgetState>{WidgetState.pressed},
+          <WidgetState>{WidgetState.focused},
+          <WidgetState>{WidgetState.selected},
+        ]) {
+          for (final style in <shadcn.AbstractButtonStyle?>[
+            items.first.style,
+            items.first.selectedStyle,
+          ]) {
+            final decoration =
+                style!.decoration(context, states) as BoxDecoration;
+            expect(
+              decoration.color!.a,
+              0,
+              reason: 'фон пункта без подсветки в состоянии $states',
+            );
+          }
+        }
+      },
+    );
 
     testWidgets('24.1: плавающая пилюля с blur и полупрозрачным фоном', (
       tester,

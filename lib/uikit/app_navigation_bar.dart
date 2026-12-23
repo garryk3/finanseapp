@@ -154,6 +154,16 @@ class AppNavigationBar extends StatelessWidget {
           : destination.icon,
       color: selected ? scheme.primary : scheme.onSurfaceVariant,
     );
+    // Пункт без какой-либо подсветки фона (24.1): ghost-hover shadcn
+    // рисовал скругление radiusMd и обрезался по «пилюле» бара. Прозрачный
+    // decoration во всех состояниях оставляет только цвет иконки; focus
+    // outline сохраняется для клавиатуры и берёт радиус «пилюли».
+    AbstractButtonStyle noHighlight(AbstractButtonStyle base) => base.copyWith(
+      decoration: (context, states, decoration) => BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0),
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadii.pill)),
+      ),
+    );
     return AppTooltip(
       message: destination.label,
       preferBelow: false,
@@ -164,10 +174,17 @@ class AppNavigationBar extends StatelessWidget {
         selected: selected,
         child: NavigationItem(
           key: ValueKey<int>(index),
-          // style и selectedStyle совпадают по размерам и padding; без
-          // заливки контейнера (22.59) активный пункт выделяется иконкой.
-          style: const ButtonStyle.ghost(density: ButtonDensity.icon),
-          selectedStyle: const ButtonStyle.ghost(density: ButtonDensity.icon),
+          // Иконка по центру высоты пункта: без alignment дочерний контент
+          // прижимался к верху, и нижний отступ был больше верхнего (24.1).
+          alignment: Alignment.center,
+          // style и selectedStyle совпадают по геометрии; без заливки
+          // контейнера (22.59) активный пункт выделяется только иконкой.
+          style: noHighlight(
+            const ButtonStyle.ghost(density: ButtonDensity.icon),
+          ),
+          selectedStyle: noHighlight(
+            const ButtonStyle.ghost(density: ButtonDensity.icon),
+          ),
           child: icon,
         ),
       ),

@@ -83,8 +83,9 @@ tabular figures, сумма списка titleSmall. Локальные `copyWit
 - Bottom NavigationBar на всех ширинах (боковой rail удалён в 24.1): плавающая
   «пилюля» max 480dp с отступами 16dp от краёв и нижним зазором 8dp поверх SafeArea,
   полупрозрачный blur-фон (`surface` 78% + рамка `outlineVariant`, без градиентов),
-  только иконки с tooltip/Semantics; активный пункт — primary-иконка, без заливки
-  контейнера. Пять destinations в фиксированном порядке. Контент уходит под бар;
+  только иконки с tooltip/Semantics, по центру пунктов; активный пункт —
+  primary-иконка, невыбранный — `onSurfaceVariant`; фон/hover/selected-подсветки
+  контейнера нет. Пять destinations в фиксированном порядке. Контент уходит под бар;
   нижние отступы списков и FAB подняты над баром с учётом его высоты и SafeArea.
 - Dashboard на expanded использует две колонки, forms остаются одной колонкой. Единая
   точка входа сетки — `AppAdaptiveGrid` (uikit): `<600dp` одна колонка, `>=600dp` две
@@ -99,7 +100,9 @@ tabular figures, сумма списка titleSmall. Локальные `copyWit
   период, поле фильтров, чипсы фильтров и поле даты. Это осознанное исключение из 48dp
   по решению владельца; кнопка очистки поиска сохраняет ширину ≥48dp,
   standalone-действия — ≥48dp. `AppButton` — визуальная высота 32dp
-  (`compactButtonHeight`) внутри хит-зоны 48dp (`minTouchTarget`).
+  (`compactButtonHeight`) внутри хит-зоны 48dp (`minTouchTarget`); action-кнопки
+  (`filled`/`tonal`/`outlined`/`destructive`) — не уже 160dp (`buttonMinWidth`,
+  24.1.1), `text` — по содержимому.
 
 ## 5. Компонентные правила
 

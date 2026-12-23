@@ -763,6 +763,11 @@ void main() {
         const <WidgetState>{},
       ) as BoxDecoration;
       expect(pill.color, scheme.surface);
+      // 24.1.1: радиус подсветки концентричен треку (12dp - отступ 2dp).
+      expect(
+        pill.borderRadius,
+        const BorderRadius.all(Radius.circular(AppRadii.md - 2)),
+      );
     });
   });
 

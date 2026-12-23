@@ -288,9 +288,15 @@ class AppNavigationBar extends StatelessWidget {
 `outlineVariant`, без градиентов): контент просвечивает, иконки читаются в
 обеих темах. Подписей под иконками нет (`NavigationLabelType.none`); название
 пункта — в `AppTooltip` и `Semantics` (button/selected). Активный пункт —
-primary-иконка, невыбранный — `onSurfaceVariant`, контейнер без заливки (22.59).
+primary-иконка, невыбранный — `onSurfaceVariant`; иконка центрируется в пункте
+по вертикали, фон/hover/selected-подсветка контейнера полностью прозрачны во
+всех состояниях (22.59, 24.1.1).
 
 Pending сохраняет ширину, показывает spinner и semantics «Выполняется», блокирует callback.
+Action-варианты `AppButton` (`filled`/`tonal`/`outlined`/`destructive`) имеют
+минимальную визуальную ширину `AppSpacing.buttonMinWidth` 160dp (подпись по
+центру; длинный текст расширяет), так что Save/Delete/Изменить на разных
+экранах близки по размеру; `text` — по содержимому (24.1.1).
 Варианты кнопки — shadcn-кнопки: `filled` → `PrimaryButton`, `tonal` →
 `Button.secondary` с заливкой `secondaryContainer`/`onSecondaryContainer` из токенов
 (залитая, отличимая от фона и `outlined`), `outlined` → `OutlineButton`, `text` →

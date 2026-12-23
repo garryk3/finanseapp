@@ -36,6 +36,11 @@ abstract final class AppSpacing {
   /// 32–36dp при сохранении внешней hit-area.
   static const double compactButtonHeight = 32;
 
+  /// Минимальная визуальная ширина action-кнопок `AppButton` (24.1.1):
+  /// Save/Delete/Изменить и т.п. на разных экранах близки по ширине, а не
+  /// сжимаются по длине подписи. Text-навигация (variant text) не ограничена.
+  static const double buttonMinWidth = 160;
+
   /// Максимальная ширина контентных сеток (dashboard, аналитика).
   static const double contentMaxWidth = 1200;
 
