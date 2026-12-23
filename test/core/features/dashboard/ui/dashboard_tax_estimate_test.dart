@@ -9,6 +9,8 @@ import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_section.dart';
 
 Money _rubles(int major) => Money(minorUnits: major * 100, currencyCode: 'RUB');
 
@@ -170,5 +172,37 @@ void main() {
       findsOneWidget,
     );
     handle.dispose();
+  });
+
+  testWidgets('24.13: embedded — без AppSection/AppCard, заголовок и налог', (
+    tester,
+  ) async {
+    final estimate = TaxEstimate.calculate(
+      base: _rubles(10000),
+      ratePercent: 13,
+    );
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        home: SizedBox(
+          width: 320,
+          child: DashboardTaxEstimate(
+            estimate: estimate,
+            ratePercent: 13,
+            error: null,
+            l10n: l10n,
+            formatMoney: _formatMoney,
+            embedded: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
+    expect(find.text(_formatMoney(estimate.tax)), findsOneWidget);
+    expect(find.byType(AppSection), findsNothing);
+    expect(find.byType(AppCard), findsNothing);
   });
 }

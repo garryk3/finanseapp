@@ -1,6 +1,5 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/uikit.dart';
@@ -53,20 +52,6 @@ class _TestPopupRoute extends PopupRoute<void> {
       alignment: Alignment.bottomCenter,
       child: AppText('Попап'),
     );
-  }
-}
-
-/// Записывает вызовы paintChild — проверка, что RenderObject реально
-/// рисует детей, а не только лейаутит их (регрессия 22.28).
-class _RecordingPaintingContext extends PaintingContext {
-  _RecordingPaintingContext()
-    : super(ContainerLayer(), const Rect.fromLTWH(0, 0, 800, 900));
-
-  final List<RenderObject> paintedChildren = <RenderObject>[];
-
-  @override
-  void paintChild(RenderObject child, Offset offset) {
-    paintedChildren.add(child);
   }
 }
 
@@ -329,110 +314,61 @@ void main() {
     );
   });
 
-  group('AppMasonryGrid (22.17)', () {
-    Widget box(String key, double height) =>
-        SizedBox(key: Key(key), height: height);
-
-    testWidgets('expanded: третий блок встаёт под короткий, без пустоты', (
+  group('AppEqualHeightRow (24.13)', () {
+    testWidgets('выравнивает высоту в строке и делит ширину пополам', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(800, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         testApp(
-          AppMasonryGrid(
-            children: [box('a', 300), box('b', 100), box('c', 100)],
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 400,
+              child: AppEqualHeightRow(
+                gap: 8,
+                first: const SizedBox(key: Key('a'), height: 50),
+                second: const SizedBox(key: Key('b'), height: 120),
+              ),
+            ),
           ),
         ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final a = tester.getTopLeft(find.byKey(const Key('a')));
-      final b = tester.getTopLeft(find.byKey(const Key('b')));
-      final c = tester.getTopLeft(find.byKey(const Key('c')));
-      // Первый ряд: два столбца от верха.
-      expect(b.dy, a.dy);
-      expect(b.dx, greaterThan(a.dx));
-      // Третий блок — под коротким (высота 100 + gap), не под высоким (300):
-      // построчная сетка оставила бы здесь пустоту до 300.
-      expect(c.dx, b.dx);
-      expect(c.dy - a.dy, lessThan(300));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('compact: одна колонка в порядке списка', (tester) async {
-      tester.view.physicalSize = const Size(400, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        testApp(
-          AppMasonryGrid(
-            children: [box('a', 300), box('b', 100), box('c', 100)],
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final a = tester.getTopLeft(find.byKey(const Key('a')));
-      final b = tester.getTopLeft(find.byKey(const Key('b')));
-      final c = tester.getTopLeft(find.byKey(const Key('c')));
-      expect(b.dx, a.dx);
-      expect(c.dx, a.dx);
-      expect(b.dy - a.dy, 300 + AppSpacing.sm);
-      expect(c.dy - b.dy, 100 + AppSpacing.sm);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('порядок элементов (TalkBack) не меняется', (tester) async {
-      tester.view.physicalSize = const Size(800, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        testApp(
-          AppMasonryGrid(
-            children: [box('a', 300), box('b', 100), box('c', 100)],
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final order = find
-          .byType(SizedBox)
-          .evaluate()
-          .map((e) => (e.widget as SizedBox).key)
-          .whereType<Key>()
-          .map((k) => (k as ValueKey).value)
-          .toList();
-      expect(order, ['a', 'b', 'c']);
-    });
-
-    testWidgets('дети отрисовываются: paint вызывает defaultPaint (22.28)', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(800, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        testApp(AppMasonryGrid(children: [box('a', 100), box('b', 100)])),
       );
       await tester.pump();
+      final a = tester.getRect(find.byKey(const Key('a')));
+      final b = tester.getRect(find.byKey(const Key('b')));
+      expect(a.height, 120);
+      expect(b.height, 120);
+      expect(a.width, closeTo(196, 0.5));
+      expect(b.width, closeTo(196, 0.5));
+      expect(b.left - a.right, closeTo(8, 0.5));
+    });
 
-      // RenderObject сетки — предок ребёнка по дереву рендера.
-      RenderObject? masonry;
-      RenderObject? node = tester.renderObject(find.byKey(const Key('a')));
-      while (node != null) {
-        if (node.runtimeType.toString() == '_RenderMasonryGrid') {
-          masonry = node;
-          break;
-        }
-        node = node.parent;
-      }
-      expect(masonry, isNotNull, reason: 'RenderObject сетки не найден');
-
-      final context = _RecordingPaintingContext();
-      masonry!.paint(context, Offset.zero);
-      expect(context.paintedChildren, hasLength(2));
+    testWidgets('поддерживает ребёнка с LayoutBuilder (скрытые суммы)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 400,
+              child: AppEqualHeightRow(
+                gap: 8,
+                first: LayoutBuilder(
+                  builder: (context, constraints) => const SizedBox(height: 80),
+                ),
+                second: const SizedBox(height: 40),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(AppEqualHeightRow)).height,
+        greaterThanOrEqualTo(80),
+      );
     });
   });
 

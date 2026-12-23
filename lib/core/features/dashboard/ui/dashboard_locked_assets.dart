@@ -8,6 +8,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
+import 'package:finanseapp/uikit/app_ink_well.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -29,6 +30,7 @@ class DashboardLockedAssets extends StatelessWidget {
     required this.l10n,
     required this.formatMoney,
     this.onTap,
+    this.embedded = false,
   });
 
   /// Сумма отметок в базовой валюте; null — нет расчёта.
@@ -43,6 +45,9 @@ class DashboardLockedAssets extends StatelessWidget {
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
   final VoidCallback? onTap;
+
+  /// true — ячейка группы «Информация» (24.13): без AppSection/AppCard.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -78,36 +83,46 @@ class DashboardLockedAssets extends StatelessWidget {
         style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
       );
     }
+    final body = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              value,
+              if (subtitle != null) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                AppText(subtitle, style: secondary),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        AppIconButton(
+          icon: shadcn.LucideIcons.info,
+          tooltip: l10n.dashboardLockedInfoLabel,
+          onPressed: () => _showInfo(context),
+        ),
+      ],
+    );
+    if (embedded) {
+      final column = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppText(l10n.dashboardLockedTitle, style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          body,
+        ],
+      );
+      return onTap == null ? column : AppInkWell(onTap: onTap, child: column);
+    }
     return AppSection(
       header: l10n.dashboardLockedTitle,
       padded: false,
-      child: AppCard(
-        onTap: onTap,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  value,
-                  if (subtitle != null) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    AppText(subtitle, style: secondary),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            AppIconButton(
-              icon: shadcn.LucideIcons.info,
-              tooltip: l10n.dashboardLockedInfoLabel,
-              onPressed: () => _showInfo(context),
-            ),
-          ],
-        ),
-      ),
+      child: AppCard(onTap: onTap, child: body),
     );
   }
 

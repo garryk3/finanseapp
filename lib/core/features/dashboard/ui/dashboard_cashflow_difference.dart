@@ -29,6 +29,7 @@ class DashboardCashflowDifference extends StatelessWidget {
     required this.formatMoney,
     required this.onEnterRate,
     this.padded = true,
+    this.embedded = false,
   });
 
   /// Итоги за 3 месяца; null — нет расчёта (ошибка, см. [error]).
@@ -45,6 +46,9 @@ class DashboardCashflowDifference extends StatelessWidget {
 
   /// false — секция внутри контейнера с готовым горизонтальным отступом.
   final bool padded;
+
+  /// true — ячейка группы «Информация» (24.13): без AppSection/AppCard.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +144,20 @@ class DashboardCashflowDifference extends StatelessWidget {
       }
     }
 
+    if (embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppText(
+            l10n.dashboardCashflowDifferenceTitle,
+            style: textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          content,
+        ],
+      );
+    }
     return AppSection(
       header: l10n.dashboardCashflowDifferenceTitle,
       padded: padded,

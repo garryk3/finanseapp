@@ -4,6 +4,7 @@ import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_equal_height_row.dart';
 import 'package:finanseapp/uikit/app_goal_card.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -37,6 +38,8 @@ class DashboardGoals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visible = goals.take(visibleLimit).toList();
+    final twoColumns =
+        MediaQuery.sizeOf(context).width >= AppSpacing.twoColumnBreakpoint;
     return AppSection(
       header: l10n.dashboardGoalsTitle,
       padded: padded,
@@ -52,31 +55,46 @@ class DashboardGoals extends StatelessWidget {
               onPressed: onAdd,
             ),
           ] else ...[
-            for (final view in visible)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: AppGoalCard(
-                  name: view.goal.name,
-                  progressText: view.progress == null
-                      ? l10n.assetBaseUnavailable
-                      : formatMoney(view.progress!.progress),
-                  targetText: formatMoney(view.goal.targetAmount),
-                  ratio: view.progress?.completionRatio.toDouble() ?? 0,
-                  statusLabel: _status(l10n, view.displayStatus),
-                  onTap: () => onGoal(view.goal.id),
+            if (twoColumns)
+              for (var i = 0; i < visible.length; i += 2) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.sm),
+                AppEqualHeightRow(
+                  gap: AppSpacing.sm,
+                  first: _card(visible[i]),
+                  second: i + 1 < visible.length
+                      ? _card(visible[i + 1])
+                      : const SizedBox.shrink(),
                 ),
-              ),
-            if (goals.length > visibleLimit)
+              ]
+            else
+              for (var i = 0; i < visible.length; i++) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.xs),
+                _card(visible[i]),
+              ],
+            if (goals.length > visibleLimit) ...[
+              const SizedBox(height: AppSpacing.xs),
               AppButton(
                 label: l10n.dashboardAllGoals,
                 variant: AppButtonVariant.text,
                 onPressed: onAll,
               ),
+            ],
           ],
         ],
       ),
     );
   }
+
+  Widget _card(DashboardGoal view) => AppGoalCard(
+    name: view.goal.name,
+    progressText: view.progress == null
+        ? l10n.assetBaseUnavailable
+        : formatMoney(view.progress!.progress),
+    targetText: formatMoney(view.goal.targetAmount),
+    ratio: view.progress?.completionRatio.toDouble() ?? 0,
+    statusLabel: _status(l10n, view.displayStatus),
+    onTap: () => onGoal(view.goal.id),
+  );
 
   static String _status(AppLocalizations l10n, GoalStatus status) =>
       switch (status) {
