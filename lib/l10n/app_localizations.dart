@@ -3989,12 +3989,6 @@ abstract class AppLocalizations {
   /// **'Расходы превышают доходы на'**
   String get dashboardCashflowDifferenceNegativePrefix;
 
-  /// Подсказка при отрицательной разнице за 3 месяца (23.1).
-  ///
-  /// In ru, this message translates to:
-  /// **'Надо увеличить доходы для выхода в 0'**
-  String get dashboardCashflowDifferenceIncreaseIncome;
-
   /// Нулевая разница доходов и расходов за 3 месяца (23.1).
   ///
   /// In ru, this message translates to:

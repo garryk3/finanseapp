@@ -51,9 +51,6 @@ class DashboardCashflowDifference extends StatelessWidget {
     final theme = AppTheme.of(context);
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-    final secondary = textTheme.bodySmall.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
 
     final Widget content;
     if (error != null) {
@@ -135,13 +132,6 @@ class DashboardCashflowDifference extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (!positive) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    AppText(
-                      l10n.dashboardCashflowDifferenceIncreaseIncome,
-                      style: secondary,
-                    ),
-                  ],
                 ],
               ),
             ),
