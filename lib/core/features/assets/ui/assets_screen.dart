@@ -85,7 +85,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
           final archivedOnly =
               listEmpty && vm.total.value > 0 && !vm.filtersActive;
           return AppScrollAwareSection(
-            forceVisible: _headerFocused || vm.filtersActive,
+            forceVisible: _headerFocused || vm.query.value.trim().isNotEmpty,
             header: Focus(
               onFocusChange: (focused) {
                 if (_headerFocused != focused) {

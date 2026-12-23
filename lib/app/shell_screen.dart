@@ -24,7 +24,13 @@ class ShellScreen extends StatefulWidget {
 
 class _ShellScreenState extends State<ShellScreen> {
   final List<int> _history = [];
-  late int _currentIndex = widget.navigationShell.currentIndex;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.navigationShell.currentIndex;
+  }
 
   @override
   void didUpdateWidget(covariant ShellScreen oldWidget) {

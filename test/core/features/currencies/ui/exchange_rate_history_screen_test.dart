@@ -7,6 +7,9 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_navigation_bar.dart';
+import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -232,4 +235,45 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('24.16: кнопка «Загрузить ещё» выше плавающего бара', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = ExchangeRateHistoryViewModel(
+      repository: _FakeHistoryRepository(_rates(25)),
+    );
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: AppScaffold(
+          bottomNavigationBar: AppNavigationBar(
+            destinations: const [
+              AppNavigationDestination(
+                label: 'Ещё',
+                icon: shadcn.LucideIcons.ellipsis,
+              ),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+          ),
+          body: ExchangeRateHistoryScreen(viewModel: vm),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final loadMore = tester.getRect(
+      find.widgetWithText(AppButton, l10n.ratesHistoryLoadMore),
+    );
+    final bar = tester.getRect(find.byType(AppNavigationBar));
+    expect(loadMore.bottom, lessThanOrEqualTo(bar.top));
+    expect(tester.takeException(), isNull);
+  });
 }

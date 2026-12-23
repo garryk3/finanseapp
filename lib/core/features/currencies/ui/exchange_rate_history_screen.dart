@@ -71,6 +71,7 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final bottomInset = AppScaffold.bottomNavigationBarInsetOf(context);
     return AppScaffold(
       appBar: AppTopAppBar(
         title: l10n.ratesHistoryTitle,
@@ -145,7 +146,12 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
                   return const SizedBox.shrink();
                 }
                 return Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md + bottomInset,
+                  ),
                   child: AppButton(
                     label: l10n.ratesHistoryLoadMore,
                     variant: AppButtonVariant.tonal,

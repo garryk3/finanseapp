@@ -179,4 +179,31 @@ void main() {
     expect(listRect.height, closeTo(600, 0.5));
     expect(AppSpacing.controlHeight, greaterThan(0));
   });
+  testWidgets(
+    '24.16: forceVisible игнорирует скролл и после снятия шапка видима',
+    (tester) async {
+      final force = ValueNotifier<bool>(true);
+      addTearDown(force.dispose);
+      await tester.pumpWidget(
+        testApp(
+          ValueListenableBuilder<bool>(
+            valueListenable: force,
+            builder: (context, forced, _) => AppScrollAwareSection(
+              forceVisible: forced,
+              header: const SizedBox(height: 40, child: AppText('Шапка')),
+              child: listWithRows(),
+            ),
+          ),
+        ),
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppScrollAwareHeader).hitTestable(), findsOneWidget);
+
+      force.value = false;
+      await tester.pumpAndSettle();
+      expect(find.byType(AppScrollAwareHeader).hitTestable(), findsOneWidget);
+      expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 40);
+    },
+  );
 }

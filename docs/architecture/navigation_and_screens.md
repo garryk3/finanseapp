@@ -15,11 +15,16 @@
 | 3 | Цели | flag_outlined | `/goals` |
 | 4 | Ещё | more_horiz | `/more` |
 
-- Compact width `< 600dp`: `AppNavigationBar`; medium/expanded `>= 600dp`:
-  `AppNavigationRail`, контент получает bounded width и не растягивает формы на весь экран.
+- На любой ширине (`<600dp` и `>=600dp`) — плавающий нижний `AppNavigationBar`
+  (max 480dp, blur, только иконки + tooltip/Semantics, без подписей; 24.1).
+  `AppNavigationRail` удалён. Контент уходит под бар; `AppListView` и нижние
+  блоки экранов учитывают `AppScaffold.bottomNavigationBarInsetOf`.
 - StatefulShellRoute сохраняет navigation stack каждого раздела. Повторный tap по
   текущему destination возвращает на его root, не создаёт бесконечный стек.
-- Secondary pages отображают back button и не добавляют второй NavigationBar/Rail.
+  `ShellScreen` хранит историю переходов между ветками; корневая страница ветки
+  при наличии предыдущего экрана показывает стрелку «назад» (`AppNavigationBackScope`
+  в `AppTopAppBar`) и возвращает в предыдущую ветку с сохранением её состояния.
+- Secondary pages отображают back button и не добавляют второй NavigationBar.
 - Android back: закрыть dialog/sheet → pop secondary page → root предыдущего раздела →
   системное завершение только на корневом стеке. Unsaved form требует confirm discard.
 - После create/update/delete ViewModel сначала подтверждает commit; только затем View

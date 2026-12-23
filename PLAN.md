@@ -917,4 +917,38 @@
   выровнены по левому краю/ширине секции, без «кучи» по центру; со страницы
   активов можно вернуться стрелкой «назад»; тесты зелёные.
 
+### 24.16 Исправления по релизным ревью 0.13.0: история shell, inset истории курсов, forceVisible scroll-aware, низкие находки — [x] 2026-12-23
+
+- **Источник:** релизные ревью `task-reviewer`/`design-reviewer` этапа 24 (2026-12-23), вердикт DO NOT SHIP.
+- **Приоритет/зависимости:** P1; блокирует слияние `release/0.13.0` → `main`.
+- **Диагноз/Суть:**
+  1. `ShellScreen._currentIndex` инициализировался лениво в `didUpdateWidget`
+     и терял первый переход ветки: инициализировать в `initState()`; тест
+     «Главная → Активы → назад на Главную».
+  2. `ExchangeRateHistoryScreen` кнопка «Загрузить ещё» без
+     `bottomNavigationBarInsetOf` перекрывалась плавающим баром:
+     зарезервировать inset в нижнем padding; тест с shell-баром.
+  3. `AppScrollAwareController/Area`: при `forceVisible` (раскрытая панель
+     фильтров) игнорировать scroll-уведомления и сохранять visible=true,
+     чтобы после сворачивания панели у верха шапка не оставалась скрытой;
+     передать `forceVisible` в `AppScrollAwareArea` из экранов/секции, тест.
+  4. `AppScaffold`: `floatingFooter: floatingNav` (не `hasBottomNav`), чтобы
+     онбординг-футер не получал двойной нижний отступ; `AssetsScreen`
+     `forceVisible` только фокус/активный поиск, не все фильтры;
+     `AppEqualHeightRow` — зафиксировать контракт relayout в doc-комментарии.
+  5. `docs/architecture/navigation_and_screens.md` — актуальное описание shell
+     без `AppNavigationRail` (бар всегда нижний, 24.1/24.15).
+- **Files:** Modify: `lib/app/shell_screen.dart`,
+  `lib/core/features/currencies/ui/exchange_rate_history_screen.dart`,
+  `lib/uikit/app_scroll_aware_header.dart`,
+  `lib/core/features/cashflow/ui/cashflow_screen.dart`,
+  `lib/core/features/transactions/ui/transactions_screen.dart`,
+  `lib/core/features/assets/ui/assets_screen.dart`,
+  `lib/uikit/app_scaffold.dart`, `lib/uikit/app_equal_height_row.dart`,
+  `docs/architecture/navigation_and_screens.md`.
+  Test: `test/app/router_test.dart`,
+  `test/core/features/currencies/ui/exchange_rate_history_screen_test.dart`,
+  `test/uikit/scroll_aware_header_test.dart`.
+- **DoD:** все WILL BREAK находки ревью закрыты тестами; гейты зелёные.
+
 Завершённые этапы 1–23 — `PLAN_ARCHIVE.md`.
