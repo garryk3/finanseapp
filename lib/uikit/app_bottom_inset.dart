@@ -17,7 +17,7 @@ class AppBottomInset extends StatelessWidget {
   const AppBottomInset({
     super.key,
     required this.child,
-    this.extra = AppSpacing.xl,
+    this.extra = AppSpacing.scrollBottomGap,
   });
 
   final Widget child;
@@ -27,7 +27,7 @@ class AppBottomInset extends StatelessWidget {
   final double extra;
 
   /// Нижний padding скроллируемого контента: собственный `bottom` из
-  /// [padding] (не меньше [AppSpacing.xl]) + inset бара/FAB.
+  /// [padding] (не меньше [AppSpacing.scrollBottomGap]) + inset бара/FAB.
   static EdgeInsetsGeometry paddingOf(
     BuildContext context,
     EdgeInsetsGeometry? padding,
@@ -36,7 +36,7 @@ class AppBottomInset extends StatelessWidget {
       Directionality.maybeOf(context) ?? TextDirection.ltr,
     );
     final bottom =
-        math.max(resolved.bottom, AppSpacing.xl) +
+        math.max(resolved.bottom, AppSpacing.scrollBottomGap) +
         AppScaffold.bottomContentInsetOf(context);
     return resolved.copyWith(bottom: bottom);
   }

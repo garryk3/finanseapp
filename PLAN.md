@@ -82,8 +82,7 @@
   `uikit/design/foundations.md` и тесты размера заголовка.
 - **Files:** Modify: `lib/uikit/app_top_app_bar.dart`, `DESIGN.md`,
   `lib/uikit/design/foundations.md`. Test:
-  `test/core/features/dashboard/ui/dashboard_screen_test.dart`,
-  `test/uikit/layout_test.dart`.
+  `test/core/features/dashboard/ui/dashboard_screen_test.dart`.
 - **DoD:** общий DoD; заголовок страницы 20sp, центрирование и обрезка
   сохранены; документация и тесты обновлены.
 
@@ -106,9 +105,10 @@
   добавить регрессионный тест, что `RenderParagraph` подписи получает полную
   высоту строки внутри визуальной кнопки/таба.
 - **Files:** Modify: `lib/uikit/app_button.dart`. Test:
-  `test/uikit/primitives_test.dart`, `test/uikit/inputs_test.dart`.
-- **DoD:** общий DoD; подписи всех вариантов `AppButton` и табов не
-  обрезаются (включая `AdaptiveScaling` Android и системный масштаб 1.3),
+  `test/uikit/primitives_test.dart`.
+- **DoD:** общий DoD; подписи всех вариантов `AppButton` не обрезаются
+  (включая `AdaptiveScaling` Android 1.25 и системный масштаб 1.3); табы и
+  поля остаются на существующих регрессиях `inputs_test.dart` (24.3);
   размеры 32dp/48dp сохранены; тесты зелёные.
 
 ### 25.3 Главная: помесячный график — трёхбуквенные месяцы и вписывание — [x] 2026-12-23
@@ -133,10 +133,12 @@
   `test/core/features/dashboard/ui/dashboard_cashflow_test.dart`,
   `test/uikit/charts_test.dart`.
 - **DoD:** общий DoD; подписи месяцев трёхбуквенные, ширина группы считается
-  по фактической ширине подписи (spaceEvenly-зазор), подписи не пересекаются и
-  заметно больше месяцев видно без скролла, ширина столбцов подстраивается под
-  слот; tooltip и last-label якорь сохранены; l10n сгенерирован и закоммичен;
-  тесты зелёные.
+  по фактической ширине подписи с учётом `spaceEvenly`-зазора, подписи не
+  пересекаются и заметно больше месяцев видно без скролла; 12 коротких
+  подписей помещаются без скролла на широкой ширине (640dp в тестовом Ahem-
+  шрифте) и заметно компактнее полных при той же ширине; ширина столбцов
+  подстраивается под слот; tooltip и last-label якорь сохранены; l10n
+  сгенерирован и закоммичен; тесты зелёные.
 
 ### 25.4 Scroll-aware шапки: резервировать место под скрытый блок — [x] 2026-12-23
 
@@ -185,12 +187,10 @@
   `cashflow_screen.dart`, `recurring_rules_screen.dart`, `assets_screen.dart`,
   `currencies_screen.dart`, `transactions_screen.dart`,
   `categories_screen.dart`; `lib/uikit/design/primitives.md`,
-  `lib/uikit/design/foundations.md`. Test:
-  `test/uikit/primitives_test.dart`,
-  `test/core/features/currencies/ui/currencies_screen_test.dart`,
-  `test/core/features/currencies/ui/exchange_rate_history_screen_test.dart`,
-  тесты нижнего отступа Главной/списков.
+  `lib/uikit/design/foundations.md`, `lib/uikit/design/README.md`. Test:
+  `test/uikit/primitives_test.dart` (существующие тесты экранов валют
+  продолжают проверять кнопки над баром).
 - **DoD:** общий DoD; все страницы получают одинаковый нижний отступ через
-  `AppBottomInset`/`AppListView` (бар + FAB-запас + 24dp), магические `88` и
-  ручные вычисления удалены, FAB/кнопки/последние строки не перекрыты баром;
-  тесты зелёные.
+  `AppBottomInset`/`AppListView` (бар + запас под FAB + 24dp), магические `88`
+  и ручные вычисления inset в экранах удалены, FAB/кнопки/последние строки не
+  перекрыты баром; тесты зелёные.
