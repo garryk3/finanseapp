@@ -244,15 +244,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Продукты'), findsOneWidget);
 
-    // Вид операции — сегмент под табами (23.3): выбираем «Доход».
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSegmentedControl<CashflowKind?>),
-        matching: find.text(l10n.cashflowIncome),
+    // Вид операции — селект в блоке фильтров (24.5): выбираем «Доход».
+    await tester.tap(find.text(l10n.operationsFiltersShow));
+    await tester.pump();
+    await tester.tap(find.byType(AppSelect<CashflowKindFilterOption>));
+    await tester.pumpAndSettle();
+    final incomeOption = find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is shadcn.SelectItemButton<CashflowKindFilterOption>,
       ),
+      matching: find.text(l10n.cashflowIncome),
     );
-    await tester.pump(const Duration(milliseconds: 300));
+    expect(incomeOption, findsOneWidget);
+    await tester.tap(incomeOption);
+    await tester.pumpAndSettle();
 
+    expect(vm.kind.value, CashflowKind.income);
     expect(find.text(l10n.cashflowFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.cashflowEmptyTitle), findsNothing);
 
@@ -261,6 +268,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tapAt(tester.getCenter(resetText));
     await tester.pump(const Duration(seconds: 1));
+    expect(vm.kind.value, isNull);
     expect(find.text('Продукты'), findsOneWidget);
   });
 
@@ -313,7 +321,7 @@ void main() {
     expect(find.byType(AppDivider), findsOneWidget);
   });
 
-  testWidgets('фильтры Операций одной компактной высоты 40dp (23.5)', (
+  testWidgets('фильтры Операций одной компактной высоты 32dp (24.2/24.5)', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 900);
@@ -340,15 +348,20 @@ void main() {
       tester.getRect(find.byType(OperationsTabs)).height,
       closeTo(expected, 0.5),
     );
-    final kindControl = find.byType(AppSegmentedControl<CashflowKind?>);
-    expect(tester.getRect(kindControl).height, closeTo(expected, 0.5));
-    // Остальные фильтры скрыты до раскрытия панели (23.3).
+    // Все фильтры, включая вид операций, скрыты до раскрытия панели (24.5).
+    expect(find.byType(AppSelect<CashflowKindFilterOption>), findsNothing);
     expect(find.byType(AppSearchField), findsNothing);
     expect(find.byType(AppPeriodField), findsNothing);
     expect(find.byType(AppFilterField), findsNothing);
 
     await tester.tap(find.text(l10n.operationsFiltersShow));
     await tester.pump();
+    expect(
+      tester
+          .getRect(find.byType(shadcn.Select<CashflowKindFilterOption>))
+          .height,
+      closeTo(expected, 0.5),
+    );
     expect(
       tester
           .getRect(
@@ -372,76 +385,128 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('23.3: под табами только вид операций, фильтры сворачиваются', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(420, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final semantics = tester.ensureSemantics();
-    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
-    final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+  testWidgets(
+    '24.5: вид операции — селект в панели, под табами только переключатель',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
 
-    await tester.pumpWidget(
-      shadcn.ShadcnApp(
-        theme: AppShadcnTheme.light(),
-        darkTheme: AppShadcnTheme.dark(),
-        themeMode: shadcn.ThemeMode.light,
-        localizationsDelegates: const [AppLocalizations.delegate],
-        supportedLocales: const [Locale('ru')],
-        home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byType(AppSegmentedControl<CashflowKind?>), findsOneWidget);
-    expect(find.byType(AppSearchField), findsNothing);
-    expect(find.byType(AppPeriodField), findsNothing);
-    expect(find.byType(AppFilterField), findsNothing);
-    expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
-    expect(
-      tester
-          .getSemantics(find.byType(AppButton))
-          .getSemanticsData()
-          .flagsCollection
-          .isExpanded
-          .toBoolOrNull(),
-      isFalse,
-    );
+      // Под табами нет ни сегмента вида операций, ни селекта.
+      expect(find.byType(AppSegmentedControl<CashflowKind?>), findsNothing);
+      expect(find.byType(AppSelect<CashflowKindFilterOption>), findsNothing);
+      expect(find.byType(AppSearchField), findsNothing);
+      expect(find.byType(AppPeriodField), findsNothing);
+      expect(find.byType(AppFilterField), findsNothing);
+      expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.byType(AppButton))
+            .getSemanticsData()
+            .flagsCollection
+            .isExpanded
+            .toBoolOrNull(),
+        isFalse,
+      );
 
-    await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
-    expect(find.byType(AppSearchField), findsOneWidget);
-    expect(find.byType(AppPeriodField), findsOneWidget);
-    expect(find.byType(AppFilterField), findsOneWidget);
-    expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
-    expect(
-      tester
-          .getSemantics(find.byType(AppButton))
-          .getSemanticsData()
-          .flagsCollection
-          .isExpanded
-          .toBoolOrNull(),
-      isTrue,
-    );
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      expect(find.byType(AppSelect<CashflowKindFilterOption>), findsOneWidget);
+      expect(find.text(l10n.cashflowFilterKindLabel), findsOneWidget);
+      expect(find.byType(AppSearchField), findsOneWidget);
+      expect(find.byType(AppPeriodField), findsOneWidget);
+      expect(find.byType(AppFilterField), findsOneWidget);
+      expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.byType(AppButton))
+            .getSemanticsData()
+            .flagsCollection
+            .isExpanded
+            .toBoolOrNull(),
+        isTrue,
+      );
 
-    // Активные дополнительные фильтры отражаются счётчиком на свёрнутой
-    // кнопке, а выбор сохраняется при сворачивании/раскрытии.
-    vm.setCategory(20);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.operationsFiltersHide));
-    await tester.pump();
-    expect(find.text(l10n.operationsFiltersShowCount(1)), findsOneWidget);
-    expect(find.byType(AppChip), findsNothing);
-    expect(vm.categoryId.value, 20);
+      // В селекте три опции; «Все» сбрасывает фильтр вида операции.
+      await tester.tap(find.byType(shadcn.Select<CashflowKindFilterOption>));
+      await tester.pumpAndSettle();
+      final options = find.byWidgetPredicate(
+        (w) => w is shadcn.SelectItemButton<CashflowKindFilterOption>,
+      );
+      expect(options, findsNWidgets(3));
+      expect(
+        find.descendant(
+          of: options,
+          matching: find.text(l10n.cashflowFilterAll),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: options, matching: find.text(l10n.cashflowExpense)),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.kind.value, CashflowKind.expense);
 
-    await tester.tap(find.text(l10n.operationsFiltersShowCount(1)));
-    await tester.pump();
-    expect(find.byType(AppChip), findsOneWidget);
-    expect(vm.categoryId.value, 20);
-    semantics.dispose();
-  });
+      await tester.tap(find.byType(shadcn.Select<CashflowKindFilterOption>));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is shadcn.SelectItemButton<CashflowKindFilterOption>,
+          ),
+          matching: find.text(l10n.cashflowFilterAll),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.kind.value, isNull);
+
+      // Счётчик учитывает вид операции вместе с остальными фильтрами, а
+      // выбор сохраняется при сворачивании/раскрытии.
+      await tester.tap(find.byType(shadcn.Select<CashflowKindFilterOption>));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is shadcn.SelectItemButton<CashflowKindFilterOption>,
+          ),
+          matching: find.text(l10n.cashflowIncome),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.kind.value, CashflowKind.income);
+      vm.setCategory(20);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.operationsFiltersHide));
+      await tester.pump();
+      expect(find.text(l10n.operationsFiltersShowCount(2)), findsOneWidget);
+      expect(find.byType(AppChip), findsNothing);
+      expect(vm.kind.value, CashflowKind.income);
+      expect(vm.categoryId.value, 20);
+
+      await tester.tap(find.text(l10n.operationsFiltersShowCount(2)));
+      await tester.pump();
+      expect(find.byType(AppChip), findsOneWidget);
+      expect(vm.kind.value, CashflowKind.income);
+      expect(vm.categoryId.value, 20);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('23.3: 360x640/1.3 раскрытая панель фильтров без overflow', (
     tester,

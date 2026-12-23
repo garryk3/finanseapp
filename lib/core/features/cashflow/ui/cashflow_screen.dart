@@ -29,7 +29,6 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -38,6 +37,26 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
+
+/// Опции селекта вида операций в блоке фильтров (24.5): «Все» — это
+/// null-фильтр, но значение селекта всегда non-null (без null-опций в
+/// `AppSelect`).
+enum CashflowKindFilterOption {
+  all(null),
+  income(CashflowKind.income),
+  expense(CashflowKind.expense);
+
+  const CashflowKindFilterOption(this.kind);
+
+  final CashflowKind? kind;
+
+  static CashflowKindFilterOption fromKind(CashflowKind? kind) =>
+      switch (kind) {
+        null => all,
+        CashflowKind.income => income,
+        CashflowKind.expense => expense,
+      };
+}
 
 /// Журнал доходов и расходов (7.1).
 class CashflowScreen extends StatefulWidget {
@@ -59,7 +78,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
   final _search = TextEditingController();
 
   /// Дополнительные фильтры свёрнуты по умолчанию (23.3); под табами
-  /// всегда виден только вид операций.
+  /// только переключатель фильтров, вид операций — селект в панели (24.5).
   bool _filtersExpanded = false;
 
   @override
@@ -205,10 +224,11 @@ class _CashflowScreenState extends State<CashflowScreen> {
       ),
       body: LayoutBuilder(
         builder: (context, bodyConstraints) {
-          // Заголовок фильтров (табы 64 + вид операций 40 + переключатель 48
-          // + зазор 4) и минимум списка (120) резервируются; раскрытая панель
-          // скроллится внутри остатка, чтобы на 360×640/1.3 не было overflow.
-          const headerHeight = 64 + 40 + 4 + 48;
+          // Заголовок фильтров (табы 64 + переключатель 48; вид операций
+          // переехал в панель в 24.5) и минимум списка (120) резервируются;
+          // раскрытая панель скроллится внутри остатка, чтобы на 360×640/1.3
+          // не было overflow.
+          const headerHeight = 64 + 48;
           final double? maxPanelHeight = bodyConstraints.hasBoundedHeight
               ? (bodyConstraints.maxHeight - headerHeight - 120).clamp(
                   0.0,
@@ -239,61 +259,56 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     return const SizedBox.shrink();
                   }
                   final listEmpty = state.value.isEmpty;
-                  // Под табами всегда только вид операций (23.3); остальные
-                  // фильтры скрыты до нажатия «Показать все фильтры».
-                  final kindControl = AppSegmentedControl<CashflowKind?>(
-                    selected: {vm.kind.value},
-                    onSelectionChanged: (values) => vm.setKind(values.single),
-                    segments: [
-                      AppSegment<CashflowKind?>(
-                        value: null,
-                        label: l10n.cashflowFilterAll,
-                      ),
-                      AppSegment<CashflowKind?>(
-                        value: CashflowKind.income,
-                        label: l10n.cashflowIncome,
-                      ),
-                      AppSegment<CashflowKind?>(
-                        value: CashflowKind.expense,
-                        label: l10n.cashflowExpense,
-                      ),
-                    ],
-                  );
-                  final activeAdditional = vm.additionalFiltersCount;
+                  // Под табами только переключатель фильтров (24.5); вид
+                  // операций — селект в раскрываемой панели фильтров.
+                  final activeFilters = vm.additionalFiltersCount;
                   final toggleLabel = _filtersExpanded
                       ? l10n.operationsFiltersHide
-                      : activeAdditional > 0
-                      ? l10n.operationsFiltersShowCount(activeAdditional)
+                      : activeFilters > 0
+                      ? l10n.operationsFiltersShowCount(activeFilters)
                       : l10n.operationsFiltersShow;
                   final header = Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        kindControl,
-                        const SizedBox(height: AppSpacing.xxs),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: MergeSemantics(
-                            child: Semantics(
-                              expanded: _filtersExpanded,
-                              child: AppButton(
-                                label: toggleLabel,
-                                icon: _filtersExpanded
-                                    ? shadcn.LucideIcons.chevronUp
-                                    : shadcn.LucideIcons.chevronDown,
-                                variant: AppButtonVariant.text,
-                                onPressed: () => setState(
-                                  () => _filtersExpanded = !_filtersExpanded,
-                                ),
-                              ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: MergeSemantics(
+                        child: Semantics(
+                          expanded: _filtersExpanded,
+                          child: AppButton(
+                            label: toggleLabel,
+                            icon: _filtersExpanded
+                                ? shadcn.LucideIcons.chevronUp
+                                : shadcn.LucideIcons.chevronDown,
+                            variant: AppButtonVariant.text,
+                            onPressed: () => setState(
+                              () => _filtersExpanded = !_filtersExpanded,
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
+                  );
+                  final kindSelect = AppSelect<CashflowKindFilterOption>(
+                    label: l10n.cashflowFilterKindLabel,
+                    value: CashflowKindFilterOption.fromKind(vm.kind.value),
+                    hint: l10n.cashflowFilterAll,
+                    items: [
+                      for (final option in CashflowKindFilterOption.values)
+                        AppSelectItem(
+                          value: option,
+                          label: switch (option) {
+                            CashflowKindFilterOption.all =>
+                              l10n.cashflowFilterAll,
+                            CashflowKindFilterOption.income =>
+                              l10n.cashflowIncome,
+                            CashflowKindFilterOption.expense =>
+                              l10n.cashflowExpense,
+                          },
+                        ),
+                    ],
+                    onChanged: (option) => vm.setKind(option.kind),
                   );
                   // Поля фильтров собираются в фазе build (чтение сигналов
                   // подписывает SignalBuilder); LayoutBuilder только раскладывает.
@@ -322,6 +337,8 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        kindSelect,
+                        const SizedBox(height: AppSpacing.md),
                         AppSearchField(
                           controller: _search,
                           label: l10n.cashflowSearchLabel,
