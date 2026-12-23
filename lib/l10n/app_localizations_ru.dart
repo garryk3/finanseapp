@@ -2051,6 +2051,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashboardOverview => 'Обзор';
 
   @override
+  String get dashboardInfoTitle => 'Информация';
+
+  @override
   String get dashboardOverdueTitle => 'Просроченные счета';
 
   @override

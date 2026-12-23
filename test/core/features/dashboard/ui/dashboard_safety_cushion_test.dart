@@ -16,6 +16,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/uikit/app_section.dart';
 
 SafetyCushion _cushion({
   required int months,
@@ -360,5 +361,31 @@ void main() {
 
     expect(find.text(l10n.dashboardSafetyTitle), findsOneWidget);
     expect(find.text(l10n.retry), findsNothing);
+  });
+
+  testWidgets('24.13: embedded — без AppSection/AppCard, заголовок и статус', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        home: SizedBox(
+          width: 288,
+          child: DashboardSafetyCushion(
+            cushion: _cushion(months: 3, monthsToTarget: 5, cashMinor: 300),
+            l10n: l10n,
+            formatMoney: _formatMoney,
+            embedded: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(l10n.dashboardSafetyTitle), findsOneWidget);
+    expect(find.text(l10n.dashboardSafetyRunway), findsOneWidget);
+    expect(find.byType(AppSection), findsNothing);
+    expect(find.byType(AppCard), findsNothing);
   });
 }

@@ -10,6 +10,8 @@ import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_section.dart';
 
 Money _rubles(int major) => Money(minorUnits: major * 100, currencyCode: 'RUB');
 
@@ -201,5 +203,37 @@ void main() {
       find.text(l10n.dashboardCashflowDifferencePositivePrefix),
       findsOneWidget,
     );
+  });
+
+  testWidgets('24.13: embedded — без AppSection/AppCard, заголовок и контент', (
+    tester,
+  ) async {
+    final summary = _summary(income: 5000, expense: 3000);
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        home: SizedBox(
+          width: 320,
+          child: DashboardCashflowDifference(
+            summary: summary,
+            error: null,
+            l10n: l10n,
+            formatMoney: _formatMoney,
+            onEnterRate: () {},
+            embedded: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(l10n.dashboardCashflowDifferenceTitle), findsOneWidget);
+    expect(
+      find.text(l10n.dashboardCashflowDifferencePositivePrefix),
+      findsOneWidget,
+    );
+    expect(find.byType(AppSection), findsNothing);
+    expect(find.byType(AppCard), findsNothing);
   });
 }

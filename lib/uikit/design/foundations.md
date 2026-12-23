@@ -88,7 +88,7 @@ abstract final class AppRadii {
 ```
 
 - Screen padding compact 16dp, expanded 24dp; section header top 12/bottom 4 (24.2);
-  masonry compact gap 12dp / expanded 16dp; form field gap 12dp; item gap 8/12dp.
+  секции Главной: gap между блоками 12 compact / 16 expanded; form field gap 12dp; item gap 8/12dp.
 - Card radius 16, default padding 12dp; list tile minHeight 48dp (vertical 6dp),
   operation tile vertical 6dp (24.2); inputs/buttons 12 (радиусы shadcn-компонентов —
   дефолты пакета, триггерный хром селектов задаётся `SelectTheme`), sheets 24 top

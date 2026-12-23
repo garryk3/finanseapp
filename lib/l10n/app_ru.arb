@@ -2793,6 +2793,10 @@
   "@dashboardOverview": {
     "description": "Заголовок секции net worth."
   },
+  "dashboardInfoTitle": "Информация",
+  "@dashboardInfoTitle": {
+    "description": "Заголовок группы информационных блоков на Главной (24.13)."
+  },
   "dashboardOverdueTitle": "Просроченные счета",
   "@dashboardOverdueTitle": {
     "description": "Секция-предупреждение о счетах с истёкшим сроком."

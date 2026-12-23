@@ -3785,6 +3785,12 @@ abstract class AppLocalizations {
   /// **'Обзор'**
   String get dashboardOverview;
 
+  /// Заголовок группы информационных блоков на Главной (24.13).
+  ///
+  /// In ru, this message translates to:
+  /// **'Информация'**
+  String get dashboardInfoTitle;
+
   /// Секция-предупреждение о счетах с истёкшим сроком.
   ///
   /// In ru, this message translates to:

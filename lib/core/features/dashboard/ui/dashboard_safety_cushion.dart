@@ -33,6 +33,7 @@ class DashboardSafetyCushion extends StatelessWidget {
     required this.l10n,
     required this.formatMoney,
     this.onRetry,
+    this.embedded = false,
   }) : assert(cushion != null || error != null);
 
   /// Расчёт подушки; null — расчёта нет (см. [error]).
@@ -47,38 +48,52 @@ class DashboardSafetyCushion extends StatelessWidget {
   /// Повторный расчёт при ошибке курса (S5).
   final VoidCallback? onRetry;
 
+  /// true — ячейка группы «Информация» (24.13): без AppSection/AppCard.
+  final bool embedded;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
     final cushion = this.cushion;
     if (cushion == null) {
+      final errorBody = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppText(
+            error == DomainErrorCode.rateUnavailable
+                ? l10n.assetBaseUnavailable
+                : l10n.dashboardNetWorthUnavailable,
+            style: textTheme.titleMedium.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.retry,
+              variant: AppButtonVariant.text,
+              onPressed: onRetry,
+            ),
+          ],
+        ],
+      );
+      if (embedded) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppText(l10n.dashboardSafetyTitle, style: textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.xs),
+            errorBody,
+          ],
+        );
+      }
       return AppSection(
         header: l10n.dashboardSafetyTitle,
         padded: false,
-        child: AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppText(
-                error == DomainErrorCode.rateUnavailable
-                    ? l10n.assetBaseUnavailable
-                    : l10n.dashboardNetWorthUnavailable,
-                style: textTheme.titleMedium.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              if (onRetry != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                AppButton(
-                  label: l10n.retry,
-                  variant: AppButtonVariant.text,
-                  onPressed: onRetry,
-                ),
-              ],
-            ],
-          ),
-        ),
+        child: AppCard(child: errorBody),
       );
     }
     final secondary = textTheme.bodySmall.copyWith(
@@ -168,63 +183,76 @@ class DashboardSafetyCushion extends StatelessWidget {
       if (!hidden || cushion.reached) statusText,
     ].join('. ');
 
+    final body = Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: semanticsLabel,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showRunwayLabel)
+                  AppText(l10n.dashboardSafetyRunway, style: secondary),
+                if (showRunwayLabel) const SizedBox(height: AppSpacing.xxs),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AppText(phrase, style: textTheme.headlineSmall),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                // D21.4/H3: подпись среднего расхода остаётся читаемой —
+                // блюрится только сумма.
+                Wrap(
+                  spacing: AppSpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    AppText(
+                      l10n.dashboardSafetyAvgExpensesLabel,
+                      style: secondary,
+                    ),
+                    AppAmountBlur(child: AppText(avgAmount, style: secondary)),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                status,
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          AppIconButton(
+            icon: shadcn.LucideIcons.info,
+            tooltip: tooltip,
+            onPressed: () => _showInfo(context, tooltip),
+          ),
+        ],
+      ),
+    );
+    if (embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppText(l10n.dashboardSafetyTitle, style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          body,
+        ],
+      );
+    }
     return AppSection(
       header: l10n.dashboardSafetyTitle,
       padded: false,
+      // Как у налога/заблокированных активов: иконка «i» в строке
+      // контента справа сверху (crossAxisAlignment: start), без
+      // Stack/Positioned и резерва 48×48 (24.11).
       child: Semantics(
         container: true,
         excludeSemantics: true,
         label: semanticsLabel,
-        child: AppCard(
-          // Как у налога/заблокированных активов: иконка «i» в строке
-          // контента справа сверху (crossAxisAlignment: start), без
-          // Stack/Positioned и резерва 48×48 (24.11).
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showRunwayLabel)
-                      AppText(l10n.dashboardSafetyRunway, style: secondary),
-                    if (showRunwayLabel) const SizedBox(height: AppSpacing.xxs),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: AppText(phrase, style: textTheme.headlineSmall),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    // D21.4/H3: подпись среднего расхода остаётся читаемой —
-                    // блюрится только сумма.
-                    Wrap(
-                      spacing: AppSpacing.xxs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        AppText(
-                          l10n.dashboardSafetyAvgExpensesLabel,
-                          style: secondary,
-                        ),
-                        AppAmountBlur(
-                          child: AppText(avgAmount, style: secondary),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    status,
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              AppIconButton(
-                icon: shadcn.LucideIcons.info,
-                tooltip: tooltip,
-                onPressed: () => _showInfo(context, tooltip),
-              ),
-            ],
-          ),
-        ),
+        child: AppCard(child: body),
       ),
     );
   }

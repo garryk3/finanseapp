@@ -4,6 +4,7 @@ import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_goals.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_info_grid.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_overdue_accounts.dart';
@@ -18,11 +19,12 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_masonry_grid.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
+import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
+import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_section.dart';
@@ -55,6 +57,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   late DashboardViewModel _viewModel = widget.viewModel;
+  final GlobalKey _fabKey = GlobalKey();
 
   @override
   void initState() {
@@ -136,6 +139,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
+            // Быстрые действия — FAB с плюсом и меню (24.13).
+            floatingActionButton: AppFloatingActionButton(
+              key: _fabKey,
+              icon: shadcn.LucideIcons.plus,
+              tooltip: l10n.dashboardQuickActions,
+              onPressed: () => _openQuickActions(l10n),
+            ),
             body: SignalBuilder(
               builder: (context) {
                 final vm = _viewModel;
@@ -197,157 +207,193 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ];
     final staleDate = vm.staleRateDate.value;
     final bottomBarInset = AppScaffold.bottomNavigationBarInsetOf(context);
-    return SingleChildScrollView(
-      // Плавающий нижний бар (24.1): последний блок остаётся над ним.
-      padding: EdgeInsets.only(
-        top: AppSpacing.sm,
-        bottom: AppSpacing.sm + bottomBarInset,
-      ),
-      // Masonry (22.17): «Быстрые действия» и блок денежного потока —
-      // всегда вверху списка; остальные блоки распределяются по колонкам
-      // по высоте (на compact — одна колонка в этом же порядке).
-      child: AppMasonryGrid(
-        children: [
-          if (staleDate != null)
-            AppWarningBanner(
-              message: l10n.dashboardStaleRateBanner(
-                const DateFormatter().format(staleDate),
-              ),
-              // Иконка обновления курсов на плашке (22.26): pending
-              // показывает спиннер и блокирует повторный запуск.
-              trailing: AppIconButton(
-                icon: shadcn.LucideIcons.refreshCw,
-                tooltip: l10n.currenciesRefreshTooltip,
-                pending: vm.refreshingRates.value,
-                pendingLabel: l10n.currenciesRefreshPending,
-                onPressed: vm.rateRefreshService == null
-                    ? null
-                    : () => _refreshRates(l10n, vm),
-              ),
-            ),
-          AppSection(
-            header: l10n.dashboardOverview,
-            padded: false,
-            child: DashboardNetWorth(
-              title: l10n.dashboardNetWorthTitle,
-              value: switch (vm.netWorthError.value) {
-                null => value,
-                DomainErrorCode.rateUnavailable => l10n.assetBaseUnavailable,
-                _ => l10n.dashboardNetWorthUnavailable,
-              },
-              subtitle: subtitle,
-              breakdown: breakdown,
-              onTap: () => context.push(AppRoutes.analytics),
-            ),
+    final infoCells = <Widget>[
+      if (vm.cashflowDifference.value != null ||
+          vm.cashflowDifferenceError.value != null)
+        DashboardCashflowDifference(
+          summary: vm.cashflowDifference.value,
+          error: vm.cashflowDifferenceError.value,
+          l10n: l10n,
+          formatMoney: vm.formatMoney,
+          onEnterRate: () => context.push('${AppRoutes.analytics}?period=3m'),
+          embedded: true,
+        ),
+      if (vm.hasLockedAssets.value)
+        DashboardLockedAssets(
+          total: vm.lockedTotal.value,
+          share: vm.lockedShare.value,
+          error: vm.lockedError.value,
+          l10n: l10n,
+          formatMoney: vm.formatMoney,
+          onTap: () => context.go(AppRoutes.assets),
+          embedded: true,
+        ),
+      if (vm.taxEstimate.value != null || vm.taxError.value != null)
+        DashboardTaxEstimate(
+          estimate: vm.taxEstimate.value,
+          ratePercent: vm.taxRatePercent.value,
+          error: vm.taxError.value,
+          l10n: l10n,
+          formatMoney: vm.formatMoney,
+          embedded: true,
+        ),
+      if (cushion != null || vm.safetyCushionError.value != null)
+        DashboardSafetyCushion(
+          cushion: cushion,
+          error: vm.safetyCushionError.value,
+          l10n: l10n,
+          formatMoney: vm.formatMoney,
+          onRetry: vm.reload,
+          embedded: true,
+        ),
+    ];
+    final blocks = <Widget>[
+      if (staleDate != null)
+        AppWarningBanner(
+          message: l10n.dashboardStaleRateBanner(
+            const DateFormatter().format(staleDate),
           ),
-          _quickActions(context, l10n),
-          if (vm.cashflowError.value != null)
-            AppSection(
-              header: l10n.dashboardCashflowTitle,
-              padded: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    vm.cashflowError.value == DomainErrorCode.rateUnavailable
-                        ? l10n.dashboardCashflowRateUnavailable
-                        : l10n.dashboardCashflowUnavailable,
-                  ),
-                  if (vm.cashflowError.value ==
-                      DomainErrorCode.rateUnavailable) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    AppButton(
-                      label: l10n.analyticsEnterRate,
-                      variant: AppButtonVariant.text,
-                      onPressed: () =>
-                          context.push('${AppRoutes.analytics}?period=year'),
-                    ),
+          // Иконка обновления курсов на плашке (22.26): pending
+          // показывает спиннер и блокирует повторный запуск.
+          trailing: AppIconButton(
+            icon: shadcn.LucideIcons.refreshCw,
+            tooltip: l10n.currenciesRefreshTooltip,
+            pending: vm.refreshingRates.value,
+            pendingLabel: l10n.currenciesRefreshPending,
+            onPressed: vm.rateRefreshService == null
+                ? null
+                : () => _refreshRates(l10n, vm),
+          ),
+        ),
+      AppSection(
+        header: l10n.dashboardOverview,
+        padded: false,
+        child: DashboardNetWorth(
+          title: l10n.dashboardNetWorthTitle,
+          value: switch (vm.netWorthError.value) {
+            null => value,
+            DomainErrorCode.rateUnavailable => l10n.assetBaseUnavailable,
+            _ => l10n.dashboardNetWorthUnavailable,
+          },
+          subtitle: subtitle,
+          breakdown: breakdown,
+          onTap: () => context.push(AppRoutes.analytics),
+        ),
+      ),
+      if (vm.cashflowError.value != null)
+        AppSection(
+          header: l10n.dashboardCashflowTitle,
+          padded: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppText(
+                vm.cashflowError.value == DomainErrorCode.rateUnavailable
+                    ? l10n.dashboardCashflowRateUnavailable
+                    : l10n.dashboardCashflowUnavailable,
+              ),
+              if (vm.cashflowError.value ==
+                  DomainErrorCode.rateUnavailable) ...[
+                const SizedBox(height: AppSpacing.xs),
+                AppButton(
+                  label: l10n.analyticsEnterRate,
+                  variant: AppButtonVariant.text,
+                  onPressed: () =>
+                      context.push('${AppRoutes.analytics}?period=year'),
+                ),
+              ],
+            ],
+          ),
+        )
+      else if (vm.cashflowSummary.value != null)
+        DashboardCashflow(
+          summary: vm.cashflowSummary.value!,
+          points: vm.cashflowPoints.value,
+          baseCurrency: vm.currencyOf(vm.cashflowSummary.value!.currencyCode),
+          periodLabel:
+              '${const DateFormatter().format(vm.cashflowRange.start)}'
+              ' – ${const DateFormatter().format(vm.cashflowRange.end)}',
+          l10n: l10n,
+          formatMoney: vm.formatMoney,
+          padded: false,
+          onOpenAnalytics: () =>
+              context.push('${AppRoutes.analytics}?period=year'),
+          onAddExpense: () =>
+              context.push('${AppRoutes.cashflowNew}?kind=expense'),
+        ),
+      if (infoCells.isNotEmpty)
+        AppSection(
+          header: l10n.dashboardInfoTitle,
+          padded: false,
+          child: DashboardInfoGrid(children: infoCells),
+        ),
+      if (overdue.isNotEmpty)
+        DashboardOverdueAccounts(
+          accounts: overdue,
+          l10n: l10n,
+          onAccount: (id) => context.push(AppRoutes.assetDetailsPath(id)),
+        ),
+      DashboardGoals(
+        goals: vm.goals.value,
+        l10n: l10n,
+        formatMoney: vm.formatMoney,
+        padded: false,
+        onGoal: (id) => context.push(AppRoutes.goalDetailsPath(id)),
+        onAll: () => context.go(AppRoutes.goals),
+        onAdd: () => context.push(AppRoutes.goalNew),
+      ),
+      DashboardRecentOperations(
+        operations: vm.recentOperations.value,
+        assetNames: vm.assetNames.value,
+        l10n: l10n,
+        formatMoney: vm.formatMoney,
+        padded: false,
+        onOpen: (id) => context.push(AppRoutes.transactionDetailsPath(id)),
+        onAll: () => context.go(AppRoutes.operationsTab(tab: 'transactions')),
+        unknownAssetName: l10n.dashboardUnknownAsset,
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final gap = width >= AppSpacing.twoColumnBreakpoint
+            ? AppSpacing.md
+            : AppSpacing.sm;
+        return SingleChildScrollView(
+          // FAB (24.13) и плавающий нижний бар (24.1): последний блок
+          // остаётся над ними.
+          padding: EdgeInsets.only(
+            top: AppSpacing.sm,
+            bottom:
+                AppSpacing.sm +
+                bottomBarInset +
+                AppSpacing.md +
+                AppSpacing.minTouchTarget,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppSpacing.contentMaxWidth,
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screenPadding(width),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < blocks.length; i++) ...[
+                      if (i > 0) SizedBox(height: gap),
+                      blocks[i],
+                    ],
                   ],
-                ],
+                ),
               ),
-            )
-          else if (vm.cashflowSummary.value != null)
-            DashboardCashflow(
-              summary: vm.cashflowSummary.value!,
-              points: vm.cashflowPoints.value,
-              baseCurrency: vm.currencyOf(
-                vm.cashflowSummary.value!.currencyCode,
-              ),
-              periodLabel:
-                  '${const DateFormatter().format(vm.cashflowRange.start)}'
-                  ' – ${const DateFormatter().format(vm.cashflowRange.end)}',
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              padded: false,
-              onOpenAnalytics: () =>
-                  context.push('${AppRoutes.analytics}?period=year'),
-              onAddExpense: () =>
-                  context.push('${AppRoutes.cashflowNew}?kind=expense'),
             ),
-          if (vm.cashflowDifference.value != null ||
-              vm.cashflowDifferenceError.value != null)
-            DashboardCashflowDifference(
-              summary: vm.cashflowDifference.value,
-              error: vm.cashflowDifferenceError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              padded: false,
-              onEnterRate: () =>
-                  context.push('${AppRoutes.analytics}?period=3m'),
-            ),
-          if (vm.hasLockedAssets.value)
-            DashboardLockedAssets(
-              total: vm.lockedTotal.value,
-              share: vm.lockedShare.value,
-              error: vm.lockedError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              onTap: () => context.go(AppRoutes.assets),
-            ),
-          if (overdue.isNotEmpty)
-            DashboardOverdueAccounts(
-              accounts: overdue,
-              l10n: l10n,
-              onAccount: (id) => context.push(AppRoutes.assetDetailsPath(id)),
-            ),
-          if (cushion != null || vm.safetyCushionError.value != null)
-            DashboardSafetyCushion(
-              cushion: cushion,
-              error: vm.safetyCushionError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-              onRetry: vm.reload,
-            ),
-          if (vm.taxEstimate.value != null || vm.taxError.value != null)
-            DashboardTaxEstimate(
-              estimate: vm.taxEstimate.value,
-              ratePercent: vm.taxRatePercent.value,
-              error: vm.taxError.value,
-              l10n: l10n,
-              formatMoney: vm.formatMoney,
-            ),
-          DashboardGoals(
-            goals: vm.goals.value,
-            l10n: l10n,
-            formatMoney: vm.formatMoney,
-            padded: false,
-            onGoal: (id) => context.push(AppRoutes.goalDetailsPath(id)),
-            onAll: () => context.go(AppRoutes.goals),
-            onAdd: () => context.push(AppRoutes.goalNew),
           ),
-          DashboardRecentOperations(
-            operations: vm.recentOperations.value,
-            assetNames: vm.assetNames.value,
-            l10n: l10n,
-            formatMoney: vm.formatMoney,
-            padded: false,
-            onOpen: (id) => context.push(AppRoutes.transactionDetailsPath(id)),
-            onAll: () =>
-                context.go(AppRoutes.operationsTab(tab: 'transactions')),
-            unknownAssetName: l10n.dashboardUnknownAsset,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -358,35 +404,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
         AssetKind.property => l10n.dashboardNetWorthProperty,
       };
 
-  Widget _quickActions(BuildContext context, AppLocalizations l10n) =>
-      AppSection(
-        header: l10n.dashboardQuickActions,
-        padded: false,
-        child: Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: [
-            AppButton(
-              label: l10n.cashflowIncome,
-              icon: shadcn.LucideIcons.plus,
-              variant: AppButtonVariant.tonal,
-              onPressed: () =>
-                  context.push('${AppRoutes.cashflowNew}?kind=income'),
-            ),
-            AppButton(
-              label: l10n.cashflowExpense,
-              icon: shadcn.LucideIcons.minus,
-              variant: AppButtonVariant.tonal,
-              onPressed: () =>
-                  context.push('${AppRoutes.cashflowNew}?kind=expense'),
-            ),
-            AppButton(
-              label: l10n.transferAction,
-              icon: shadcn.LucideIcons.arrowLeftRight,
-              variant: AppButtonVariant.outlined,
-              onPressed: () => context.push(AppRoutes.transferNew),
-            ),
-          ],
+  Future<void> _openQuickActions(AppLocalizations l10n) async {
+    final action = await showAppPopupMenuFrom<String>(
+      context: context,
+      anchorKey: _fabKey,
+      items: [
+        AppPopupMenuItem(
+          value: 'income',
+          label: l10n.cashflowIncome,
+          icon: shadcn.LucideIcons.plus,
         ),
-      );
+        AppPopupMenuItem(
+          value: 'expense',
+          label: l10n.cashflowExpense,
+          icon: shadcn.LucideIcons.minus,
+        ),
+        AppPopupMenuItem(
+          value: 'transfer',
+          label: l10n.transferAction,
+          icon: shadcn.LucideIcons.arrowLeftRight,
+        ),
+      ],
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case 'income':
+        context.push('${AppRoutes.cashflowNew}?kind=income');
+      case 'expense':
+        context.push('${AppRoutes.cashflowNew}?kind=expense');
+      default:
+        context.push(AppRoutes.transferNew);
+    }
+  }
 }

@@ -28,7 +28,14 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_goals.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_info_grid.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operations.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
@@ -45,12 +52,18 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
 import 'package:finanseapp/uikit/app_cashflow_chart.dart';
 import 'package:finanseapp/uikit/app_cashflow_summary.dart';
+import 'package:finanseapp/uikit/app_card.dart';
+import 'package:finanseapp/uikit/app_divider.dart';
+import 'package:finanseapp/uikit/app_floating_action_button.dart';
+import 'package:finanseapp/uikit/app_goal_card.dart';
+import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_warning_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
@@ -674,6 +687,17 @@ FinancialGoal _goal(int assetId, {int target = 1000}) => FinancialGoal(
   updatedAt: DateTime.utc(2026, 1, 1),
 );
 
+FinancialGoal _namedGoal(int id, String name) => FinancialGoal(
+  id: id,
+  name: name,
+  category: GoalCategory.accounts,
+  targetAmount: _rubles(1000),
+  status: GoalStatus.active,
+  assetIds: {1},
+  createdAt: DateTime.utc(2026, 1, 1),
+  updatedAt: DateTime.utc(2026, 1, 1),
+);
+
 void main() {
   late AppLocalizations l10n;
 
@@ -815,13 +839,18 @@ void main() {
     return vm;
   }
 
-  testWidgets('пустая БД — нулевой net worth и quick actions', (tester) async {
+  testWidgets('пустая БД — нулевой net worth и FAB быстрых действий', (
+    tester,
+  ) async {
     await pump(tester);
 
     expect(find.text(l10n.dashboardNetWorthTitle), findsOneWidget);
-    expect(find.text(l10n.cashflowIncome), findsOneWidget);
-    expect(find.text(l10n.cashflowExpense), findsOneWidget);
-    expect(find.text(l10n.transferAction), findsOneWidget);
+    // 24.13: быстрые действия — FAB с меню, а не кнопки в потоке.
+    expect(find.byType(AppFloatingActionButton), findsOneWidget);
+    expect(find.byTooltip(l10n.dashboardQuickActions), findsOneWidget);
+    expect(find.text(l10n.cashflowIncome), findsNothing);
+    expect(find.text(l10n.cashflowExpense), findsNothing);
+    expect(find.text(l10n.transferAction), findsNothing);
     expect(find.text(l10n.dashboardGoalsEmpty), findsOneWidget);
     expect(find.text(l10n.dashboardRecentEmpty), findsOneWidget);
     expect(find.text(l10n.dashboardCashflowEmpty), findsOneWidget);
@@ -986,8 +1015,8 @@ void main() {
     expect(tester.getTopLeft(find.byType(DashboardNetWorth)).dx, 16);
     for (final title in [
       l10n.dashboardOverview,
-      l10n.dashboardQuickActions,
       l10n.dashboardCashflowTitle,
+      l10n.dashboardInfoTitle,
       l10n.dashboardGoalsTitle,
       l10n.dashboardRecentTitle,
     ]) {
@@ -1008,21 +1037,254 @@ void main() {
     expect(tester.getTopLeft(find.byType(DashboardNetWorth)).dx, 24);
   });
 
-  testWidgets('на 1000dp Главная в две колонки', (tester) async {
-    await pump(
-      tester,
-      width: 1000,
-      total: _rubles(100),
-      snapshots: [_snapshot(1, _rubles(100))],
-    );
+  testWidgets(
+    '24.13: на широком экране линейная компоновка и все блоки на 100% ширины',
+    (tester) async {
+      final queries = _Queries(
+        _rubles(3000),
+        safetyResult: CashflowSummary(
+          income: _rubles(3600),
+          expense: _rubles(3000),
+          net: _rubles(600),
+          currencyCode: 'RUB',
+        ),
+        taxBase: _rubles(10000),
+      );
+      await pump(
+        tester,
+        width: 1000,
+        total: _rubles(3000),
+        queries: queries,
+        snapshots: [
+          _snapshot(1, _rubles(3000)),
+          _investmentSnapshot(
+            2,
+            const [Money(minorUnits: 500000, currencyCode: 'RUB')],
+            locked: const [Money(minorUnits: 100000, currencyCode: 'RUB')],
+          ),
+        ],
+        goals: [_goal(1)],
+      );
 
-    final overview = tester.getTopLeft(find.text(l10n.dashboardOverview).first);
-    final quickActions = tester.getTopLeft(
-      find.text(l10n.dashboardQuickActions).first,
-    );
-    expect(overview.dy, quickActions.dy);
-    expect(overview.dx, lessThan(quickActions.dx));
-  });
+      final overview = tester.getTopLeft(
+        find.text(l10n.dashboardOverview).first,
+      );
+      final cashflow = tester.getTopLeft(
+        find.text(l10n.dashboardCashflowTitle).first,
+      );
+      final info = tester.getTopLeft(find.text(l10n.dashboardInfoTitle));
+      final goals = tester.getTopLeft(
+        find.text(l10n.dashboardGoalsTitle).first,
+      );
+      final recent = tester.getTopLeft(
+        find.text(l10n.dashboardRecentTitle).first,
+      );
+      for (final point in [overview, cashflow, info, goals, recent]) {
+        expect(point.dx, 24);
+      }
+      expect(overview.dy, lessThan(cashflow.dy));
+      expect(cashflow.dy, lessThan(info.dy));
+      expect(info.dy, lessThan(goals.dy));
+      expect(goals.dy, lessThan(recent.dy));
+
+      const contentWidth = 1000.0 - AppSpacing.lg * 2;
+      expect(
+        tester.getSize(find.byType(DashboardNetWorth)).width,
+        contentWidth,
+      );
+      expect(
+        tester.getSize(find.byType(DashboardCashflow)).width,
+        contentWidth,
+      );
+      expect(
+        tester.getSize(find.byType(DashboardInfoGrid)).width,
+        contentWidth,
+      );
+      expect(tester.getSize(find.byType(DashboardGoals)).width, contentWidth);
+      expect(
+        tester.getSize(find.byType(DashboardRecentOperations)).width,
+        contentWidth,
+      );
+      expect(find.byType(AppFloatingActionButton), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '24.13: «Информация» — одна карточка 2×2, равные высоты в строке, '
+    'при скрытых суммах тоже',
+    (tester) async {
+      final queries = _Queries(
+        _rubles(3000),
+        safetyResult: CashflowSummary(
+          income: _rubles(3600),
+          expense: _rubles(3000),
+          net: _rubles(600),
+          currencyCode: 'RUB',
+        ),
+        taxBase: _rubles(10000),
+      );
+      await pump(
+        tester,
+        width: 1000,
+        total: _rubles(3000),
+        queries: queries,
+        snapshots: [
+          _snapshot(1, _rubles(3000)),
+          _investmentSnapshot(
+            2,
+            const [Money(minorUnits: 500000, currencyCode: 'RUB')],
+            locked: const [Money(minorUnits: 100000, currencyCode: 'RUB')],
+          ),
+        ],
+      );
+
+      expect(find.text(l10n.dashboardInfoTitle), findsOneWidget);
+      expect(find.byType(DashboardCashflowDifference), findsOneWidget);
+      expect(find.byType(DashboardLockedAssets), findsOneWidget);
+      expect(find.byType(DashboardTaxEstimate), findsOneWidget);
+      expect(find.byType(DashboardSafetyCushion), findsOneWidget);
+      expect(find.byType(DashboardInfoGrid), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DashboardInfoGrid),
+          matching: find.byType(AppCard),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DashboardInfoGrid),
+          matching: find.byType(AppSection),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DashboardInfoGrid),
+          matching: find.byType(AppDivider),
+        ),
+        findsOneWidget,
+      );
+
+      void expectRows() {
+        final diff = tester.getRect(find.byType(DashboardCashflowDifference));
+        final locked = tester.getRect(find.byType(DashboardLockedAssets));
+        final tax = tester.getRect(find.byType(DashboardTaxEstimate));
+        final safety = tester.getRect(find.byType(DashboardSafetyCushion));
+        expect(diff.top, closeTo(locked.top, 0.5));
+        expect(diff.height, closeTo(locked.height, 0.5));
+        expect(diff.width, closeTo(locked.width, 0.5));
+        expect(diff.left, lessThan(locked.left));
+        expect(tax.top, closeTo(safety.top, 0.5));
+        expect(tax.height, closeTo(safety.height, 0.5));
+        expect(tax.width, closeTo(safety.width, 0.5));
+        expect(tax.left, closeTo(diff.left, 0.5));
+        expect(safety.left, closeTo(locked.left, 0.5));
+        expect(tax.top, greaterThan(diff.bottom));
+      }
+
+      expectRows();
+      await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
+      await tester.pumpAndSettle();
+      expectRows();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '24.13: «Информация» на узком экране — одна колонка без пустых ячеек',
+    (tester) async {
+      final queries = _Queries(
+        _rubles(3000),
+        safetyResult: CashflowSummary(
+          income: _rubles(3600),
+          expense: _rubles(3000),
+          net: _rubles(600),
+          currencyCode: 'RUB',
+        ),
+        taxBase: _rubles(10000),
+      );
+      await pump(
+        tester,
+        width: 360,
+        total: _rubles(3000),
+        queries: queries,
+        snapshots: [
+          _snapshot(1, _rubles(3000)),
+          _investmentSnapshot(
+            2,
+            const [Money(minorUnits: 500000, currencyCode: 'RUB')],
+            locked: const [Money(minorUnits: 100000, currencyCode: 'RUB')],
+          ),
+        ],
+        largeText: true,
+      );
+
+      final diff = tester.getRect(find.byType(DashboardCashflowDifference));
+      final locked = tester.getRect(find.byType(DashboardLockedAssets));
+      final tax = tester.getRect(find.byType(DashboardTaxEstimate));
+      final safety = tester.getRect(find.byType(DashboardSafetyCushion));
+      for (final rect in [locked, tax, safety]) {
+        expect(rect.left, closeTo(diff.left, 0.5));
+        expect(rect.width, closeTo(diff.width, 0.5));
+      }
+      expect(diff.top, lessThan(locked.top));
+      expect(locked.top, lessThan(tax.top));
+      expect(tax.top, lessThan(safety.top));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '24.13: цели — две колонки на широком, одна на узком, равные высоты',
+    (tester) async {
+      final goals = [
+        _namedGoal(1, 'Отпуск'),
+        _namedGoal(
+          2,
+          'Очень длинное название финансовой цели для проверки переноса',
+        ),
+        _namedGoal(3, 'Дом'),
+      ];
+      await pump(
+        tester,
+        width: 1000,
+        goals: goals,
+        snapshots: [_snapshot(1, _rubles(500))],
+      );
+      final cards = find.byType(AppGoalCard);
+      expect(cards, findsNWidgets(3));
+      final first = tester.getRect(cards.at(0));
+      final second = tester.getRect(cards.at(1));
+      final third = tester.getRect(cards.at(2));
+      expect(first.top, closeTo(second.top, 0.5));
+      expect(first.height, closeTo(second.height, 0.5));
+      expect(first.width, closeTo(second.width, 0.5));
+      expect(first.left, lessThan(second.left));
+      expect(third.top, greaterThan(first.bottom));
+      expect(third.left, closeTo(first.left, 0.5));
+      expect(third.width, closeTo(first.width, 0.5));
+
+      await pump(
+        tester,
+        width: 360,
+        goals: goals,
+        snapshots: [_snapshot(1, _rubles(500))],
+      );
+      final narrow = find.byType(AppGoalCard);
+      final n1 = tester.getRect(narrow.at(0));
+      final n2 = tester.getRect(narrow.at(1));
+      final n3 = tester.getRect(narrow.at(2));
+      for (final rect in [n2, n3]) {
+        expect(rect.left, closeTo(n1.left, 0.5));
+        expect(rect.width, closeTo(n1.width, 0.5));
+      }
+      expect(n1.top, lessThan(n2.top));
+      expect(n2.top, lessThan(n3.top));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('просроченные счета: только неархивные с endDate < today', (
     tester,
@@ -1130,6 +1392,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Счёт 4'), findsNothing);
+    await tester.ensureVisible(find.text('Счёт 1'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Счёт 1'));
     await tester.pumpAndSettle();
     expect(find.text('ASSET:1'), findsOneWidget);
@@ -2138,7 +2402,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(l10n.dashboardNetWorthTitle), findsOneWidget);
-    expect(find.text(l10n.dashboardQuickActions), findsOneWidget);
+    expect(find.byType(AppFloatingActionButton), findsOneWidget);
   });
 
   testWidgets('320dp, font 1.3, тёмная тема: подушка без overflow', (
@@ -2220,7 +2484,9 @@ void main() {
     expect(operations.hasListener, isFalse);
   });
 
-  testWidgets('quick actions открывают формы с prefill', (tester) async {
+  testWidgets('24.13: FAB открывает меню быстрых действий и ведёт на формы', (
+    tester,
+  ) async {
     final vm = viewModel();
     addTearDown(vm.dispose);
     final router = GoRouter(
@@ -2253,20 +2519,35 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    Future<void> openMenu() async {
+      await tester.tap(find.byType(AppFloatingActionButton));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    await openMenu();
+    expect(find.text(l10n.cashflowIncome), findsOneWidget);
+    expect(find.text(l10n.cashflowExpense), findsOneWidget);
+    expect(find.text(l10n.transferAction), findsOneWidget);
     await tester.tap(find.text(l10n.cashflowIncome));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('KIND:income'), findsOneWidget);
 
     router.go('/');
     await tester.pumpAndSettle();
+    await openMenu();
     await tester.tap(find.text(l10n.cashflowExpense));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('KIND:expense'), findsOneWidget);
 
     router.go('/');
     await tester.pumpAndSettle();
+    await openMenu();
     await tester.tap(find.text(l10n.transferAction));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('TRANSFER'), findsOneWidget);
   });
 
