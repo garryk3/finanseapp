@@ -4,6 +4,7 @@
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
@@ -11,8 +12,11 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// Базовый каркас экрана: shadcn `Scaffold` + `SafeArea`.
 ///
 /// Передаётся либо [title] (соберётся [AppTopAppBar]), либо готовый [appBar].
-/// [bottomNavigationBar] идёт в `footers`, [floatingActionButton] —
-/// композицией поверх тела справа внизу (у shadcn FAB нет; отступ 16).
+/// [bottomNavigationBar] идёт в `footers` с `floatingFooter: true`
+/// (24.1): для [AppNavigationBar] контент уходит под полупрозрачный бар,
+/// а FAB поднимается над ним (`bottomNavigationBarInsetOf` для нижних
+/// отступов списков). [floatingActionButton] — композиция поверх тела
+/// справа внизу (у shadcn FAB нет; отступ 16, при баре — выше его высоты).
 /// `drawer` сохранён в сигнатуре для совместимости call-site'ов, но shadcn
 /// `Scaffold` слота drawer не имеет — usages в приложении отсутствуют.
 ///
@@ -45,6 +49,15 @@ class AppScaffold extends StatelessWidget {
   /// передаются напрямую в [AppTopAppBar].
   final List<AppBreadcrumbItem>? breadcrumbs;
 
+  /// Высота плавающего нижнего бара в координатах контента (без учёта
+  /// SafeArea/FAB): список/скролл добавляет её к своему нижнему padding,
+  /// чтобы последняя строка оставалась над баром (24.1). 0 — бара нет.
+  static double bottomNavigationBarInsetOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_AppBottomBarInset>()
+          ?.height ??
+      0;
+
   @override
   Widget build(BuildContext context) {
     final header =
@@ -52,13 +65,40 @@ class AppScaffold extends StatelessWidget {
         (title == null
             ? null
             : AppTopAppBar(title: title!, breadcrumbs: breadcrumbs));
-    Widget content = SafeArea(child: body);
+    final hasBottomNav = bottomNavigationBar != null;
+    // Плавающий прозрачный бар навигации: контент идёт под ним.
+    final floatingNav = bottomNavigationBar is AppNavigationBar;
+    final media = MediaQuery.of(context);
+    final safeBottom = media.padding.bottom;
+    final navBarHeight = floatingNav
+        ? AppNavigationBar.height +
+              (safeBottom > AppNavigationBar.bottomMargin
+                  ? safeBottom
+                  : AppNavigationBar.bottomMargin)
+        : 0.0;
+    Widget bodyContent = body;
+    if (floatingNav) {
+      bodyContent = _AppBottomBarInset(
+        height: navBarHeight,
+        child: _BodyMediaQuery(child: body),
+      );
+    }
+    // При плавающем баре контент не резервирует место под ним: сквозь
+    // бар виден прокручиваемый контент, а списки компенсируют низ сами
+    // (bottomNavigationBarInsetOf). Остальные футеры (onboarding) не
+    // меняют поведение — SafeArea сам сдвигает тело над ними.
+    Widget content = SafeArea(bottom: !floatingNav, child: bodyContent);
     final fab = floatingActionButton;
+    final barInset = bottomNavigationBarInsetOf(context);
     if (fab != null) {
       content = Stack(
         children: <Widget>[
           content,
-          Positioned(right: AppSpacing.md, bottom: AppSpacing.md, child: fab),
+          Positioned(
+            right: AppSpacing.md,
+            bottom: AppSpacing.md + barInset,
+            child: fab,
+          ),
         ],
       );
     }
@@ -73,10 +113,39 @@ class AppScaffold extends StatelessWidget {
         child: Scaffold(
           headers: <Widget>[?header],
           footers: <Widget>[?bottomNavigationBar],
+          floatingFooter: hasBottomNav,
           resizeToAvoidBottomInset: resizeToAvoidBottomInset,
           child: content,
         ),
       ),
     );
   }
+}
+
+/// Передаёт контент экранов под плавающим баром: убирает добавленный
+/// `Scaffold(floatingFooter)` нижний отступ, чтобы SafeArea внутренних
+/// экранов не поднимала тело над баром; реальный SafeArea учтён внешним
+/// `SafeArea` страницы (24.1).
+class _BodyMediaQuery extends StatelessWidget {
+  const _BodyMediaQuery({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.removePadding(
+    context: context,
+    removeBottom: true,
+    child: child,
+  );
+}
+
+/// Высота плавающего нижнего бара для FAB и нижних отступов списков (24.1).
+class _AppBottomBarInset extends InheritedWidget {
+  const _AppBottomBarInset({required this.height, required super.child});
+
+  final double height;
+
+  @override
+  bool updateShouldNotify(_AppBottomBarInset oldWidget) =>
+      height != oldWidget.height;
 }

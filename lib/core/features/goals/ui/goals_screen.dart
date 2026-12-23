@@ -140,7 +140,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
       ),
     ];
     return AppListView(
-      padding: const EdgeInsets.only(bottom: 88),
+      padding: EdgeInsets.only(
+        bottom: 88 + AppScaffold.bottomNavigationBarInsetOf(context),
+      ),
       children: [
         for (final (title, items) in groups)
           if (items.isNotEmpty) ...[

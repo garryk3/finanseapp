@@ -50,16 +50,27 @@ Future<void> shutdownApp(WidgetTester tester, [ServiceLocator? locator]) async {
 }
 
 Future<void> tapTab(WidgetTester tester, String label) async {
-  final finder = find.text(label);
-  for (var attempt = 0; attempt < 100 && finder.evaluate().isEmpty; attempt++) {
+  // 24.1: у нижнего бара нет подписей — пункт ищется по tooltip/Semantics,
+  // клик идёт по вложенному NavigationItem (иначе можно попасть в заголовок
+  // экрана с тем же текстом).
+  final tooltip = find.byTooltip(label);
+  Finder finder() => find.descendant(
+    of: tooltip,
+    matching: find.byType(shadcn.NavigationItem),
+  );
+  for (
+    var attempt = 0;
+    attempt < 100 && finder().evaluate().isEmpty;
+    attempt++
+  ) {
     await tester.pump(const Duration(milliseconds: 50));
   }
   expect(
-    finder,
-    findsWidgets,
-    reason: 'вкладка «$label» не появилась: DI ещё собирается',
+    finder(),
+    findsOneWidget,
+    reason: 'пункт «$label» не появился: DI ещё собирается',
   );
-  await tester.tap(finder.last);
+  await tester.tap(finder());
   await tester.pumpAndSettle();
 }
 

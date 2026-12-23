@@ -196,8 +196,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
     ];
     final staleDate = vm.staleRateDate.value;
+    final bottomBarInset = AppScaffold.bottomNavigationBarInsetOf(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      // Плавающий нижний бар (24.1): последний блок остаётся над ним.
+      padding: EdgeInsets.only(
+        top: AppSpacing.sm,
+        bottom: AppSpacing.sm + bottomBarInset,
+      ),
       // Masonry (22.17): «Быстрые действия» и блок денежного потока —
       // всегда вверху списка; остальные блоки распределяются по колонкам
       // по высоте (на compact — одна колонка в этом же порядке).

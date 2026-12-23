@@ -80,7 +80,12 @@ tabular figures, сумма списка titleSmall. Локальные `copyWit
   outlineVariant, elevation 0. Заголовок секции: сверху 12, снизу 4 (24.2);
   masonry/секции Главной: 12 compact / 16 expanded; поля формы разделяются 12dp;
   связанные элементы 8/12dp.
-- Compact NavigationBar, >=600 NavigationRail; пять destinations в фиксированном порядке.
+- Bottom NavigationBar на всех ширинах (боковой rail удалён в 24.1): плавающая
+  «пилюля» max 480dp с отступами 16dp от краёв и нижним зазором 8dp поверх SafeArea,
+  полупрозрачный blur-фон (`surface` 78% + рамка `outlineVariant`, без градиентов),
+  только иконки с tooltip/Semantics; активный пункт — primary-иконка, без заливки
+  контейнера. Пять destinations в фиксированном порядке. Контент уходит под бар;
+  нижние отступы списков и FAB подняты над баром с учётом его высоты и SafeArea.
 - Dashboard на expanded использует две колонки, forms остаются одной колонкой. Единая
   точка входа сетки — `AppAdaptiveGrid` (uikit): `<600dp` одна колонка, `>=600dp` две
   (fold/планшет), центрирование contentMaxWidth/formMaxWidth. Приложение зафиксировано
