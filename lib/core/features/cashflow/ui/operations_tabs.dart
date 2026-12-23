@@ -25,8 +25,8 @@ class OperationsTabs extends StatelessWidget {
         ),
         AppSegment(value: 'recurring', label: l10n.operationsRecurringTab),
       ],
-      // Высота по умолчанию — компактные 40dp, как у полей фильтров
-      // (23.5); ширина — на всю ширину контейнера всегда (22.71).
+      // Высота по умолчанию — компактные 32dp, как у полей фильтров
+      // (24.2); ширина — на всю ширину контейнера всегда (22.71).
       selected: {current},
       onSelectionChanged: (selection) => onChanged(selection.single),
     );

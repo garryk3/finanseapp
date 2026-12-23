@@ -74,91 +74,96 @@ class AppOperationListTile extends StatelessWidget {
         onTap: onTap,
         selected: selected,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  icon,
-                  size: 22,
-                  color: deleted
-                      ? secondary
-                      : resolveMoneyToneColor(context, tone),
-                  semanticLabel: typeLabel,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.listTileVertical,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: deleted
+                        ? secondary
+                        : resolveMoneyToneColor(context, tone),
+                    semanticLabel: typeLabel,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: AppText(
-                            title,
-                            style: textTheme.titleSmall.copyWith(
-                              color: primaryText,
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Flexible(
+                            child: AppText(
+                              title,
+                              style: textTheme.titleSmall.copyWith(
+                                color: primaryText,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        if (deleted && showDeletedBadge) ...<Widget>[
-                          const SizedBox(width: AppSpacing.xs),
-                          _StatusBadge(label: deletedLabel!, deleted: true),
-                        ] else if (linkedLabel != null) ...<Widget>[
-                          const SizedBox(width: AppSpacing.xs),
-                          _StatusBadge(label: linkedLabel!, deleted: false),
+                          if (deleted && showDeletedBadge) ...<Widget>[
+                            const SizedBox(width: AppSpacing.xs),
+                            _StatusBadge(label: deletedLabel!, deleted: true),
+                          ] else if (linkedLabel != null) ...<Widget>[
+                            const SizedBox(width: AppSpacing.xs),
+                            _StatusBadge(label: linkedLabel!, deleted: false),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    AppText(
-                      <String>[typeLabel, dateText, ...metaParts]
-                          .map((part) => part.trim())
-                          .where((part) => part.isNotEmpty)
-                          .join(' · '),
-                      style: textTheme.bodySmall.copyWith(color: secondary),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: true,
-                    ),
-                    if (comment != null) ...<Widget>[
+                      ),
                       const SizedBox(height: 2),
                       AppText(
-                        comment!,
+                        <String>[typeLabel, dateText, ...metaParts]
+                            .map((part) => part.trim())
+                            .where((part) => part.isNotEmpty)
+                            .join(' · '),
                         style: textTheme.bodySmall.copyWith(color: secondary),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        softWrap: true,
                       ),
+                      if (comment != null) ...<Widget>[
+                        const SizedBox(height: 2),
+                        AppText(
+                          comment!,
+                          style: textTheme.bodySmall.copyWith(color: secondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Flexible(
-                child: AppMoneyText(
-                  amountText,
-                  tone: deleted ? AppMoneyTone.neutral : tone,
-                  // Явный цвет — только deleted-приглушение. У активной
-                  // операции стиль не передаётся: M3 textTheme несёт цвет
-                  // onSurface, и любой style.color перебил бы тон
-                  // (finance.md §2).
-                  style: deleted
-                      ? textTheme.titleSmall.copyWith(color: primaryText)
-                      : null,
-                  maxLines: 1,
-                  semanticsLabel: amountText,
+                const SizedBox(width: AppSpacing.md),
+                Flexible(
+                  child: AppMoneyText(
+                    amountText,
+                    tone: deleted ? AppMoneyTone.neutral : tone,
+                    // Явный цвет — только deleted-приглушение. У активной
+                    // операции стиль не передаётся: M3 textTheme несёт цвет
+                    // onSurface, и любой style.color перебил бы тон
+                    // (finance.md §2).
+                    style: deleted
+                        ? textTheme.titleSmall.copyWith(color: primaryText)
+                        : null,
+                    maxLines: 1,
+                    semanticsLabel: amountText,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

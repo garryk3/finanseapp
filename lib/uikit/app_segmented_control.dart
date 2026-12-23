@@ -25,8 +25,8 @@ class AppSegment<T> {
 /// обрезается по центру (без постоянной анимации).
 ///
 /// [height] задаёт высоту всего контрола (по умолчанию
-/// `AppSpacing.controlHeight` 40dp — вровень с компактными полями
-/// поиска/селектов, этап 23.5; сегменты получают высоту минус рамка и
+/// `AppSpacing.controlHeight` 32dp — вровень с компактными полями
+/// поиска/селектов, этап 24.2; сегменты получают высоту минус рамка и
 /// внутренний отступ трека).
 ///
 /// Экраны: хост Операции (Доходы и расходы / Операции по активам / Регулярные),
@@ -45,7 +45,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final Set<T> selected;
   final ValueChanged<Set<T>> onSelectionChanged;
 
-  /// Высота всего контрола; null — компактная [AppSpacing.controlHeight] 40dp.
+  /// Высота всего контрола; null — компактная [AppSpacing.controlHeight] 32dp.
   final double? height;
 
   /// Рамка трека (1+1) и его внутренний отступ (3+3).
@@ -61,7 +61,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectedValue = selected.single;
     final scheme = AppTheme.of(context).colorScheme;
-    // Все переключатели — высотой с компактные фильтры 40dp (23.5).
+    // Все переключатели — высотой с компактные фильтры 32dp (24.2).
     final controlHeight = height ?? AppSpacing.controlHeight;
     // При системном шрифте 1.3 фиксированная высота обрезала бы подписи
     // сегментов: тогда контрол растёт по содержимому (design review H2).

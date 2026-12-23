@@ -32,15 +32,37 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('высота кнопки не ниже 48dp (22.30)', (tester) async {
-      await tester.pumpWidget(
-        testApp(AppButton(label: 'Сохранить', onPressed: () {})),
-      );
-      expect(
-        tester.getSize(find.byType(AppButton)).height,
-        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
-      );
-    });
+    testWidgets(
+      'визуальная высота 32dp, хит-зона 48dp и тап по полосе срабатывает (24.2)',
+      (tester) async {
+        var taps = 0;
+        await tester.pumpWidget(
+          testApp(
+            // Align снимает tight-высоту экрана: standalone-кнопка
+            // сохраняет хит-зону 48dp, а не растягивается на весь экран.
+            Align(
+              alignment: Alignment.topCenter,
+              child: AppButton(label: 'Сохранить', onPressed: () => taps++),
+            ),
+          ),
+        );
+        final outer = tester.getRect(find.byType(AppButton));
+        expect(outer.height, AppSpacing.minTouchTarget);
+        final visual = tester.getRect(find.byType(shadcn.PrimaryButton));
+        expect(visual.height, closeTo(AppSpacing.compactButtonHeight, 0.5));
+        expect(visual.center.dy, closeTo(outer.center.dy, 0.5));
+
+        await tester.tap(find.text('Сохранить'));
+        await tester.pump();
+        expect(taps, 1);
+
+        // Тап в верхнюю полосу хит-зоны (вне визуальной кнопки) тоже
+        // запускает действие — цель остаётся 48dp.
+        await tester.tapAt(Offset(outer.center.dx, outer.top + 2));
+        await tester.pump();
+        expect(taps, 2);
+      },
+    );
 
     testWidgets('disabled и pending не вызывают callback', (tester) async {
       var taps = 0;
@@ -221,7 +243,7 @@ void main() {
     });
 
     testWidgets(
-      'компактные размеры: AppCard padding 12, AppListTile 48dp, шапка секции (23.2)',
+      'компактные размеры: AppCard padding 12, AppListTile 48dp, шапка секции 12/4 (24.2)',
       (tester) async {
         await tester.pumpWidget(
           testApp(
@@ -251,9 +273,9 @@ void main() {
           headerPadding.padding,
           const EdgeInsets.fromLTRB(
             AppSpacing.md,
+            AppSpacing.sm,
             AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.xs,
+            AppSpacing.xxs,
           ),
         );
 
