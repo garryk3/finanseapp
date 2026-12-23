@@ -94,11 +94,11 @@ class AppTopAppBar extends StatelessWidget {
       title,
       // Заголовок по центру доступной строки шапки (22.58).
       textAlign: TextAlign.center,
-      style: large
-          ? tokens.textTheme.headlineSmall.copyWith(
-              color: tokens.colorScheme.onSurface,
-            )
-          : tokens.textTheme.titleLarge,
+      // Заголовок страницы — headlineSmall (DESIGN.md §3): выше заголовков
+      // секций (titleMedium/titleLarge на Главной, 24.15/24.17).
+      style: tokens.textTheme.headlineSmall.copyWith(
+        color: tokens.colorScheme.onSurface,
+      ),
       // Не рвём короткий/длинный заголовок посреди слова на узких экранах
       // при шрифте 1.3: одна строка с многоточием (23.10/design review).
       maxLines: 1,

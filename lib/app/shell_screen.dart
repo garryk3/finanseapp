@@ -61,12 +61,18 @@ class _ShellScreenState extends State<ShellScreen> {
   Widget build(BuildContext context) {
     return AppNavigationBackScope(
       onBack: _history.isEmpty ? null : _back,
-      child: AppScaffold(
-        body: widget.navigationShell,
-        bottomNavigationBar: AppNavigationBar(
-          destinations: widget.destinations,
-          selectedIndex: widget.navigationShell.currentIndex,
-          onDestinationSelected: _select,
+      child: PopScope(
+        canPop: _history.isEmpty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && _history.isNotEmpty) _back();
+        },
+        child: AppScaffold(
+          body: widget.navigationShell,
+          bottomNavigationBar: AppNavigationBar(
+            destinations: widget.destinations,
+            selectedIndex: widget.navigationShell.currentIndex,
+            onDestinationSelected: _select,
+          ),
         ),
       ),
     );

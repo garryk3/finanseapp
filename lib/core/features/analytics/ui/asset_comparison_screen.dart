@@ -80,68 +80,82 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
           if (vm.state.value is ViewLoading) {
             return Center(child: AppText(l10n.commonLoading));
           }
+          final maxHeaderHeight = MediaQuery.sizeOf(context).height * 0.55;
           return AppScrollAwareSection(
             forceVisible: _headerFocused,
-            header: Focus(
-              onFocusChange: (focused) {
-                if (_headerFocused != focused) {
-                  setState(() => _headerFocused = focused);
-                }
-              },
-              child: AppSection(
-                header: l10n.comparisonSelectTitle,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppText(l10n.comparisonSelectHint),
-                    for (final asset in vm.assets.value)
-                      AppCheckbox(
-                        value: vm.selected.value.contains(asset.id),
-                        label: asset.name,
-                        onChanged:
-                            vm.selected.value.contains(asset.id) ||
-                                vm.canSelectMore
-                            ? (_) => vm.toggleAsset(asset.id)
-                            : null,
-                      ),
-                    if (vm.ready) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      // Табы режима всегда выше поля периода (23.9).
-                      AppSegmentedControl<AssetComparisonMode>(
-                        segments: [
-                          AppSegment(
-                            value: AssetComparisonMode.absolute,
-                            label: l10n.comparisonModeAbsolute,
-                          ),
-                          AppSegment(
-                            value: AssetComparisonMode.normalized,
-                            label: l10n.comparisonModeNormalized,
-                          ),
+            header: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxHeaderHeight),
+              // Скролл длинного выбора активов не должен прятать шапку
+              // (24.17): уведомления внутреннего списка гасятся здесь.
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (_) => true,
+                child: SingleChildScrollView(
+                  child: Focus(
+                    onFocusChange: (focused) {
+                      if (_headerFocused != focused) {
+                        setState(() => _headerFocused = focused);
+                      }
+                    },
+                    child: AppSection(
+                      header: l10n.comparisonSelectTitle,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppText(l10n.comparisonSelectHint),
+                          for (final asset in vm.assets.value)
+                            AppCheckbox(
+                              value: vm.selected.value.contains(asset.id),
+                              label: asset.name,
+                              onChanged:
+                                  vm.selected.value.contains(asset.id) ||
+                                      vm.canSelectMore
+                                  ? (_) => vm.toggleAsset(asset.id)
+                                  : null,
+                            ),
+                          if (vm.ready) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            // Табы режима всегда выше поля периода (23.9).
+                            AppSegmentedControl<AssetComparisonMode>(
+                              segments: [
+                                AppSegment(
+                                  value: AssetComparisonMode.absolute,
+                                  label: l10n.comparisonModeAbsolute,
+                                ),
+                                AppSegment(
+                                  value: AssetComparisonMode.normalized,
+                                  label: l10n.comparisonModeNormalized,
+                                ),
+                              ],
+                              selected: {vm.mode.value},
+                              onSelectionChanged: (values) =>
+                                  vm.setMode(values.first),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            AppPeriodField(
+                              value: vm.effectiveRange,
+                              today: vm.today,
+                              earliest: vm.earliestDate.value,
+                              onSelected: (selection) {
+                                if (selection.preset ==
+                                    AppPeriodPreset.custom) {
+                                  vm.setRange(selection.range);
+                                } else {
+                                  vm.setPeriod(switch (selection.preset) {
+                                    AppPeriodPreset.month =>
+                                      AnalyticsPeriod.month,
+                                    AppPeriodPreset.year =>
+                                      AnalyticsPeriod.year,
+                                    _ => AnalyticsPeriod.all,
+                                  });
+                                }
+                              },
+                              onChanged: vm.setRange,
+                            ),
+                          ],
                         ],
-                        selected: {vm.mode.value},
-                        onSelectionChanged: (values) =>
-                            vm.setMode(values.first),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppPeriodField(
-                        value: vm.effectiveRange,
-                        today: vm.today,
-                        earliest: vm.earliestDate.value,
-                        onSelected: (selection) {
-                          if (selection.preset == AppPeriodPreset.custom) {
-                            vm.setRange(selection.range);
-                          } else {
-                            vm.setPeriod(switch (selection.preset) {
-                              AppPeriodPreset.month => AnalyticsPeriod.month,
-                              AppPeriodPreset.year => AnalyticsPeriod.year,
-                              _ => AnalyticsPeriod.all,
-                            });
-                          }
-                        },
-                        onChanged: vm.setRange,
-                      ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -154,7 +168,7 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                     message: l10n.comparisonSelectHint,
                     icon: shadcn.LucideIcons.gitCompare,
                     actionLabel: l10n.comparisonGoAssets,
-                    onAction: () => context.push(AppRoutes.assets),
+                    onAction: () => context.go(AppRoutes.assets),
                   ),
                 ] else if (vm.series.value.isEmpty) ...[
                   const SizedBox(height: AppSpacing.md),

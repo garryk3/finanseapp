@@ -917,9 +917,9 @@
   выровнены по левому краю/ширине секции, без «кучи» по центру; со страницы
   активов можно вернуться стрелкой «назад»; тесты зелёные.
 
-### 24.16 Исправления по релизным ревью 0.13.0: история shell, inset истории курсов, forceVisible scroll-aware, низкие находки — [x] 2026-12-23
+### 24.16 Исправления по релизным ревью 0.13.0: история shell, inset истории курсов, forceVisible scroll-aware, скрытые суммы/график/сравнение/Back — [x] 2026-12-23
 
-- **Источник:** релизные ревью `task-reviewer`/`design-reviewer` этапа 24 (2026-12-23), вердикт DO NOT SHIP.
+- **Источник:** релизные ревью `task-reviewer` (DO NOT SHIP) и `design-reviewer` (APPROVE WITH FIXES, 7 High) этапа 24 (2026-12-23).
 - **Приоритет/зависимости:** P1; блокирует слияние `release/0.13.0` → `main`.
 - **Диагноз/Суть:**
   1. `ShellScreen._currentIndex` инициализировался лениво в `didUpdateWidget`
@@ -938,6 +938,20 @@
      `AppEqualHeightRow` — зафиксировать контракт relayout в doc-комментарии.
   5. `docs/architecture/navigation_and_screens.md` — актуальное описание shell
      без `AppNavigationRail` (бар всегда нижний, 24.1/24.15).
+  6. `DashboardSafetyCushion`: при скрытых суммах тултип/диалог получает
+     маску `AppAmountBlur.hiddenDots` вместо реальных сумм; тест.
+  7. `DashboardCashflow`: под графиком добавлены `AppChartLegend` (доход/расход)
+     и ссылка «Детализация» (`analyticsDetailsPath(period: 'year')`), callback
+     `onOpenDetails`; тесты.
+  8. `AssetComparisonScreen`: шапка выбора активов ограничена 55% высоты
+     экрана и скроллится (вложенные уведомления не прячут шапку), CTA «Перейти
+     к активам» — `context.go` вместо `push`; тесты overflow и перехода.
+  9. `ShellScreen`: `PopScope` связывает системный Android Back с историей
+     веток; тест `handlePopRoute`. `AppTopAppBar` — заголовок страницы
+     `headlineSmall` (иерархия над `titleLarge` секций Главной).
+  10. `AuditCashflowScreen`/`AuditAssetTransactionScreen`: кнопка «Восстановить»
+      и ошибка восстановления получили горизонтальные отступы/error-цвет;
+      `primitives.md` (дубль абзаца), `DESIGN.md` (адаптивные сетки) поправлены.
 - **Files:** Modify: `lib/app/shell_screen.dart`,
   `lib/core/features/currencies/ui/exchange_rate_history_screen.dart`,
   `lib/uikit/app_scroll_aware_header.dart`,
@@ -945,10 +959,19 @@
   `lib/core/features/transactions/ui/transactions_screen.dart`,
   `lib/core/features/assets/ui/assets_screen.dart`,
   `lib/uikit/app_scaffold.dart`, `lib/uikit/app_equal_height_row.dart`,
+  `lib/uikit/app_top_app_bar.dart`, `lib/core/features/dashboard/ui/dashboard_safety_cushion.dart`,
+  `dashboard_cashflow.dart`, `dashboard_screen.dart`,
+  `lib/core/features/analytics/ui/asset_comparison_screen.dart`,
+  `lib/core/features/audit/ui/audit_cashflow_screen.dart`,
+  `audit_asset_transaction_screen.dart`, `lib/app/shell_screen.dart`,
+  `lib/uikit/design/primitives.md`, `DESIGN.md`,
   `docs/architecture/navigation_and_screens.md`.
   Test: `test/app/router_test.dart`,
   `test/core/features/currencies/ui/exchange_rate_history_screen_test.dart`,
-  `test/uikit/scroll_aware_header_test.dart`.
+  `test/uikit/scroll_aware_header_test.dart`,
+  `test/core/features/dashboard/ui/dashboard_safety_cushion_test.dart`,
+  `dashboard_cashflow_test.dart`, `dashboard_screen_test.dart`,
+  `test/core/features/analytics/ui/asset_comparison_view_model_test.dart`.
 - **DoD:** все WILL BREAK находки ревью закрыты тестами; гейты зелёные.
 
 Завершённые этапы 1–23 — `PLAN_ARCHIVE.md`.

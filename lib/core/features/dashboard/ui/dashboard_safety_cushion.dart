@@ -134,11 +134,15 @@ class DashboardSafetyCushion extends StatelessWidget {
     final hidden = AppMoneyVisibility.of(context);
     final avgAmount = formatMoney(cushion.avgExpenses);
     final shortfallAmount = formatMoney(cushion.shortfall);
-    final tooltip = l10n.dashboardSafetyTooltip(
-      formatMoney(cushion.cash),
-      avgAmount,
-      formatMoney(cushion.target),
-    );
+    // D21.4/24.17: при скрытых суммах тултип/диалог не раскрывают значения.
+    final masked = AppAmountBlur.hiddenDots;
+    final tooltip = hidden
+        ? l10n.dashboardSafetyTooltip(masked, masked, masked)
+        : l10n.dashboardSafetyTooltip(
+            formatMoney(cushion.cash),
+            avgAmount,
+            formatMoney(cushion.target),
+          );
 
     final String statusText;
     final Widget status;

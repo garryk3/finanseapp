@@ -91,8 +91,10 @@ tabular figures, сумма списка titleSmall. Локальные `copyWit
 - Dashboard использует линейную компоновку на 100% ширины контента (24.13): блоки
   не делятся на колонки по высоте; адаптивны только группа «Информация» (2×2 на
   `>=600dp`, 1 колонка на узких) и цели (2 колонки на `>=600dp`, 1 на узких). Формы
-  остаются одной колонкой. Единая точка входа сеток — `AppAdaptiveGrid` (uikit):
-  `<600dp` одна колонка, `>=600dp` две, центрирование contentMaxWidth/formMaxWidth.
+  остаются одной колонкой. `AppAdaptiveGrid` (uikit) — единая точка входа для
+  остальных адаптивных сеток (`<600dp` одна колонка, `>=600dp` две, центрирование
+  contentMaxWidth/formMaxWidth); Главная использует `DashboardInfoGrid` +
+  `AppEqualHeightRow`/`DashboardEqualHeightRow`-паттерн (MediaQuery breakpoint 600dp).
   Приложение зафиксировано в вертикальной ориентации (`screenOrientation="portrait"`);
   адаптивность — по ширине, не по повороту.
 - Touch targets ≥48×48dp и gaps ≥8dp. List tiles ≥48dp (вертикальный padding 6dp у

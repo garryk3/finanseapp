@@ -103,6 +103,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('24.17: системный Back возвращает по истории веток shell', (
+    tester,
+  ) async {
+    final router = await pumpApp(tester);
+    router.go(AppRoutes.assets);
+    await tester.pumpAndSettle();
+    expect(find.byType(AssetsScreen), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+  });
+
   testWidgets(
     '24.16: первый переход Главная → Активы показывает стрелку назад',
     (tester) async {

@@ -10,7 +10,10 @@ import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart
 import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart';
 import 'package:finanseapp/core/features/analytics/ui/asset_comparison_screen.dart';
 import 'package:finanseapp/core/features/analytics/ui/asset_comparison_view_model.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_text.dart';
+import 'package:go_router/go_router.dart';
 import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
@@ -318,18 +321,99 @@ void main() {
     );
     expect(find.text('Первый'), findsWidgets);
     expect(find.text('Второй'), findsWidgets);
+    final listScrollable = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    );
     await tester.scrollUntilVisible(
       find.byType(AppChartLegend),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: listScrollable,
     );
     expect(find.byType(AppChartLegend), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('1\u00A0000'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: listScrollable,
     );
     expect(find.text('01.11.26'), findsWidgets);
     expect(find.textContaining('1\u00A0000'), findsWidgets);
+  });
+  testWidgets('24.17: много активов — шапка выбора скроллится без overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final assets = [
+      for (var i = 1; i <= 15; i++)
+        _account(i, 'Очень длинное название актива номер $i'),
+    ];
+    final vm = AssetComparisonViewModel(
+      queries: _Queries({
+        1: [_point(1, 1000), _point(10, 1100)],
+        2: [_point(1, 500), _point(10, 400)],
+      }),
+      assetRepository: _Assets(assets),
+      settingsRepository: _Settings(),
+      now: () => LocalDate(2026, 11, 20),
+    );
+    addTearDown(vm.dispose);
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: AssetComparisonScreen(viewModel: vm),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AssetComparisonScreen), findsOneWidget);
+  });
+
+  testWidgets('24.17: CTA пустого сравнения ведёт в ветку активов через go', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: AppRoutes.comparison,
+      routes: [
+        GoRoute(
+          path: AppRoutes.comparison,
+          builder: (context, state) => AssetComparisonScreen(
+            viewModel: AssetComparisonViewModel(
+              queries: _Queries(const {}),
+              assetRepository: _Assets([_account(1, 'Первый')]),
+              settingsRepository: _Settings(),
+              now: () => LocalDate(2026, 11, 20),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.assets,
+          builder: (context, state) => const AppText('ASSETS'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      shadcn.ShadcnApp.router(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    await tester.tap(find.text(l10n.comparisonGoAssets));
+    await tester.pumpAndSettle();
+    expect(find.text('ASSETS'), findsOneWidget);
   });
 }

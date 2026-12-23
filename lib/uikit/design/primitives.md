@@ -216,11 +216,7 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 `IntrinsicHeight`. При одном блоке занимает всю ширину; используется в группе
 «Информация» и целях Главной.
 
-`AppScrollAwareArea`/`AppScrollAwareHeader`/`AppScrollAwareSection` —
-scroll-hide/reveal шапки фильтров (24.9): вертикальный скролл вниз скрывает
-закреплённый блок над списком, скролл вверх возвращает; у верха/фокусе/
-раскрытой панели блок видим всегда; `AppTopAppBar` не скрывается; скрытый
-блок не занимает место, исключён из семантики и не ловит тапы.
+
 
 `AppScrollAwareArea`/`AppScrollAwareHeader`/`AppScrollAwareSection` —
 scroll-hide/reveal шапки фильтров (24.9): вертикальный скролл вниз скрывает
