@@ -146,12 +146,7 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
                 final currencies = vm.currencies.value;
                 final pendingIds = vm.ratePending.value;
                 return AppListView.builder(
-                  // Плавающий бар + поднятый FAB (24.1): запас под
-                  // последнюю строку, чтобы её не перекрывали.
-                  padding: EdgeInsets.only(
-                    bottom:
-                        88 + AppScaffold.bottomNavigationBarInsetOf(context),
-                  ),
+                  padding: const EdgeInsets.only(bottom: 88),
                   itemCount: rules.length,
                   itemBuilder: (context, index) {
                     final rule = rules[index];

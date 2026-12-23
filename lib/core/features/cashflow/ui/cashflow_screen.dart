@@ -504,9 +504,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
       items.add(entry);
     }
     return AppListView.builder(
-      padding: EdgeInsets.only(
-        bottom: 88 + AppScaffold.bottomNavigationBarInsetOf(context),
-      ),
+      padding: const EdgeInsets.only(bottom: 88),
       itemCount: items.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {

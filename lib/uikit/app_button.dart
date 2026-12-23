@@ -12,6 +12,9 @@ enum AppButtonVariant { filled, tonal, outlined, text, destructive }
 
 /// Кнопка приложения. [pending] сохраняет ширину, показывает spinner
 /// и семантику «Выполняется», блокирует повторный callback (DESIGN.md §5).
+/// Action-варианты (кроме `text`) имеют минимальную визуальную ширину
+/// [AppSpacing.buttonMinWidth] (160dp), чтобы Save/Delete/Изменить на разных
+/// экранах были близки по размеру; длинная подпись расширяет кнопку.
 ///
 /// Экраны: все экраны — Save/Create в формах, backup-действия Настроек,
 /// «Проверить обновление», Retry в error-состояниях, delete/destructive.
@@ -116,13 +119,27 @@ class AppButton extends StatelessWidget {
     // Компактная визуальная кнопка 32dp (24.2) внутри хит-зоны 48dp
     // (22.30): тап по верхней/нижней полосе тоже срабатывает, а standalone
     // цель остаётся ≥48dp. Экранные панели/формы берут тот же размер.
+    // 24.1.1: action-кнопки получают общую минимальную ширину, чтобы
+    // «Сохранить»/«Удалить»/«Изменить» на разных экранах были близки по
+    // размеру; длинная подпись может расширить кнопку сверх минимума.
+    // Text-навигация остаётся по содержимому.
     final visual = expanded
         ? SizedBox(
             width: double.infinity,
             height: AppSpacing.compactButtonHeight,
             child: button,
           )
-        : SizedBox(height: AppSpacing.compactButtonHeight, child: button);
+        : ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: variant == AppButtonVariant.text
+                  ? 0
+                  : AppSpacing.buttonMinWidth,
+            ),
+            child: SizedBox(
+              height: AppSpacing.compactButtonHeight,
+              child: button,
+            ),
+          );
     final wrapped = GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,

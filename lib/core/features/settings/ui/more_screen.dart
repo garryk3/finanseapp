@@ -50,10 +50,7 @@ class _MoreScreenState extends State<MoreScreen> {
       title: l10n.navMore,
       body: SignalBuilder(
         builder: (context) => AppListView(
-          padding: EdgeInsets.only(
-            bottom:
-                AppSpacing.xl + AppScaffold.bottomNavigationBarInsetOf(context),
-          ),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
           children: [
             // Группы пунктов — карточкой (22.12): в тёмной теме голые
             // строки сливались с фоном, а колонка без stretch центрировала

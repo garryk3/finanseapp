@@ -66,17 +66,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _open(AppNotification notification) async {
     await _viewModel.markRead(notification.id);
     if (!mounted) return;
+    // Уведомления — root-route поверх shell (открывается колокольчиком
+    // через push). `push` в route ветки shell (`/assets/:id`, `/goals/:id`,
+    // `/operations?...`) создаёт второй экземпляр StatefulShellRoute с теми
+    // же navigator key и роняет переход пустым экраном; `go` переключает
+    // существующий shell на нужную ветку/экран (24.1.1). Вложенные
+    // root-маршруты (детали операции, правило) остаются push поверх ленты.
     switch (notification.type) {
       case AppNotificationType.accountOverdue:
       case AppNotificationType.accountEndingSoon:
         final id = notification.intPayload('accountId');
-        if (id != null) await context.push(AppRoutes.assetDetailsPath(id));
+        if (id != null) {
+          context.go(AppRoutes.assetDetailsPath(id));
+        }
       case AppNotificationType.autoOperation:
         final entryId = notification.intPayload('cashflowEntryId');
         if (entryId != null) {
           await context.push(AppRoutes.cashflowDetailsPath(entryId));
         } else {
-          await context.push(AppRoutes.operationsTab(tab: 'cashflow'));
+          context.go(AppRoutes.operationsTab(tab: 'cashflow'));
         }
       case AppNotificationType.autoOperationPending:
         final ruleId = notification.intPayload('ruleId');
@@ -87,7 +95,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
       case AppNotificationType.goalReached:
         final id = notification.intPayload('goalId');
-        if (id != null) await context.push(AppRoutes.goalDetailsPath(id));
+        if (id != null) {
+          context.go(AppRoutes.goalDetailsPath(id));
+        }
     }
   }
 
