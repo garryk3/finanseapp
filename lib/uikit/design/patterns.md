@@ -58,6 +58,12 @@ delete pending не блокирует Cancel до начала commit. Dialog �
 скроллы игнорируются; при `MediaQuery.disableAnimations` анимация отключена.
 Нижний padding списков и FAB-запас сохраняются.
 
+Применение (24.10): `NotificationsScreen` (кнопка «Прочитать все»),
+`ExchangeRateHistoryScreen` (пояснение), `AnalyticsScreen` (фильтры),
+`AssetComparisonScreen` (секция выбора/режим/период), `AuditScreen` (табы
+удалённых); ранее — Операции, Регулярные, Активы, Категории, Валюты,
+Справочники (24.9).
+
 ## 2. Стандартные паттерны
 
 ### Первичная загрузка

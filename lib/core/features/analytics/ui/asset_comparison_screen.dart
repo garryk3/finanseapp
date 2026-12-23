@@ -16,6 +16,7 @@ import 'package:finanseapp/uikit/app_chart_legend.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -36,6 +37,7 @@ class AssetComparisonScreen extends StatefulWidget {
 
 class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
   late AssetComparisonViewModel _viewModel = widget.viewModel;
+  bool _headerFocused = false;
 
   @override
   void initState() {
@@ -78,9 +80,15 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
           if (vm.state.value is ViewLoading) {
             return Center(child: AppText(l10n.commonLoading));
           }
-          return AppListView(
-            children: [
-              AppSection(
+          return AppScrollAwareSection(
+            forceVisible: _headerFocused,
+            header: Focus(
+              onFocusChange: (focused) {
+                if (_headerFocused != focused) {
+                  setState(() => _headerFocused = focused);
+                }
+              },
+              child: AppSection(
                 header: l10n.comparisonSelectTitle,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,86 +144,90 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                   ],
                 ),
               ),
-              if (!vm.ready) ...[
-                const SizedBox(height: AppSpacing.md),
-                AppEmptyState(
-                  title: l10n.comparisonNoAssets,
-                  message: l10n.comparisonSelectHint,
-                  icon: shadcn.LucideIcons.gitCompare,
-                  actionLabel: l10n.comparisonGoAssets,
-                  onAction: () => context.push(AppRoutes.assets),
-                ),
-              ] else if (vm.series.value.isEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+            ),
+            child: AppListView(
+              children: [
+                if (!vm.ready) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppEmptyState(
+                    title: l10n.comparisonNoAssets,
+                    message: l10n.comparisonSelectHint,
+                    icon: shadcn.LucideIcons.gitCompare,
+                    actionLabel: l10n.comparisonGoAssets,
+                    onAction: () => context.push(AppRoutes.assets),
                   ),
-                  child: AppText(l10n.comparisonEmpty),
-                ),
-              ] else ...[
-                const SizedBox(height: AppSpacing.md),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+                ] else if (vm.series.value.isEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: AppText(l10n.comparisonEmpty),
                   ),
-                  child: AppChartFrame(
-                    title: l10n.comparisonChartTitle,
-                    subtitle: vm.mode.value == AssetComparisonMode.normalized
-                        ? l10n.comparisonChartBase
-                        : null,
-                    accessibleSummary: _summary(l10n, vm),
-                    child: AppLineChart(
-                      series: _chartSeries(vm),
+                ] else ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: AppChartFrame(
+                      title: l10n.comparisonChartTitle,
+                      subtitle: vm.mode.value == AssetComparisonMode.normalized
+                          ? l10n.comparisonChartBase
+                          : null,
                       accessibleSummary: _summary(l10n, vm),
+                      child: AppLineChart(
+                        series: _chartSeries(vm),
+                        accessibleSummary: _summary(l10n, vm),
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: AppChartLegend(
-                    items: [
-                      for (var i = 0; i < vm.series.value.length; i++)
-                        AppChartLegendItem(
-                          label: vm.series.value[i].asset.name,
-                          colorKey: _colorAt(i),
-                          dashed: i.isOdd,
-                        ),
-                    ],
-                  ),
-                ),
-                AppSection(
-                  header: l10n.comparisonTableTitle,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final item in vm.series.value) ...[
-                        AppText(item.asset.name),
-                        for (var j = 0; j < item.points.length; j++)
-                          MergeSemantics(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: AppText(
-                                    '${item.points[j].date.day.toString().padLeft(2, '0')}.'
-                                    '${item.points[j].date.month.toString().padLeft(2, '0')}.'
-                                    '${(item.points[j].date.year % 100).toString().padLeft(2, '0')}',
-                                  ),
-                                ),
-                                AppText(vm.valueText(item, j)),
-                              ],
-                            ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: AppChartLegend(
+                      items: [
+                        for (var i = 0; i < vm.series.value.length; i++)
+                          AppChartLegendItem(
+                            label: vm.series.value[i].asset.name,
+                            colorKey: _colorAt(i),
+                            dashed: i.isOdd,
                           ),
-                        const SizedBox(height: AppSpacing.sm),
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                  AppSection(
+                    header: l10n.comparisonTableTitle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final item in vm.series.value) ...[
+                          AppText(item.asset.name),
+                          for (var j = 0; j < item.points.length; j++)
+                            MergeSemantics(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: AppText(
+                                      '${item.points[j].date.day.toString().padLeft(2, '0')}.'
+                                      '${item.points[j].date.month.toString().padLeft(2, '0')}.'
+                                      '${(item.points[j].date.year % 100).toString().padLeft(2, '0')}',
+                                    ),
+                                  ),
+                                  AppText(vm.valueText(item, j)),
+                                ],
+                              ),
+                            ),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           );
         },
       ),
