@@ -1,6 +1,5 @@
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
-import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/features/analytics/domain/cashflow_period_point.dart';
@@ -17,14 +16,14 @@ import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 
-/// Cashflow месяца на главной: итоги + компактные bars (10.2).
+/// Денежный поток года на главной: итоги и помесячные bars (24.12).
 class DashboardCashflow extends StatelessWidget {
   const DashboardCashflow({
     super.key,
     required this.summary,
     required this.points,
     required this.baseCurrency,
-    required this.monthLabel,
+    required this.periodLabel,
     required this.l10n,
     required this.formatMoney,
     required this.onOpenAnalytics,
@@ -35,7 +34,7 @@ class DashboardCashflow extends StatelessWidget {
   final CashflowSummary summary;
   final List<CashflowPeriodPoint> points;
   final Currency baseCurrency;
-  final String monthLabel;
+  final String periodLabel;
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
   final VoidCallback onOpenAnalytics;
@@ -51,7 +50,7 @@ class DashboardCashflow extends StatelessWidget {
     final netText = formatMoney(summary.net);
     final empty = summary.income.isZero && summary.expense.isZero;
     final accessible = l10n.analyticsCashflowChartSummary(
-      monthLabel,
+      periodLabel,
       incomeText,
       expenseText,
       netText,
@@ -79,7 +78,7 @@ class DashboardCashflow extends StatelessWidget {
                   incomeText: incomeText,
                   expenseText: expenseText,
                   netText: netText,
-                  periodLabel: monthLabel,
+                  periodLabel: periodLabel,
                   incomeLabel: l10n.cashflowIncome,
                   expenseLabel: l10n.cashflowExpense,
                   netLabel: l10n.cashflowTotalsNet,
@@ -98,7 +97,7 @@ class DashboardCashflow extends StatelessWidget {
                     // layout кадра — остаётся размытие только для графика.
                     mask: AppAmountMask.blur,
                     child: AppCashflowChart(
-                      groups: _weeklyGroups(points),
+                      groups: _monthlyGroups(points),
                       accessibleSummary: accessible,
                       incomeLabel: l10n.cashflowIncome,
                       expenseLabel: l10n.cashflowExpense,
@@ -110,54 +109,70 @@ class DashboardCashflow extends StatelessWidget {
     );
   }
 
-  List<AppCashflowBarGroup> _weeklyGroups(List<CashflowPeriodPoint> points) {
+  /// Помесячная серия за год: пустые месяцы между точками — нулевые
+  /// группы, подписи — названия месяцев (24.12).
+  List<AppCashflowBarGroup> _monthlyGroups(List<CashflowPeriodPoint> points) {
     if (points.isEmpty) return const [];
-    final totals = <int, _WeeklyTotal>{};
+    final totals = <int, _MonthlyTotal>{};
     for (final point in points) {
-      final week = (point.periodStart.day - 1) ~/ 7;
-      final current = totals[week];
-      totals[week] = current == null
-          ? _WeeklyTotal(
+      final key = _monthKey(point.periodStart.year, point.periodStart.month);
+      final current = totals[key];
+      totals[key] = current == null
+          ? _MonthlyTotal(
               income: point.summary.income,
               expense: point.summary.expense,
               net: point.summary.net,
             )
-          : _WeeklyTotal(
+          : _MonthlyTotal(
               income: MoneyMath.add(current.income, point.summary.income),
               expense: MoneyMath.add(current.expense, point.summary.expense),
               net: MoneyMath.add(current.net, point.summary.net),
             );
     }
-    final lastDay = points.last.periodStart.day;
-    return [
-      for (final entry
-          in totals.entries.toList()
-            ..sort((left, right) => left.key.compareTo(right.key)))
+    final keys = totals.keys.toList()..sort();
+    final zero = Money(minorUnits: 0, currencyCode: baseCurrency.code);
+    final groups = <AppCashflowBarGroup>[];
+    for (var key = keys.first; key <= keys.last; key++) {
+      final total =
+          totals[key] ?? _MonthlyTotal(income: zero, expense: zero, net: zero);
+      groups.add(
         AppCashflowBarGroup(
-          label: _weekLabel(points.first.periodStart, entry.key, lastDay),
-          income: _toDouble(entry.value.income),
-          expense: _toDouble(entry.value.expense),
-          incomeText: formatMoney(entry.value.income),
-          expenseText: formatMoney(entry.value.expense),
-          netText: formatMoney(entry.value.net),
+          label: _monthName(key % 12 + 1),
+          income: _toDouble(total.income),
+          expense: _toDouble(total.expense),
+          incomeText: formatMoney(total.income),
+          expenseText: formatMoney(total.expense),
+          netText: formatMoney(total.net),
         ),
-    ];
+      );
+    }
+    // Диапазон года — не больше 12 месяцев (январь–текущий).
+    return groups.length > 12 ? groups.sublist(groups.length - 12) : groups;
   }
 
-  static String _weekLabel(LocalDate first, int week, int lastDay) {
-    final start = first.day + week * 7;
-    final end = start + 6 > lastDay ? lastDay : start + 6;
-    return '${_two(start)}–${_two(end)}.${_two(first.month)}';
-  }
+  static int _monthKey(int year, int month) => year * 12 + (month - 1);
 
-  static String _two(int value) => value.toString().padLeft(2, '0');
+  String _monthName(int month) => switch (month) {
+    1 => l10n.monthJanuary,
+    2 => l10n.monthFebruary,
+    3 => l10n.monthMarch,
+    4 => l10n.monthApril,
+    5 => l10n.monthMay,
+    6 => l10n.monthJune,
+    7 => l10n.monthJuly,
+    8 => l10n.monthAugust,
+    9 => l10n.monthSeptember,
+    10 => l10n.monthOctober,
+    11 => l10n.monthNovember,
+    _ => l10n.monthDecember,
+  };
 
   double _toDouble(Money money) =>
       MoneyMath.toDecimal(money, baseCurrency).toDouble();
 }
 
-final class _WeeklyTotal {
-  const _WeeklyTotal({
+final class _MonthlyTotal {
+  const _MonthlyTotal({
     required this.income,
     required this.expense,
     required this.net,

@@ -260,7 +260,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       label: l10n.analyticsEnterRate,
                       variant: AppButtonVariant.text,
                       onPressed: () =>
-                          context.push('${AppRoutes.analytics}?period=month'),
+                          context.push('${AppRoutes.analytics}?period=year'),
                     ),
                   ],
                 ],
@@ -273,14 +273,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               baseCurrency: vm.currencyOf(
                 vm.cashflowSummary.value!.currencyCode,
               ),
-              monthLabel:
+              periodLabel:
                   '${const DateFormatter().format(vm.cashflowRange.start)}'
                   ' – ${const DateFormatter().format(vm.cashflowRange.end)}',
               l10n: l10n,
               formatMoney: vm.formatMoney,
               padded: false,
               onOpenAnalytics: () =>
-                  context.push('${AppRoutes.analytics}?period=month'),
+                  context.push('${AppRoutes.analytics}?period=year'),
               onAddExpense: () =>
                   context.push('${AppRoutes.cashflowNew}?kind=expense'),
             ),

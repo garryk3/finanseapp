@@ -96,7 +96,11 @@ class DashboardViewModel {
   final Signal<List<DashboardGoal>> goals = signal(const []);
   final Signal<List<AssetTransaction>> recentOperations = signal(const []);
   final Signal<Map<int, String>> assetNames = signal(const {});
+
+  /// Итоги денежного потока за текущий год (январь–сегодня, 24.12).
   final Signal<CashflowSummary?> cashflowSummary = signal(null);
+
+  /// Помесячные точки графика за текущий год (январь–сегодня, 24.12).
   final Signal<List<CashflowPeriodPoint>> cashflowPoints = signal(const []);
   final Signal<DomainErrorCode?> cashflowError = signal(null);
 
@@ -252,7 +256,7 @@ class DashboardViewModel {
     });
     _cashflowSubscription?.cancel();
     _cashflowSubscription = cashflowRepository
-        .watch(CashflowFilter(period: _monthRange))
+        .watch(CashflowFilter(period: cashflowRange))
         .listen(
           (_) => unawaited(_reloadCashflow()),
           onError: _failLocalCashflow,
@@ -403,10 +407,9 @@ class DashboardViewModel {
     }, onError: _fail);
   }
 
+  /// Год графика и итогов на Главной: январь–сегодня (24.12).
   DateRange get cashflowRange =>
-      analyticsRange(period: AnalyticsPeriod.month, today: today.value);
-
-  DateRange get _monthRange => cashflowRange;
+      analyticsRange(period: AnalyticsPeriod.year, today: today.value);
 
   /// Три календарных месяца, включая текущий (как AnalyticsPeriod.threeMonths).
   DateRange get cashflowDifferenceRange =>
@@ -431,7 +434,7 @@ class DashboardViewModel {
 
   Future<void> _reloadCashflow() async {
     final token = ++_cashflowToken;
-    final filter = CashflowFilter(period: _monthRange);
+    final filter = CashflowFilter(period: cashflowRange);
     try {
       final summary = await queries.cashflow(filter);
       final points = await queries.cashflowSeries(filter);
