@@ -41,6 +41,7 @@ class DashboardGoals extends StatelessWidget {
     final twoColumns =
         MediaQuery.sizeOf(context).width >= AppSpacing.twoColumnBreakpoint;
     return AppSection(
+      emphasized: true,
       header: l10n.dashboardGoalsTitle,
       padded: padded,
       child: Column(

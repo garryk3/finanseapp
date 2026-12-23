@@ -205,6 +205,11 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 по constraints, не по platform/orientation; приложение зафиксировано в portrait,
 адаптивность — по ширине (fold/планшет).
 
+`AppNavigationBackScope` (24.15) — inherited-область shell с callback
+возврата к предыдущей ветке; `AppTopAppBar` показывает автоматическую стрелку
+«назад» на корне ветки, если маршрут не может сделать pop, но история shell
+есть (переход из Операций в Активы и т.п.).
+
 `AppEqualHeightRow` (24.13) — два блока в строке с равной высотой, равной
 максимальной высоте блока в строке; поддерживает детей с `LayoutBuilder`
 (например, `AppAmountBlur` при скрытых суммах), поэтому не использует

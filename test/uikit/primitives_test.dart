@@ -79,10 +79,14 @@ void main() {
                 alignment: Alignment.topLeft,
                 child: SizedBox(
                   width: 300,
-                  child: AppButton(
-                    label: 'OK',
-                    variant: variant,
-                    onPressed: () {},
+                  child: Wrap(
+                    children: [
+                      AppButton(
+                        label: 'OK',
+                        variant: variant,
+                        onPressed: () {},
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -103,6 +107,33 @@ void main() {
           );
         }
 
+        // 24.15: в tight-контексте (Column stretch) кнопка заполняет ширину.
+        await tester.pumpWidget(
+          testApp(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [AppButton(label: 'OK', onPressed: () {})],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byType(shadcn.Button),
+                ),
+              )
+              .width,
+          300,
+        );
+
         // Text-навигация остаётся по содержимому.
         await tester.pumpWidget(
           testApp(
@@ -110,10 +141,14 @@ void main() {
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: 300,
-                child: AppButton(
-                  label: 'OK',
-                  variant: AppButtonVariant.text,
-                  onPressed: () {},
+                child: Wrap(
+                  children: [
+                    AppButton(
+                      label: 'OK',
+                      variant: AppButtonVariant.text,
+                      onPressed: () {},
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -137,10 +172,14 @@ void main() {
             Align(
               alignment: Alignment.topLeft,
               child: SizedBox(
-                width: 300,
-                child: AppButton(
-                  label: 'Очень длинная подпись кнопки действия',
-                  onPressed: () {},
+                width: 500,
+                child: Wrap(
+                  children: [
+                    AppButton(
+                      label: 'Очень длинная подпись кнопки действия',
+                      onPressed: () {},
+                    ),
+                  ],
                 ),
               ),
             ),

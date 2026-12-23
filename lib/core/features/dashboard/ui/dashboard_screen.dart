@@ -266,6 +266,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
       AppSection(
+        emphasized: true,
         header: l10n.dashboardOverview,
         padded: false,
         child: DashboardNetWorth(
@@ -282,6 +283,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       if (vm.cashflowError.value != null)
         AppSection(
+          emphasized: true,
           header: l10n.dashboardCashflowTitle,
           padded: false,
           child: Column(
@@ -323,6 +325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       if (infoCells.isNotEmpty)
         AppSection(
+          emphasized: true,
           header: l10n.dashboardInfoTitle,
           padded: false,
           child: DashboardInfoGrid(children: infoCells),

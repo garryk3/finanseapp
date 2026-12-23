@@ -56,6 +56,7 @@ class DashboardCashflow extends StatelessWidget {
       netText,
     );
     return AppSection(
+      emphasized: true,
       header: l10n.dashboardCashflowTitle,
       padded: padded,
       child: empty

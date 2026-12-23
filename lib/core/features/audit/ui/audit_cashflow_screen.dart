@@ -1,15 +1,11 @@
 import 'package:finanseapp/core/domain/common/currency.dart';
-import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
-import 'package:finanseapp/core/domain/common/revision.dart';
 import 'package:finanseapp/core/features/audit/ui/audit_cashflow_view_model.dart';
-import 'package:finanseapp/core/presentation/date_formatter.dart';
+import 'package:finanseapp/core/features/audit/ui/cashflow_revision_list.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -77,29 +73,10 @@ class _AuditCashflowScreenState extends State<AuditCashflowScreen> {
             children: [
               AppSection(
                 header: l10n.cashflowAuditTitle,
-                child: vm.revisions.value.isEmpty
-                    ? AppText(l10n.revisionEmpty)
-                    : Column(
-                        children: [
-                          for (
-                            var i = 0;
-                            i < vm.revisions.value.length;
-                            i++
-                          ) ...[
-                            if (i > 0) const AppDivider(),
-                            AppText(
-                              '${l10n.revisionLabel(vm.revisions.value[i].revisionNo)} · '
-                              '${_action(l10n, vm.revisions.value[i].action)}',
-                              style: AppTheme.of(context).textTheme.titleSmall,
-                            ),
-                            AppText(
-                              '${const DateFormatter().format(LocalDate.fromDateTime(vm.revisions.value[i].changedAt.toLocal()))} · '
-                              '${_money(vm.revisions.value[i].snapshot.amountRub)}',
-                              style: AppTheme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ],
-                      ),
+                child: CashflowRevisionList(
+                  revisions: vm.revisions.value,
+                  formatMoney: _money,
+                ),
               ),
               if (vm.canRestore) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -116,14 +93,6 @@ class _AuditCashflowScreenState extends State<AuditCashflowScreen> {
       ),
     );
   }
-
-  static String _action(AppLocalizations l10n, RevisionAction action) =>
-      switch (action) {
-        RevisionAction.create => l10n.revisionActionCreate,
-        RevisionAction.edit => l10n.revisionActionEdit,
-        RevisionAction.delete => l10n.revisionActionDelete,
-        RevisionAction.restore => l10n.revisionActionRestore,
-      };
 
   static String _money(Money money) => const MoneyFormatter().format(
     money,

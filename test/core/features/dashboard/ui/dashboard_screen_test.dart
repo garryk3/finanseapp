@@ -66,6 +66,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
@@ -3028,5 +3029,29 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
+  });
+  testWidgets('24.15: подписи блоков Главной крупнее — роль titleLarge', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      width: 1000,
+      total: _rubles(100),
+      snapshots: [_snapshot(1, _rubles(100), endDate: LocalDate(2026, 11, 18))],
+    );
+
+    for (final label in [
+      l10n.dashboardOverview,
+      l10n.dashboardCashflowTitle,
+      l10n.dashboardInfoTitle,
+      l10n.dashboardOverdueTitle,
+      l10n.dashboardGoalsTitle,
+      l10n.dashboardRecentTitle,
+    ]) {
+      final text = find.text(label).first;
+      final widget = tester.widget<Text>(text);
+      final expected = AppTheme.of(tester.element(text)).textTheme.titleLarge;
+      expect(widget.style?.fontSize, expected.fontSize, reason: label);
+    }
   });
 }
