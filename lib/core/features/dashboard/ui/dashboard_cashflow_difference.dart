@@ -145,17 +145,20 @@ class DashboardCashflowDifference extends StatelessWidget {
     }
 
     if (embedded) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppText(
-            l10n.dashboardCashflowDifferenceTitle,
-            style: textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          content,
-        ],
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppText(
+              l10n.dashboardCashflowDifferenceTitle,
+              style: textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            content,
+          ],
+        ),
       );
     }
     return AppSection(

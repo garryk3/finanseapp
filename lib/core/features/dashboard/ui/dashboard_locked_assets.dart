@@ -83,46 +83,68 @@ class DashboardLockedAssets extends StatelessWidget {
         style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
       );
     }
-    final body = Row(
+    final valueBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              value,
-              if (subtitle != null) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                AppText(subtitle, style: secondary),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        AppIconButton(
-          icon: shadcn.LucideIcons.info,
-          tooltip: l10n.dashboardLockedInfoLabel,
-          onPressed: () => _showInfo(context),
-        ),
+        value,
+        if (subtitle != null) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          AppText(subtitle, style: secondary),
+        ],
       ],
     );
+    final infoButton = AppIconButton(
+      icon: shadcn.LucideIcons.info,
+      tooltip: l10n.dashboardLockedInfoLabel,
+      onPressed: () => _showInfo(context),
+    );
     if (embedded) {
-      final column = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppText(l10n.dashboardLockedTitle, style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.xs),
-          body,
-        ],
+      final cell = Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText(
+                    l10n.dashboardLockedTitle,
+                    style: textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  valueBlock,
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            infoButton,
+          ],
+        ),
       );
-      return onTap == null ? column : AppInkWell(onTap: onTap, child: column);
+      if (onTap == null) return cell;
+      return AppInkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.zero,
+        child: cell,
+      );
     }
     return AppSection(
       header: l10n.dashboardLockedTitle,
       padded: false,
-      child: AppCard(onTap: onTap, child: body),
+      child: AppCard(
+        onTap: onTap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(child: valueBlock),
+            const SizedBox(width: AppSpacing.sm),
+            infoButton,
+          ],
+        ),
+      ),
     );
   }
 

@@ -56,6 +56,8 @@ import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_goal_card.dart';
+import 'package:finanseapp/uikit/app_icon_button.dart';
+import 'package:finanseapp/uikit/app_ink_well.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -1184,10 +1186,50 @@ void main() {
         expect(tax.top, greaterThan(diff.bottom));
       }
 
+      void expectInfoIconsCentered() {
+        for (final type in [
+          DashboardLockedAssets,
+          DashboardTaxEstimate,
+          DashboardSafetyCushion,
+        ]) {
+          final cellRect = tester.getRect(find.byType(type));
+          final iconRect = tester.getRect(
+            find.descendant(
+              of: find.byType(type),
+              matching: find.byType(AppIconButton),
+            ),
+          );
+          expect(
+            iconRect.center.dy,
+            closeTo(cellRect.center.dy, 1),
+            reason: '$type',
+          );
+        }
+      }
+
       expectRows();
+      expectInfoIconsCentered();
+      final lockedRect = tester.getRect(find.byType(DashboardLockedAssets));
+      final ink = find.descendant(
+        of: find.byType(DashboardLockedAssets),
+        matching: find.byType(AppInkWell),
+      );
+      expect(ink, findsOneWidget);
+      expect(tester.getRect(ink), lockedRect);
+      expect(
+        find.ancestor(
+          of: ink,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is ClipRRect && widget.borderRadius == AppRadii.card,
+          ),
+        ),
+        findsWidgets,
+      );
       await tester.tap(find.byIcon(shadcn.LucideIcons.eyeOff));
       await tester.pumpAndSettle();
       expectRows();
+      expectInfoIconsCentered();
       expect(tester.takeException(), isNull);
     },
   );

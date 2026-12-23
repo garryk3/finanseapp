@@ -101,13 +101,11 @@ class BackupSection extends StatelessWidget {
                       ],
                     );
                   }
-                  return Row(
-                    children: [
-                      for (var i = 0; i < actions.length; i++) ...[
-                        if (i > 0) const SizedBox(width: AppSpacing.sm),
-                        Expanded(child: actions[i]),
-                      ],
-                    ],
+                  return Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: actions,
                   );
                 },
               ),

@@ -80,14 +80,17 @@ class DashboardSafetyCushion extends StatelessWidget {
         ],
       );
       if (embedded) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppText(l10n.dashboardSafetyTitle, style: textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            errorBody,
-          ],
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText(l10n.dashboardSafetyTitle, style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              errorBody,
+            ],
+          ),
         );
       }
       return AppSection(
@@ -183,76 +186,84 @@ class DashboardSafetyCushion extends StatelessWidget {
       if (!hidden || cushion.reached) statusText,
     ].join('. ');
 
-    final body = Semantics(
+    final contentColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showRunwayLabel)
+          AppText(l10n.dashboardSafetyRunway, style: secondary),
+        if (showRunwayLabel) const SizedBox(height: AppSpacing.xxs),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: AppText(phrase, style: textTheme.headlineSmall),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        // D21.4/H3: подпись среднего расхода остаётся читаемой —
+        // блюрится только сумма.
+        Wrap(
+          spacing: AppSpacing.xxs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            AppText(l10n.dashboardSafetyAvgExpensesLabel, style: secondary),
+            AppAmountBlur(child: AppText(avgAmount, style: secondary)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        status,
+      ],
+    );
+    final semanticContent = Semantics(
       container: true,
       excludeSemantics: true,
       label: semanticsLabel,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (showRunwayLabel)
-                  AppText(l10n.dashboardSafetyRunway, style: secondary),
-                if (showRunwayLabel) const SizedBox(height: AppSpacing.xxs),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: AppText(phrase, style: textTheme.headlineSmall),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                // D21.4/H3: подпись среднего расхода остаётся читаемой —
-                // блюрится только сумма.
-                Wrap(
-                  spacing: AppSpacing.xxs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    AppText(
-                      l10n.dashboardSafetyAvgExpensesLabel,
-                      style: secondary,
-                    ),
-                    AppAmountBlur(child: AppText(avgAmount, style: secondary)),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                status,
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          AppIconButton(
-            icon: shadcn.LucideIcons.info,
-            tooltip: tooltip,
-            onPressed: () => _showInfo(context, tooltip),
-          ),
-        ],
-      ),
+      child: contentColumn,
+    );
+    final infoButton = AppIconButton(
+      icon: shadcn.LucideIcons.info,
+      tooltip: tooltip,
+      onPressed: () => _showInfo(context, tooltip),
     );
     if (embedded) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppText(l10n.dashboardSafetyTitle, style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.xs),
-          body,
-        ],
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText(
+                    l10n.dashboardSafetyTitle,
+                    style: textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  semanticContent,
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            infoButton,
+          ],
+        ),
       );
     }
     return AppSection(
       header: l10n.dashboardSafetyTitle,
       padded: false,
-      // Как у налога/заблокированных активов: иконка «i» в строке
-      // контента справа сверху (crossAxisAlignment: start), без
-      // Stack/Positioned и резерва 48×48 (24.11).
-      child: Semantics(
-        container: true,
-        excludeSemantics: true,
-        label: semanticsLabel,
-        child: AppCard(child: body),
+      // Как у налога/заблокированных активов: иконка «i» по центру
+      // карточки справа (24.11/24.14), без Stack/Positioned.
+      child: AppCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(child: semanticContent),
+            const SizedBox(width: AppSpacing.sm),
+            infoButton,
+          ],
+        ),
       ),
     );
   }

@@ -56,6 +56,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final bottomInset = AppScaffold.bottomNavigationBarInsetOf(context);
     return AppScaffold(
       title: l10n.baseCurrencyTitle,
       // Базовая валюта — L3 под списком валют: крошки (22.46).
@@ -112,7 +113,12 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md + bottomInset,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
