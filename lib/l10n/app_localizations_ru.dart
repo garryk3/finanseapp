@@ -2228,6 +2228,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String get monthDecember => 'Декабрь';
 
   @override
+  String get monthShortJanuary => 'Янв';
+
+  @override
+  String get monthShortFebruary => 'Фев';
+
+  @override
+  String get monthShortMarch => 'Мар';
+
+  @override
+  String get monthShortApril => 'Апр';
+
+  @override
+  String get monthShortMay => 'Май';
+
+  @override
+  String get monthShortJune => 'Июн';
+
+  @override
+  String get monthShortJuly => 'Июл';
+
+  @override
+  String get monthShortAugust => 'Авг';
+
+  @override
+  String get monthShortSeptember => 'Сен';
+
+  @override
+  String get monthShortOctober => 'Окт';
+
+  @override
+  String get monthShortNovember => 'Ноя';
+
+  @override
+  String get monthShortDecember => 'Дек';
+
+  @override
   String get dashboardHideAmounts => 'Скрыть суммы';
 
   @override

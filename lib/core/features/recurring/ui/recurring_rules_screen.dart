@@ -145,7 +145,6 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
             final currencies = vm.currencies.value;
             final pendingIds = vm.ratePending.value;
             return AppListView.builder(
-              padding: const EdgeInsets.only(bottom: 88),
               itemCount: rules.length,
               itemBuilder: (context, index) {
                 final rule = rules[index];

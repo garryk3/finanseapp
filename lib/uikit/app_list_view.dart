@@ -1,16 +1,17 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
-import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_bottom_inset.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Ленивый или фиксированный список. Для неограниченных журналов используется
 /// `.builder` (DESIGN.md §4: lazy builder для journals).
 ///
-/// Внутри shell с плавающим нижним баром (24.1.1) к нижнему padding
-/// автоматически добавляется высота бара (`bottomNavigationBarInsetOf`),
-/// поэтому последние строки, поля и кнопки форм не перекрываются баром.
-/// Собственный нижний отступ экрана (в т.ч. запас под FAB) сохраняется.
+/// Нижний padding единый (25.5 через [AppBottomInset.paddingOf]): собственный
+/// `bottom` (не меньше [AppSpacing.xl]) + inset плавающего бара навигации и
+/// запас под FAB текущей страницы (`AppScaffold.bottomContentInsetOf`).
+/// Поэтому последние строки, поля и кнопки форм не перекрываются баром/FAB;
+/// магические `bottom: 88` на экранах больше не нужны.
 ///
 /// Экраны: все списки приложения — журналы Операций/Активов/Целей, Ещё,
 /// Настройки, формы, Аудит, результаты поиска.
@@ -43,18 +44,9 @@ class AppListView extends StatelessWidget {
   final ScrollPhysics? physics;
   final ScrollController? controller;
 
-  EdgeInsetsGeometry? _resolvePadding(BuildContext context) {
-    final inset = AppScaffold.bottomNavigationBarInsetOf(context);
-    if (inset <= 0) return padding;
-    final resolved = (padding ?? EdgeInsets.zero).resolve(
-      Directionality.of(context),
-    );
-    return resolved.copyWith(bottom: resolved.bottom + inset);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final effectivePadding = _resolvePadding(context);
+    final effectivePadding = AppBottomInset.paddingOf(context, padding);
     final builder = itemBuilder;
     if (builder != null) {
       return ListView.builder(

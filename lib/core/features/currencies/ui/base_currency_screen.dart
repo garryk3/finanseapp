@@ -4,6 +4,7 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/uikit/app_bottom_inset.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -56,7 +57,6 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bottomInset = AppScaffold.bottomNavigationBarInsetOf(context);
     return AppScaffold(
       title: l10n.baseCurrencyTitle,
       // Базовая валюта — L3 под списком валют: крошки (22.46).
@@ -112,24 +112,26 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md + bottomInset,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppText(l10n.baseCurrencyHint),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppButton(
-                      label: l10n.baseCurrencySave,
-                      pending: _viewModel.busy.value,
-                      onPressed: _viewModel.busy.value ? null : _save,
-                    ),
-                  ],
+              AppBottomInset(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppText(l10n.baseCurrencyHint),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppButton(
+                        label: l10n.baseCurrencySave,
+                        pending: _viewModel.busy.value,
+                        onPressed: _viewModel.busy.value ? null : _save,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

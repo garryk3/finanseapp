@@ -100,8 +100,12 @@ abstract final class AppRadii {
   Исключение из 48dp только для этих контролов; standalone иконки, FAB, primary CTA,
   `AppSwitch`, list actions и очистка поиска (ширина) остаются ≥48dp. `AppButton`:
   визуальная высота 32dp (`compactButtonHeight`) в хит-зоне 48dp — тап по полосе
-  хит-зоны срабатывает; action-варианты (кроме `text`) — не уже 160dp
-  (`buttonMinWidth`, 24.1.1).
+  хит-зоны срабатывает; вертикальный padding компактный (0dp), чтобы подписи
+  не обрезались при AdaptiveScaling mobile 1.25 (25.2); action-варианты (кроме
+  `text`) — не уже 160dp (`buttonMinWidth`, 24.1.1).
+- Нижний отступ над плавающим баром — единый `AppBottomInset` (25.5): высота
+  бара + SafeArea + запас под FAB текущей страницы + 24dp; `AppListView`
+  применяет автоматически, `SingleChildScrollView`/футеры — виджетом.
 - Elevation преимущественно 0; иерархия через surfaceContainer roles и 1dp outlineVariant.
 - FAB — композиция shadcn `PrimaryButton` внутри тела `AppScaffold`
   (`Positioned` справа внизу, отступ 16); декоративных теней нет, тени определяет
@@ -130,7 +134,7 @@ textMuted 12, lead/h4 14, textLarge 15.
 
 | Назначение | Theme style |
 |---|---|
-| Page title | headlineSmall / AppTopAppBar large |
+| Page title | headlineMedium / AppTopAppBar (25.1: 20sp) |
 | Section title | titleMedium |
 | Card/asset title | titleSmall |
 | Body, list | bodyMedium |

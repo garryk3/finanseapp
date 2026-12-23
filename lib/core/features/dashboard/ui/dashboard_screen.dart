@@ -19,6 +19,7 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_bottom_inset.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
@@ -206,7 +207,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
     ];
     final staleDate = vm.staleRateDate.value;
-    final bottomBarInset = AppScaffold.bottomNavigationBarInsetOf(context);
     final infoCells = <Widget>[
       if (vm.cashflowDifference.value != null ||
           vm.cashflowDifferenceError.value != null)
@@ -365,34 +365,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? AppSpacing.md
             : AppSpacing.sm;
         return SingleChildScrollView(
-          // FAB (24.13) и плавающий нижний бар (24.1): последний блок
-          // остаётся над ними.
-          padding: EdgeInsets.only(
-            top: AppSpacing.sm,
-            bottom:
-                AppSpacing.sm +
-                bottomBarInset +
-                AppSpacing.md +
-                AppSpacing.minTouchTarget,
-          ),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.contentMaxWidth,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenPadding(width),
+          // FAB (24.13) и плавающий нижний бар (24.1): единый
+          // AppBottomInset добавляет высоту бара + запас под FAB + зазор 24
+          // (25.5), последний блок остаётся над ними.
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: AppBottomInset(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSpacing.contentMaxWidth,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < blocks.length; i++) ...[
-                      if (i > 0) SizedBox(height: gap),
-                      blocks[i],
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screenPadding(width),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < blocks.length; i++) ...[
+                        if (i > 0) SizedBox(height: gap),
+                        blocks[i],
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

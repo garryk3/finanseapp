@@ -1,5 +1,7 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
@@ -221,6 +223,73 @@ void main() {
       );
       expect(semantics.value, 'Выполняется');
     });
+
+    testWidgets(
+      '25.2: AdaptiveScaling Android и шрифт 1.3 — подписи вариантов не обрезаются',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(() {
+          debugDefaultTargetPlatformOverride = null;
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+        for (final variant in <AppButtonVariant>[
+          AppButtonVariant.filled,
+          AppButtonVariant.tonal,
+          AppButtonVariant.outlined,
+          AppButtonVariant.text,
+          AppButtonVariant.destructive,
+        ]) {
+          await tester.pumpWidget(
+            testApp(
+              Align(
+                alignment: Alignment.topLeft,
+                child: AppButton(
+                  label: 'Сохранить',
+                  variant: variant,
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          final button = find.byType(shadcn.Button);
+          final buttonRect = tester.getRect(button);
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: button, matching: find.byType(RichText)).first,
+          );
+          final painter = TextPainter(
+            text: paragraph.text,
+            textDirection: paragraph.textDirection,
+            textScaler: paragraph.textScaler,
+            maxLines: paragraph.maxLines,
+            textHeightBehavior: paragraph.textHeightBehavior,
+          )..layout();
+          addTearDown(painter.dispose);
+          expect(
+            paragraph.size.height,
+            greaterThanOrEqualTo(painter.height - 0.5),
+            reason: '$variant: RenderParagraph не вжат по высоте',
+          );
+          final labelRect = tester.getRect(find.text('Сохранить'));
+          expect(
+            labelRect.top,
+            greaterThanOrEqualTo(buttonRect.top - 0.5),
+            reason: '$variant: верх подписи внутри кнопки',
+          );
+          expect(
+            labelRect.bottom,
+            lessThanOrEqualTo(buttonRect.bottom + 0.5),
+            reason: '$variant: низ подписи внутри кнопки',
+          );
+          expect(
+            buttonRect.height,
+            closeTo(AppSpacing.compactButtonHeight, 0.5),
+            reason: '$variant: визуальная высота 32dp',
+          );
+        }
+      },
+    );
 
     testWidgets('destructive использует destructive-роль, filled — primary', (
       tester,
@@ -875,10 +944,14 @@ void main() {
         AppScaffold.bottomNavigationBarInsetOf(bodyContext),
         closeTo(barHeight, 0.5),
       );
+      expect(
+        AppScaffold.bottomContentInsetOf(bodyContext),
+        closeTo(barHeight, 0.5),
+      );
     });
 
     testWidgets(
-      '24.1.1: AppListView сам добавляет inset бара к нижнему padding',
+      '24.1.1/25.5: AppListView добавляет inset бара и минимальный зазор 24',
       (tester) async {
         tester.view.physicalSize = const Size(400, 800);
         tester.view.devicePixelRatio = 1;
@@ -907,9 +980,11 @@ void main() {
                 as EdgeInsets;
         expect(padded.top, base.top);
         expect(padded.left, base.left);
-        expect(padded.bottom, base.bottom + footerHeight);
+        // 25.5: единый AppBottomInset — максимум из собственного bottom (16)
+        // и стандартного зазора 24 + высота бара.
+        expect(padded.bottom, AppSpacing.xl + footerHeight);
 
-        // Без бара отступ списка не меняется.
+        // Без бара остаётся стандартный нижний зазор списка 24dp.
         await tester.pumpWidget(
           testApp(
             AppScaffold(
@@ -923,7 +998,101 @@ void main() {
         final plain =
             tester.widget<ListView>(find.byType(ListView).last).padding!
                 as EdgeInsets;
-        expect(plain.bottom, base.bottom);
+        expect(plain.bottom, AppSpacing.xl);
+      },
+    );
+
+    testWidgets(
+      '25.5: AppListView и AppBottomInset учитывают бар + запас под FAB',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final barHeight =
+            AppNavigationBar.height + AppNavigationBar.bottomMargin;
+        late BuildContext bodyContext;
+        await tester.pumpWidget(
+          testApp(
+            AppScaffold(
+              bottomNavigationBar: AppNavigationBar(
+                destinations: destinations,
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+              body: AppScaffold(
+                floatingActionButton: AppFloatingActionButton(
+                  icon: shadcn.LucideIcons.plus,
+                  tooltip: 'Добавить',
+                ),
+                body: Builder(
+                  builder: (context) {
+                    bodyContext = context;
+                    return AppListView(
+                      children: const <Widget>[SizedBox(height: 1200)],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(
+          AppScaffold.bottomNavigationBarInsetOf(bodyContext),
+          closeTo(barHeight, 0.5),
+        );
+        expect(
+          AppScaffold.bottomContentInsetOf(bodyContext),
+          closeTo(barHeight + AppSpacing.fabClearance, 0.5),
+        );
+        final padded =
+            tester.widget<ListView>(find.byType(ListView).last).padding!
+                as EdgeInsets;
+        expect(
+          padded.bottom,
+          closeTo(AppSpacing.xl + barHeight + AppSpacing.fabClearance, 0.5),
+        );
+
+        // Футер страницы через AppBottomInset получает тот же inset.
+        await tester.pumpWidget(
+          testApp(
+            AppScaffold(
+              bottomNavigationBar: AppNavigationBar(
+                destinations: destinations,
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+              body: AppScaffold(
+                floatingActionButton: AppFloatingActionButton(
+                  icon: shadcn.LucideIcons.plus,
+                  tooltip: 'Добавить',
+                ),
+                body: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    AppBottomInset(
+                      child: SizedBox(
+                        key: ValueKey('footer'),
+                        height: 32,
+                        width: double.infinity,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final footer = tester.getRect(find.byKey(const ValueKey('footer')));
+        // Низ футера: 800 - (barHeight + fabClearance + 24).
+        expect(
+          footer.bottom,
+          closeTo(
+            800 - (barHeight + AppSpacing.fabClearance + AppSpacing.xl),
+            0.5,
+          ),
+        );
       },
     );
 

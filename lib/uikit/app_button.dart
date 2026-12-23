@@ -41,6 +41,21 @@ class AppButton extends StatelessWidget {
   /// Семантический статус pending — переопределяется feature (l10n).
   final String pendingLabel;
 
+  /// Компактный вертикальный padding (25.2): на мобильной платформе
+  /// shadcn масштабирует дефолтные 8dp до 10dp сверху/снизу, и внутри
+  /// визуальной высоты 32dp текст обрезается. Горизонтальный отступ остаётся
+  /// единым для всех вариантов, вертикальный — 0: высоту задаёт SizedBox.
+  static const EdgeInsetsGeometry _compactPadding = EdgeInsets.symmetric(
+    horizontal: AppSpacing.sm,
+    vertical: 0,
+  );
+
+  static EdgeInsetsGeometry _compactButtonPadding(
+    BuildContext context,
+    Set<WidgetState> states,
+    EdgeInsetsGeometry defaultValue,
+  ) => _compactPadding;
+
   @override
   Widget build(BuildContext context) {
     final scheme = AppTheme.of(context).colorScheme;
@@ -77,17 +92,17 @@ class AppButton extends StatelessWidget {
       ],
     );
     final button = switch (variant) {
-      AppButtonVariant.filled => PrimaryButton(
-        onPressed: callback,
-        child: content,
+      AppButtonVariant.filled => ComponentTheme<PrimaryButtonTheme>(
+        data: PrimaryButtonTheme(padding: _compactButtonPadding),
+        child: PrimaryButton(onPressed: callback, child: content),
       ),
+      // Tonal остаётся на shadcn `Button.secondary`: заливка из семантических
+      // токенов M3 (secondaryContainer/onSecondaryContainer), отличается от
+      // outlined (22.9). Padding переопределён, чтобы не обрезать подпись.
       AppButtonVariant.tonal => Button.secondary(
         onPressed: callback,
-        // В 22.4 tonal ушёл на shadcn `SecondaryButton` (нейтральный
-        // `secondary` ≈ фон карточки) и перестал отличаться от `outlined`
-        // (22.9). Возвращаем заливку тональной кнопки из семантических
-        // токенов M3: secondaryContainer/onSecondaryContainer.
         style: ButtonStyle.secondary()
+            .withPadding(padding: _compactPadding)
             .withBackgroundColor(
               color: scheme.secondaryContainer,
               hoverColor: Color.alphaBlend(
@@ -106,14 +121,17 @@ class AppButton extends StatelessWidget {
             ),
         child: content,
       ),
-      AppButtonVariant.outlined => OutlineButton(
-        onPressed: callback,
-        child: content,
+      AppButtonVariant.outlined => ComponentTheme<OutlineButtonTheme>(
+        data: OutlineButtonTheme(padding: _compactButtonPadding),
+        child: OutlineButton(onPressed: callback, child: content),
       ),
-      AppButtonVariant.text => TextButton(onPressed: callback, child: content),
-      AppButtonVariant.destructive => DestructiveButton(
-        onPressed: callback,
-        child: content,
+      AppButtonVariant.text => ComponentTheme<TextButtonTheme>(
+        data: TextButtonTheme(padding: _compactButtonPadding),
+        child: TextButton(onPressed: callback, child: content),
+      ),
+      AppButtonVariant.destructive => ComponentTheme<DestructiveButtonTheme>(
+        data: DestructiveButtonTheme(padding: _compactButtonPadding),
+        child: DestructiveButton(onPressed: callback, child: content),
       ),
     };
     // Компактная визуальная кнопка 32dp (24.2) внутри хит-зоны 48dp

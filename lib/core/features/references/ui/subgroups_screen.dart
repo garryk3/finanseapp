@@ -149,7 +149,6 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
 
   Widget _list(List<SubgroupItem> items, AppLocalizations l10n) =>
       AppListView.builder(
-        padding: const EdgeInsets.only(bottom: 88),
         itemCount: items.length,
         itemBuilder: (context, index) {
           final item = items[index];

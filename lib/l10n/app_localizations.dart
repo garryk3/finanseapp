@@ -4091,6 +4091,78 @@ abstract class AppLocalizations {
   /// **'Декабрь'**
   String get monthDecember;
 
+  /// Короткая подпись месяца на графике (25.3): январь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Янв'**
+  String get monthShortJanuary;
+
+  /// Короткая подпись месяца на графике (25.3): февраль.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фев'**
+  String get monthShortFebruary;
+
+  /// Короткая подпись месяца на графике (25.3): март.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мар'**
+  String get monthShortMarch;
+
+  /// Короткая подпись месяца на графике (25.3): апрель.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апр'**
+  String get monthShortApril;
+
+  /// Короткая подпись месяца на графике (25.3): май.
+  ///
+  /// In ru, this message translates to:
+  /// **'Май'**
+  String get monthShortMay;
+
+  /// Короткая подпись месяца на графике (25.3): июнь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июн'**
+  String get monthShortJune;
+
+  /// Короткая подпись месяца на графике (25.3): июль.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июл'**
+  String get monthShortJuly;
+
+  /// Короткая подпись месяца на графике (25.3): август.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авг'**
+  String get monthShortAugust;
+
+  /// Короткая подпись месяца на графике (25.3): сентябрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сен'**
+  String get monthShortSeptember;
+
+  /// Короткая подпись месяца на графике (25.3): октябрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окт'**
+  String get monthShortOctober;
+
+  /// Короткая подпись месяца на графике (25.3): ноябрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноя'**
+  String get monthShortNovember;
+
+  /// Короткая подпись месяца на графике (25.3): декабрь.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дек'**
+  String get monthShortDecember;
+
   /// Тултип иконки, прячущей денежные суммы на главной блюром.
   ///
   /// In ru, this message translates to:
