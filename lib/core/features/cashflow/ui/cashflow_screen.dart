@@ -510,6 +510,8 @@ class _CashflowScreenState extends State<CashflowScreen> {
         if (index == 0) {
           return Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
+            // 24.7: при фильтре вида операции показываем только выбранную
+            // метрику — иначе расход в «Доходе» рисуется ложным нулём.
             child: AppCashflowSummary(
               incomeText: _rub(totals.income),
               expenseText: _rub(totals.expense),
@@ -520,6 +522,9 @@ class _CashflowScreenState extends State<CashflowScreen> {
               incomeLabel: l10n.cashflowTotalsIncome,
               expenseLabel: l10n.cashflowTotalsExpense,
               netLabel: l10n.cashflowTotalsNet,
+              showIncome: vm.kind.value != CashflowKind.expense,
+              showExpense: vm.kind.value != CashflowKind.income,
+              showNet: vm.kind.value == null,
             ),
           );
         }

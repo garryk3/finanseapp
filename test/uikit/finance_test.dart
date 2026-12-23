@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_theme_tokens.dart';
+import 'package:finanseapp/uikit/app_amount_blur.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -362,6 +364,58 @@ void main() {
       expect(find.text('150 000,00 ₽'), findsOneWidget);
       expect(find.text('90 000,00 ₽'), findsOneWidget);
       expect(find.text('+60 000,00 ₽'), findsOneWidget);
+      expect(find.text('Ноябрь 2026'), findsOneWidget);
+    });
+
+    testWidgets('24.7: подмножество метрик — только выбранная', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          const SizedBox(
+            width: 360,
+            child: AppCashflowSummary(
+              incomeText: '150 000,00 ₽',
+              expenseText: '90 000,00 ₽',
+              netText: '+60 000,00 ₽',
+              periodLabel: 'Ноябрь 2026',
+              showExpense: false,
+              showNet: false,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Доход'), findsOneWidget);
+      expect(find.text('150 000,00 ₽'), findsOneWidget);
+      expect(find.text('Расход'), findsNothing);
+      expect(find.text('90 000,00 ₽'), findsNothing);
+      expect(find.text('Итог'), findsNothing);
+      expect(find.text('+60 000,00 ₽'), findsNothing);
+      expect(find.text('Ноябрь 2026'), findsOneWidget);
+    });
+
+    testWidgets('24.7: скрытые суммы остаются замаскированными', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          const SizedBox(
+            width: 360,
+            child: AppMoneyVisibility(
+              hidden: true,
+              child: AppCashflowSummary(
+                incomeText: '150 000,00 ₽',
+                expenseText: '90 000,00 ₽',
+                netText: '+60 000,00 ₽',
+                periodLabel: 'Ноябрь 2026',
+                showExpense: false,
+                showNet: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('150 000,00 ₽'), findsNothing);
+      expect(find.text('90 000,00 ₽'), findsNothing);
+      expect(find.text(AppAmountBlur.hiddenDots), findsWidgets);
       expect(find.text('Ноябрь 2026'), findsOneWidget);
     });
   });

@@ -68,14 +68,19 @@ class AppCashflowSummary extends StatelessWidget {
   const AppCashflowSummary({
     super.key, required this.incomeText, required this.expenseText,
     required this.netText, required this.periodLabel,
-  });
+    this.showIncome = true, this.showExpense = true, this.showNet = true,
+  }) : assert(showIncome || showExpense || showNet);
   final String incomeText, expenseText, netText, periodLabel;
+  final bool showIncome, showExpense, showNet;
 }
 ```
 
 Знак `−` и directionLabel обязательны при уменьшении, цвет не единственный канал. Expense
 использует tertiary, error не выбирается. Summary на compact — вертикальные metrics;
-expanded — три равных column, значения не обрезаются.
+expanded — равные column видимых metrics, значения не обрезаются. В журнале
+Операций при фильтре вида (24.7) показывается только выбранная метрика
+(«Доход» — доход, «Расход» — расход), при «Все» — все три; скрытые метрики и
+нули не рисуются.
 
 ## 2. Активы и операции
 

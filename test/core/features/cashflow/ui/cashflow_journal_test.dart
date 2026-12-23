@@ -23,6 +23,7 @@ import 'package:finanseapp/core/features/categories/domain/category_repository.d
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_cashflow_summary.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_filter_field.dart';
@@ -272,14 +273,19 @@ void main() {
     expect(find.text('Продукты'), findsOneWidget);
   });
 
-  CashflowEntry entryAt(LocalDate date, {int id = 1}) => CashflowEntry(
+  CashflowEntry entryAt(
+    LocalDate date, {
+    int id = 1,
+    CashflowKind kind = CashflowKind.expense,
+    int amountMinor = 10000,
+  }) => CashflowEntry(
     id: id,
-    kind: CashflowKind.expense,
-    categoryId: 20,
-    amount: const Money(minorUnits: 10000, currencyCode: 'RUB'),
+    kind: kind,
+    categoryId: kind == CashflowKind.income ? 10 : 20,
+    amount: Money(minorUnits: amountMinor, currencyCode: 'RUB'),
     occurredOn: date,
     rateToRub: Decimal.one,
-    amountRub: const Money(minorUnits: 10000, currencyCode: 'RUB'),
+    amountRub: Money(minorUnits: amountMinor, currencyCode: 'RUB'),
     affectsBalance: false,
     revisionNo: 1,
     createdAt: DateTime.utc(2026),
@@ -292,6 +298,89 @@ void main() {
     currencyRepository: FakeCurrencies(),
     assetRepository: FakeAssets(),
     today: LocalDate(2026, 1, 3),
+  );
+
+  testWidgets(
+    '24.7: итоги в ₽ — только выбранная метрика при фильтре вида операции',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([
+        entryAt(LocalDate(2026, 1, 2), id: 1, amountMinor: 67890),
+        entryAt(
+          LocalDate(2026, 1, 2),
+          id: 2,
+          kind: CashflowKind.income,
+          amountMinor: 12345,
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+
+      Future<void> choose(String label) async {
+        await tester.tap(find.byType(shadcn.Select<CashflowKindFilterOption>));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (w) => w is shadcn.SelectItemButton<CashflowKindFilterOption>,
+            ),
+            matching: find.text(label),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      final summary = find.byType(AppCashflowSummary);
+      Finder inSummary(String text) =>
+          find.descendant(of: summary, matching: find.text(text));
+
+      // «Все» — три метрики, как раньше.
+      expect(summary, findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsIncome), findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsExpense), findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsNet), findsOneWidget);
+
+      // «Доход» — только доход; расхода и итога (и ложного нуля) нет.
+      await choose(l10n.cashflowIncome);
+      expect(vm.kind.value, CashflowKind.income);
+      expect(find.text('Зарплата'), findsWidgets);
+      expect(inSummary(l10n.cashflowTotalsIncome), findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsExpense), findsNothing);
+      expect(inSummary(l10n.cashflowTotalsNet), findsNothing);
+      expect(find.textContaining('0,00'), findsNothing);
+
+      // «Расход» — только расход.
+      await choose(l10n.cashflowExpense);
+      expect(vm.kind.value, CashflowKind.expense);
+      expect(find.text('Продукты'), findsWidgets);
+      expect(inSummary(l10n.cashflowTotalsIncome), findsNothing);
+      expect(inSummary(l10n.cashflowTotalsExpense), findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsNet), findsNothing);
+      expect(find.textContaining('0,00'), findsNothing);
+
+      // Снова «Все» — три метрики.
+      await choose(l10n.cashflowFilterAll);
+      expect(vm.kind.value, isNull);
+      expect(inSummary(l10n.cashflowTotalsIncome), findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsExpense), findsOneWidget);
+      expect(inSummary(l10n.cashflowTotalsNet), findsOneWidget);
+    },
   );
 
   testWidgets('23.7: разделитель между операциями внутри одной даты', (
