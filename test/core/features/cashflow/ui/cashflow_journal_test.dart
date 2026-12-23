@@ -519,6 +519,72 @@ void main() {
   );
 
   testWidgets(
+    '24.4: в модалке «Все фильтры» селект категории открывается и применяет выбор',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(l10n.cashflowCategoryLabel), findsOneWidget);
+
+      // Тап по селекту категории открывает попап поверх диалога.
+      await tester.tap(find.byType(AppSelect<int>).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      final option = find.descendant(
+        of: find.byWidgetPredicate((w) => w is shadcn.SelectItemButton<int>),
+        matching: find.text('Продукты'),
+      );
+      expect(option, findsOneWidget);
+
+      await tester.tap(option);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(vm.categoryId.value, 20);
+
+      // Строковый селект валюты — тот же попап поверх диалога.
+      await tester.tap(find.byType(AppSelect<String>));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      final rub = find.descendant(
+        of: find.byWidgetPredicate((w) => w is shadcn.SelectItemButton<String>),
+        matching: find.text('RUB'),
+      );
+      expect(rub, findsOneWidget);
+      await tester.tap(rub);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(vm.currencyCode.value, 'RUB');
+
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(l10n.commonDone), findsNothing);
+      expect(find.byType(AppChip), findsWidgets);
+    },
+  );
+
+  testWidgets(
     'chip-input: выбранная категория чипом, крестик сбрасывает (22.64)',
     (tester) async {
       tester.view.physicalSize = const Size(420, 900);

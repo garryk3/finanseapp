@@ -374,6 +374,14 @@ class AppSelectControl<T> extends StatelessWidget {
         builder: (context) {
           final shadcnTheme = Theme.of(context);
           final densityGap = shadcnTheme.density.baseGap * shadcnTheme.scaling;
+          // 24.4: в модалке (`RawDialogRoute`) нет `DrawerOverlay` — на
+          // Android adaptive-конверсия попапа в drawer падала с assertion.
+          // Вне диалога DrawerOverlay есть (shadcn Scaffold), и мобильный
+          // drawer/BACK-поведение сохраняется; в диалоге — обычный
+          // anchored-попап поверх диалога.
+          final hasDrawerOverlay =
+              DrawerOverlay.maybeFind(context, true) != null ||
+              DrawerOverlay.maybeFindMessenger(context, true) != null;
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -407,10 +415,13 @@ class AppSelectControl<T> extends StatelessWidget {
                 // выше компактных 32dp (24.2).
                 expandIcon: const Icon(LucideIcons.chevronsUpDown, size: 16),
                 theme: SelectTheme(
+                  // Адаптивная конверсия в drawer — только когда в дереве
+                  // есть DrawerOverlay (24.4): в диалоге её нет, попап
+                  // открывается anchored-слоем поверх диалога.
+                  adaptiveOverlay: hasDrawerOverlay,
                   // Дефолтная конфигурация попапа Select, но без follow:
                   // follow тикает каждый кадр за якорем, и на desktop
                   // `pumpAndSettle` с открытым списком не завершается.
-                  // На мобильной платформе конверсия в drawer не страдает.
                   overlayConfiguration: PopoverConfiguration(
                     follow: false,
                     offset: Offset(0, densityGap),
