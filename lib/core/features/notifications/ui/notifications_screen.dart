@@ -17,6 +17,7 @@ import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
@@ -140,40 +141,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             );
           }
           final hasUnread = items.any((item) => item.isUnread);
-          return Column(
-            children: [
-              if (hasUnread)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: AppButton(
-                      label: l10n.notificationsMarkAllRead,
-                      variant: AppButtonVariant.text,
-                      onPressed: () => unawaited(vm.markAllRead()),
+          return AppScrollAwareSection(
+            header: hasUnread
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
                     ),
-                  ),
-                ),
-              Expanded(
-                child: AppListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _tile(context, l10n, vm, items[index]),
-                      if (index < items.length - 1)
-                        const AppDivider(
-                          indent: AppSpacing.md,
-                          endIndent: AppSpacing.md,
-                        ),
-                    ],
-                  ),
-                ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: AppButton(
+                        label: l10n.notificationsMarkAllRead,
+                        variant: AppButtonVariant.text,
+                        onPressed: () => unawaited(vm.markAllRead()),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+            child: AppListView.builder(
+              itemCount: items.length,
+              itemBuilder: (context, index) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _tile(context, l10n, vm, items[index]),
+                  if (index < items.length - 1)
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
+                    ),
+                ],
               ),
-            ],
+            ),
           );
         },
       ),

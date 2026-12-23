@@ -165,6 +165,8 @@ class _AppScrollAwareSectionState extends State<AppScrollAwareSection> {
   Widget build(BuildContext context) {
     return AppScrollAwareArea(
       builder: (context, scroll) => Column(
+        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           AppScrollAwareHeader(
             controller: scroll,

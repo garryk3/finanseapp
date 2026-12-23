@@ -414,4 +414,46 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     },
   );
+  testWidgets(
+    '24.10: «Прочитать все» скрывается вниз и возвращается на скролле вверх',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      for (var i = 0; i < 20; i++) {
+        await repository.addIfAbsent(
+          type: AppNotificationType.goalReached,
+          occurredOn: LocalDate(2026, 12, 20),
+          dedupeKey: 'goal_scroll_$i',
+          payload: {'goalId': i + 1, 'name': 'Цель $i'},
+        );
+      }
+      final vm = NotificationsViewModel(repository: repository);
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: NotificationsScreen(viewModel: vm),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final markAll = find.text(l10n.notificationsMarkAllRead);
+      expect(markAll.hitTestable(), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(markAll.hitTestable(), findsNothing);
+
+      await tester.drag(find.byType(ListView), const Offset(0, 150));
+      await tester.pumpAndSettle();
+      expect(markAll.hitTestable(), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 20));
+    },
+  );
 }

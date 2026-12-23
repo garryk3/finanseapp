@@ -14,6 +14,7 @@ import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
@@ -80,30 +81,35 @@ class _AuditScreenState extends State<AuditScreen> {
               ? vm.transactions.value
               : vm.restorableEntries;
           final rowCount = loading || items.isEmpty ? 1 : items.length;
-          return AppListView.builder(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-            itemCount: rowCount + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) return _tabs(l10n, vm);
-              if (loading) {
-                return Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Center(
-                    child: AppSpinner(semanticLabel: l10n.commonLoading),
-                  ),
-                );
-              }
-              if (items.isEmpty) {
-                return AppEmptyState(
-                  icon: shadcn.LucideIcons.trash2,
-                  title: l10n.auditEmptyTitle,
-                  message: l10n.auditEmptyMessage,
-                );
-              }
-              return _kind == AuditKind.assetTransaction
-                  ? _transactionTile(vm, l10n, index - 1)
-                  : _entryTile(vm, l10n, index - 1);
-            },
+          return AppScrollAwareSection(
+            header: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: _tabs(l10n, vm),
+            ),
+            child: AppListView.builder(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              itemCount: rowCount,
+              itemBuilder: (context, index) {
+                if (loading) {
+                  return Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Center(
+                      child: AppSpinner(semanticLabel: l10n.commonLoading),
+                    ),
+                  );
+                }
+                if (items.isEmpty) {
+                  return AppEmptyState(
+                    icon: shadcn.LucideIcons.trash2,
+                    title: l10n.auditEmptyTitle,
+                    message: l10n.auditEmptyMessage,
+                  );
+                }
+                return _kind == AuditKind.assetTransaction
+                    ? _transactionTile(vm, l10n, index)
+                    : _entryTile(vm, l10n, index);
+              },
+            ),
           );
         },
       ),
