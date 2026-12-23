@@ -9,9 +9,11 @@ import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_metric.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
-/// Итоги денежного потока за период: три метрики (доход/расход/итог).
-/// Compact — вертикальный стек, expanded (>=600dp) — три равные колонки,
-/// значения не обрезаются (finance.md §1).
+/// Итоги денежного потока за период: доход/расход/итог. Можно оставить
+/// подмножество метрик (`showIncome`/`showExpense`/`showNet`, 24.7): при
+/// фильтре «Доход» показывается только доход, «Расход» — только расход,
+/// «Все» — все три (значения по умолчанию). Compact — вертикальный стек,
+/// expanded (>=600dp) — равные колонки, значения не обрезаются (finance.md §1).
 ///
 /// Экраны: Dashboard (cashflow месяца), Операции (summary cashflow-вкладки),
 /// Аналитика (итоги выбранного периода).
@@ -26,7 +28,10 @@ class AppCashflowSummary extends StatelessWidget {
     this.expenseLabel = 'Расход',
     this.netLabel = 'Итог',
     this.onTap,
-  });
+    this.showIncome = true,
+    this.showExpense = true,
+    this.showNet = true,
+  }) : assert(showIncome || showExpense || showNet);
 
   final String incomeText, expenseText, netText, periodLabel;
   final VoidCallback? onTap;
@@ -35,22 +40,28 @@ class AppCashflowSummary extends StatelessWidget {
   /// переопределить (l10n-правило design/README.md).
   final String incomeLabel, expenseLabel, netLabel;
 
+  /// Видимость метрик (24.7): при фильтре вида операций показывается только
+  /// выбранная метрика, чтобы не рисовать ложный ноль.
+  final bool showIncome, showExpense, showNet;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = AppTheme.of(context).textTheme;
     final scheme = AppTheme.of(context).colorScheme;
     final metrics = <AppMetric>[
-      AppMetric(
-        label: incomeLabel,
-        value: incomeText,
-        tone: AppMoneyTone.income,
-      ),
-      AppMetric(
-        label: expenseLabel,
-        value: expenseText,
-        tone: AppMoneyTone.expense,
-      ),
-      AppMetric(label: netLabel, value: netText),
+      if (showIncome)
+        AppMetric(
+          label: incomeLabel,
+          value: incomeText,
+          tone: AppMoneyTone.income,
+        ),
+      if (showExpense)
+        AppMetric(
+          label: expenseLabel,
+          value: expenseText,
+          tone: AppMoneyTone.expense,
+        ),
+      if (showNet) AppMetric(label: netLabel, value: netText),
     ];
     return AppCard(
       onTap: onTap,
