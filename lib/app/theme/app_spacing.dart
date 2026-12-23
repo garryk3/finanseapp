@@ -41,16 +41,14 @@ abstract final class AppSpacing {
   /// сжимаются по длине подписи. Text-навигация (variant text) не ограничена.
   static const double buttonMinWidth = 160;
 
-  /// Стандартный нижний зазор скроллируемого контента над плавающим баром
-  /// навигации (25.5): добавляется к высоте бара и запасу под FAB.
-  static const double scrollBottomGap = xl;
+  /// Стандартный нижний зазор (24dp) скроллируемого контента над плавающим
+  /// баром навигации (25.5): добавляется к высоте бара и запасу под FAB
+  /// единым `AppBottomInset`/`AppListView`.
+  static const double scrollBottomGap = lg;
 
   /// Запас под FAB внизу скроллируемого контента (25.5): визуальная высота
   /// FAB + воздух над плавающим баром; применяется единым `AppBottomInset`.
   static const double fabClearance = minTouchTarget + md;
-
-  /// Нижний padding скроллов: единый `AppBottomInset` (25.5) добавляет этот
-  /// зазор к высоте бара/FAB на всех списках и футерах.
 
   /// Максимальная ширина контентных сеток (dashboard, аналитика).
   static const double contentMaxWidth = 1200;

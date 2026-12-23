@@ -12,7 +12,8 @@ import 'package:flutter/widgets.dart';
 /// ([AppScaffold.bottomContentInsetOf]). `AppListView` применяет
 /// [paddingOf] автоматически; `SingleChildScrollView` и фиксированные футеры
 /// оборачивают контент этим виджетом. Стандартный зазор над баром —
-/// [AppSpacing.xl]; собственный больший отступ списка сохраняется.
+/// [AppSpacing.scrollBottomGap] (24dp); собственный больший отступ списка
+/// сохраняется.
 class AppBottomInset extends StatelessWidget {
   const AppBottomInset({
     super.key,

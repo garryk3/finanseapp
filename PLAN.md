@@ -171,10 +171,11 @@
   магический `bottom: 88`; остальные экраны используют разные 0/16/24/88.
 - **Суть:** ввести единый uikit-компонент `AppBottomInset` (нижний отступ =
   высота плавающего бара + запас под FAB при его наличии + стандартный зазор
-  `AppSpacing.xl`), а `AppScaffold` — провайдер суммарного content-inset с
-  учётом вложенных страниц (shell-бар + FAB текущей страницы). `AppListView`
-  использует общий расчёт (`bottom = max(собственный bottom, xl) +
-  contentInset`), `SingleChildScrollView`/футеры — виджет `AppBottomInset`.
+  `AppSpacing.scrollBottomGap` = 24dp), а `AppScaffold` — провайдер суммарного
+  content-inset с учётом вложенных страниц (shell-бар + FAB текущей страницы).
+  `AppListView` использует общий расчёт (`bottom = max(собственный bottom,
+  scrollBottomGap) + contentInset`), `SingleChildScrollView`/футеры — виджет
+  `AppBottomInset`.
   Убрать ручные `bottom: 88` и ручные `bottomInset` из экранов; обновить
   `primitives.md`, `foundations.md` и тесты.
 - **Files:** Create: `lib/uikit/app_bottom_inset.dart`. Modify:

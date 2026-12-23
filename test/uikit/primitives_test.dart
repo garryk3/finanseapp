@@ -982,7 +982,7 @@ void main() {
         expect(padded.left, base.left);
         // 25.5: единый AppBottomInset — максимум из собственного bottom (16)
         // и стандартного зазора 24 + высота бара.
-        expect(padded.bottom, AppSpacing.xl + footerHeight);
+        expect(padded.bottom, AppSpacing.scrollBottomGap + footerHeight);
 
         // Без бара остаётся стандартный нижний зазор списка 24dp.
         await tester.pumpWidget(
@@ -998,7 +998,7 @@ void main() {
         final plain =
             tester.widget<ListView>(find.byType(ListView).last).padding!
                 as EdgeInsets;
-        expect(plain.bottom, AppSpacing.xl);
+        expect(plain.bottom, AppSpacing.scrollBottomGap);
       },
     );
 
@@ -1050,7 +1050,10 @@ void main() {
                 as EdgeInsets;
         expect(
           padded.bottom,
-          closeTo(AppSpacing.xl + barHeight + AppSpacing.fabClearance, 0.5),
+          closeTo(
+            AppSpacing.scrollBottomGap + barHeight + AppSpacing.fabClearance,
+            0.5,
+          ),
         );
 
         // Футер страницы через AppBottomInset получает тот же inset.
@@ -1089,7 +1092,10 @@ void main() {
         expect(
           footer.bottom,
           closeTo(
-            800 - (barHeight + AppSpacing.fabClearance + AppSpacing.xl),
+            800 -
+                (barHeight +
+                    AppSpacing.fabClearance +
+                    AppSpacing.scrollBottomGap),
             0.5,
           ),
         );

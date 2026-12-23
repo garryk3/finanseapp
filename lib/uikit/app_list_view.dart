@@ -8,7 +8,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// `.builder` (DESIGN.md §4: lazy builder для journals).
 ///
 /// Нижний padding единый (25.5 через [AppBottomInset.paddingOf]): собственный
-/// `bottom` (не меньше [AppSpacing.xl]) + inset плавающего бара навигации и
+/// `bottom` (не меньше [AppSpacing.scrollBottomGap]) + inset плавающего бара навигации и
 /// запас под FAB текущей страницы (`AppScaffold.bottomContentInsetOf`).
 /// Поэтому последние строки, поля и кнопки форм не перекрываются баром/FAB;
 /// магические `bottom: 88` на экранах больше не нужны.
