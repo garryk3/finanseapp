@@ -14,9 +14,12 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// Передаётся либо [title] (соберётся [AppTopAppBar]), либо готовый [appBar].
 /// [bottomNavigationBar] идёт в `footers` с `floatingFooter: true`
 /// (24.1): для [AppNavigationBar] контент уходит под полупрозрачный бар,
-/// а FAB поднимается над ним (`bottomNavigationBarInsetOf` для нижних
-/// отступов списков). [floatingActionButton] — композиция поверх тела
-/// справа внизу (у shadcn FAB нет; отступ 16, при баре — выше его высоты).
+/// FAB поднимается над ним, а `AppListView` автоматически добавляет
+/// `bottomNavigationBarInsetOf` к нижнему padding — последние поля/кнопки
+/// форм и списков не перекрываются баром (24.1.1). `SingleChildScrollView`
+/// добавляет inset явно (Главная). [floatingActionButton] — композиция
+/// поверх тела справа внизу (у shadcn FAB нет; отступ 16, при баре — выше
+/// его высоты).
 /// `drawer` сохранён в сигнатуре для совместимости call-site'ов, но shadcn
 /// `Scaffold` слота drawer не имеет — usages в приложении отсутствуют.
 ///

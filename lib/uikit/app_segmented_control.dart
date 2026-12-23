@@ -56,6 +56,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
   /// Внутренний отступ трека вокруг сегментов.
   static const double _trackPadding = _trackInsets / 2;
 
+  /// Радиус подсветки сегмента: концентричен внешнему радиусу трека
+  /// (`AppRadii.md`) с учётом внутреннего отступа (24.1.1).
+  static const BorderRadius _segmentRadius = BorderRadius.all(
+    Radius.circular(AppRadii.md - _trackPadding),
+  );
+
   /// Горизонтальный отступ подписи внутри сегмента.
   static const double _labelPadding = AppSpacing.xs;
 
@@ -146,7 +152,10 @@ class AppSegmentedControl<T> extends StatelessWidget {
         value: segment.value == selected,
         onChanged: (_) => onSelectionChanged({segment.value}),
         // Невыбранный сегмент прозрачен (виден трек группы), выбранный —
-        // «пилюля» цвета surface с рамкой: контрастна в обеих темах.
+        // «пилюля» цвета surface: контрастна в обеих темах. Радиус сегмента
+        // концентричен треку: radiusMd трека (AppRadii.md) минус внутренний
+        // отступ _trackPadding (24.1.1) — дефолтный shadcn radiusMd (6dp)
+        // не совпадал с блоком и «обрубал» углы подсветки.
         // Компактный вертикальный padding (24.3): дефолтный `_buttonPadding`
         // shadcn (8dp сверху/снизу) в сегменте высотой 26dp вжимал строку
         // подписи до 6dp и обрезал её снизу. С xxs (4dp) строка (до 19.5dp
@@ -159,6 +168,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 vertical: AppSpacing.xxs,
               ),
             )
+            .withBorderRadius(borderRadius: _segmentRadius)
             .withForegroundColor(
               color: scheme.onSurfaceVariant,
               hoverColor: scheme.onSurface,
@@ -170,6 +180,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 vertical: AppSpacing.xxs,
               ),
             )
+            .withBorderRadius(borderRadius: _segmentRadius)
             .withBackgroundColor(
               color: scheme.surface,
               hoverColor: scheme.surface,

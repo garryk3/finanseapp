@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
+import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
+import 'package:finanseapp/core/features/assets/ui/account_form_screen.dart';
+import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -172,6 +175,52 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets(
+    '24.1.1: форма нового счёта — кнопка сохранения над баром и доступна',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final locator = await buildTestLocator();
+      await tester.pumpWidget(FinanseApp(locator: locator));
+      await tester.pumpAndSettle();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 20));
+      });
+
+      final router = GoRouter.of(tester.element(find.byType(AppNavigationBar)));
+      router.go(AppRoutes.accountNew);
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountFormScreen), findsOneWidget);
+
+      final scrollable = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(AccountFormScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final save = find.text(l10n.commonSave);
+      expect(save, findsOneWidget);
+      final buttonRect = tester.getRect(
+        find.ancestor(of: save, matching: find.byType(AppButton)),
+      );
+      final barRect = tester.getRect(find.byType(AppNavigationBar));
+      // Кнопка не скрыта за баром: остаётся зазор AppSpacing.md над ним.
+      expect(
+        buttonRect.bottom,
+        lessThanOrEqualTo(barRect.top - AppSpacing.md + 0.5),
+      );
+    },
+  );
 
   testWidgets('24.1: FAB на Операциях поднят над плавающим баром', (
     tester,

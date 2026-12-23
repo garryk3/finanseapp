@@ -73,6 +73,7 @@ abstract final class AppSpacing {
   static const double controlHeight = 32;
   static const double listTileVertical = 6;
   static const double compactButtonHeight = 32;
+  static const double buttonMinWidth = 160;
   static const double contentMaxWidth = 1200;
   static const double formMaxWidth = 640;
 }
@@ -99,7 +100,8 @@ abstract final class AppRadii {
   Исключение из 48dp только для этих контролов; standalone иконки, FAB, primary CTA,
   `AppSwitch`, list actions и очистка поиска (ширина) остаются ≥48dp. `AppButton`:
   визуальная высота 32dp (`compactButtonHeight`) в хит-зоне 48dp — тап по полосе
-  хит-зоны срабатывает.
+  хит-зоны срабатывает; action-варианты (кроме `text`) — не уже 160dp
+  (`buttonMinWidth`, 24.1.1).
 - Elevation преимущественно 0; иерархия через surfaceContainer roles и 1dp outlineVariant.
 - FAB — композиция shadcn `PrimaryButton` внутри тела `AppScaffold`
   (`Positioned` справа внизу, отступ 16); декоративных теней нет, тени определяет
