@@ -55,16 +55,19 @@
 | 21 | Смешанные цели, переводы с инвестициями, курсы, приватность сумм, налог, биометрия | 21.1–21.8 | ✅ | 2026-11-27 |
 | 22 | Миграция дизайн-системы на shadcn_flutter + доработки по TASKS.md | 22.1–22.82 | ✅ | 2026-12-12…2026-12-21: все 22.1–22.82 закрыты (`[x]`+дата в секциях), PR #98–#184 влиты в `release/0.11.0` |
 | 23 | Компактность UI, фильтры, списки и уведомления по TASKS.md | 23.1–23.11 | ✅ | 2026-12-22: все 23.1–23.11 закрыты (`[x]`+дата), PR #186–#196 влиты в `release/0.12.0` |
-| 24 | Навигация, компактность, фильтры и перекомпоновка Главной по TASKS.md | 24.1–24.13 | 📋 | 2026-12-23 — запланирован из `TASKS.md` |
+| 24 | Навигация, компактность, фильтры и перекомпоновка Главной по TASKS.md | 24.1–24.15 | ✅ | 2026-12-23: все 24.1–24.15 закрыты (`[x]`+дата), PR #198–#214 влиты в `release/0.13.0` |
 
 ## Текущий этап — этап 24: Навигация, компактность, фильтры и перекомпоновка Главной по TASKS.md
 
-Источник — 10 задач владельца в `TASKS.md` (2026-12-23) и два скриншота
-(референс нижнего бара и светлая страница «Операции»). Нумерация продолжает
+Источник — 10 задач владельца в `TASKS.md` (2026-12-23), два скриншота
+(референс нижнего бара и светлая страница «Операции») и последующие UI-фиксы
+по скриншотам владельца (24.14–24.15). Всего 15 задач; нумерация продолжает
 этап 23. Рекомендуемый порядок исполнения с учётом зависимостей:
 24.2 → 24.3 → 24.1 → 24.4 → 24.5 → 24.6 → 24.7 → 24.9 → 24.10 → 24.12 →
-24.13 → 24.11 → 24.8 (независимые задачи можно вести параллельно в отдельных
-ветках). Завершённые этапы 1–23 — `PLAN_ARCHIVE.md`.
+24.13 → 24.11 → 24.8 → 24.14 → 24.15 (независимые задачи можно вести
+параллельно в отдельных ветках). Попутные QA-хотфиксы этапа: PR #202
+(переходы уведомлений через `go`/`push`) и PR #203 (навигация/табы/кнопки и
+учёт плавающего бара в `AppListView`). Завершённые этапы 1–23 — `PLAN_ARCHIVE.md`.
 
 ### 24.1 Навигация: всегда нижний бар, плавающий и полупрозрачный, без подписей — [x] 2026-12-23
 
@@ -778,24 +781,23 @@
      `test/uikit/layout_test.dart` (удаление masonry/при необходимости тест
      info-grid), `test/accessibility/app_accessibility_test.dart` (порядок
      TalkBack соответствует визуальному).
-- **Files:** Modify: `lib/core/features/dashboard/ui/dashboard_screen.dart`,
-  `lib/core/features/dashboard/ui/dashboard_goals.dart`,
-  `lib/core/features/dashboard/ui/dashboard_cashflow_difference.dart`,
-  `lib/core/features/dashboard/ui/dashboard_locked_assets.dart`,
-  `lib/core/features/dashboard/ui/dashboard_tax_estimate.dart`,
-  `lib/core/features/dashboard/ui/dashboard_safety_cushion.dart`,
-  `lib/core/features/dashboard/ui/dashboard_cashflow.dart` (при разделении
-  блоков), `lib/uikit/app_card.dart` или новый
-  `lib/uikit/app_info_grid.dart`, `lib/uikit/uikit.dart`,
-  `lib/l10n/app_ru.arb` (новый заголовок «Информация», при необходимости
-  пункты меню), `DESIGN.md`,
-  `lib/uikit/design/primitives.md`/`README.md`; Delete:
-  `lib/uikit/app_masonry_grid.dart` (если use-case'ов нет).
+- **Files (фактические):** Modify:
+  `lib/core/features/dashboard/ui/dashboard_screen.dart`,
+  `dashboard_goals.dart`, `dashboard_cashflow_difference.dart`,
+  `dashboard_locked_assets.dart`, `dashboard_tax_estimate.dart`,
+  `dashboard_safety_cushion.dart`, `dashboard_cashflow.dart`,
+  `lib/uikit/uikit.dart`, `lib/l10n/app_ru.arb` (+ generated l10n),
+  `DESIGN.md`, `lib/uikit/design/primitives.md`,
+  `docs/architecture/navigation_and_screens.md`; Create:
+  `lib/core/features/dashboard/ui/dashboard_info_grid.dart` (feature-контейнер
+  на `AppCard`), `lib/uikit/app_equal_height_row.dart` (uikit-примитив равной
+  высоты строк, без `IntrinsicHeight`); Delete:
+  `lib/uikit/app_masonry_grid.dart` и экспорт.
   Test: `test/core/features/dashboard/ui/dashboard_screen_test.dart`,
-  `dashboard_cashflow_difference_test.dart`,
-  `dashboard_locked_assets_test.dart`, `dashboard_tax_estimate_test.dart`,
-  `dashboard_safety_cushion_test.dart`, `test/uikit/layout_test.dart`,
-  `test/uikit/primitives_test.dart`, `test/accessibility/app_accessibility_test.dart`.
+  `dashboard_cashflow_test.dart`, `dashboard_cashflow_difference_test.dart`,
+  `dashboard_locked_assets_test.dart`,
+  `dashboard_tax_estimate_test.dart`,
+  `dashboard_safety_cushion_test.dart`, `test/uikit/layout_test.dart`.
 - **DoD:** общий DoD; masonry на Главной нет; порядок 6 блоков соблюдён
   (обзор, денежный поток, график, «Информация», цели, операции) и все на 100%
   ширины; группа «Информация» — карточка 2×2 с разделителями и равной
@@ -835,6 +837,25 @@
   6. Тесты: вертикальное центрирование иконок, геометрия/размер hover-ячейки,
      текст тултипа; центрирование и отступ кнопок backup; кнопка сохранения
      базовой валюты выше навигационного бара.
+- **Диагноз:** `DashboardLockedAssets`/`DashboardTaxEstimate`/
+  `DashboardSafetyCushion` в embedded-режиме держали иконку в `Row` с
+  `CrossAxisAlignment.start`, а `DashboardInfoGrid` добавлял padding снаружи
+  ячейки, поэтому `AppInkWell` у `DashboardLockedAssets` не покрывал padding
+  ячейки и hover обрезался не по области ячейки. `BackupSection` растягивал
+  `AppButton` через `Expanded` в равные трети, а intrinsic-визуал кнопки
+  центрировался в каждой трети, образуя большие «дыры». `BaseCurrencyScreen`
+  не учитывал `bottomNavigationBarInsetOf` у нижней панели сохранения.
+- **Files:** Modify:
+  `lib/core/features/dashboard/ui/dashboard_info_grid.dart`,
+  `dashboard_cashflow_difference.dart`, `dashboard_locked_assets.dart`,
+  `dashboard_safety_cushion.dart`, `dashboard_tax_estimate.dart`,
+  `lib/core/features/settings/ui/widgets/backup_section.dart`,
+  `lib/core/features/currencies/ui/base_currency_screen.dart`,
+  `lib/l10n/app_ru.arb` (+ generated l10n).
+  Test: `test/core/features/dashboard/ui/dashboard_screen_test.dart`,
+  `dashboard_safety_cushion_test.dart`, `dashboard_locked_assets_test.dart`,
+  `test/core/features/settings/ui/backup_section_test.dart`,
+  `test/core/features/currencies/ui/currencies_screen_test.dart`.
 - **DoD:** иконки по центру, hover ячейки покрывает её целиком и обрезан
   радиусом карточки, тултип описывает заблокированные активы, кнопки backup
   по центру с нормальным отступом, кнопка сохранения базовой валюты не
@@ -868,6 +889,30 @@
   5. Тесты: размер заголовков Главной, ширина кнопок в stretch/intrinsic,
      геометрия списка ревизий (левый край + padding), возврат со страницы
      активов на предыдущую ветку, прогон всех гейтов.
+- **Диагноз:** `AppSectionHeader` всегда использовал `titleMedium` (13sp).
+  `AppButton` после 24.2 оборачивал визуал в `Center(widthFactor: 1)`, из-за
+  чего в `Column(stretch)`/`Expanded`/`ListView` кнопки перестали заполнять
+  ширину и центрировались узкими; `CashflowDetailsScreen` и
+  `AuditCashflowScreen` строили список ревизий в `Column(children: ...)` без
+  `crossAxisAlignment: stretch/start` и padding — строки центрировались.
+  `AppTopAppBar` показывал стрелку только при `!route.isFirst`, поэтому корень
+  ветки shell (например, `/assets` после `context.go` из Операций) не имел
+  возврата к предыдущей ветке/экрану и крошек; история переходов shell не
+  хранилась.
+- **Files:** Modify: `lib/uikit/app_section.dart`, `app_button.dart`,
+  `app_top_app_bar.dart`, `uikit.dart`, `lib/uikit/design/primitives.md`,
+  `lib/app/shell_screen.dart`, `DESIGN.md`,
+  `lib/core/features/cashflow/ui/cashflow_details_screen.dart`,
+  `lib/core/features/audit/ui/audit_cashflow_screen.dart`,
+  `lib/core/features/dashboard/ui/dashboard_screen.dart`,
+  `dashboard_cashflow.dart`, `dashboard_goals.dart`,
+  `dashboard_overdue_accounts.dart`, `dashboard_recent_operations.dart`;
+  Create: `lib/uikit/app_navigation_back_scope.dart`,
+  `lib/core/features/audit/ui/cashflow_revision_list.dart`.
+  Test: `test/uikit/primitives_test.dart`,
+  `test/core/features/cashflow/ui/cashflow_details_test.dart`,
+  `test/core/features/dashboard/ui/dashboard_screen_test.dart`,
+  `test/app/router_test.dart`.
 - **DoD:** подписи блоков Главной крупнее; кнопки и ревизии в деталях
   выровнены по левому краю/ширине секции, без «кучи» по центру; со страницы
   активов можно вернуться стрелкой «назад»; тесты зелёные.
