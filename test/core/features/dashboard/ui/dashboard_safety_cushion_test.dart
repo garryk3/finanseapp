@@ -181,24 +181,22 @@ void main() {
     expect(find.text(message), findsNothing);
   });
 
-  testWidgets(
-    '24.11: иконка «i» встроена в строку контента, как у налога/активов',
-    (tester) async {
-      await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
-      await tester.pump();
+  testWidgets('24.14: иконка «i» по центру карточки по вертикали', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(l10n, _cushion(months: 3, cashMinor: 300)));
+    await tester.pump();
 
-      final iconCenter = tester.getCenter(find.byIcon(shadcn.LucideIcons.info));
-      final card = tester.getRect(find.byType(AppCard));
-      final runway = tester.getRect(find.text(l10n.dashboardSafetyRunway));
-      // Карточка padding 12 + половина 48dp-кнопки: иконка в правом краю
-      // строки, top-aligned с первым текстом (без углового Stack).
-      expect(
-        card.right - iconCenter.dx,
-        closeTo(AppSpacing.sm + AppSpacing.minTouchTarget / 2, 1),
-      );
-      expect(iconCenter.dy, closeTo(runway.top + 24, 2));
-    },
-  );
+    final iconCenter = tester.getCenter(find.byIcon(shadcn.LucideIcons.info));
+    final card = tester.getRect(find.byType(AppCard));
+    // Карточка padding 12 + половина 48dp-кнопки: иконка в правом краю
+    // и по вертикальному центру всей карточки.
+    expect(
+      card.right - iconCenter.dx,
+      closeTo(AppSpacing.sm + AppSpacing.minTouchTarget / 2, 1),
+    );
+    expect(iconCenter.dy, closeTo(card.center.dy, 1));
+  });
 
   testWidgets('ровно 2 года — без «0 мес»', (tester) async {
     await tester.pumpWidget(_app(l10n, _cushion(months: 24)));

@@ -95,4 +95,14 @@ void main() {
     expect(find.byType(AppSection), findsNothing);
     expect(find.byType(AppCard), findsNothing);
   });
+  test('24.14: тултип объясняет, что такое заблокированные активы', () {
+    expect(
+      l10n.dashboardLockedTooltip,
+      contains('недоступная по внешним причинам'),
+    );
+    expect(
+      l10n.dashboardLockedTooltip,
+      contains('не уменьшают стоимость инвестиций и чистый капитал'),
+    );
+  });
 }

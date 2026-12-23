@@ -30,7 +30,7 @@ class DashboardInfoGrid extends StatelessWidget {
           children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0) const AppDivider(),
-              _cell(children[i]),
+              children[i],
             ],
           ],
         ),
@@ -49,15 +49,12 @@ class DashboardInfoGrid extends StatelessWidget {
                 width: 1,
                 child: ColoredBox(color: scheme.outlineVariant),
               ),
-              first: _cell(children[i]),
-              second: i + 1 < children.length ? _cell(children[i + 1]) : null,
+              first: children[i],
+              second: i + 1 < children.length ? children[i + 1] : null,
             ),
           ],
         ],
       ),
     );
   }
-
-  Widget _cell(Widget child) =>
-      Padding(padding: const EdgeInsets.all(AppSpacing.sm), child: child);
 }
