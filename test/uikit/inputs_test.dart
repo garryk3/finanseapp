@@ -1,6 +1,7 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
@@ -515,9 +516,11 @@ void main() {
         // Три сегмента равной ширины (Expanded), суммарно — внутренняя ширина трека.
         expect(widths[1], closeTo(widths[0], 0.5));
         expect(widths[2], closeTo(widths[0], 0.5));
+        // Трек: рамка (1+1) + внутренний отступ (2+2) = 8, из которых в
+        // ширину раскладки входят только отступы 2+2 (24.3).
         expect(
           widths.fold<double>(0, (sum, w) => sum + w),
-          closeTo(controlRect.width - 8, 3),
+          closeTo(controlRect.width - 4, 0.5),
         );
         // Подписи по центру своих сегментов (22.71).
         for (var i = 0; i < 3; i++) {
@@ -617,6 +620,108 @@ void main() {
       expect(controlRect.height, closeTo(AppSpacing.controlHeight, 0.5));
       expect(controlRect.width, closeTo(360, 0.5));
     });
+
+    testWidgets(
+      'светлая и тёмная темы: подписи сегментов не обрезаются снизу (24.3)',
+      (tester) async {
+        Future<void> check({
+          required double width,
+          required double textScale,
+          bool dark = false,
+        }) async {
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await tester.pumpWidget(
+            testApp(
+              dark: dark,
+              Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: AppSegmentedControl<String>(
+                    segments: const <AppSegment<String>>[
+                      AppSegment<String>(value: 'a', label: 'Все'),
+                      AppSegment<String>(value: 'b', label: 'Доход'),
+                      AppSegment<String>(value: 'c', label: 'Расход'),
+                      AppSegment<String>(value: 'd', label: 'Перевод'),
+                      AppSegment<String>(value: 'e', label: 'Пополнение'),
+                    ],
+                    selected: const <String>{'a'},
+                    onSelectionChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          final controlRect = tester.getRect(
+            find.byType(AppSegmentedControl<String>),
+          );
+          final buttons = find.byType(shadcn.SelectedButton);
+          expect(buttons, findsNWidgets(5));
+          for (var i = 0; i < 5; i++) {
+            final button = buttons.at(i);
+            final segmentRect = tester.getRect(button);
+            final labelRect = tester.getRect(
+              find
+                  .descendant(of: button, matching: find.byType(shadcn.Text))
+                  .first,
+            );
+            expect(
+              segmentRect.top,
+              greaterThanOrEqualTo(controlRect.top - 0.5),
+            );
+            expect(
+              segmentRect.bottom,
+              lessThanOrEqualTo(controlRect.bottom + 0.5),
+            );
+            expect(
+              labelRect.top,
+              greaterThanOrEqualTo(segmentRect.top - 0.5),
+              reason: 'верх подписи #$i внутри сегмента',
+            );
+            expect(
+              labelRect.bottom,
+              lessThanOrEqualTo(segmentRect.bottom + 0.5),
+              reason: 'низ подписи #$i не обрезается сегментом',
+            );
+            expect(
+              labelRect.bottom,
+              lessThanOrEqualTo(controlRect.bottom + 0.5),
+              reason: 'низ подписи #$i внутри контрола',
+            );
+            // RenderParagraph не должен быть вжат по высоте: иначе
+            // textPainter рисует глифы, обрезанные снизу (24.3).
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find
+                  .descendant(of: button, matching: find.byType(RichText))
+                  .first,
+            );
+            final painter = TextPainter(
+              text: paragraph.text,
+              textDirection: paragraph.textDirection,
+              textScaler: paragraph.textScaler,
+              maxLines: paragraph.maxLines,
+              textHeightBehavior: paragraph.textHeightBehavior,
+            )..layout();
+            addTearDown(painter.dispose);
+            expect(
+              paragraph.size.height,
+              greaterThanOrEqualTo(painter.height - 0.5),
+              reason:
+                  'высота RenderParagraph #$i (${paragraph.size.height}) '
+                  'не меньше строки (${painter.height})',
+            );
+          }
+        }
+
+        await check(width: 360, textScale: 1.0);
+        await check(width: 360, textScale: 1.3);
+        await check(width: 360, textScale: 1.0, dark: true);
+        await check(width: 360, textScale: 1.3, dark: true);
+      },
+    );
 
     testWidgets('трек и выбранный сегмент отличаются от фона страницы', (
       tester,
