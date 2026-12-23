@@ -60,6 +60,7 @@ export 'package:finanseapp/uikit/app_progress.dart';
 export 'package:finanseapp/uikit/app_radio_list_tile.dart';
 export 'package:finanseapp/uikit/app_refresh_indicator.dart';
 export 'package:finanseapp/uikit/app_scaffold.dart';
+export 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 export 'package:finanseapp/uikit/app_search_field.dart';
 export 'package:finanseapp/uikit/app_section.dart';
 export 'package:finanseapp/uikit/app_segmented_control.dart';
