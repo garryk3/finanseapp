@@ -115,6 +115,7 @@ final class _Queries implements AnalyticsQueries {
   CashflowSummary cashflowDifferenceResult;
   Object? cashflowDifferenceError;
   CashflowFilter? lastCashflowFilter;
+  CashflowFilter? lastSeriesFilter;
   CashflowFilter? lastDifferenceFilter;
   int differenceQueries = 0;
   CashflowFilter? lastSafetyFilter;
@@ -180,6 +181,14 @@ final class _Queries implements AnalyticsQueries {
       if (failure != null) throw failure;
       return cashflowDifferenceResult;
     }
+    if (period != null &&
+        period.start == LocalDate(2026, 1, 1) &&
+        period.end == _today) {
+      lastCashflowFilter = filter;
+      final failure = cashflowError;
+      if (failure != null) throw failure;
+      return cashflowResult;
+    }
     if (filter.period?.start != LocalDate(2026, 11, 1)) {
       safetyQueries++;
       lastSafetyFilter = filter;
@@ -206,7 +215,10 @@ final class _Queries implements AnalyticsQueries {
   @override
   Future<List<CashflowPeriodPoint>> cashflowSeries(
     CashflowFilter filter,
-  ) async => cashflowPoints;
+  ) async {
+    lastSeriesFilter = filter;
+    return cashflowPoints;
+  }
 }
 
 final class _Goals implements GoalRepository {
@@ -335,10 +347,13 @@ final class _Cashflows implements CashflowRepository {
   _Cashflows({this.controller});
 
   final StreamController<List<CashflowEntry>>? controller;
+  CashflowFilter? lastWatchFilter;
 
   @override
-  Stream<List<CashflowEntry>> watch(CashflowFilter filter) =>
-      controller?.stream ?? Stream.value(const []);
+  Stream<List<CashflowEntry>> watch(CashflowFilter filter) {
+    lastWatchFilter = filter;
+    return controller?.stream ?? Stream.value(const []);
+  }
 
   @override
   Future<CashflowEntry> getById(int id) => throw UnimplementedError();
@@ -2255,7 +2270,7 @@ void main() {
     expect(find.text('TRANSFER'), findsOneWidget);
   });
 
-  testWidgets('cashflow месяца и переход в аналитику с периодом', (
+  testWidgets('cashflow года и переход в аналитику с периодом year (24.12)', (
     tester,
   ) async {
     const summary = CashflowSummary(
@@ -2264,7 +2279,8 @@ void main() {
       net: Money(minorUnits: 75000, currencyCode: 'RUB'),
       currencyCode: 'RUB',
     );
-    final vm = viewModel(
+    final queries = _Queries(
+      _rubles(0),
       cashflowResult: summary,
       cashflowPoints: [
         CashflowPeriodPoint(
@@ -2273,6 +2289,7 @@ void main() {
         ),
       ],
     );
+    final vm = viewModel(queries: queries);
     addTearDown(vm.dispose);
     final router = GoRouter(
       initialLocation: '/',
@@ -2304,16 +2321,24 @@ void main() {
     expect(find.text(vm.formatMoney(summary.income)), findsWidgets);
     expect(
       vm.cashflowRange,
-      DateRange(start: LocalDate(2026, 11, 1), end: LocalDate(2026, 11, 19)),
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
+    expect(vm.cashflowSummary.value, summary);
+    expect(vm.cashflowPoints.value, hasLength(1));
+    final yearRange = DateRange(
+      start: LocalDate(2026, 1, 1),
+      end: LocalDate(2026, 11, 19),
+    );
+    expect(queries.lastCashflowFilter?.period, yearRange);
+    expect(queries.lastSeriesFilter?.period, yearRange);
 
     await tester.tap(find.byType(AppCashflowSummary));
     await tester.pumpAndSettle();
 
-    expect(find.text('PERIOD:month'), findsOneWidget);
+    expect(find.text('PERIOD:year'), findsOneWidget);
   });
 
-  testWidgets('пустой месяц: CTA ведёт на добавление расхода', (tester) async {
+  testWidgets('пустой год: CTA ведёт на добавление расхода', (tester) async {
     final vm = viewModel();
     addTearDown(vm.dispose);
     final router = GoRouter(
@@ -2383,12 +2408,13 @@ void main() {
         ),
       ],
     );
+    final cashflowRepo = _Cashflows(controller: cashflows);
     final vm = DashboardViewModel(
       queries: queries,
       goalRepository: _Goals(const []),
       assetRepository: _Assets(const []),
       transactionRepository: _Transactions(const []),
-      cashflowRepository: _Cashflows(controller: cashflows),
+      cashflowRepository: cashflowRepo,
       settingsRepository: _Settings(controller: settings),
       displaySettings: _DisplaySettings(),
       currencyRepository: _Currencies(),
@@ -2406,6 +2432,10 @@ void main() {
         supportedLocales: const [Locale('ru')],
         home: DashboardScreen(viewModel: vm),
       ),
+    );
+    expect(
+      cashflowRepo.lastWatchFilter?.period,
+      DateRange(start: LocalDate(2026, 1, 1), end: LocalDate(2026, 11, 19)),
     );
     cashflows.add(const []);
     await tester.pumpAndSettle();

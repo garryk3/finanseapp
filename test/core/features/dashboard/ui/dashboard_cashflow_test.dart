@@ -10,6 +10,8 @@ import 'package:finanseapp/uikit/app_cashflow_chart.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/uikit/app_chart_frame.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(
@@ -31,22 +33,20 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('ru'));
   });
 
-  testWidgets('30 дней сворачиваются в 5 недель с суммами и метками', (
-    tester,
-  ) async {
-    final points = [
-      for (var day = 1; day <= 30; day++)
-        CashflowPeriodPoint(
-          periodStart: LocalDate(2026, 11, day),
-          summary: CashflowSummary(
-            income: _rubles(100),
-            expense: _rubles(50),
-            net: _rubles(50),
-            currencyCode: 'RUB',
-          ),
-        ),
-    ];
+  CashflowSummary summaryFor(int income, int expense) => CashflowSummary(
+    income: _rubles(income),
+    expense: _rubles(expense),
+    net: _rubles(income - expense),
+    currencyCode: 'RUB',
+  );
 
+  CashflowPeriodPoint point(int month, int income, int expense) =>
+      CashflowPeriodPoint(
+        periodStart: LocalDate(2026, month, 1),
+        summary: summaryFor(income, expense),
+      );
+
+  Future<void> pumpWidget(WidgetTester tester, Widget child) async {
     await tester.pumpWidget(
       shadcn.ShadcnApp(
         theme: AppShadcnTheme.light(),
@@ -54,41 +54,118 @@ void main() {
         themeMode: shadcn.ThemeMode.light,
         localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: const [Locale('ru')],
-        home: AppScaffold(
-          body: SingleChildScrollView(
-            child: DashboardCashflow(
-              summary: CashflowSummary(
-                income: _rubles(3000),
-                expense: _rubles(1500),
-                net: _rubles(1500),
-                currencyCode: 'RUB',
-              ),
-              points: points,
-              baseCurrency: _rub,
-              monthLabel: '01.11.2026 – 30.11.2026',
-              l10n: l10n,
-              formatMoney: _format,
-              onOpenAnalytics: () {},
-              onAddExpense: () {},
-            ),
-          ),
-        ),
+        home: AppScaffold(body: SingleChildScrollView(child: child)),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('24.12: год свёрнут в помесячные бары января–текущего месяца, '
+      'пустые месяцы — нулевые, подписи — месяцы, график на 100% ширины', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final points = [
+      for (var month = 1; month <= 11; month++)
+        month == 2 ? point(month, 0, 0) : point(month, month * 100, month * 50),
+    ];
+
+    await pumpWidget(
+      tester,
+      DashboardCashflow(
+        summary: summaryFor(6600, 3300),
+        points: points,
+        baseCurrency: _rub,
+        periodLabel: '01.01.2026 – 19.11.2026',
+        l10n: l10n,
+        formatMoney: _format,
+        onOpenAnalytics: () {},
+        onAddExpense: () {},
+        padded: false,
+      ),
+    );
 
     final chart = tester.widget<AppCashflowChart>(
       find.byType(AppCashflowChart),
     );
-    expect(chart.groups, hasLength(5));
-    expect(chart.groups.first.label, '01–07.11');
-    expect(chart.groups[1].label, '08–14.11');
-    expect(chart.groups.last.label, '29–30.11');
-    expect(chart.groups.first.income, 700);
-    expect(chart.groups.first.expense, 350);
-    expect(chart.groups.last.income, 200);
-    expect(chart.groups.first.incomeText, '700 ₽');
+    expect(chart.groups, hasLength(11));
+    expect(chart.groups.first.label, l10n.monthJanuary);
+    expect(chart.groups[1].label, l10n.monthFebruary);
+    expect(chart.groups[2].label, l10n.monthMarch);
+    expect(chart.groups.last.label, l10n.monthNovember);
+    expect(chart.groups.first.income, 100);
+    expect(chart.groups.first.expense, 50);
+    expect(chart.groups.first.incomeText, '100 ₽');
+    expect(chart.groups.first.expenseText, '50 ₽');
+    expect(chart.groups[1].income, 0);
+    expect(chart.groups[1].expense, 0);
+    expect(chart.groups[1].incomeText, '0 ₽');
+    expect(chart.groups[2].income, 300);
     expect(find.text(l10n.dashboardCashflowDynamics), findsOneWidget);
+    expect(find.text('01.01.2026 – 19.11.2026'), findsOneWidget);
+
+    final contentWidth = tester.getSize(find.byType(DashboardCashflow)).width;
+    final frame = find.byType(AppChartFrame);
+    expect(tester.getSize(frame).width, closeTo(contentWidth, 0.1));
+    expect(
+      tester.getSize(find.byType(AppCashflowChart)).width,
+      closeTo(contentWidth - AppSpacing.sm * 2 - 2, 0.1),
+    );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('24.12: пропущенный месяц заполняется нулевой группой', (
+    tester,
+  ) async {
+    await pumpWidget(
+      tester,
+      DashboardCashflow(
+        summary: summaryFor(400, 0),
+        points: [point(1, 100, 50), point(3, 300, 0)],
+        baseCurrency: _rub,
+        periodLabel: '01.01.2026 – 31.03.2026',
+        l10n: l10n,
+        formatMoney: _format,
+        onOpenAnalytics: () {},
+        onAddExpense: () {},
+      ),
+    );
+
+    final chart = tester.widget<AppCashflowChart>(
+      find.byType(AppCashflowChart),
+    );
+    expect(chart.groups.map((group) => group.label), [
+      l10n.monthJanuary,
+      l10n.monthFebruary,
+      l10n.monthMarch,
+    ]);
+    expect(chart.groups[1].income, 0);
+    expect(chart.groups[2].income, 300);
+  });
+
+  testWidgets('24.12: пустой год — сообщение и CTA без графика', (
+    tester,
+  ) async {
+    var added = false;
+    await pumpWidget(
+      tester,
+      DashboardCashflow(
+        summary: summaryFor(0, 0),
+        points: const [],
+        baseCurrency: _rub,
+        periodLabel: '01.01.2026 – 23.12.2026',
+        l10n: l10n,
+        formatMoney: _format,
+        onOpenAnalytics: () {},
+        onAddExpense: () => added = true,
+      ),
+    );
+
+    expect(find.text(l10n.dashboardCashflowEmpty), findsOneWidget);
+    expect(find.byType(AppCashflowChart), findsNothing);
+    await tester.tap(find.text(l10n.dashboardAddExpense));
+    expect(added, isTrue);
   });
 }
