@@ -83,15 +83,11 @@ void main() {
     );
     expect(find.text(_formatMoney(_rubles(2000))), findsOneWidget);
     expect(find.byIcon(shadcn.LucideIcons.circleCheck), findsOneWidget);
-    expect(
-      find.text(l10n.dashboardCashflowDifferenceIncreaseIncome),
-      findsNothing,
-    );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    'отрицательная разница: предупреждение и совет увеличить доходы',
+    'отрицательная разница: предупреждение без совета увеличить доходы (24.11)',
     (tester) async {
       final summary = _summary(income: 1000, expense: 3500);
       await tester.pumpWidget(_app(l10n, summary: summary));
@@ -102,10 +98,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(_formatMoney(_rubles(2500))), findsOneWidget);
-      expect(
-        find.text(l10n.dashboardCashflowDifferenceIncreaseIncome),
-        findsOneWidget,
-      );
       expect(find.byIcon(shadcn.LucideIcons.triangleAlert), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

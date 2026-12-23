@@ -2175,10 +2175,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Расходы превышают доходы на';
 
   @override
-  String get dashboardCashflowDifferenceIncreaseIncome =>
-      'Надо увеличить доходы для выхода в 0';
-
-  @override
   String get dashboardCashflowDifferenceZero => 'Доходы равны расходам';
 
   @override

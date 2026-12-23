@@ -176,70 +176,51 @@ class DashboardSafetyCushion extends StatelessWidget {
         excludeSemantics: true,
         label: semanticsLabel,
         child: AppCard(
-          // Иконка «i» — в углу карточки (22.51), а не в ряду текста:
-          // touch target 48dp в ряду ставил глиф ниже строки.
-          child: Stack(
-            clipBehavior: Clip.none,
+          // Как у налога/заблокированных активов: иконка «i» в строке
+          // контента справа сверху (crossAxisAlignment: start), без
+          // Stack/Positioned и резерва 48×48 (24.11).
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                top: -AppSpacing.md,
-                right: -AppSpacing.md,
-                child: AppIconButton(
-                  icon: shadcn.LucideIcons.info,
-                  tooltip: tooltip,
-                  // Кнопка активна (не disabled): тот же вид и hover,
-                  // что у иконки заблокированных активов (22.63);
-                  // тап открывает диалог с формулой.
-                  onPressed: () => _showInfo(context, tooltip),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (showRunwayLabel)
+                      AppText(l10n.dashboardSafetyRunway, style: secondary),
+                    if (showRunwayLabel) const SizedBox(height: AppSpacing.xxs),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: AppText(phrase, style: textTheme.headlineSmall),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    // D21.4/H3: подпись среднего расхода остаётся читаемой —
+                    // блюрится только сумма.
+                    Wrap(
+                      spacing: AppSpacing.xxs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        AppText(
+                          l10n.dashboardSafetyAvgExpensesLabel,
+                          style: secondary,
+                        ),
+                        AppAmountBlur(
+                          child: AppText(avgAmount, style: secondary),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    status,
+                  ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (showRunwayLabel)
-                        Expanded(
-                          child: AppText(
-                            l10n.dashboardSafetyRunway,
-                            style: secondary,
-                          ),
-                        )
-                      else
-                        const Spacer(),
-                      // Резерв места под угловую иконку (22.51).
-                      const SizedBox(
-                        width: AppSpacing.minTouchTarget,
-                        height: AppSpacing.minTouchTarget,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: AppText(phrase, style: textTheme.headlineSmall),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  // D21.4/H3: подпись среднего расхода остаётся читаемой —
-                  // блюрится только сумма.
-                  Wrap(
-                    spacing: AppSpacing.xxs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      AppText(
-                        l10n.dashboardSafetyAvgExpensesLabel,
-                        style: secondary,
-                      ),
-                      AppAmountBlur(
-                        child: AppText(avgAmount, style: secondary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  status,
-                ],
+              const SizedBox(width: AppSpacing.sm),
+              AppIconButton(
+                icon: shadcn.LucideIcons.info,
+                tooltip: tooltip,
+                onPressed: () => _showInfo(context, tooltip),
               ),
             ],
           ),

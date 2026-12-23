@@ -2968,10 +2968,6 @@
   "@dashboardCashflowDifferenceNegativePrefix": {
     "description": "Отрицательная разница за 3 месяца: префикс перед суммой (23.1)."
   },
-  "dashboardCashflowDifferenceIncreaseIncome": "Надо увеличить доходы для выхода в 0",
-  "@dashboardCashflowDifferenceIncreaseIncome": {
-    "description": "Подсказка при отрицательной разнице за 3 месяца (23.1)."
-  },
   "dashboardCashflowDifferenceZero": "Доходы равны расходам",
   "@dashboardCashflowDifferenceZero": {
     "description": "Нулевая разница доходов и расходов за 3 месяца (23.1)."
