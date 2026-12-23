@@ -383,6 +383,52 @@ void main() {
     },
   );
 
+  testWidgets(
+    '24.9: скролл вниз скрывает табы/фильтры, вверх возвращает; панель всегда видна',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([
+        for (var day = 1; day <= 20; day++)
+          entryAt(LocalDate(2026, 1, day), id: day),
+      ]);
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(OperationsTabs), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(find.byType(OperationsTabs).hitTestable(), findsNothing);
+      // Заголовок экрана со стрелкой на месте.
+      expect(find.text(l10n.navOperations), findsOneWidget);
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, 150));
+      await tester.pumpAndSettle();
+      expect(find.byType(OperationsTabs).hitTestable(), findsOneWidget);
+
+      // Раскрытая панель фильтров удерживает шапку видимой при скролле.
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      expect(find.byType(AppSearchField), findsOneWidget);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(find.byType(OperationsTabs).hitTestable(), findsOneWidget);
+      expect(find.byType(AppSearchField), findsOneWidget);
+    },
+  );
+
   testWidgets('23.7: разделитель между операциями внутри одной даты', (
     tester,
   ) async {

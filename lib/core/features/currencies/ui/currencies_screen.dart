@@ -22,6 +22,7 @@ import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_skeleton.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -93,67 +94,63 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
         tooltip: l10n.currencyAdd,
         onPressed: () => context.push(AppRoutes.currencyNew),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppButton(
-                  label: l10n.currenciesBaseAction,
-                  icon: shadcn.LucideIcons.banknote,
-                  variant: AppButtonVariant.tonal,
-                  expanded: true,
-                  onPressed: () => context.push(AppRoutes.baseCurrency),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                // История загруженных курсов (22.27).
-                AppButton(
-                  label: l10n.ratesHistoryTitle,
-                  icon: shadcn.LucideIcons.history,
-                  variant: AppButtonVariant.tonal,
-                  expanded: true,
-                  onPressed: () => context.push(AppRoutes.ratesHistory),
-                ),
-              ],
-            ),
+      body: AppScrollAwareSection(
+        header: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppButton(
+                label: l10n.currenciesBaseAction,
+                icon: shadcn.LucideIcons.banknote,
+                variant: AppButtonVariant.tonal,
+                expanded: true,
+                onPressed: () => context.push(AppRoutes.baseCurrency),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              // История загруженных курсов (22.27).
+              AppButton(
+                label: l10n.ratesHistoryTitle,
+                icon: shadcn.LucideIcons.history,
+                variant: AppButtonVariant.tonal,
+                expanded: true,
+                onPressed: () => context.push(AppRoutes.ratesHistory),
+              ),
+            ],
           ),
-          Expanded(
-            child: SignalBuilder(
-              builder: (context) => switch (_viewModel.state.value) {
-                ViewLoading() => Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < 4; i++) ...[
-                        const AppSkeleton(width: double.infinity, height: 56),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                    ],
-                  ),
-                ),
-                ViewError() => AppErrorState(
-                  title: l10n.errorStateTitle,
-                  message: l10n.errorStateMessage,
-                  errorLabel: l10n.errorLabel,
-                  retryLabel: l10n.retry,
-                  onRetry: _viewModel.retry,
-                ),
-                ViewData(:final value) =>
-                  value.isEmpty
-                      ? AppEmptyState(
-                          icon: shadcn.LucideIcons.banknote,
-                          title: l10n.subgroupEmptyTitle,
-                          message: l10n.currencyAdd,
-                          actionLabel: l10n.currencyAdd,
-                          onAction: () => context.push(AppRoutes.currencyNew),
-                        )
-                      : _list(value, l10n),
-              },
+        ),
+        child: SignalBuilder(
+          builder: (context) => switch (_viewModel.state.value) {
+            ViewLoading() => Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    const AppSkeleton(width: double.infinity, height: 56),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ],
+            ViewError() => AppErrorState(
+              title: l10n.errorStateTitle,
+              message: l10n.errorStateMessage,
+              errorLabel: l10n.errorLabel,
+              retryLabel: l10n.retry,
+              onRetry: _viewModel.retry,
+            ),
+            ViewData(:final value) =>
+              value.isEmpty
+                  ? AppEmptyState(
+                      icon: shadcn.LucideIcons.banknote,
+                      title: l10n.subgroupEmptyTitle,
+                      message: l10n.currencyAdd,
+                      actionLabel: l10n.currencyAdd,
+                      onAction: () => context.push(AppRoutes.currencyNew),
+                    )
+                  : _list(value, l10n),
+          },
+        ),
       ),
     );
   }
