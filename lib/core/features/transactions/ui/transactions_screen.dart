@@ -17,7 +17,6 @@ import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
@@ -30,6 +29,30 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
+
+/// Опции селекта вида операций в блоке фильтров (24.6): «Все» — это
+/// null-фильтр, но значение селекта всегда non-null (без null-опций в
+/// `AppSelect`).
+enum TransactionKindFilterOption {
+  all(null),
+  deposit(AssetTransactionKind.deposit),
+  withdrawal(AssetTransactionKind.withdrawal),
+  transferOut(AssetTransactionKind.transferOut),
+  transferIn(AssetTransactionKind.transferIn);
+
+  const TransactionKindFilterOption(this.kind);
+
+  final AssetTransactionKind? kind;
+
+  static TransactionKindFilterOption fromKind(AssetTransactionKind? kind) =>
+      switch (kind) {
+        null => all,
+        AssetTransactionKind.deposit => deposit,
+        AssetTransactionKind.withdrawal => withdrawal,
+        AssetTransactionKind.transferOut => transferOut,
+        AssetTransactionKind.transferIn => transferIn,
+      };
+}
 
 /// Журнал операций по активам: фильтры, группы по дате, детали (6.3).
 class TransactionsScreen extends StatefulWidget {
@@ -107,10 +130,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
       body: LayoutBuilder(
         builder: (context, bodyConstraints) {
-          // Заголовок фильтров (табы 64 + вид операций 40 + переключатель 48
-          // + зазор 4) и минимум списка (120) резервируются; раскрытая панель
-          // скроллится внутри остатка, чтобы на 360×640/1.3 не было overflow.
-          const headerHeight = 64 + 40 + 4 + 48;
+          // Заголовок фильтров (табы 64 + переключатель 48; вид операций
+          // переехал в панель в 24.6) и минимум списка (120) резервируются;
+          // раскрытая панель скроллится внутри остатка, чтобы на 360×640/1.3
+          // не было overflow.
+          const headerHeight = 64 + 48;
           final double? maxPanelHeight = bodyConstraints.hasBoundedHeight
               ? (bodyConstraints.maxHeight - headerHeight - 120).clamp(
                   0.0,
@@ -141,14 +165,40 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         state is ViewData<List<AssetTransaction>> &&
                         state.value.isNotEmpty;
                     final showFilters = hasRows || vm.filtersActive;
-                    // Под табами всегда только вид операций (23.3); остальные
-                    // фильтры скрыты до нажатия «Показать все фильтры».
-                    final activeAdditional = vm.additionalFiltersCount;
+                    // Под табами только переключатель фильтров (24.6); вид
+                    // операции и остальные фильтры — в раскрываемой панели.
+                    final activeFilters = vm.additionalFiltersCount;
                     final toggleLabel = _filtersExpanded
                         ? l10n.operationsFiltersHide
-                        : activeAdditional > 0
-                        ? l10n.operationsFiltersShowCount(activeAdditional)
+                        : activeFilters > 0
+                        ? l10n.operationsFiltersShowCount(activeFilters)
                         : l10n.operationsFiltersShow;
+                    final kindSelect = AppSelect<TransactionKindFilterOption>(
+                      label: l10n.cashflowFilterKindLabel,
+                      value: TransactionKindFilterOption.fromKind(
+                        vm.kind.value,
+                      ),
+                      hint: l10n.transactionsFilterAll,
+                      items: [
+                        for (final option in TransactionKindFilterOption.values)
+                          AppSelectItem(
+                            value: option,
+                            label: switch (option) {
+                              TransactionKindFilterOption.all =>
+                                l10n.transactionsFilterAll,
+                              TransactionKindFilterOption.deposit =>
+                                l10n.transactionsFilterDeposit,
+                              TransactionKindFilterOption.withdrawal =>
+                                l10n.transactionsFilterWithdrawal,
+                              TransactionKindFilterOption.transferOut =>
+                                l10n.transactionsFilterTransferOut,
+                              TransactionKindFilterOption.transferIn =>
+                                l10n.transactionsFilterTransferIn,
+                            },
+                          ),
+                      ],
+                      onChanged: (option) => vm.setKind(option.kind),
+                    );
                     // Поля фильтров собираются в фазе build (чтение сигналов
                     // подписывает SignalBuilder, включая поздний приход активов
                     // и earliestDate); LayoutBuilder только раскладывает.
@@ -187,6 +237,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          kindSelect,
+                          const SizedBox(height: AppSpacing.sm),
                           // «Активы | Период» в ряд на широком экране
                           // (22.44); на компактном — столбцом во всю ширину,
                           // иначе диапазон периода обрезается (22.80).
@@ -232,59 +284,24 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                // Вид операции — одиночный ряд сегментов сразу
-                                // под табами; на всю ширину контейнера (22.44).
-                                AppSegmentedControl<AssetTransactionKind?>(
-                                  selected: {vm.kind.value},
-                                  onSelectionChanged: (values) =>
-                                      vm.setKind(values.single),
-                                  segments: [
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: null,
-                                      label: l10n.transactionsFilterAll,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.deposit,
-                                      label: l10n.transactionsFilterDeposit,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.withdrawal,
-                                      label: l10n.transactionsFilterWithdrawal,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.transferOut,
-                                      label: l10n.transactionsFilterTransferOut,
-                                    ),
-                                    AppSegment<AssetTransactionKind?>(
-                                      value: AssetTransactionKind.transferIn,
-                                      label: l10n.transactionsFilterTransferIn,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpacing.xxs),
-                                Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: MergeSemantics(
-                                    child: Semantics(
-                                      expanded: _filtersExpanded,
-                                      child: AppButton(
-                                        label: toggleLabel,
-                                        icon: _filtersExpanded
-                                            ? shadcn.LucideIcons.chevronUp
-                                            : shadcn.LucideIcons.chevronDown,
-                                        variant: AppButtonVariant.text,
-                                        onPressed: () => setState(
-                                          () => _filtersExpanded =
-                                              !_filtersExpanded,
-                                        ),
-                                      ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: MergeSemantics(
+                                child: Semantics(
+                                  expanded: _filtersExpanded,
+                                  child: AppButton(
+                                    label: toggleLabel,
+                                    icon: _filtersExpanded
+                                        ? shadcn.LucideIcons.chevronUp
+                                        : shadcn.LucideIcons.chevronDown,
+                                    variant: AppButtonVariant.text,
+                                    onPressed: () => setState(
+                                      () =>
+                                          _filtersExpanded = !_filtersExpanded,
                                     ),
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                           if (_filtersExpanded)

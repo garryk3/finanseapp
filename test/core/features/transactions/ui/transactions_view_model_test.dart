@@ -210,5 +210,17 @@ void main() {
     state = vm.state.value as ViewData<List<AssetTransaction>>;
     expect(state.value, hasLength(2));
     expect(vm.filtersActive, isFalse);
+
+    // 24.6: вид операции учитывается в счётчике и сбрасывается resetFilters.
+    vm.setKind(AssetTransactionKind.withdrawal);
+    expect(vm.additionalFiltersCount, 1);
+    expect(vm.filtersActive, isTrue);
+    vm.setAssetIds({secondId});
+    expect(vm.additionalFiltersCount, 2);
+    vm.resetFilters();
+    expect(vm.kind.value, isNull);
+    expect(vm.assetIds.value, isEmpty);
+    expect(vm.additionalFiltersCount, 0);
+    expect(vm.filtersActive, isFalse);
   });
 }
