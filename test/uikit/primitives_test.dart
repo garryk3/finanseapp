@@ -452,28 +452,70 @@ void main() {
   });
 
   group('AppNavigationBar', () {
+    const destinations = <AppNavigationDestination>[
+      AppNavigationDestination(
+        label: 'Главная',
+        icon: shadcn.LucideIcons.house,
+      ),
+      AppNavigationDestination(
+        label: 'Операции',
+        icon: shadcn.LucideIcons.receiptText,
+      ),
+    ];
+
     testWidgets('отражает selection и вызывает callback', (tester) async {
       var index = -1;
       await tester.pumpWidget(
         testApp(
-          AppNavigationBar(
-            selectedIndex: 0,
-            onDestinationSelected: (i) => index = i,
-            destinations: const <AppNavigationDestination>[
-              AppNavigationDestination(
-                label: 'Главная',
-                icon: shadcn.LucideIcons.house,
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 0,
+                onDestinationSelected: (i) => index = i,
+                destinations: destinations,
               ),
-              AppNavigationDestination(
-                label: 'Операции',
-                icon: shadcn.LucideIcons.receiptText,
-              ),
-            ],
+            ),
           ),
         ),
       );
-      await tester.tap(find.text('Операции'));
+      await tester.tap(find.byType(shadcn.NavigationItem).at(1));
       expect(index, 1);
+    });
+
+    testWidgets('24.1: без подписей, tooltip и Semantics несут название', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 1,
+                onDestinationSelected: (_) {},
+                destinations: destinations,
+              ),
+            ),
+          ),
+        ),
+      );
+      final bar = find.byType(AppNavigationBar);
+      final navigationBar = tester.widget<shadcn.NavigationBar>(
+        find.descendant(of: bar, matching: find.byType(shadcn.NavigationBar)),
+      );
+      expect(navigationBar.labelType, shadcn.NavigationLabelType.none);
+      for (final label in ['Главная', 'Операции']) {
+        // Подписей под иконками нет (24.1).
+        expect(
+          find.descendant(of: bar, matching: find.text(label)),
+          findsNothing,
+        );
+        expect(find.byTooltip(label), findsOneWidget, reason: label);
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
     });
 
     testWidgets('активный пункт подсвечен иконкой, а не контейнером (22.59)', (
@@ -481,19 +523,16 @@ void main() {
     ) async {
       await tester.pumpWidget(
         testApp(
-          AppNavigationBar(
-            selectedIndex: 1,
-            onDestinationSelected: (_) {},
-            destinations: const <AppNavigationDestination>[
-              AppNavigationDestination(
-                label: 'Главная',
-                icon: shadcn.LucideIcons.house,
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 1,
+                onDestinationSelected: (_) {},
+                destinations: destinations,
               ),
-              AppNavigationDestination(
-                label: 'Операции',
-                icon: shadcn.LucideIcons.receiptText,
-              ),
-            ],
+            ),
           ),
         ),
       );
@@ -508,7 +547,7 @@ void main() {
           )
           .toList();
       expect(icons, hasLength(2));
-      expect(icons[0].color, isNull);
+      expect(icons[0].color, scheme.onSurfaceVariant);
       expect(icons[1].color, scheme.primary);
       // Контейнер пункта без заливки: selectedStyle — ghost.
       final items = tester
@@ -520,6 +559,155 @@ void main() {
           )
           .toList();
       expect(items[1].selectedStyle, isNotNull);
+    });
+
+    testWidgets('24.1: плавающая пилюля с blur и полупрозрачным фоном', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 400,
+              child: AppNavigationBar(
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                destinations: destinations,
+              ),
+            ),
+          ),
+        ),
+      );
+      final bar = find.byType(AppNavigationBar);
+      final scheme = AppTheme.of(tester.element(bar)).colorScheme;
+      // Blur-фон и клип пилюли.
+      final clip = find
+          .descendant(of: bar, matching: find.byType(ClipRRect))
+          .first;
+      expect(clip, findsOneWidget);
+      expect(
+        (tester.widget<ClipRRect>(clip).borderRadius as BorderRadius).topLeft,
+        const Radius.circular(AppRadii.pill),
+      );
+      expect(
+        find.descendant(of: bar, matching: find.byType(BackdropFilter)),
+        findsOneWidget,
+      );
+      // Полупрозрачная поверхность + тонкая рамка.
+      final barRect = tester.getRect(bar);
+      final pillRect = tester.getRect(clip);
+      expect(pillRect.height, closeTo(AppNavigationBar.height, 0.5));
+      expect(pillRect.left, closeTo(barRect.left + AppSpacing.md, 0.5));
+      expect(pillRect.right, closeTo(barRect.right - AppSpacing.md, 0.5));
+      final pill = tester.widgetList<DecoratedBox>(
+        find.descendant(of: clip, matching: find.byType(DecoratedBox)),
+      );
+      final surface = pill
+          .map((w) => w.decoration)
+          .whereType<BoxDecoration>()
+          .firstWhere(
+            (d) =>
+                d.borderRadius ==
+                const BorderRadius.all(Radius.circular(AppRadii.pill)),
+          );
+      expect(
+        surface.color,
+        scheme.surface.withValues(alpha: AppNavigationBar.backgroundOpacity),
+      );
+      expect(surface.color!.a, lessThan(1));
+      expect(surface.border, isNotNull);
+      expect(surface.border!.top.color, scheme.outlineVariant);
+    });
+  });
+
+  group('AppScaffold floating navigation bar (24.1)', () {
+    const destinations = <AppNavigationDestination>[
+      AppNavigationDestination(
+        label: 'Главная',
+        icon: shadcn.LucideIcons.house,
+      ),
+      AppNavigationDestination(
+        label: 'Операции',
+        icon: shadcn.LucideIcons.receiptText,
+      ),
+    ];
+
+    testWidgets('24.1: floatingFooter, контент под баром и inset для FAB', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      late BuildContext bodyContext;
+      await tester.pumpWidget(
+        testApp(
+          AppScaffold(
+            bottomNavigationBar: AppNavigationBar(
+              destinations: destinations,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+            body: Builder(
+              builder: (context) {
+                bodyContext = context;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      final scaffold = tester.widget<shadcn.Scaffold>(
+        find
+            .descendant(
+              of: find.byType(AppScaffold),
+              matching: find.byType(shadcn.Scaffold),
+            )
+            .first,
+      );
+      expect(scaffold.floatingFooter, isTrue);
+      // Тело не резервирует нижний отступ под баром: контент идёт под ним.
+      expect(MediaQuery.paddingOf(bodyContext).bottom, 0);
+      final barHeight = AppNavigationBar.height + AppNavigationBar.bottomMargin;
+      expect(
+        AppScaffold.bottomNavigationBarInsetOf(bodyContext),
+        closeTo(barHeight, 0.5),
+      );
+    });
+
+    testWidgets('24.1: FAB поднят над плавающим баром и не перекрыт', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        testApp(
+          AppScaffold(
+            bottomNavigationBar: AppNavigationBar(
+              destinations: destinations,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+            body: AppScaffold(
+              floatingActionButton: AppFloatingActionButton(
+                icon: shadcn.LucideIcons.plus,
+                tooltip: 'Добавить',
+              ),
+              body: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
+      final barRect = tester.getRect(find.byType(AppNavigationBar));
+      expect(barRect.bottom, closeTo(800, 0.5));
+      // FAB выше бара с зазором AppSpacing.md.
+      expect(fabRect.bottom, closeTo(barRect.top - AppSpacing.md, 0.5));
+      expect(fabRect.overlaps(barRect), isFalse);
     });
   });
 }

@@ -373,7 +373,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final showMore = vm.hasMore.value;
     final loadingMore = vm.loadingMore.value;
     return AppListView.builder(
-      padding: const EdgeInsets.only(bottom: 88),
+      padding: EdgeInsets.only(
+        bottom: 88 + AppScaffold.bottomNavigationBarInsetOf(context),
+      ),
       itemCount: items.length + (showMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (showMore && index == items.length) {

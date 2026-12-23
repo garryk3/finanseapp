@@ -291,15 +291,17 @@ void main() {
           for (var i = 0; i < 5; i++) tester.getRect(items.at(i)),
         ];
         for (var i = 0; i < labels.length; i++) {
+          // 24.1: подписей нет, название — в tooltip/Semantics.
           expect(
             find.descendant(
               of: find.byType(AppNavigationBar),
               matching: find.text(labels[i]),
             ),
-            findsOneWidget,
+            findsNothing,
             reason: labels[i],
           );
-          await tester.tap(find.text(labels[i]));
+          expect(find.byTooltip(labels[i]), findsOneWidget, reason: labels[i]);
+          await tester.tap(items.at(i));
           await tester.pump();
           expect(selected, i);
           for (var j = 0; j < 5; j++) {

@@ -1,11 +1,10 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
-import 'package:finanseapp/uikit/app_navigation_rail.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-/// Адаптивный shell пяти primary-разделов: bar <600dp, rail >=600dp.
+/// Shell пяти primary-разделов: нижний бар всегда внизу на любой ширине
+/// (24.1), слева ничего не размещается; контент уходит под прозрачный бар.
 class ShellScreen extends StatelessWidget {
   const ShellScreen({
     super.key,
@@ -26,31 +25,13 @@ class ShellScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < AppSpacing.twoColumnBreakpoint) {
-          return AppScaffold(
-            body: navigationShell,
-            bottomNavigationBar: AppNavigationBar(
-              destinations: destinations,
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _select,
-            ),
-          );
-        }
-        return AppScaffold(
-          body: Row(
-            children: [
-              AppNavigationRail(
-                destinations: destinations,
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _select,
-              ),
-              Expanded(child: navigationShell),
-            ],
-          ),
-        );
-      },
+    return AppScaffold(
+      body: navigationShell,
+      bottomNavigationBar: AppNavigationBar(
+        destinations: destinations,
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: _select,
+      ),
     );
   }
 }

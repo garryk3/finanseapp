@@ -220,7 +220,13 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                   message: l10n.assetsEmptyMessage,
                                 ))
                         : AppListView.builder(
-                            padding: const EdgeInsets.only(bottom: 88),
+                            padding: EdgeInsets.only(
+                              bottom:
+                                  88 +
+                                  AppScaffold.bottomNavigationBarInsetOf(
+                                    context,
+                                  ),
+                            ),
                             itemCount: value.length,
                             itemBuilder: (context, index) {
                               final snapshot = value[index];

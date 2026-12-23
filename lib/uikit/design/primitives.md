@@ -179,8 +179,12 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 `Scaffold`/`Button` из `package:shadcn_flutter/` напрямую) используются эти wrappers.
 
 Каркас — shadcn `Scaffold`: `appBar`/`title` идут в `headers`,
-`bottomNavigationBar` — в `footers`, FAB — композиция поверх тела
-(`Stack` + `Positioned(right: 16, bottom: 16)`), т.к. у shadcn FAB нет.
+`bottomNavigationBar` — в `footers` с `floatingFooter: true`, FAB — композиция
+поверх тела (`Stack` + `Positioned(right: 16, bottom: 16)`), т.к. у shadcn FAB
+нет. При плавающем [AppNavigationBar] контент идёт под полупрозрачный бар:
+тело получает `MediaQuery` с нулевым нижним inset, а
+`AppScaffold.bottomNavigationBarInsetOf(context)` (высота бара + SafeArea)
+добавляется к нижним отступам списков и к `bottom` FAB (24.1).
 `drawer` сохранён в сигнатуре для совместимости call-site'ов, но поддерживается
 только `null` (assert): слота drawer у shadcn `Scaffold` нет, usages отсутствуют.
 Тело оборачивается в `AppShadcnLocalTheme` и `DefaultTextStyle.merge`
@@ -269,19 +273,22 @@ class AppNavigationBar extends StatelessWidget {
   final List<AppNavigationDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
-}
-
-class AppNavigationRail extends StatelessWidget {
-  const AppNavigationRail({
-    super.key, required this.destinations, required this.selectedIndex,
-    required this.onDestinationSelected, this.extended = false,
-  });
-  final List<AppNavigationDestination> destinations;
-  final int selectedIndex;
-  final ValueChanged<int> onDestinationSelected;
-  final bool extended;
+  static const double height = 56;
+  static const double maxWidth = 480;
+  static const double horizontalMargin = 16;
+  static const double bottomMargin = 8;
+  static const double backgroundOpacity = 0.78;
+  static const double blurSigma = 18;
 }
 ```
+
+`AppNavigationRail` удалён (24.1): навигация всегда нижняя. `AppNavigationBar` —
+узкая плавающая «пилюля» (max 480dp, поля 16dp, нижний зазор 8dp поверх SafeArea,
+высота 56dp) с полупрозрачным blur-фоном (`surface` с alpha 0.78, рамка
+`outlineVariant`, без градиентов): контент просвечивает, иконки читаются в
+обеих темах. Подписей под иконками нет (`NavigationLabelType.none`); название
+пункта — в `AppTooltip` и `Semantics` (button/selected). Активный пункт —
+primary-иконка, невыбранный — `onSurfaceVariant`, контейнер без заливки (22.59).
 
 Pending сохраняет ширину, показывает spinner и semantics «Выполняется», блокирует callback.
 Варианты кнопки — shadcn-кнопки: `filled` → `PrimaryButton`, `tonal` →
@@ -289,14 +296,11 @@ Pending сохраняет ширину, показывает spinner и semanti
 (залитая, отличимая от фона и `outlined`), `outlined` → `OutlineButton`, `text` →
 `TextButton`, `destructive` → `DestructiveButton` (error roles). Expense/negative money
 не destructive. FAB — композиция `PrimaryButton`: icon-only при `label == null`,
-extended (leading-иконка + подпись) иначе. Navigation indices валидируются assert;
-в `AppNavigationBar` при font scale > 1.15 подпись остаётся только у выбранного
-раздела, а text scaling дополнительно клампится (1.0 при ширине < 340dp, иначе 1.1),
-чтобы длинные подписи не давали overflow. Нижний бар — `alignment:
-NavigationBarAlignment.spaceEvenly` (22.14): дефолт shadcn `start` жал пункты
-к левому краю; обёртки равных ширин (`Expanded`/`SizedBox`) вокруг
-`NavigationItem` уводят внутренний animated-size в петлю — не использовать.
-Rail — `NavigationRailAlignment.start` (пункты от верхнего края).
+extended (leading-иконка + подпись) иначе. Navigation indices валидируются assert.
+Нижний бар — `alignment: NavigationBarAlignment.spaceEvenly` (22.14): дефолт
+shadcn `start` жал пункты к левому краю; обёртки равных ширин
+(`Expanded`/`SizedBox`) вокруг `NavigationItem` уводят внутренний animated-size
+в петлю — не использовать.
 
 Хлебные крошки внутренних экранов (22.14) — `AppBreadcrumbs` в слоте
 `breadcrumbs` у `AppTopAppBar`/`AppScaffold` (shadcn `AppBar.header`):
@@ -510,7 +514,10 @@ lazy list и не используется как замена первично�
 - Каждый wrapper рендерится без сырых виджетов дизайн-систем в feature fixture,
   tap/focus/disabled/pending callbacks проходят ровно один раз.
 - Dialog/sheet/тост открываются/закрываются, title/action Semantics доступны.
-- NavigationBar/Rail отражают selection, long five labels при 320dp и 1.3 не overflow.
+- NavigationBar отражает selection и вызывает callback; только иконки без подписей,
+  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; пять пунктов
+  при 320dp и 1.3 не overflow; на всех ширинах (включая >=600dp) bar снизу, без rail;
+  floatingFooter, контент под баром, FAB над баром.
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.
 - AppListTile центрирует leading/trailing по вертикали на ось текста
   (не дефолтный topCenter shadcn Basic, 22.12); группы пунктов меню
