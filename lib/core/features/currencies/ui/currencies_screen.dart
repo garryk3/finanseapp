@@ -157,7 +157,6 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
 
   Widget _list(List<Currency> currencies, AppLocalizations l10n) =>
       AppListView.builder(
-        padding: const EdgeInsets.only(bottom: 88),
         itemCount: currencies.length,
         itemBuilder: (context, index) {
           final currency = currencies[index];

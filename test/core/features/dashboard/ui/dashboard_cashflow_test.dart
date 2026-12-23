@@ -93,10 +93,10 @@ void main() {
       find.byType(AppCashflowChart),
     );
     expect(chart.groups, hasLength(11));
-    expect(chart.groups.first.label, l10n.monthJanuary);
-    expect(chart.groups[1].label, l10n.monthFebruary);
-    expect(chart.groups[2].label, l10n.monthMarch);
-    expect(chart.groups.last.label, l10n.monthNovember);
+    expect(chart.groups.first.label, l10n.monthShortJanuary);
+    expect(chart.groups[1].label, l10n.monthShortFebruary);
+    expect(chart.groups[2].label, l10n.monthShortMarch);
+    expect(chart.groups.last.label, l10n.monthShortNovember);
     expect(chart.groups.first.income, 100);
     expect(chart.groups.first.expense, 50);
     expect(chart.groups.first.incomeText, '100 ₽');
@@ -140,9 +140,9 @@ void main() {
       find.byType(AppCashflowChart),
     );
     expect(chart.groups.map((group) => group.label), [
-      l10n.monthJanuary,
-      l10n.monthFebruary,
-      l10n.monthMarch,
+      l10n.monthShortJanuary,
+      l10n.monthShortFebruary,
+      l10n.monthShortMarch,
     ]);
     expect(chart.groups[1].income, 0);
     expect(chart.groups[2].income, 300);

@@ -3056,7 +3056,7 @@ void main() {
     final pageTitle = find.text(l10n.navDashboard).first;
     expect(
       tester.widget<Text>(pageTitle).style?.fontSize,
-      AppTheme.of(tester.element(pageTitle)).textTheme.headlineSmall.fontSize,
+      AppTheme.of(tester.element(pageTitle)).textTheme.headlineMedium.fontSize,
     );
   });
 }

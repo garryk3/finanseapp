@@ -180,18 +180,18 @@ class DashboardCashflow extends StatelessWidget {
   static int _monthKey(int year, int month) => year * 12 + (month - 1);
 
   String _monthName(int month) => switch (month) {
-    1 => l10n.monthJanuary,
-    2 => l10n.monthFebruary,
-    3 => l10n.monthMarch,
-    4 => l10n.monthApril,
-    5 => l10n.monthMay,
-    6 => l10n.monthJune,
-    7 => l10n.monthJuly,
-    8 => l10n.monthAugust,
-    9 => l10n.monthSeptember,
-    10 => l10n.monthOctober,
-    11 => l10n.monthNovember,
-    _ => l10n.monthDecember,
+    1 => l10n.monthShortJanuary,
+    2 => l10n.monthShortFebruary,
+    3 => l10n.monthShortMarch,
+    4 => l10n.monthShortApril,
+    5 => l10n.monthShortMay,
+    6 => l10n.monthShortJune,
+    7 => l10n.monthShortJuly,
+    8 => l10n.monthShortAugust,
+    9 => l10n.monthShortSeptember,
+    10 => l10n.monthShortOctober,
+    11 => l10n.monthShortNovember,
+    _ => l10n.monthShortDecember,
   };
 
   double _toDouble(Money money) =>

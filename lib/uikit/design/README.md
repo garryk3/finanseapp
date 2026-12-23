@@ -58,6 +58,7 @@ public API). Экраны — из матрицы `docs/architecture/navigation_
 | Компонент | Экраны |
 |---|---|
 | AppScaffold, AppTopAppBar | Все экраны (каркас); `large` — Dashboard, Аналитика |
+| AppBottomInset | Единый нижний отступ над плавающим баром/FAB: `AppListView` автоматически, `SingleChildScrollView`/футеры — виджетом (25.5) |
 | AppScrollAwareArea/AppScrollAwareHeader | Экраны с закреплёнными фильтрами/табами: Операции, Активы, Категории, Валюты, Справочники, Регулярные (24.9) |
 | AppAdaptiveGrid | Все master-экраны на fold/планшете: Dashboard, Активы, Цели, Аналитика, Настройки, Ещё; формы — `maxColumns: 1` |
 | AppSection/AppSectionHeader | Dashboard, Настройки, детали активов/операций, Аналитика, Ещё |

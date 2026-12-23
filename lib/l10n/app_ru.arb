@@ -3036,6 +3036,54 @@
   "@monthDecember": {
     "description": "Месяц графика: декабрь."
   },
+  "monthShortJanuary": "Янв",
+  "@monthShortJanuary": {
+    "description": "Короткая подпись месяца на графике (25.3): январь."
+  },
+  "monthShortFebruary": "Фев",
+  "@monthShortFebruary": {
+    "description": "Короткая подпись месяца на графике (25.3): февраль."
+  },
+  "monthShortMarch": "Мар",
+  "@monthShortMarch": {
+    "description": "Короткая подпись месяца на графике (25.3): март."
+  },
+  "monthShortApril": "Апр",
+  "@monthShortApril": {
+    "description": "Короткая подпись месяца на графике (25.3): апрель."
+  },
+  "monthShortMay": "Май",
+  "@monthShortMay": {
+    "description": "Короткая подпись месяца на графике (25.3): май."
+  },
+  "monthShortJune": "Июн",
+  "@monthShortJune": {
+    "description": "Короткая подпись месяца на графике (25.3): июнь."
+  },
+  "monthShortJuly": "Июл",
+  "@monthShortJuly": {
+    "description": "Короткая подпись месяца на графике (25.3): июль."
+  },
+  "monthShortAugust": "Авг",
+  "@monthShortAugust": {
+    "description": "Короткая подпись месяца на графике (25.3): август."
+  },
+  "monthShortSeptember": "Сен",
+  "@monthShortSeptember": {
+    "description": "Короткая подпись месяца на графике (25.3): сентябрь."
+  },
+  "monthShortOctober": "Окт",
+  "@monthShortOctober": {
+    "description": "Короткая подпись месяца на графике (25.3): октябрь."
+  },
+  "monthShortNovember": "Ноя",
+  "@monthShortNovember": {
+    "description": "Короткая подпись месяца на графике (25.3): ноябрь."
+  },
+  "monthShortDecember": "Дек",
+  "@monthShortDecember": {
+    "description": "Короткая подпись месяца на графике (25.3): декабрь."
+  },
   "dashboardHideAmounts": "Скрыть суммы",
   "@dashboardHideAmounts": {
     "description": "Тултип иконки, прячущей денежные суммы на главной блюром."

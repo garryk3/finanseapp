@@ -318,7 +318,8 @@ void main() {
           if (find.text(label).evaluate().isNotEmpty) label,
       ];
       expect(visible.length, greaterThanOrEqualTo(2));
-      expect(visible.length, lessThan(labels.length));
+      // 25.3: ширина слота считается по подписи, поэтому при скролле
+      // подписи не пропадают и не пересекаются; последняя всегда видна.
       expect(visible.last, labels.last);
       final rects = [
         for (final label in visible) tester.getRect(find.text(label)),
@@ -409,11 +410,110 @@ void main() {
           (widget) =>
               widget is SizedBox &&
               widget.width != null &&
-              widget.width! >= 30 * 36,
+              widget.width! >= 30 * 24,
         ),
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      '25.3: 12 коротких месяцев компактнее полных и не перекрываются',
+      (tester) async {
+        const shortLabels = [
+          'Янв',
+          'Фев',
+          'Мар',
+          'Апр',
+          'Май',
+          'Июн',
+          'Июл',
+          'Авг',
+          'Сен',
+          'Окт',
+          'Ноя',
+          'Дек',
+        ];
+        const fullLabels = [
+          'Январь',
+          'Февраль',
+          'Март',
+          'Апрель',
+          'Май',
+          'Июнь',
+          'Июль',
+          'Август',
+          'Сентябрь',
+          'Октябрь',
+          'Ноябрь',
+          'Декабрь',
+        ];
+
+        Future<double> pumpChart(List<String> labels, double width) async {
+          await tester.pumpWidget(
+            testApp(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  height: 140,
+                  child: AppCashflowChart(
+                    groups: [
+                      for (final label in labels)
+                        AppCashflowBarGroup(
+                          label: label,
+                          income: 100,
+                          expense: 50,
+                          incomeText: '100,00 ₽',
+                          expenseText: '50,00 ₽',
+                          netText: '50,00 ₽',
+                        ),
+                    ],
+                    accessibleSummary: '12 месяцев.',
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          final bar = find.descendant(
+            of: find.byType(AppCashflowChart),
+            matching: find.byType(BarChart),
+          );
+          return tester.getSize(bar).width;
+        }
+
+        final shortWidth = await pumpChart(shortLabels, 302);
+        final rects = [
+          for (final label in shortLabels) tester.getRect(find.text(label)),
+        ];
+        for (var i = 1; i < rects.length; i++) {
+          expect(
+            rects[i].left,
+            greaterThanOrEqualTo(rects[i - 1].right - 0.5),
+            reason: 'подписи ${shortLabels[i - 1]} и ${shortLabels[i]}',
+          );
+        }
+        // Короткие подписи заметно компактнее полных при той же ширине.
+        final fullWidth = await pumpChart(fullLabels, 302);
+        expect(shortWidth, lessThan(fullWidth));
+
+        // На достаточной ширине все 12 коротких подписей помещаются без
+        // горизонтального скролла (в тестовом Ahem-шрифте ширина глифа
+        // равна fontSize, на реальном пропорциональном шрифте уже).
+        await pumpChart(shortLabels, 640);
+        expect(
+          find.descendant(
+            of: find.byType(AppCashflowChart),
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsNothing,
+        );
+        for (final label in shortLabels) {
+          expect(find.text(label), findsOneWidget, reason: label);
+        }
+      },
+    );
   });
 
   group('AppChartFrame', () {

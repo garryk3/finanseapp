@@ -123,8 +123,10 @@ class _AppScrollAwareAreaState extends State<AppScrollAwareArea> {
 /// вверх при скролле вниз и возвращается при скролле вверх (24.9).
 ///
 /// Управляется [controller] из [AppScrollAwareArea]. При [forceVisible]
-/// (фокус/раскрытая панель/поиск) блок всегда видим. Скрытый блок не занимает
-/// высоту, исключён из семантики и не ловит тапы; при
+/// (фокус/раскрытая панель/поиск) блок всегда видим. Скрытый блок уезжает
+/// вверх внутри своей области, НО занимает прежнюю высоту (25.4): вьюпорт
+/// списка не меняет размер, и scroll offset/контент не скачут при
+/// скрытии/появлении. Вне семантики и не ловит тапы; при
 /// `MediaQuery.disableAnimations` анимация отключается.
 class AppScrollAwareHeader extends StatelessWidget {
   const AppScrollAwareHeader({
@@ -152,9 +154,11 @@ class AppScrollAwareHeader extends StatelessWidget {
               : const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,
           builder: (context, factor, child) => ClipRect(
-            child: Align(
-              alignment: Alignment.topCenter,
-              heightFactor: factor,
+            // Высота шапки сохраняется в layout (без heightFactor): иначе
+            // скрытие/появление схлопывало/разворачивало область и скролл
+            // прыгал. Визуально содержимое уезжает вверх и обрезается.
+            child: FractionalTranslation(
+              translation: Offset(0, factor - 1),
               child: child,
             ),
           ),

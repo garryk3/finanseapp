@@ -11,6 +11,7 @@ export 'package:finanseapp/uikit/app_adaptive_grid.dart';
 export 'package:finanseapp/uikit/app_amount_field.dart';
 export 'package:finanseapp/uikit/app_asset_list_tile.dart';
 export 'package:finanseapp/uikit/app_asset_select.dart';
+export 'package:finanseapp/uikit/app_bottom_inset.dart';
 export 'package:finanseapp/uikit/app_bottom_sheet.dart';
 export 'package:finanseapp/uikit/app_box.dart';
 export 'package:finanseapp/uikit/app_button.dart';

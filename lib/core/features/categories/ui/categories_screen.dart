@@ -156,7 +156,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Widget _list(List<CashflowCategory> categories, AppLocalizations l10n) =>
       AppListView.builder(
-        padding: const EdgeInsets.only(bottom: 88),
         itemCount: categories.length,
         itemBuilder: (context, index) {
           final category = categories[index];

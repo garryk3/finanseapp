@@ -44,11 +44,16 @@ void main() {
         ),
       );
       expect(find.text('Шапка'), findsOneWidget);
+      final listBefore = tester.getRect(find.byType(ListView));
 
       await tester.drag(find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
       expect(find.byType(AppScrollAwareHeader).hitTestable(), findsNothing);
-      expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 0);
+      // 25.4: место под скрытую шапку резервируется — вьюпорт не меняется.
+      expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 40);
+      final listAfter = tester.getRect(find.byType(ListView));
+      expect(listAfter.top, closeTo(listBefore.top, 0.5));
+      expect(listAfter.height, closeTo(listBefore.height, 0.5));
 
       await tester.drag(find.byType(ListView), const Offset(0, 120));
       await tester.pumpAndSettle();
@@ -143,7 +148,8 @@ void main() {
     );
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pump();
-    expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 0);
+    expect(find.byType(AppScrollAwareHeader).hitTestable(), findsNothing);
+    expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 40);
   });
 
   testWidgets('24.9: AppScrollAwareArea управляет несколькими шапками', (
@@ -171,12 +177,13 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
     final headers = find.byType(AppScrollAwareHeader);
-    expect(tester.getSize(headers.at(0)).height, 0);
-    expect(tester.getSize(headers.at(1)).height, 0);
-    // Высота полосы не резервируется: список занимает освободившееся место.
+    expect(tester.getSize(headers.at(0)).height, 40);
+    expect(tester.getSize(headers.at(1)).height, 40);
+    // 25.4: высота полосы зарезервирована — список не прыгает и не
+    // разворачивается на освободившееся место.
     final listRect = tester.getRect(find.byType(ListView));
-    expect(listRect.top, closeTo(0, 0.5));
-    expect(listRect.height, closeTo(600, 0.5));
+    expect(listRect.top, closeTo(80, 0.5));
+    expect(listRect.height, closeTo(600 - 80, 0.5));
     expect(AppSpacing.controlHeight, greaterThan(0));
   });
   testWidgets(

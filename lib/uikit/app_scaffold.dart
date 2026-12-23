@@ -15,11 +15,10 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 /// [bottomNavigationBar] идёт в `footers` с `floatingFooter: true`
 /// (24.1): для [AppNavigationBar] контент уходит под полупрозрачный бар,
 /// FAB поднимается над ним, а `AppListView` автоматически добавляет
-/// `bottomNavigationBarInsetOf` к нижнему padding — последние поля/кнопки
-/// форм и списков не перекрываются баром (24.1.1). `SingleChildScrollView`
-/// добавляет inset явно (Главная). [floatingActionButton] — композиция
-/// поверх тела справа внизу (у shadcn FAB нет; отступ 16, при баре — выше
-/// его высоты).
+/// `bottomContentInsetOf` (высота бара + SafeArea + запас под FAB) к нижнему
+/// padding. `SingleChildScrollView`/футеры используют единый
+/// `AppBottomInset` (25.5). [floatingActionButton] — композиция поверх тела
+/// справа внизу (у shadcn FAB нет; отступ 16, при баре — выше его высоты).
 /// `drawer` сохранён в сигнатуре для совместимости call-site'ов, но shadcn
 /// `Scaffold` слота drawer не имеет — usages в приложении отсутствуют.
 ///
@@ -58,7 +57,15 @@ class AppScaffold extends StatelessWidget {
   static double bottomNavigationBarInsetOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_AppBottomBarInset>()
-          ?.height ??
+          ?.barHeight ??
+      0;
+
+  /// Суммарный нижний inset контента: высота бара + запас под FAB текущей
+  /// страницы (25.5). Используется `AppBottomInset` и `AppListView`.
+  static double bottomContentInsetOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_AppBottomBarInset>()
+          ?.contentHeight ??
       0;
 
   @override
@@ -72,33 +79,41 @@ class AppScaffold extends StatelessWidget {
     final floatingNav = bottomNavigationBar is AppNavigationBar;
     final media = MediaQuery.of(context);
     final safeBottom = media.padding.bottom;
-    final navBarHeight = floatingNav
+    final ownNavInset = floatingNav
         ? AppNavigationBar.height +
               (safeBottom > AppNavigationBar.bottomMargin
                   ? safeBottom
                   : AppNavigationBar.bottomMargin)
         : 0.0;
+    final ancestorBarInset = bottomNavigationBarInsetOf(context);
+    final ancestorContentInset = bottomContentInsetOf(context);
+    final fab = floatingActionButton;
+    final fabClearance = fab != null ? AppSpacing.fabClearance : 0.0;
+    final navBarInset = ownNavInset > 0 ? ownNavInset : ancestorBarInset;
+    final contentInset = ownNavInset > 0
+        ? ownNavInset + fabClearance
+        : ancestorContentInset + fabClearance;
     Widget bodyContent = body;
     if (floatingNav) {
-      bodyContent = _AppBottomBarInset(
-        height: navBarHeight,
-        child: _BodyMediaQuery(child: body),
-      );
+      bodyContent = _BodyMediaQuery(child: bodyContent);
     }
+    bodyContent = _AppBottomBarInset(
+      barHeight: navBarInset,
+      contentHeight: contentInset,
+      child: bodyContent,
+    );
     // При плавающем баре контент не резервирует место под ним: сквозь
     // бар виден прокручиваемый контент, а списки компенсируют низ сами
-    // (bottomNavigationBarInsetOf). Остальные футеры (onboarding) не
-    // меняют поведение — SafeArea сам сдвигает тело над ними.
+    // (bottomContentInsetOf / AppBottomInset). Остальные футеры (onboarding)
+    // не меняют поведение — SafeArea сам сдвигает тело над ними.
     Widget content = SafeArea(bottom: !floatingNav, child: bodyContent);
-    final fab = floatingActionButton;
-    final barInset = bottomNavigationBarInsetOf(context);
     if (fab != null) {
       content = Stack(
         children: <Widget>[
           content,
           Positioned(
             right: AppSpacing.md,
-            bottom: AppSpacing.md + barInset,
+            bottom: AppSpacing.md + navBarInset,
             child: fab,
           ),
         ],
@@ -141,13 +156,20 @@ class _BodyMediaQuery extends StatelessWidget {
   );
 }
 
-/// Высота плавающего нижнего бара для FAB и нижних отступов списков (24.1).
+/// Высота плавающего нижнего бара и суммарный content-inset (бар + FAB)
+/// для FAB, нижних отступов списков и `AppBottomInset` (24.1/25.5).
 class _AppBottomBarInset extends InheritedWidget {
-  const _AppBottomBarInset({required this.height, required super.child});
+  const _AppBottomBarInset({
+    required this.barHeight,
+    required this.contentHeight,
+    required super.child,
+  });
 
-  final double height;
+  final double barHeight;
+  final double contentHeight;
 
   @override
   bool updateShouldNotify(_AppBottomBarInset oldWidget) =>
-      height != oldWidget.height;
+      barHeight != oldWidget.barHeight ||
+      contentHeight != oldWidget.contentHeight;
 }

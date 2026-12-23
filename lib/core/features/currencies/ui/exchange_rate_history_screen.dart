@@ -11,6 +11,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/exchange_rate_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_bottom_inset.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
@@ -71,7 +72,6 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bottomInset = AppScaffold.bottomNavigationBarInsetOf(context);
     return AppScaffold(
       appBar: AppTopAppBar(
         title: l10n.ratesHistoryTitle,
@@ -145,20 +145,22 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
                 if (!_viewModel.hasMore.value) {
                   return const SizedBox.shrink();
                 }
-                return Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                    AppSpacing.md + bottomInset,
-                  ),
-                  child: AppButton(
-                    label: l10n.ratesHistoryLoadMore,
-                    variant: AppButtonVariant.tonal,
-                    expanded: true,
-                    pending: _viewModel.loadingMore.value,
-                    pendingLabel: l10n.currenciesRefreshPending,
-                    onPressed: _loadMore,
+                return AppBottomInset(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      0,
+                    ),
+                    child: AppButton(
+                      label: l10n.ratesHistoryLoadMore,
+                      variant: AppButtonVariant.tonal,
+                      expanded: true,
+                      pending: _viewModel.loadingMore.value,
+                      pendingLabel: l10n.currenciesRefreshPending,
+                      onPressed: _loadMore,
+                    ),
                   ),
                 );
               },

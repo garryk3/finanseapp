@@ -182,11 +182,15 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 `bottomNavigationBar` — в `footers` с `floatingFooter: true`, FAB — композиция
 поверх тела (`Stack` + `Positioned(right: 16, bottom: 16)`), т.к. у shadcn FAB
 нет. При плавающем [AppNavigationBar] контент идёт под полупрозрачный бар:
-тело получает `MediaQuery` с нулевым нижним inset, а
-`AppScaffold.bottomNavigationBarInsetOf(context)` (высота бара + SafeArea)
-добавляется к `bottom` FAB и автоматически к нижнему padding `AppListView`
-(сохраняя собственный отступ экрана; формы/списки не скрывают последние
-кнопки за баром, 24.1.1). `SingleChildScrollView` (Главная) добавляет inset явно.
+тело получает `MediaQuery` с нулевым нижним inset. Высота бара + SafeArea
+доступна как `AppScaffold.bottomNavigationBarInsetOf(context)`, а суммарный
+нижний inset контента с запасом под FAB текущей страницы — как
+`AppScaffold.bottomContentInsetOf(context)` (25.5). Единый компонент
+`AppBottomInset` применяет его одинаково на всех страницах: `AppListView`
+автоматически добавляет к собственному нижнему padding (не меньше 24dp), а
+`SingleChildScrollView`/фиксированные футеры оборачивают контент виджетом
+`AppBottomInset`. Магические `bottom: 88` и ручные вычисления inset в экранах
+не нужны.
 `drawer` сохранён в сигнатуре для совместимости call-site'ов, но поддерживается
 только `null` (assert): слота drawer у shadcn `Scaffold` нет, usages отсутствуют.
 Тело оборачивается в `AppShadcnLocalTheme` и `DefaultTextStyle.merge`
@@ -221,8 +225,10 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 `AppScrollAwareArea`/`AppScrollAwareHeader`/`AppScrollAwareSection` —
 scroll-hide/reveal шапки фильтров (24.9): вертикальный скролл вниз скрывает
 закреплённый блок над списком, скролл вверх возвращает; у верха/фокусе/
-раскрытой панели блок видим всегда; `AppTopAppBar` не скрывается; скрытый
-блок не занимает место, исключён из семантики и не ловит тапы.
+раскрытой панели блок видим всегда; `AppTopAppBar` не скрывается. Высота
+блока резервируется всегда (25.4) — содержимое уезжает вверх внутри своей
+области, поэтому вьюпорт списка и scroll offset не меняются; скрытый блок
+исключён из семантики и не ловит тапы.
 
 ## 2. Buttons и навигация
 

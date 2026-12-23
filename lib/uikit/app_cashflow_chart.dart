@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/uikit/app_chart_data.dart';
@@ -53,12 +54,6 @@ class AppCashflowChart extends StatelessWidget {
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Много периодов: минимальная ширина группы + горизонтальный
-            // скролл вместо слипшихся столбцов (charts.md §3).
-            final contentWidth = math.max(
-              constraints.maxWidth,
-              groups.length * 36.0 + 24,
-            );
             // Шаг подписей считаем по фактической ширине текста и слоту:
             // fl_chart для BarChart рисует подпись на каждую группу и interval
             // не фильтрует, поэтому пропуск делается в getTitlesWidget.
@@ -76,17 +71,37 @@ class AppCashflowChart extends StatelessWidget {
               labelWidth = math.max(labelWidth, painter.width);
               painter.dispose();
             }
-            final slotWidth = contentWidth <= constraints.maxWidth
-                ? constraints.maxWidth / math.max(1, groups.length)
-                : 36.0;
+            // Много периодов: слот по фактической ширине подписи (25.3) +
+            // горизонтальный скролл вместо слипшихся столбцов и обрезанных
+            // подписей. Для spaceEvenly расстояние между центрами групп равно
+            // (width + groupWidth) / (n + 1), поэтому для n>=2 закладываем его
+            // не меньше labelWidth + 4; groupWidth >= 10 (2 столбца >= 4 + 2).
+            final labelGap = AppSpacing.xxs;
+            final n = groups.length;
+            final requiredWidth = n >= 2
+                ? (n + 1) * (labelWidth + labelGap) - 10
+                : labelWidth + labelGap;
+            final contentWidth = math.max(
+              constraints.maxWidth,
+              n == 0 ? 0.0 : math.max(n * 24.0, requiredWidth),
+            );
+            final slotWidth = contentWidth / math.max(1, n);
+            // Столбцы подстраиваются под слот: две колонки не выходят за
+            // границы группы.
+            final barWidth = math.min(
+              10.0,
+              math.max(4.0, (slotWidth - AppSpacing.xxs) / 2),
+            );
+            final groupWidth = barWidth * 2 + 2;
+            final centerSpacing = n > 1
+                ? (contentWidth + groupWidth) / (n + 1)
+                : contentWidth;
             final labelStep = math.max(
               1,
-              ((labelWidth + 8) / math.max(1, slotWidth)).ceil(),
+              ((labelWidth + labelGap) / math.max(1.0, centerSpacing)).ceil(),
             );
             // Якорь на последний период: текущая/последняя дата всегда видна.
-            final labelStart = groups.isEmpty
-                ? 0
-                : (groups.length - 1) % labelStep;
+            final labelStart = n == 0 ? 0 : (n - 1) % labelStep;
             final chart = SizedBox(
               width: contentWidth,
               child: BarChart(
@@ -164,7 +179,7 @@ class AppCashflowChart extends StatelessWidget {
                           BarChartRodData(
                             toY: groups[i].income,
                             color: semantic.income,
-                            width: 10,
+                            width: barWidth,
                             borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(4),
                             ),
@@ -172,7 +187,7 @@ class AppCashflowChart extends StatelessWidget {
                           BarChartRodData(
                             toY: groups[i].expense,
                             color: semantic.expense,
-                            width: 10,
+                            width: barWidth,
                             borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(4),
                             ),
