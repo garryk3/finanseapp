@@ -184,7 +184,9 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 нет. При плавающем [AppNavigationBar] контент идёт под полупрозрачный бар:
 тело получает `MediaQuery` с нулевым нижним inset, а
 `AppScaffold.bottomNavigationBarInsetOf(context)` (высота бара + SafeArea)
-добавляется к нижним отступам списков и к `bottom` FAB (24.1).
+добавляется к `bottom` FAB и автоматически к нижнему padding `AppListView`
+(сохраняя собственный отступ экрана; формы/списки не скрывают последние
+кнопки за баром, 24.1.1). `SingleChildScrollView` (Главная) добавляет inset явно.
 `drawer` сохранён в сигнатуре для совместимости call-site'ов, но поддерживается
 только `null` (assert): слота drawer у shadcn `Scaffold` нет, usages отсутствуют.
 Тело оборачивается в `AppShadcnLocalTheme` и `DefaultTextStyle.merge`

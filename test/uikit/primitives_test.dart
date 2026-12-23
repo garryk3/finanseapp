@@ -838,6 +838,56 @@ void main() {
       );
     });
 
+    testWidgets(
+      '24.1.1: AppListView сам добавляет inset бара к нижнему padding',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const base = EdgeInsets.all(AppSpacing.md);
+        final footerHeight =
+            AppNavigationBar.height + AppNavigationBar.bottomMargin;
+
+        await tester.pumpWidget(
+          testApp(
+            AppScaffold(
+              bottomNavigationBar: AppNavigationBar(
+                destinations: destinations,
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+              body: AppListView(
+                padding: base,
+                children: const <Widget>[SizedBox(height: 1200)],
+              ),
+            ),
+          ),
+        );
+        final padded =
+            tester.widget<ListView>(find.byType(ListView).last).padding!
+                as EdgeInsets;
+        expect(padded.top, base.top);
+        expect(padded.left, base.left);
+        expect(padded.bottom, base.bottom + footerHeight);
+
+        // Без бара отступ списка не меняется.
+        await tester.pumpWidget(
+          testApp(
+            AppScaffold(
+              body: AppListView(
+                padding: base,
+                children: const <Widget>[SizedBox(height: 1200)],
+              ),
+            ),
+          ),
+        );
+        final plain =
+            tester.widget<ListView>(find.byType(ListView).last).padding!
+                as EdgeInsets;
+        expect(plain.bottom, base.bottom);
+      },
+    );
+
     testWidgets('24.1: FAB поднят над плавающим баром и не перекрыт', (
       tester,
     ) async {
