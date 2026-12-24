@@ -208,7 +208,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get subgroupNameLabel => 'Название';
 
   @override
-  String get subgroupEditTooltip => 'Переименовать';
+  String get subgroupEditTooltip => 'Редактировать';
 
   @override
   String get subgroupDeleteTooltip => 'Удалить';
@@ -282,7 +282,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String subgroupRenameTitleNamed(String name) {
-    return 'Переименовать «$name»';
+    return 'Редактировать «$name»';
   }
 
   @override
@@ -516,7 +516,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String categoryRenameNamed(String name) {
-    return 'Переименовать «$name»';
+    return 'Редактировать «$name»';
   }
 
   @override
@@ -574,10 +574,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryNewTitle => 'Новая категория';
 
   @override
-  String get commonRename => 'Переименовать';
+  String get commonRename => 'Редактировать';
 
   @override
   String get commonNameLabel => 'Название';
+
+  @override
+  String get colorLabel => 'Цвет';
 
   @override
   String get assetsAddAccount => 'Добавить счёт';

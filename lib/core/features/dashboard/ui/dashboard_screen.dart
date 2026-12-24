@@ -350,6 +350,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       DashboardRecentOperations(
         operations: vm.recentOperations.value,
         assetNames: vm.assetNames.value,
+        assetColorKeys: vm.assetColorKeys.value,
         l10n: l10n,
         formatMoney: vm.formatMoney,
         padded: false,

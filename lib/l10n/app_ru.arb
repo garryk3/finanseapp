@@ -266,7 +266,7 @@
   "@subgroupNameLabel": {
     "description": "Поле названия справочника."
   },
-  "subgroupEditTooltip": "Переименовать",
+  "subgroupEditTooltip": "Редактировать",
   "@subgroupEditTooltip": {
     "description": "Действие переименования."
   },
@@ -370,7 +370,7 @@
   "@subgroupNewBroker": {
     "description": "Заголовок диалога создания брокера."
   },
-  "subgroupRenameTitleNamed": "Переименовать «{name}»",
+  "subgroupRenameTitleNamed": "Редактировать «{name}»",
   "@subgroupRenameTitleNamed": {
     "description": "Заголовок переименования с именем.",
     "placeholders": {
@@ -690,7 +690,7 @@
   "@categoryActionsTooltip": {
     "description": "Подсказка меню строки категории."
   },
-  "categoryRenameNamed": "Переименовать «{name}»",
+  "categoryRenameNamed": "Редактировать «{name}»",
   "@categoryRenameNamed": {
     "description": "Заголовок переименования категории.",
     "placeholders": {
@@ -774,13 +774,17 @@
   "@categoryNewTitle": {
     "description": "Заголовок формы создания категории."
   },
-  "commonRename": "Переименовать",
+  "commonRename": "Редактировать",
   "@commonRename": {
     "description": "Общее действие переименования."
   },
   "commonNameLabel": "Название",
   "@commonNameLabel": {
     "description": "Общее поле названия сущности."
+  },
+  "colorLabel": "Цвет",
+  "@colorLabel": {
+    "description": "Общее поле выбора цвета сущности (категория, банк, брокер)."
   },
   "assetsAddAccount": "Добавить счёт",
   "@assetsAddAccount": {

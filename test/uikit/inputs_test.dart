@@ -26,13 +26,13 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
-  group('высоты полей форм — единые 32dp (24.2)', () {
+  group('высоты полей форм — единые 36dp (24.2)', () {
     Widget framed(Widget child) => Align(
       alignment: Alignment.topLeft,
       child: SizedBox(width: 360, child: child),
     );
 
-    testWidgets('AppTextField: инпут 32dp, текст по центру', (tester) async {
+    testWidgets('AppTextField: инпут 36dp, текст по центру', (tester) async {
       await tester.pumpWidget(testApp(framed(AppTextField(label: 'Название'))));
       await tester.pump();
       final field = find.byType(shadcn.TextField);
@@ -47,7 +47,7 @@ void main() {
       expect(offset, lessThan(1.5));
     });
 
-    testWidgets('AppSelect: триггер 32dp', (tester) async {
+    testWidgets('AppSelect: триггер 36dp', (tester) async {
       await tester.pumpWidget(
         testApp(
           framed(
@@ -67,7 +67,7 @@ void main() {
       );
     });
 
-    testWidgets('AppSelect с placeholder: триггер не ниже 32dp (24.2)', (
+    testWidgets('AppSelect с placeholder: триггер не ниже 36dp (24.2)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -93,7 +93,7 @@ void main() {
       );
     });
 
-    testWidgets('AppSelectField и AppMultiSelect: поля 32dp', (tester) async {
+    testWidgets('AppSelectField и AppMultiSelect: поля 36dp', (tester) async {
       await tester.pumpWidget(
         testApp(framed(const AppSelectField(valueText: '01.11.2026'))),
       );
@@ -123,7 +123,7 @@ void main() {
     });
 
     testWidgets(
-      'AppSearchField, AppPeriodField и AppDatePickerField: поля 32dp (24.2)',
+      'AppSearchField, AppPeriodField и AppDatePickerField: поля 36dp (24.2)',
       (tester) async {
         await tester.pumpWidget(
           testApp(
@@ -176,7 +176,7 @@ void main() {
           ),
         );
         await tester.pump();
-        // Поле даты — такой же компактный контрол 32dp (24.2).
+        // Поле даты — такой же компактный контрол 36dp (24.2).
         final dateRect = tester.getRect(find.byType(shadcn.DatePicker));
         expect(dateRect.height, closeTo(AppSpacing.controlHeight, 0.5));
       },
@@ -592,7 +592,7 @@ void main() {
       },
     );
 
-    testWidgets('высота по умолчанию 32dp без явного height (24.2)', (
+    testWidgets('высота по умолчанию 36dp без явного height (24.2)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -797,7 +797,7 @@ void main() {
       expect((iconCenter - textCenter).abs(), lessThan(2));
     });
 
-    testWidgets('высота чипса фильтра — 32dp standalone и в баре (24.2)', (
+    testWidgets('высота чипса фильтра — 36dp standalone и в баре (24.2)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -947,7 +947,7 @@ void main() {
   });
 
   group('AppFilterField (22.77)', () {
-    testWidgets('пусто: плейсхолдер, высота 32dp, тап открывает фильтры', (
+    testWidgets('пусто: плейсхолдер, высота 36dp, тап открывает фильтры', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();

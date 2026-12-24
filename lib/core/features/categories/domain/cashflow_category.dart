@@ -22,7 +22,7 @@ final class CashflowCategory {
   /// автоначисления находят её по этому флагу, а не по имени.
   final bool isDepositInterest;
 
-  /// Закрытые семантические ключи UIKit, не hex и не code points.
+  /// Пользовательский цвет `#RRGGBB` или legacy semantic key UIKit.
   final String? colorKey;
   final String? iconKey;
   final DateTime? archivedAt;

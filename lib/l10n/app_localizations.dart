@@ -466,7 +466,7 @@ abstract class AppLocalizations {
   /// Действие переименования.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать'**
+  /// **'Редактировать'**
   String get subgroupEditTooltip;
 
   /// Действие удаления.
@@ -592,7 +592,7 @@ abstract class AppLocalizations {
   /// Заголовок переименования с именем.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать «{name}»'**
+  /// **'Редактировать «{name}»'**
   String subgroupRenameTitleNamed(String name);
 
   /// Пояснение пустого списка банков.
@@ -1012,7 +1012,7 @@ abstract class AppLocalizations {
   /// Заголовок переименования категории.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать «{name}»'**
+  /// **'Редактировать «{name}»'**
   String categoryRenameNamed(String name);
 
   /// Подтверждение удаления категории.
@@ -1108,7 +1108,7 @@ abstract class AppLocalizations {
   /// Общее действие переименования.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать'**
+  /// **'Редактировать'**
   String get commonRename;
 
   /// Общее поле названия сущности.
@@ -1116,6 +1116,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Название'**
   String get commonNameLabel;
+
+  /// Общее поле выбора цвета сущности (категория, банк, брокер).
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get colorLabel;
 
   /// Действие создания счёта.
   ///

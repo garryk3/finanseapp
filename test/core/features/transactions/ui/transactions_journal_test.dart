@@ -462,7 +462,7 @@ void main() {
   });
 
   testWidgets(
-    'фильтры на всю ширину контейнера и одной высоты 32dp (24.2/24.6)',
+    'фильтры на всю ширину контейнера и одной высоты 36dp (24.2/24.6)',
     (tester) async {
       final vm = TransactionsViewModel(
         repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),

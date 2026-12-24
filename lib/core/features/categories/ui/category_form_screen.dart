@@ -7,6 +7,7 @@ import 'package:finanseapp/core/features/categories/ui/category_form_view_model.
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_color_picker.dart';
 import 'package:finanseapp/uikit/app_form_section.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
@@ -29,6 +30,7 @@ class CategoryFormScreen extends StatefulWidget {
 class _CategoryFormScreenState extends State<CategoryFormScreen> {
   final _name = TextEditingController();
   String? _error;
+  String? _colorKey;
 
   @override
   void dispose() {
@@ -40,7 +42,10 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
   Future<void> _save() async {
     if (widget.viewModel.busy.value) return;
     final l10n = AppLocalizations.of(context);
-    final result = await widget.viewModel.create(_name.text);
+    final result = await widget.viewModel.create(
+      _name.text,
+      colorKey: _colorKey,
+    );
     if (!mounted) return;
     if (result is Failure<int>) {
       final key = result.error.fieldErrors.values.firstOrNull;
@@ -90,6 +95,12 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                   controller: _name,
                   errorText: _error,
                   autofocus: true,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppColorPicker(
+                  label: l10n.colorLabel,
+                  value: _colorKey,
+                  onChanged: (value) => setState(() => _colorKey = value),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppButton(

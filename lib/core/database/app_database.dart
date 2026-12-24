@@ -51,7 +51,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x464E4150;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 7;
+const appDatabaseSchemaVersion = 8;
 
 /// Схема v1 FinanseApp (data_schema).
 ///
@@ -176,6 +176,10 @@ class AppDatabase extends _$AppDatabase {
         // Лента уведомлений (23.11).
         await m.createTable(notifications);
         await m.create(notificationsReadAt);
+      }
+      if (from < 8) {
+        // Цвет банка/брокера (26.1).
+        await m.addColumn(subgroups, subgroups.colorKey);
       }
     },
     beforeOpen: (details) async {

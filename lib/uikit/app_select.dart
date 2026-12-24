@@ -8,6 +8,7 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/uikit/app_bottom_sheet.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_checkbox.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
 import 'package:finanseapp/uikit/app_search_field.dart';
 import 'package:finanseapp/uikit/app_text.dart';
@@ -108,13 +109,15 @@ class AppSelectField extends StatelessWidget {
 }
 
 /// Элемент generic select: значение, подпись, опциональные subtitle/icon;
-/// disabled элементы видны, но не выбираются.
+/// disabled элементы видны, но не выбираются. [colorKey] окрашивает иконку
+/// сущности (категория/банк/брокер) через общий резолвер UIKit.
 class AppSelectItem<T> {
   const AppSelectItem({
     required this.value,
     required this.label,
     this.subtitle,
     this.icon,
+    this.colorKey,
     this.enabled = true,
     this.group,
   });
@@ -123,6 +126,7 @@ class AppSelectItem<T> {
   final String label;
   final String? subtitle;
   final IconData? icon;
+  final String? colorKey;
   final bool enabled;
 
   /// Заголовок секции в мультиселекте: соседние пункты с одинаковой
@@ -332,7 +336,11 @@ class AppSelectControl<T> extends StatelessWidget {
             Icon(
               item.icon,
               size: 20,
-              color: item.enabled ? scheme.onSurfaceVariant : scheme.outline,
+              color: !item.enabled
+                  ? scheme.outline
+                  : item.colorKey != null
+                  ? resolveEntityColor(context, item.colorKey)
+                  : scheme.onSurfaceVariant,
             ),
             const SizedBox(width: AppSpacing.md),
           ],
@@ -575,6 +583,15 @@ class AppSelect<T> extends StatelessWidget {
           errorText: errorText,
           searchable: searchable,
           searchLabel: searchLabel,
+          triggerIcon: (item) => item.icon == null
+              ? null
+              : Icon(
+                  item.icon,
+                  size: 18,
+                  color: item.colorKey != null
+                      ? resolveEntityColor(context, item.colorKey)
+                      : AppTheme.of(context).colorScheme.onSurfaceVariant,
+                ),
         ),
       ],
     );
