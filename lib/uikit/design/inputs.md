@@ -283,7 +283,7 @@ Single-select control запрещает пустой selected; multi-select и�
 При 320dp сегменты делят ширину поровну; не влезающая подпись обрезается с ellipsis и прокручивается `OverflowMarquee` по наведению (22.72/22.80).
 FilterBar использует horizontal scroll/Wrap и показывает Reset только при activeCount>0.
 FormSection задаёт компактный rhythm 12dp, errors не сдвигают label за пределы viewport.
-Компактные фильтры/поля/сегменты — единая высота 32dp (`AppSpacing.controlHeight`, 24.2).
+Компактные фильтры/поля/сегменты — единая высота 36dp (`AppSpacing.controlHeight`, 24.2 → 36dp в 26.2).
 Внутренний отступ трека сегментов — 2dp, вертикальный padding сегмента — 4dp
 (`AppSpacing.xxs`): подписи (включая мобильный масштаб шрифта) не обрезаются снизу
 в светлой и тёмной темах (24.3). Радиус подсветки активного сегмента концентричен
@@ -302,6 +302,6 @@ FormSection задаёт компактный rhythm 12dp, errors не сдви�
   error/helper и disabled reason читаются Semantics.
 - Date limits и RU locale; returned date один раз. Select empty/value missing/long list,
   archived disabled и search.
-- Keyboard done/next, clear button width 48dp (height 32dp в поле), error restoration после исправления.
+- Keyboard done/next, clear button width 48dp (height 36dp в поле), error restoration после исправления.
 - Segments single selection не становится empty; filters Reset сбрасывает один callback.
 - Все inputs: light/dark, font scale 1.3, 320dp, длинный label/error без overflow.
