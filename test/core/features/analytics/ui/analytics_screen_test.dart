@@ -77,6 +77,8 @@ final class _Queries implements AnalyticsQueries {
   final List<CashflowPeriodPoint> cashflowPoints;
   final List<CategoryTotal> categoryTotals;
   CashflowFilter? lastCashflowFilter;
+  CashflowFilter? lastDetailFilter;
+  int summaryCalls = 0;
   AssetKind? lastKind;
 
   /// Удерживает следующую cashflow-загрузку в полёте (22.57).
@@ -113,23 +115,26 @@ final class _Queries implements AnalyticsQueries {
   Future<CashflowSummary> cashflow(CashflowFilter filter) async {
     await cashflowGate?.future;
     lastCashflowFilter = filter;
-    final isAllTime =
-        filter.period == null &&
-        filter.kind == null &&
-        filter.categoryId == null;
-    return isAllTime
+    summaryCalls++;
+    final isSummary = filter.kind == null && filter.categoryId == null;
+    return isSummary
         ? cashflowResult
         : filteredCashflowResult ?? cashflowResult;
   }
 
   @override
-  Future<List<CategoryTotal>> cashflowByCategory(CashflowFilter filter) async =>
-      categoryTotals;
+  Future<List<CategoryTotal>> cashflowByCategory(CashflowFilter filter) async {
+    lastDetailFilter = filter;
+    return categoryTotals;
+  }
 
   @override
   Future<List<CashflowPeriodPoint>> cashflowSeries(
     CashflowFilter filter,
-  ) async => cashflowPoints;
+  ) async {
+    lastDetailFilter = filter;
+    return cashflowPoints;
+  }
 }
 
 final class _Categories implements CategoryRepository {
@@ -544,10 +549,11 @@ void main() {
       ],
     );
 
-    await _pump(
-      tester,
-      _viewModel(queries, categories: [incomeCategory, expenseCategory]),
+    final vm = _viewModel(
+      queries,
+      categories: [incomeCategory, expenseCategory],
     );
+    await _pump(tester, vm);
 
     // Вид денежного потока — сегмент-селект (22.36).
     Finder cashflowKindSegment(String label) => find.descendant(
@@ -577,7 +583,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(queries.lastCashflowFilter?.kind, CashflowKind.income);
+    expect(queries.lastDetailFilter?.kind, CashflowKind.income);
+    expect(queries.lastCashflowFilter?.kind, isNull);
+    expect(vm.cashflowSummary.value?.income.minorUnits, 100000);
+    expect(vm.cashflowSummary.value?.expense.minorUnits, 40000);
     expect(find.text(l10n.analyticsCategoryFilterLabel), findsOneWidget);
     // Сегмент вида денежного потока выше селекта категории (23.9).
     expect(
@@ -595,7 +604,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(queries.lastCashflowFilter?.kind, CashflowKind.expense);
+    expect(queries.lastDetailFilter?.kind, CashflowKind.expense);
+    expect(queries.lastCashflowFilter?.categoryId, isNull);
+    expect(vm.cashflowSummary.value?.income.minorUnits, 100000);
+    expect(vm.cashflowSummary.value?.expense.minorUnits, 40000);
     expect(_totalsText('Продукты (100%)'), findsOneWidget);
     expect(_totalsText('Зарплата (100%)'), findsNothing);
     expect(find.text('Продукты (100%)'), findsOneWidget);
@@ -605,7 +617,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(queries.lastCashflowFilter?.kind, isNull);
+    expect(queries.lastDetailFilter?.kind, isNull);
     expect(find.text(l10n.analyticsCategoryFilterLabel), findsNothing);
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (100%)'), findsOneWidget);

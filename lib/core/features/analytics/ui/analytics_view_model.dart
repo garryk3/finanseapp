@@ -202,16 +202,22 @@ class AnalyticsViewModel {
         assetKind: selectedKind,
       );
       final hasAnyCashflow = await queries.hasAnyCashflow();
-      final cashflowFilter = CashflowFilter(
-        period: customRange.value != null || period.value != AnalyticsPeriod.all
-            ? range
-            : null,
+      final cashflowPeriod =
+          customRange.value != null || period.value != AnalyticsPeriod.all
+          ? range
+          : null;
+      // Сводка «Доход/Расход/Итог» — общая информация за период (27.6):
+      // фильтр вида/категории на неё не влияет; график и итоги категорий
+      // следуют фильтру.
+      final summaryFilter = CashflowFilter(period: cashflowPeriod);
+      final detailFilter = CashflowFilter(
+        period: cashflowPeriod,
         kind: cashflowKind.value,
         categoryId: categoryId.value,
       );
-      final cashflowSummary = await queries.cashflow(cashflowFilter);
-      final cashflowPoints = await queries.cashflowSeries(cashflowFilter);
-      final categoryTotals = await queries.cashflowByCategory(cashflowFilter);
+      final cashflowSummary = await queries.cashflow(summaryFilter);
+      final cashflowPoints = await queries.cashflowSeries(detailFilter);
+      final categoryTotals = await queries.cashflowByCategory(detailFilter);
       final incomeCategories = await categoryRepository
           .watchByKind(CashflowKind.income, includeArchived: true)
           .first;
