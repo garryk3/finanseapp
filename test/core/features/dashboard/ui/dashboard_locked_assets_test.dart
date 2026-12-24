@@ -105,4 +105,49 @@ void main() {
       contains('не уменьшают стоимость инвестиций и чистый капитал'),
     );
   });
+
+  for (final embedded in [true, false]) {
+    testWidgets(
+      '26.8: info-кнопка открывает диалог и не вызывает переход (embedded=$embedded)',
+      (tester) async {
+        var taps = 0;
+        await tester.pumpWidget(
+          shadcn.ShadcnApp(
+            theme: AppShadcnTheme.light(),
+            darkTheme: AppShadcnTheme.dark(),
+            themeMode: shadcn.ThemeMode.light,
+            localizationsDelegates: const [AppLocalizations.delegate],
+            supportedLocales: const [Locale('ru')],
+            home: SizedBox(
+              width: 360,
+              child: DashboardLockedAssets(
+                total: _rubles(5000),
+                share: Decimal.parse('0.2'),
+                error: null,
+                l10n: l10n,
+                formatMoney: _formatMoney,
+                onTap: () => taps++,
+                embedded: embedded,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.byIcon(shadcn.LucideIcons.info));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.dashboardLockedTitle), findsWidgets);
+        expect(find.text(l10n.dashboardLockedTooltip), findsOneWidget);
+        expect(taps, 0);
+
+        await tester.tap(find.text(l10n.commonDone));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.dashboardLockedTooltip), findsNothing);
+
+        await tester.tap(find.text(_formatMoney(_rubles(5000))));
+        await tester.pump();
+        expect(taps, 1);
+      },
+    );
+  }
 }

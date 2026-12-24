@@ -5,6 +5,7 @@ import 'package:finanseapp/core/features/transactions/domain/asset_transaction.d
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
@@ -24,6 +25,7 @@ class DashboardRecentOperations extends StatelessWidget {
     required this.onOpen,
     required this.onAll,
     required this.unknownAssetName,
+    this.assetColorKeys = const {},
     this.padded = true,
   });
 
@@ -34,6 +36,9 @@ class DashboardRecentOperations extends StatelessWidget {
   final void Function(int id) onOpen;
   final VoidCallback onAll;
   final String unknownAssetName;
+
+  /// Цвета банков/брокеров активов операций; null/нет — цвет по умолчанию.
+  final Map<int, String?> assetColorKeys;
 
   /// false — секция внутри контейнера с готовым горизонтальным отступом.
   final bool padded;
@@ -68,11 +73,16 @@ class DashboardRecentOperations extends StatelessWidget {
                       subtitle:
                           '${const DateFormatter().format(operation.occurredOn)}'
                           ' · ${_type(l10n, operation.kind)}',
-                      leading: _icon(operation.kind),
+                      leading: _icon(
+                        context,
+                        operation.kind,
+                        assetColorKeys[operation.assetId],
+                      ),
                       trailing: AppMoneyText(
                         '${_sign(operation.kind)}'
                         '${formatMoney(operation.amount)}',
                         tone: _tone(operation.kind),
+                        textAlign: TextAlign.end,
                       ),
                       onTap: () => onOpen(operation.id),
                     ),
@@ -100,12 +110,27 @@ class DashboardRecentOperations extends StatelessWidget {
     AssetTransactionKind.withdrawal || AssetTransactionKind.transferOut => '−',
   };
 
-  static AppIcon _icon(AssetTransactionKind kind) => switch (kind) {
-    AssetTransactionKind.deposit => const AppIcon(shadcn.LucideIcons.plus),
-    AssetTransactionKind.withdrawal => const AppIcon(shadcn.LucideIcons.minus),
-    AssetTransactionKind.transferOut || AssetTransactionKind.transferIn =>
-      const AppIcon(shadcn.LucideIcons.arrowLeftRight),
-  };
+  static AppIcon _icon(
+    BuildContext context,
+    AssetTransactionKind kind,
+    String? colorKey,
+  ) {
+    final color = colorKey == null
+        ? null
+        : resolveEntityColor(context, colorKey);
+    return switch (kind) {
+      AssetTransactionKind.deposit => AppIcon(
+        shadcn.LucideIcons.plus,
+        color: color,
+      ),
+      AssetTransactionKind.withdrawal => AppIcon(
+        shadcn.LucideIcons.minus,
+        color: color,
+      ),
+      AssetTransactionKind.transferOut || AssetTransactionKind.transferIn =>
+        AppIcon(shadcn.LucideIcons.arrowLeftRight, color: color),
+    };
+  }
 
   static String _type(AppLocalizations l10n, AssetTransactionKind kind) =>
       switch (kind) {

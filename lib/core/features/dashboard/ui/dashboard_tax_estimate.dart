@@ -2,6 +2,7 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
@@ -29,6 +30,7 @@ class DashboardTaxEstimate extends StatelessWidget {
     required this.error,
     required this.l10n,
     required this.formatMoney,
+    this.onEnterKeyRates,
     this.embedded = false,
   });
 
@@ -43,6 +45,9 @@ class DashboardTaxEstimate extends StatelessWidget {
 
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
+
+  /// Переход к ключевым ставкам ЦБ из состояния «нет ставки» (26.7).
+  final VoidCallback? onEnterKeyRates;
 
   /// true — ячейка группы «Информация» (24.13): без AppSection/AppCard.
   final bool embedded;
@@ -68,12 +73,12 @@ class DashboardTaxEstimate extends StatelessWidget {
         semanticsLabel: '${l10n.dashboardTaxTitle}: $formattedTax',
       );
     } else {
-      value = AppText(
-        error == DomainErrorCode.rateUnavailable
-            ? l10n.dashboardTaxRateUnavailable
-            : l10n.dashboardNetWorthUnavailable,
-        style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
-      );
+      value = AppText(switch (error) {
+        DomainErrorCode.rateUnavailable => l10n.dashboardTaxRateUnavailable,
+        DomainErrorCode.keyRateUnavailable =>
+          l10n.dashboardTaxKeyRateUnavailable,
+        _ => l10n.dashboardNetWorthUnavailable,
+      }, style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant));
     }
 
     final left = Column(
@@ -98,6 +103,27 @@ class DashboardTaxEstimate extends StatelessWidget {
                 child: AppText(formatMoney(estimate.base), style: secondary),
               ),
             ],
+          ),
+        ],
+        if (estimate != null)
+          AppText(
+            l10n.dashboardTaxKeyRateValue(
+              formatKeyRatePercent(estimate.maxKeyRatePercent),
+              formatMoney(estimate.nonTaxableLimit),
+            ),
+            style: secondary,
+          ),
+        if (estimate == null &&
+            error == DomainErrorCode.keyRateUnavailable &&
+            onEnterKeyRates != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: l10n.dashboardTaxKeyRateAction,
+              variant: AppButtonVariant.text,
+              onPressed: onEnterKeyRates,
+            ),
           ),
         ],
         const SizedBox(height: AppSpacing.xs),
@@ -131,7 +157,22 @@ class DashboardTaxEstimate extends StatelessWidget {
       context: context,
       builder: (context) => AppDialog(
         title: AppText(l10n.dashboardTaxInfoTitle),
-        content: AppText(l10n.dashboardTaxInfoBody),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppText(l10n.dashboardTaxInfoBody),
+            if (estimate case final value?) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppText(
+                l10n.dashboardTaxKeyRateValue(
+                  formatKeyRatePercent(value.maxKeyRatePercent),
+                  formatMoney(value.nonTaxableLimit),
+                ),
+              ),
+            ],
+          ],
+        ),
         scrollable: true,
         actions: [
           AppButton(

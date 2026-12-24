@@ -9,6 +9,8 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_category_select.dart';
+import 'package:finanseapp/uikit/app_color_picker.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -31,7 +33,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-enum _SubgroupAction { rename, delete }
+enum _SubgroupAction { edit, delete }
 
 /// Справочник банков и брокеров: CRUD и перенос активов (BR-P-1…5).
 class SubgroupsScreen extends StatefulWidget {
@@ -118,24 +120,28 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
         ),
         child: SignalBuilder(
           builder: (context) => switch (_viewModel.state.value) {
-            ViewLoading() => const _LoadingList(),
-            ViewError() => AppErrorState(
-              title: l10n.errorStateTitle,
-              message: l10n.errorStateMessage,
-              errorLabel: l10n.errorLabel,
-              retryLabel: l10n.retry,
-              onRetry: _viewModel.retry,
+            ViewLoading() => const AppScrollAwarePadded(child: _LoadingList()),
+            ViewError() => AppScrollAwarePadded(
+              child: AppErrorState(
+                title: l10n.errorStateTitle,
+                message: l10n.errorStateMessage,
+                errorLabel: l10n.errorLabel,
+                retryLabel: l10n.retry,
+                onRetry: _viewModel.retry,
+              ),
             ),
             ViewData(:final value) =>
               value.isEmpty
-                  ? AppEmptyState(
-                      icon: _kindIcon,
-                      title: l10n.subgroupEmptyTitle,
-                      message: _isBank
-                          ? l10n.subgroupEmptyMessageBank
-                          : l10n.subgroupEmptyMessageBroker,
-                      actionLabel: l10n.subgroupAdd,
-                      onAction: _create,
+                  ? AppScrollAwarePadded(
+                      child: AppEmptyState(
+                        icon: _kindIcon,
+                        title: l10n.subgroupEmptyTitle,
+                        message: _isBank
+                            ? l10n.subgroupEmptyMessageBank
+                            : l10n.subgroupEmptyMessageBroker,
+                        actionLabel: l10n.subgroupAdd,
+                        onAction: _create,
+                      ),
                     )
                   : _list(value, l10n),
           },
@@ -159,7 +165,10 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
                 key: ValueKey(item.subgroup.id),
                 title: item.subgroup.name,
                 subtitle: l10n.subgroupAssetsCount(item.assetCount),
-                leading: AppIcon(_kindIcon),
+                leading: AppIcon(
+                  _kindIcon,
+                  color: resolveEntityColor(context, item.subgroup.colorKey),
+                ),
                 semanticLabel:
                     '${item.subgroup.name}, '
                     '${l10n.subgroupAssetsCount(item.assetCount)}',
@@ -167,7 +176,7 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
                   tooltip: l10n.subgroupActionsTooltip,
                   items: [
                     AppPopupMenuItem(
-                      value: _SubgroupAction.rename,
+                      value: _SubgroupAction.edit,
                       label: l10n.subgroupEditTooltip,
                       icon: shadcn.LucideIcons.pencil,
                     ),
@@ -178,7 +187,7 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
                     ),
                   ],
                   onSelected: (action) => switch (action) {
-                    _SubgroupAction.rename => _rename(item),
+                    _SubgroupAction.edit => _edit(item),
                     _SubgroupAction.delete => _delete(items, item),
                   },
                 ),
@@ -193,13 +202,17 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
         },
       );
 
-  Future<DomainException?> _createSubmit(String name) async {
-    final result = await _viewModel.create(name);
+  Future<DomainException?> _createSubmit(String name, String? colorKey) async {
+    final result = await _viewModel.create(name, colorKey: colorKey);
     return result is Failure<int> ? result.error : null;
   }
 
-  Future<DomainException?> _renameSubmit(int id, String name) async {
-    final result = await _viewModel.rename(id, name);
+  Future<DomainException?> _renameSubmit(
+    int id,
+    String name,
+    String? colorKey,
+  ) async {
+    final result = await _viewModel.rename(id, name, colorKey: colorKey);
     return result is Failure<void> ? result.error : null;
   }
 
@@ -214,13 +227,15 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
     );
   }
 
-  Future<void> _rename(SubgroupItem item) async {
+  Future<void> _edit(SubgroupItem item) async {
     await showAppDialog<void>(
       context: context,
       builder: (context) => _NameDialog(
         title: _l10n.subgroupRenameTitleNamed(item.subgroup.name),
         initial: item.subgroup.name,
-        submit: (name) => _renameSubmit(item.subgroup.id, name),
+        initialColorKey: item.subgroup.colorKey,
+        submit: (name, colorKey) =>
+            _renameSubmit(item.subgroup.id, name, colorKey),
         errorText: _errorText,
       ),
     );
@@ -352,11 +367,13 @@ class _NameDialog extends StatefulWidget {
     required this.submit,
     required this.errorText,
     this.initial,
+    this.initialColorKey,
   });
 
   final String title;
   final String? initial;
-  final Future<DomainException?> Function(String name) submit;
+  final String? initialColorKey;
+  final Future<DomainException?> Function(String name, String? colorKey) submit;
   final String Function(DomainException error) errorText;
 
   @override
@@ -367,6 +384,7 @@ class _NameDialogState extends State<_NameDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initial,
   );
+  late String? _colorKey = widget.initialColorKey;
   String? _error;
   bool _saving = false;
 
@@ -401,7 +419,7 @@ class _NameDialogState extends State<_NameDialog> {
       _saving = true;
       _error = null;
     });
-    final error = await widget.submit(name);
+    final error = await widget.submit(name, _colorKey);
     if (!mounted) return;
     if (error == null) {
       Navigator.of(context).pop();
@@ -421,13 +439,26 @@ class _NameDialogState extends State<_NameDialog> {
       canPop: !_saving,
       child: AppDialog(
         title: AppText(widget.title),
-        content: AppTextField(
-          label: l10n.subgroupNameLabel,
-          controller: _controller,
-          autofocus: true,
-          errorText: _error,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => canSave ? _save() : null,
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            AppTextField(
+              label: l10n.subgroupNameLabel,
+              controller: _controller,
+              autofocus: true,
+              errorText: _error,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => canSave ? _save() : null,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppColorPicker(
+              label: l10n.colorLabel,
+              value: _colorKey,
+              onChanged: (value) => setState(() => _colorKey = value),
+            ),
+          ],
         ),
         actions: [
           AppButton(

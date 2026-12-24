@@ -32,8 +32,8 @@ class AppNavigationDestination {
 /// тултипе и Semantics (TalkBack). Активный пункт выделяется цветом иконки
 /// (primary), а не заливкой контейнера (22.59).
 ///
-/// Экраны: адаптивный shell — пять root-разделов (Главная, Операции,
-/// Активы, Цели, Ещё).
+/// Экраны: адаптивный shell — шесть root-разделов (Главная, Операции,
+/// Активы, Аналитика, Цели, Ещё).
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
     super.key,
@@ -119,7 +119,11 @@ class AppNavigationBar extends StatelessWidget {
                           alignment: NavigationBarAlignment.spaceEvenly,
                           selectedKey: ValueKey<int>(selectedIndex),
                           labelType: NavigationLabelType.none,
-                          padding: const EdgeInsets.all(AppSpacing.xxs),
+                          // Только вертикальный padding: на 320dp шесть
+                          // пунктов получают ровно 48dp ширины хи-зоны.
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxs,
+                          ),
                           // Фон «пилюли» задаёт DecoratedBox выше:
                           // NavigationBar должен быть прозрачным.
                           backgroundColor: scheme.surface.withValues(alpha: 0),

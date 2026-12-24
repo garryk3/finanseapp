@@ -253,4 +253,33 @@ void main() {
       isNull,
     );
   });
+
+  test('пользовательский hex-цвет сохраняется и обновляется', () async {
+    final id = await repository.create(
+      const CashflowCategoryDraft(
+        kind: CashflowKind.expense,
+        name: 'Цветная',
+        colorKey: '#1A2B3C',
+      ),
+    );
+    var category = (await repository.watchByKind(CashflowKind.expense).first)
+        .singleWhere((item) => item.id == id);
+    expect(category.colorKey, '#1A2B3C');
+
+    await repository.update(
+      CashflowCategory(
+        id: category.id,
+        kind: category.kind,
+        name: 'Новое имя',
+        isPreset: category.isPreset,
+        colorKey: '#A1B2C3',
+        iconKey: category.iconKey,
+        archivedAt: category.archivedAt,
+      ),
+    );
+    category = (await repository.watchByKind(CashflowKind.expense).first)
+        .singleWhere((item) => item.id == id);
+    expect(category.name, 'Новое имя');
+    expect(category.colorKey, '#A1B2C3');
+  });
 }

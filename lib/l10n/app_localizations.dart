@@ -271,6 +271,12 @@ abstract class AppLocalizations {
   /// **'Активы'**
   String get navAssets;
 
+  /// Пункт навигации: аналитика (26.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика'**
+  String get navAnalytics;
+
   /// Пункт навигации: финансовые цели.
   ///
   /// In ru, this message translates to:
@@ -460,7 +466,7 @@ abstract class AppLocalizations {
   /// Действие переименования.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать'**
+  /// **'Редактировать'**
   String get subgroupEditTooltip;
 
   /// Действие удаления.
@@ -586,7 +592,7 @@ abstract class AppLocalizations {
   /// Заголовок переименования с именем.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать «{name}»'**
+  /// **'Редактировать «{name}»'**
   String subgroupRenameTitleNamed(String name);
 
   /// Пояснение пустого списка банков.
@@ -1006,7 +1012,7 @@ abstract class AppLocalizations {
   /// Заголовок переименования категории.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать «{name}»'**
+  /// **'Редактировать «{name}»'**
   String categoryRenameNamed(String name);
 
   /// Подтверждение удаления категории.
@@ -1102,7 +1108,7 @@ abstract class AppLocalizations {
   /// Общее действие переименования.
   ///
   /// In ru, this message translates to:
-  /// **'Переименовать'**
+  /// **'Редактировать'**
   String get commonRename;
 
   /// Общее поле названия сущности.
@@ -1110,6 +1116,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Название'**
   String get commonNameLabel;
+
+  /// Общее поле выбора цвета сущности (категория, банк, брокер).
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get colorLabel;
 
   /// Действие создания счёта.
   ///
@@ -3737,10 +3749,10 @@ abstract class AppLocalizations {
   /// **'Как считается налог'**
   String get dashboardTaxInfoTitle;
 
-  /// Формула расчёта предполагаемого налога (D21.6/X4).
+  /// Формула расчёта предполагаемого налога с лимитом по ключевой ставке ЦБ (D21.6/X4, 26.7).
   ///
   /// In ru, this message translates to:
-  /// **'Налог = сумма процентов по вкладам с 1 января по сегодня × ставка / 100. Ставка по умолчанию 13 %, её можно изменить, если у вас другая.'**
+  /// **'Налог = (проценты по вкладам за год − необлагаемый лимит) × ставка / 100, если проценты превышают лимит. Лимит = 1 000 000 ₽ × максимальная ключевая ставка ЦБ РФ, действовавшая на 1-е число каждого месяца года. Расчёт — для налоговых резидентов РФ; вклады со ставкой ≤1 %, эскроу и иностранные банки не выделяются. Ставка налога задаётся вручную (по умолчанию 13 %).'**
   String get dashboardTaxInfoBody;
 
   /// Секция быстрых действий.
@@ -4833,6 +4845,120 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Перевод уже удалён или повреждён. Обновите журнал.'**
   String get transferDeleteConflict;
+
+  /// Inline-состояние блока налога, когда не загружена ключевая ставка ЦБ (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось рассчитать: нет ставки ЦБ'**
+  String get dashboardTaxKeyRateUnavailable;
+
+  /// Строка с ключевой ставкой ЦБ и необлагаемым лимитом в блоке налога (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевая ставка ЦБ: {rate}% · лимит {limit}'**
+  String dashboardTaxKeyRateValue(String rate, String limit);
+
+  /// Пункт настроек для просмотра/редактирования ставок ЦБ (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевые ставки ЦБ'**
+  String get settingsKeyRatesTitle;
+
+  /// Подпись пункта ставок ЦБ в настройках (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Загруженные ставки для расчёта налога'**
+  String get settingsKeyRatesSubtitle;
+
+  /// Заголовок экрана ключевых ставок ЦБ (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевые ставки ЦБ'**
+  String get keyRatesTitle;
+
+  /// Пояснение на экране ключевых ставок ЦБ (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.'**
+  String get keyRatesExplanation;
+
+  /// Пустое состояние экрана ключевых ставок (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставок ЦБ пока нет'**
+  String get keyRatesEmptyTitle;
+
+  /// Пустое состояние экрана ключевых ставок (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключитесь к интернету для загрузки или добавьте ставку вручную.'**
+  String get keyRatesEmptyMessage;
+
+  /// Кнопка ручного добавления ключевой ставки (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить ставку'**
+  String get keyRatesAdd;
+
+  /// Заголовок диалога редактирования ставки (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка на {date}'**
+  String keyRatesEditTitle(String date);
+
+  /// Заголовок диалога добавления ставки (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая ставка ЦБ'**
+  String get keyRatesAddTitle;
+
+  /// Поле даты ставки ЦБ (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get keyRatesDateLabel;
+
+  /// Поле значения ключевой ставки (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевая ставка, %'**
+  String get keyRatesRateLabel;
+
+  /// Ошибка значения ключевой ставки (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите положительное число'**
+  String get keyRatesRateInvalid;
+
+  /// Тост сохранения ключевой ставки (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка сохранена'**
+  String get keyRatesSaved;
+
+  /// Источник ключевой ставки: введена вручную (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Вручную'**
+  String get keyRatesSourceManual;
+
+  /// Значение ключевой ставки в списке (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'{rate}%'**
+  String keyRatesPercentValue(String rate);
+
+  /// Нейтральное значение цвета сущности, когда цвет не выбран (26.1/дизайн-ревью).
+  ///
+  /// In ru, this message translates to:
+  /// **'По умолчанию'**
+  String get colorDefault;
+
+  /// Действие из состояния «нет ставки ЦБ» в блоке налога — переход к ключевым ставкам (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать ставку'**
+  String get dashboardTaxKeyRateAction;
 }
 
 class _AppLocalizationsDelegate

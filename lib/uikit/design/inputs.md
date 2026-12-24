@@ -81,13 +81,16 @@ class AppDatePickerField extends StatelessWidget {
 class AppSelectItem<T> {
   const AppSelectItem({
     required this.value, required this.label,
-    this.subtitle, this.icon, this.enabled = true,
+    this.subtitle, this.icon, this.colorKey, this.enabled = true,
+    this.group,
   });
   final T value;
   final String label;
   final String? subtitle;
   final IconData? icon;
+  final String? colorKey;
   final bool enabled;
+  final String? group;
 }
 
 class AppSelect<T> extends StatelessWidget {
@@ -137,7 +140,13 @@ anchored-слоем поверх диалога (тап вне закрывае�
 применяется сразу), вне диалога мобильный drawer и закрытие по BACK сохранены (24.4);
 `showAppSelectSheet` помечен `@Deprecated`, шторка — только совместимость).
 Generic value сравнивается по equality; отсутствие value среди items — assert в debug
-и безопасный hint, не crash в production.
+и безопасный hint, не crash в production. `AppSelectItem.colorKey` (hex `#RRGGBB`
+или legacy allowlist) окрашивает иконку опции в попапе и иконку триггера через
+`resolveEntityColor`; без `icon` для категорий рисуется точка цвета.
+Попап у якоря (`showAppAnchoredPopup`) учитывает нижний inset `AppScaffold`
+(плавающий `AppNavigationBar`/FAB), SafeArea и клавиатуру (26.9): панель целиком
+помещается над баром, длинный список скроллится, футер с кнопками всегда
+доступен для тапа.
 
 ## 3. Финансовые selects — только presentation options
 
@@ -181,13 +190,13 @@ class AppCategorySelect extends StatelessWidget {
   const AppCategorySelect({
     super.key, required this.label, required this.items,
     required this.onChanged, this.valueId, this.errorText,
-    this.enabled = true, this.kindLabel,
+    this.enabled = true, this.kindLabel, this.archivedLabel,
   });
   final String label;
   final List<AppCategoryOption> items;
   final ValueChanged<int> onChanged;
   final int? valueId;
-  final String? errorText, kindLabel;
+  final String? errorText, kindLabel, archivedLabel;
   final bool enabled;
 }
 
@@ -283,7 +292,7 @@ Single-select control запрещает пустой selected; multi-select и�
 При 320dp сегменты делят ширину поровну; не влезающая подпись обрезается с ellipsis и прокручивается `OverflowMarquee` по наведению (22.72/22.80).
 FilterBar использует horizontal scroll/Wrap и показывает Reset только при activeCount>0.
 FormSection задаёт компактный rhythm 12dp, errors не сдвигают label за пределы viewport.
-Компактные фильтры/поля/сегменты — единая высота 32dp (`AppSpacing.controlHeight`, 24.2).
+Компактные фильтры/поля/сегменты — единая высота 36dp (`AppSpacing.controlHeight`, 24.2 → 36dp в 26.2).
 Внутренний отступ трека сегментов — 2dp, вертикальный padding сегмента — 4dp
 (`AppSpacing.xxs`): подписи (включая мобильный масштаб шрифта) не обрезаются снизу
 в светлой и тёмной темах (24.3). Радиус подсветки активного сегмента концентричен
@@ -302,6 +311,6 @@ FormSection задаёт компактный rhythm 12dp, errors не сдви�
   error/helper и disabled reason читаются Semantics.
 - Date limits и RU locale; returned date один раз. Select empty/value missing/long list,
   archived disabled и search.
-- Keyboard done/next, clear button width 48dp (height 32dp в поле), error restoration после исправления.
+- Keyboard done/next, clear button width 48dp (height 36dp в поле), error restoration после исправления.
 - Segments single selection не становится empty; filters Reset сбрасывает один callback.
 - Все inputs: light/dark, font scale 1.3, 320dp, длинный label/error без overflow.

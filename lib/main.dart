@@ -22,6 +22,7 @@ import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
 import 'package:finanseapp/core/features/app_info/ui/not_found_view_model.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/cashflow/ui/cashflow_view_model.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
@@ -37,6 +38,7 @@ import 'package:finanseapp/core/features/recurring/logic/recurring_catchup_servi
 import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:flutter/widgets.dart';
@@ -81,6 +83,8 @@ Future<ServiceLocator> buildAppLocator() async {
         categoryRepository: locator.get<CategoryRepository>(),
         now: () => LocalDate.fromDateTime(DateTime.now()),
         rateRefreshService: locator.get<RateRefreshService>(),
+        subgroupRepository: locator.get<SubgroupRepository>(),
+        keyRateRepository: locator.get<CbrKeyRateRepository>(),
       ),
     )
     ..registerFactory<CashflowViewModel>(
@@ -96,6 +100,7 @@ Future<ServiceLocator> buildAppLocator() async {
       () => TransactionsViewModel(
         repository: locator.get<AssetTransactionRepository>(),
         assetRepository: locator.get<AssetRepository>(),
+        subgroupRepository: locator.get<SubgroupRepository>(),
         today: LocalDate.fromDateTime(DateTime.now()),
       ),
     )

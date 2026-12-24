@@ -8,6 +8,7 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_asset_list_tile.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -186,49 +187,55 @@ class _AssetsScreenState extends State<AssetsScreen> {
                   : const SizedBox.shrink(),
             ),
             child: switch (vm.state.value) {
-              ViewLoading() => Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < 4; i++) ...[
-                      const AppSkeleton(width: double.infinity, height: 56),
-                      const SizedBox(height: AppSpacing.sm),
+              ViewLoading() => AppScrollAwarePadded(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < 4; i++) ...[
+                        const AppSkeleton(width: double.infinity, height: 56),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-              ViewError() => AppErrorState(
-                title: l10n.errorStateTitle,
-                message: l10n.errorStateMessage,
-                errorLabel: l10n.errorLabel,
-                retryLabel: l10n.retry,
-                onRetry: vm.retry,
+              ViewError() => AppScrollAwarePadded(
+                child: AppErrorState(
+                  title: l10n.errorStateTitle,
+                  message: l10n.errorStateMessage,
+                  errorLabel: l10n.errorLabel,
+                  retryLabel: l10n.retry,
+                  onRetry: vm.retry,
+                ),
               ),
               ViewData(:final value) =>
                 value.isEmpty
-                    ? (vm.filtersActive
-                          ? AppEmptyState(
-                              icon: shadcn.LucideIcons.searchX,
-                              title: l10n.assetsFilteredEmptyTitle,
-                              message: l10n.assetsFilteredEmptyMessage,
-                              actionLabel: l10n.assetsResetFilters,
-                              onAction: _resetFilters,
-                            )
-                          : archivedOnly
-                          ? AppEmptyState(
-                              icon: shadcn.LucideIcons.archive,
-                              title: l10n.assetsAllArchivedTitle,
-                              message: l10n.assetsAllArchivedMessage,
-                              actionLabel: l10n.assetsShowArchivedAction,
-                              onAction: () => vm.setShowArchived(true),
-                            )
-                          // 22.13: кнопки «Добавить актив» в пустом
-                          // состоянии нет — создание только FAB «Актив».
-                          : AppEmptyState(
-                              icon: shadcn.LucideIcons.wallet,
-                              title: l10n.assetsEmptyTitle,
-                              message: l10n.assetsEmptyMessage,
-                            ))
+                    ? AppScrollAwarePadded(
+                        child: vm.filtersActive
+                            ? AppEmptyState(
+                                icon: shadcn.LucideIcons.searchX,
+                                title: l10n.assetsFilteredEmptyTitle,
+                                message: l10n.assetsFilteredEmptyMessage,
+                                actionLabel: l10n.assetsResetFilters,
+                                onAction: _resetFilters,
+                              )
+                            : archivedOnly
+                            ? AppEmptyState(
+                                icon: shadcn.LucideIcons.archive,
+                                title: l10n.assetsAllArchivedTitle,
+                                message: l10n.assetsAllArchivedMessage,
+                                actionLabel: l10n.assetsShowArchivedAction,
+                                onAction: () => vm.setShowArchived(true),
+                              )
+                            // 22.13: кнопки «Добавить актив» в пустом
+                            // состоянии нет — создание только FAB «Актив».
+                            : AppEmptyState(
+                                icon: shadcn.LucideIcons.wallet,
+                                title: l10n.assetsEmptyTitle,
+                                message: l10n.assetsEmptyMessage,
+                              ),
+                      )
                     : AppListView.builder(
                         itemCount: value.length,
                         itemBuilder: (context, index) {
@@ -246,6 +253,12 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                     ? l10n.assetBaseUnavailable
                                     : null),
                             icon: _kindIcon(asset.kind),
+                            iconColor: vm.assetColorKey(asset) == null
+                                ? null
+                                : resolveEntityColor(
+                                    context,
+                                    vm.assetColorKey(asset),
+                                  ),
                             archived: asset.archivedAt != null,
                             archivedLabel: l10n.accountArchivedBadge,
                             onTap: () => context.push(

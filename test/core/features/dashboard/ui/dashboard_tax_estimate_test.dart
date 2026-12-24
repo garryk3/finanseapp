@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -55,8 +56,9 @@ void main() {
 
   testWidgets('показывает налог и сумму процентов за год', (tester) async {
     final estimate = TaxEstimate.calculate(
-      base: _rubles(10000),
+      base: _rubles(400000),
       ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
     );
     await tester.pumpWidget(_app(l10n, estimate: estimate));
     await tester.pump();
@@ -68,6 +70,15 @@ void main() {
     // Ставка read-only на Главной (23.4): поля ввода нет, показана подпись.
     expect(find.byType(shadcn.TextField), findsNothing);
     expect(find.text(l10n.dashboardTaxRateValue(13)), findsOneWidget);
+    expect(
+      find.text(
+        l10n.dashboardTaxKeyRateValue(
+          '16',
+          _formatMoney(estimate.nonTaxableLimit),
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('ставка только отображается и меняется при обновлении', (
@@ -76,7 +87,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         l10n,
-        estimate: TaxEstimate.calculate(base: _rubles(10000), ratePercent: 20),
+        estimate: TaxEstimate.calculate(
+          base: _rubles(400000),
+          ratePercent: 20,
+          maxKeyRatePercent: Decimal.fromInt(16),
+        ),
         ratePercent: 20,
       ),
     );
@@ -90,8 +105,9 @@ void main() {
     tester,
   ) async {
     final estimate = TaxEstimate.calculate(
-      base: _rubles(10000),
+      base: _rubles(400000),
       ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
     );
     await tester.pumpWidget(_app(l10n, estimate: estimate));
     await tester.pump();
@@ -111,7 +127,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         l10n,
-        estimate: TaxEstimate.calculate(base: _rubles(10000), ratePercent: 13),
+        estimate: TaxEstimate.calculate(
+          base: _rubles(400000),
+          ratePercent: 13,
+          maxKeyRatePercent: Decimal.fromInt(16),
+        ),
       ),
     );
     await tester.pump();
@@ -138,6 +158,7 @@ void main() {
         estimate: TaxEstimate.calculate(
           base: _rubles(12345678),
           ratePercent: 13,
+          maxKeyRatePercent: Decimal.fromInt(16),
         ),
         textScale: 2.0,
         width: 320,
@@ -156,6 +177,7 @@ void main() {
     final estimate = TaxEstimate.calculate(
       base: _rubles(123456789),
       ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
     );
     await tester.pumpWidget(
       _app(l10n, estimate: estimate, textScale: 1.3, width: 320),
@@ -178,8 +200,9 @@ void main() {
     tester,
   ) async {
     final estimate = TaxEstimate.calculate(
-      base: _rubles(10000),
+      base: _rubles(400000),
       ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
     );
     await tester.pumpWidget(
       shadcn.ShadcnApp(
@@ -204,5 +227,15 @@ void main() {
     expect(find.text(_formatMoney(estimate.tax)), findsOneWidget);
     expect(find.byType(AppSection), findsNothing);
     expect(find.byType(AppCard), findsNothing);
+  });
+
+  testWidgets('нет ставки ЦБ — отдельное inline-состояние', (tester) async {
+    await tester.pumpWidget(
+      _app(l10n, error: DomainErrorCode.keyRateUnavailable),
+    );
+    await tester.pump();
+
+    expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
   });
 }

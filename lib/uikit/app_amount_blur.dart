@@ -32,6 +32,7 @@ class AppAmountBlur extends StatelessWidget {
     required this.child,
     this.blurSigma = 4,
     this.mask = AppAmountMask.dots,
+    this.textAlign,
   });
 
   final Widget child;
@@ -41,6 +42,11 @@ class AppAmountBlur extends StatelessWidget {
 
   /// Способ маскировки; по умолчанию — точки (22.25).
   final AppAmountMask mask;
+
+  /// Выравнивание маски как у исходной суммы (26.6): `start/end/left/right/
+  /// center` с учётом направленности текста. Для текстового child берётся
+  /// его собственный `textAlign`, если он задан.
+  final TextAlign? textAlign;
 
   /// Фиксированная длина маски-ряда: ширина скрытой суммы не зависит
   /// от её значения и не «прыгает» при смене данных.
@@ -54,7 +60,7 @@ class AppAmountBlur extends StatelessWidget {
     // `Semantics` в `AppCard`) и теряется — сумма снова попадает в label
     // карточки и читается TalkBack'ом.
     final masked = switch (mask) {
-      AppAmountMask.dots => _DotsMask(child: child),
+      AppAmountMask.dots => _DotsMask(child: child, textAlign: textAlign),
       AppAmountMask.blur => ImageFiltered(
         imageFilter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: child,
@@ -70,21 +76,25 @@ class AppAmountBlur extends StatelessWidget {
 /// текста (шрифт, height, переносы), поэтому переключение видимости сумм не
 /// меняет высоту/ширину блоков. Сама сумма в дерево не попадает.
 class _DotsMask extends StatelessWidget {
-  const _DotsMask({required this.child});
+  const _DotsMask({required this.child, this.textAlign});
 
   final Widget child;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
     final info = _textInfoOf(child);
-    if (info == null) return _FallbackDotsMask(child: child);
+    if (info == null) {
+      return _FallbackDotsMask(child: child, textAlign: textAlign);
+    }
+    final effectiveAlign = info.align ?? textAlign;
     return LayoutBuilder(
       builder: (context, constraints) {
         final baseStyle = DefaultTextStyle.of(context).style.merge(info.style);
         final painter =
             TextPainter(
               text: TextSpan(text: info.data, style: baseStyle),
-              textAlign: info.align ?? TextAlign.start,
+              textAlign: effectiveAlign ?? TextAlign.start,
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context),
               maxLines: info.maxLines,
@@ -104,7 +114,10 @@ class _DotsMask extends StatelessWidget {
             width: size.width,
             height: size.height,
             child: Align(
-              alignment: _alignmentFor(info.align),
+              alignment: _alignmentFor(
+                effectiveAlign,
+                Directionality.of(context),
+              ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -142,10 +155,22 @@ class _DotsMask extends StatelessWidget {
     return null;
   }
 
-  static AlignmentGeometry _alignmentFor(TextAlign? align) => switch (align) {
+  /// Физические left/right не зависят от направленности; start/end — зависят.
+  static AlignmentGeometry _alignmentFor(
+    TextAlign? align,
+    TextDirection direction,
+  ) => switch (align) {
     TextAlign.center => Alignment.center,
-    TextAlign.right || TextAlign.end => AlignmentDirectional.centerEnd,
-    _ => AlignmentDirectional.centerStart,
+    TextAlign.left => Alignment.centerLeft,
+    TextAlign.right => Alignment.centerRight,
+    TextAlign.end =>
+      direction == TextDirection.ltr
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+    TextAlign.justify || TextAlign.start || null =>
+      direction == TextDirection.ltr
+          ? Alignment.centerLeft
+          : Alignment.centerRight,
   };
 }
 
@@ -167,13 +192,18 @@ final class _TextMaskInfo {
 
 /// Fallback для нетекстовых child: сохраняет layout невидимым держателем.
 class _FallbackDotsMask extends StatelessWidget {
-  const _FallbackDotsMask({required this.child});
+  const _FallbackDotsMask({required this.child, this.textAlign});
 
   final Widget child;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
     final style = DefaultTextStyle.of(context).style;
+    final alignment = _DotsMask._alignmentFor(
+      textAlign,
+      Directionality.of(context),
+    );
     return ExcludeSemantics(
       child: Stack(
         children: <Widget>[
@@ -186,7 +216,7 @@ class _FallbackDotsMask extends StatelessWidget {
           ),
           Positioned.fill(
             child: Align(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: alignment,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

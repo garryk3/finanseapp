@@ -24,6 +24,7 @@ class AppAssetListTile extends StatelessWidget {
     this.subtitle,
     this.baseAmountText,
     this.icon,
+    this.iconColor,
     this.archived = false,
     this.archivedLabel,
     this.onTap,
@@ -32,6 +33,9 @@ class AppAssetListTile extends StatelessWidget {
   final String name, kindLabel, amountText;
   final String? subtitle, baseAmountText;
   final IconData? icon;
+
+  /// Цвет иконки банка/брокера; у архивного актива остаётся приглушение.
+  final Color? iconColor;
   final bool archived;
   final String? archivedLabel;
   final VoidCallback? onTap;
@@ -56,7 +60,7 @@ class AppAssetListTile extends StatelessWidget {
               Icon(
                 icon,
                 size: 22,
-                color: archived ? secondary : scheme.primary,
+                color: archived ? secondary : iconColor ?? scheme.primary,
               ),
               const SizedBox(width: AppSpacing.md),
             ],
@@ -102,6 +106,7 @@ class AppAssetListTile extends StatelessWidget {
                     amountText,
                     style: textTheme.titleSmall.copyWith(color: primaryText),
                     maxLines: 1,
+                    textAlign: TextAlign.end,
                     semanticsLabel: '$name, $amountText',
                   ),
                   if (baseAmountText != null) ...<Widget>[

@@ -76,6 +76,7 @@ public API). Экраны — из матрицы `docs/architecture/navigation_
 | AppSelect + showAppSelectSheet | BaseCurrencyScreen, справочники, общие выборы |
 | AppCurrencySelect | AccountForm, InvestmentForm, PropertyForm, ValuationForm, CurrencyForm |
 | AppCategorySelect | CashflowForm, фильтры Операций/Аналитики |
+| AppColorPicker, resolveEntityColor/parseEntityHexColor | Categories, Subgroups (создание/редактирование), иконки сущностей в списках/селектах/тайлах/аналитике |
 | AppAssetSelect | TransactionForm, TransferForm, CashflowForm, GoalForm |
 | AppSegmentedControl | Хост Операции, Categories, Audit, Subgroups, Аналитика |
 | AppFilterChip, AppFilterBar | Операции, Активы, Аналитика, Аудит |

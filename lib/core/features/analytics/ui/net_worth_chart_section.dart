@@ -156,6 +156,7 @@ class _NetWorthChartSectionState extends State<NetWorthChartSection> {
                   trailing: AppMoneyText(
                     widget.formatMoney(visible[i].value),
                     style: textTheme.bodyMedium,
+                    textAlign: TextAlign.end,
                   ),
                 ),
                 if (i < visible.length - 1)

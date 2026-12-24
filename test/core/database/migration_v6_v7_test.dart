@@ -7,7 +7,8 @@ import 'package:path/path.dart' as p;
 
 import '../../generated_migrations/schema_v6.dart' as v6;
 
-/// Миграция v6→v7: таблица уведомлений и сохранность данных (23.11).
+/// Миграция v6→v7: таблица уведомлений и сохранность данных (23.11);
+/// прогон до актуальной версии схемы.
 void main() {
   test('v6→v7: таблица notifications создана, данные целы', () async {
     final directory = await Directory.systemTemp.createTemp(
@@ -35,7 +36,7 @@ void main() {
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), appDatabaseSchemaVersion);
-    expect(appDatabaseSchemaVersion, 7);
+    expect(appDatabaseSchemaVersion, greaterThanOrEqualTo(7));
 
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")

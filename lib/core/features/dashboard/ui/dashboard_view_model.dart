@@ -13,6 +13,10 @@ import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart'
 import 'package:finanseapp/core/features/analytics/logic/net_worth_calculator.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
@@ -69,6 +73,8 @@ class DashboardViewModel {
     required this.categoryRepository,
     required this.now,
     this.rateRefreshService,
+    this.subgroupRepository,
+    this.keyRateRepository,
   });
 
   final AnalyticsQueries queries;
@@ -87,6 +93,13 @@ class DashboardViewModel {
   /// кнопка неактивна (тестовые фейки без сервиса).
   final RateRefreshService? rateRefreshService;
 
+  /// Цвета банков/брокеров для иконок последних операций; null — без окраски.
+  final SubgroupRepository? subgroupRepository;
+
+  /// Ключевые ставки ЦБ РФ для необлагаемого лимита налога (26.7);
+  /// null — ставок нет, блок покажет состояние «нет ставки ЦБ».
+  final CbrKeyRateRepository? keyRateRepository;
+
   static const recentLimit = 5;
 
   final Signal<ViewState<void>> state = signal(const ViewLoading());
@@ -96,6 +109,7 @@ class DashboardViewModel {
   final Signal<List<DashboardGoal>> goals = signal(const []);
   final Signal<List<AssetTransaction>> recentOperations = signal(const []);
   final Signal<Map<int, String>> assetNames = signal(const {});
+  final Signal<Map<int, String?>> assetColorKeys = signal(const {});
 
   /// Итоги денежного потока за текущий год (январь–сегодня, 24.12).
   final Signal<CashflowSummary?> cashflowSummary = signal(null);
@@ -190,6 +204,14 @@ class DashboardViewModel {
   StreamSubscription<List<CashflowEntry>>? _taxSubscription;
   StreamSubscription<int>? _taxRateSubscription;
   StreamSubscription<List<Currency>>? _currenciesSubscription;
+  StreamSubscription<List<Subgroup>>? _bankSubscription;
+  StreamSubscription<List<Subgroup>>? _brokerSubscription;
+  StreamSubscription<List<CbrKeyRate>>? _keyRateSubscription;
+  final Map<int, String?> _bankColors = {};
+  final Map<int, String?> _brokerColors = {};
+  List<CbrKeyRate> _keyRates = const [];
+  Decimal _taxRateToRub = Decimal.one;
+  int _taxFractionDigits = 2;
   EffectCleanup? _rateCleanup;
 
   CashflowSummary? _safetySummary;
@@ -297,6 +319,12 @@ class DashboardViewModel {
         );
     // Единственный редактор ставки — Настройки (23.4): Главная слушает
     // поток настройки и пересчитывает налог без перезапуска.
+    _keyRateSubscription?.cancel();
+    _keyRateSubscription = keyRateRepository?.watchAll().listen((rates) {
+      if (_disposed) return;
+      _keyRates = rates;
+      _recomputeTax();
+    }, onError: (Object _) {});
     _taxRateSubscription?.cancel();
     _taxRateSubscription = settingsRepository.watchTaxRatePercent().listen(
       (percent) {
@@ -324,6 +352,7 @@ class DashboardViewModel {
             for (final snapshot in snapshots)
               snapshot.asset.id: snapshot.asset.name,
           };
+          _updateAssetColorKeys();
           unawaited(_recomputeGoals());
           unawaited(_reloadNetWorth());
           unawaited(_reloadLocked());
@@ -334,6 +363,7 @@ class DashboardViewModel {
       _goalsReady = true;
       unawaited(_recomputeGoals());
     }, onError: _fail);
+    _subscribeSubgroups();
     _transactionsSubscription?.cancel();
     _transactionsSubscription = transactionRepository
         .watch(const TransactionFilter())
@@ -342,6 +372,39 @@ class DashboardViewModel {
           _transactionsReady = true;
           _emit();
         }, onError: _fail);
+  }
+
+  void _subscribeSubgroups() {
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
+    final repository = subgroupRepository;
+    if (repository == null) return;
+    void apply(Map<int, String?> target, List<Subgroup> list) {
+      target
+        ..clear()
+        ..addEntries(list.map((s) => MapEntry(s.id, s.colorKey)));
+      _updateAssetColorKeys();
+    }
+
+    _bankSubscription = repository
+        .watchByKind(SubgroupKind.bank)
+        .listen((list) => apply(_bankColors, list), onError: (Object _) {});
+    _brokerSubscription = repository
+        .watchByKind(SubgroupKind.broker)
+        .listen((list) => apply(_brokerColors, list), onError: (Object _) {});
+  }
+
+  void _updateAssetColorKeys() {
+    final colors = <int, String?>{};
+    for (final snapshot in _snapshots.values) {
+      final key = switch (snapshot.asset) {
+        AccountAsset(:final bankId) => _bankColors[bankId],
+        InvestmentAsset(:final brokerId) => _brokerColors[brokerId],
+        _ => null,
+      };
+      if (key != null) colors[snapshot.asset.id] = key;
+    }
+    assetColorKeys.value = colors;
   }
 
   /// Начальное состояние блюра — из настройки (D21.4/H5).
@@ -650,8 +713,24 @@ class DashboardViewModel {
         // дату нужно учесть в плашке Главной.
         stale = summary.staleRateDate;
       }
+      final baseInfo = baseCurrency.value;
+      var rateToRub = Decimal.one;
+      var fractionDigits = 2;
+      if (baseInfo != null) {
+        fractionDigits = baseInfo.fractionDigits;
+        // Курс нужен только для ненулевой базы: без процентов блок скрыт и
+        // не должен превращаться в ошибку курса (22.10).
+        if (!baseInfo.isRub && !base.isZero) {
+          final resolved = await _resolveRates({baseInfo.code});
+          if (_disposed || token != _taxToken) return;
+          rateToRub = resolved.rates[baseInfo.code]!;
+          stale = _laterNullable(stale, resolved.stale);
+        }
+      }
       if (_disposed || token != _taxToken) return;
       _taxBase = base;
+      _taxRateToRub = rateToRub;
+      _taxFractionDigits = fractionDigits;
       _staleTax = stale;
       taxError.value = null;
       _recomputeStaleRateDate();
@@ -696,13 +775,35 @@ class DashboardViewModel {
   /// «0 ₽» без вкладов — шум, а не информация.
   void _recomputeTax() {
     final base = _taxBase;
-    if (base == null || base.isZero || taxError.value != null) {
+    if (base == null || base.isZero) {
       taxEstimate.value = null;
       return;
+    }
+    if (taxError.value != null &&
+        taxError.value != DomainErrorCode.keyRateUnavailable) {
+      taxEstimate.value = null;
+      return;
+    }
+    final date = today.value;
+    final maxKeyRate = TaxEstimate.maxKeyRatePercentForYear(
+      rates: _keyRates,
+      year: date.year,
+      upToMonth: date.month,
+    );
+    if (maxKeyRate == null) {
+      taxEstimate.value = null;
+      taxError.value = DomainErrorCode.keyRateUnavailable;
+      return;
+    }
+    if (taxError.value == DomainErrorCode.keyRateUnavailable) {
+      taxError.value = null;
     }
     taxEstimate.value = TaxEstimate.calculate(
       base: base,
       ratePercent: taxRatePercent.value,
+      maxKeyRatePercent: maxKeyRate,
+      baseCurrencyRateToRub: _taxRateToRub,
+      baseCurrencyFractionDigits: _taxFractionDigits,
     );
   }
 
@@ -1031,8 +1132,11 @@ class DashboardViewModel {
     _safetySubscription?.cancel();
     _taxSubscription?.cancel();
     _taxRateSubscription?.cancel();
+    _keyRateSubscription?.cancel();
     _currenciesSubscription?.cancel();
     _baseSubscription?.cancel();
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
     _rateCleanup?.call();
     _rateCleanup = null;
   }

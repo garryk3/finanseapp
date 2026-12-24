@@ -209,6 +209,12 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 по constraints, не по platform/orientation; приложение зафиксировано в portrait,
 адаптивность — по ширине (fold/планшет).
 
+`AppAmountBlur` (D21.4, 26.6) прячет денежный узел рядом точек; маска
+повторяет выравнивание исходного текста (`TextAlign.start/end/left/right/
+center`, с учётом `Directionality`) и поддерживает явный `textAlign` для
+fallback-детей; область исходной суммы и layout при скрытии/показе не
+меняются.
+
 `AppNavigationBackScope` (24.15) — inherited-область shell с callback
 возврата к предыдущей ветке; `AppTopAppBar` показывает автоматическую стрелку
 «назад» на корне ветки, если маршрут не может сделать pop, но история shell
@@ -223,12 +229,16 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 
 
 `AppScrollAwareArea`/`AppScrollAwareHeader`/`AppScrollAwareSection` —
-scroll-hide/reveal шапки фильтров (24.9): вертикальный скролл вниз скрывает
-закреплённый блок над списком, скролл вверх возвращает; у верха/фокусе/
-раскрытой панели блок видим всегда; `AppTopAppBar` не скрывается. Высота
-блока резервируется всегда (25.4) — содержимое уезжает вверх внутри своей
-области, поэтому вьюпорт списка и scroll offset не меняются; скрытый блок
-исключён из семантики и не ловит тапы.
+scroll-hide/reveal overlay-шапки фильтров (24.9, 26.5): вертикальный скролл
+вниз скрывает блок над списком (сдвиг вверх), скролл вверх возвращает его в
+фиксированную позицию сверху; у верха/фокусе/раскрытой панели блок видим
+всегда; `AppTopAppBar` не скрывается. `AppScrollAwareSection` кладёт шапку
+overlay-слоем (`Stack`) поверх скролла, измеряет её высоту и передаёт внутрь
+скролла через `AppScrollAwareHeaderExtent`: `AppListView` добавляет её к
+верхнему padding контента, поэтому зарезервированное место уезжает вместе с
+контентом (скрытая шапка не оставляет фиксированной пустой полосы и не меняет
+вьюпорт/scroll offset). Скрытый блок исключён из семантики и не ловит тапы;
+при `MediaQuery.disableAnimations` анимация отключена.
 
 ## 2. Buttons и навигация
 
@@ -532,13 +542,42 @@ label. Radio group сообщает Semantics selected value и не требу�
 Popup не содержит destructive default без AppConfirmDialog. Refresh доступен поверх
 lazy list и не используется как замена первичному skeleton.
 
-## 5. Обязательные primitive tests
+## 5. Цвет сущностей
+
+```dart
+Color? parseEntityHexColor(String? colorKey);
+Color resolveEntityColor(BuildContext context, String? colorKey);
+Color resolveCategoryColor(BuildContext context, String? colorKey);
+
+class AppColorPicker extends StatelessWidget {
+  const AppColorPicker({
+    super.key, required this.label, required this.value,
+    required this.onChanged, this.enabled = true,
+  });
+  final String label;
+  final String? value;
+  final ValueChanged<String> onChanged;
+  final bool enabled;
+}
+```
+
+`colorKey` сущности (категория/банк/брокер) — hex `#RRGGBB` (регистр hex не
+важен, пробелы по краям игнорируются) или legacy allowlist-ключ
+(`primary|secondary|tertiary|surfaceContainerHighest`). Неизвестный/пустой key —
+нейтральный `onSurfaceVariant`, не exception. `resolveCategoryColor` — алиас
+`resolveEntityColor` для категорий. `AppColorPicker` показывает текущий цвет
+свотчем и hex (`colorToHex`), открывает `AppDialog` с shadcn `ColorPicker`
+(`showAlpha: false`, без history), подтверждение возвращает `#RRGGBB`; отмена
+не меняет значение. Новые hex в feature-коде не пишутся: цвет приходит из
+`colorKey` через резолвер.
+
+## 6. Обязательные primitive tests
 
 - Каждый wrapper рендерится без сырых виджетов дизайн-систем в feature fixture,
   tap/focus/disabled/pending callbacks проходят ровно один раз.
 - Dialog/sheet/тост открываются/закрываются, title/action Semantics доступны.
 - NavigationBar отражает selection и вызывает callback; только иконки без подписей,
-  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; пять пунктов
+  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; шесть пунктов
   при 320dp и 1.3 не overflow; на всех ширинах (включая >=600dp) bar снизу, без rail;
   floatingFooter, контент под баром, FAB над баром.
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.
@@ -551,3 +590,7 @@ lazy list и не используется как замена первично�
 - Radio selection по label и клавиатуре, disabled state, target ≥48dp и Semantics selected value
   проверяются отдельно. `AppChip(onDeleted != null, deleteTooltip == null)` падает assert;
   доступный deleteTooltip проходит в Semantics.
+- `parseEntityHexColor`: `#RRGGBB` (любой регистр, trim), отклонение невалидных
+  значений и legacy-ключей; `resolveEntityColor`: hex, allowlist, fallback
+  onSurfaceVariant; `AppColorPicker` показывает текущий hex, открывает палитру и
+  возвращает выбранный цвет.

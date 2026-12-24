@@ -19,6 +19,9 @@ class Subgroups extends Table {
 
   TextColumn get normalizedName => text()();
 
+  /// Пользовательский цвет иконки (`#RRGGBB`) или legacy semantic key.
+  TextColumn get colorKey => text().nullable()();
+
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
 
   @override

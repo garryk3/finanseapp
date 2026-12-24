@@ -4,6 +4,7 @@ import 'package:finanseapp/core/database/app_database_path.dart';
 import 'package:finanseapp/core/database/daos/assets_dao.dart';
 import 'package:finanseapp/core/database/daos/audit_dao.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
+import 'package:finanseapp/core/database/daos/cbr_key_rates_dao.dart';
 import 'package:finanseapp/core/database/daos/currencies_dao.dart';
 import 'package:finanseapp/core/database/daos/goals_dao.dart';
 import 'package:finanseapp/core/database/daos/notifications_dao.dart';
@@ -33,6 +34,11 @@ import 'package:finanseapp/core/features/onboarding/data/onboarding_repository_i
 import 'package:finanseapp/core/features/onboarding/domain/onboarding_repository.dart';
 import 'package:finanseapp/core/features/categories/ui/categories_view_model.dart';
 import 'package:finanseapp/core/features/currencies/data/cbr_exchange_rate_client.dart';
+import 'package:finanseapp/core/features/currencies/data/cbr_key_rate_client.dart';
+import 'package:finanseapp/core/features/currencies/data/cbr_key_rate_repository_impl.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
+import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
+import 'package:finanseapp/core/features/settings/ui/key_rates_view_model.dart';
 import 'package:finanseapp/core/features/currencies/data/currency_repository_impl.dart';
 import 'package:finanseapp/core/features/currencies/data/exchange_rate_repository_impl.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
@@ -80,6 +86,7 @@ Future<ServiceLocator> registerCoreServices(
   locator.register<AuditDao>(db.auditDao);
   locator.register<RecurringDao>(db.recurringDao);
   locator.register<NotificationsDao>(db.notificationsDao);
+  locator.register<CbrKeyRatesDao>(db.cbrKeyRatesDao);
   locator.register<NotificationRepository>(
     NotificationRepositoryImpl(db.notificationsDao),
   );
@@ -112,6 +119,7 @@ Future<ServiceLocator> registerCoreServices(
       currencyRepository: locator.get<CurrencyRepository>(),
       settingsRepository: locator.get<SettingsRepository>(),
       rateRepository: locator.get<ExchangeRateRepository>(),
+      subgroupRepository: locator.get<SubgroupRepository>(),
       today: LocalDate.fromDateTime(DateTime.now()),
     ),
   );
@@ -129,6 +137,22 @@ Future<ServiceLocator> registerCoreServices(
     RateRefreshService(
       currencyRepository: locator.get<CurrencyRepository>(),
       rateRepository: locator.get<ExchangeRateRepository>(),
+    ),
+  );
+  locator.register<CbrKeyRateClient>(CbrKeyRateClient());
+  locator.register<CbrKeyRateRepository>(
+    CbrKeyRateRepositoryImpl(
+      locator.get<CbrKeyRatesDao>(),
+      locator.get<CbrKeyRateClient>(),
+    ),
+  );
+  locator.register<KeyRateRefreshService>(
+    KeyRateRefreshService(repository: locator.get<CbrKeyRateRepository>()),
+  );
+  locator.registerFactory<KeyRatesViewModel>(
+    () => KeyRatesViewModel(
+      repository: locator.get<CbrKeyRateRepository>(),
+      refreshService: locator.get<KeyRateRefreshService>(),
     ),
   );
   locator.register<OnboardingRepository>(

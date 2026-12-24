@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <KeyRateResponse xmlns="http://web.cbr.ru/">
+      <KeyRateResult>
+        <KeyRate xmlns="http://web.cbr.ru/">
+          <KR><DT>01.02.2026</DT><Rate>16</Rate></KR>
+          <KR><DT>01.01.2026</DT><Rate>16.5</Rate></KR>
+        </KeyRate>
+      </KeyRateResult>
+    </KeyRateResponse>
+  </soap:Body>
+</soap:Envelope>

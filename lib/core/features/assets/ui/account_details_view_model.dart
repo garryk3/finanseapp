@@ -9,6 +9,8 @@ import 'package:finanseapp/core/features/analytics/logic/net_worth_calculator.da
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_valuation.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
 import 'package:finanseapp/core/features/assets/logic/account_forecast_calculator.dart';
 import 'package:finanseapp/core/features/assets/logic/asset_history_series.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
@@ -35,6 +37,7 @@ class AccountDetailsViewModel {
     this.recurringRepository,
     this.categoryRepository,
     this.transactionRepository,
+    this.subgroupRepository,
   });
 
   final AssetRepository repository;
@@ -50,6 +53,9 @@ class AccountDetailsViewModel {
   /// Операции счёта для графика динамики (22.21); без репозитория у
   /// счёта графика нет.
   final AssetTransactionRepository? transactionRepository;
+
+  /// Банки/брокеры: цвет и имя подгруппы актива.
+  final SubgroupRepository? subgroupRepository;
 
   final Signal<AccountAsset?> account = signal(null);
   final Signal<Asset?> asset = signal(null);
@@ -70,6 +76,8 @@ class AccountDetailsViewModel {
   final Signal<Currency?> baseCurrency = signal(null);
   final Signal<bool> baseRateUnavailable = signal(false);
   final Signal<AssetReferenceCounts?> referenceCounts = signal(null);
+  final Signal<String?> subgroupName = signal(null);
+  final Signal<String?> subgroupColorKey = signal(null);
 
   StreamSubscription<AssetSnapshot?>? _subscription;
   bool _reloading = false;
@@ -112,6 +120,27 @@ class AccountDetailsViewModel {
     unawaited(_reload());
   }
 
+  Future<void> _loadSubgroup(Asset asset) async {
+    final repo = subgroupRepository;
+    if (repo == null) return;
+    try {
+      final Subgroup? subgroup = switch (asset) {
+        AccountAsset(:final bankId) => (await repo.getByKind(
+          SubgroupKind.bank,
+        )).where((item) => item.id == bankId).firstOrNull,
+        InvestmentAsset(:final brokerId) => (await repo.getByKind(
+          SubgroupKind.broker,
+        )).where((item) => item.id == brokerId).firstOrNull,
+        _ => null,
+      };
+      if (_disposed) return;
+      subgroupName.value = subgroup?.name;
+      subgroupColorKey.value = subgroup?.colorKey;
+    } on Exception {
+      // Подгруппа не загрузилась — карточка актива остаётся без баннера.
+    }
+  }
+
   Future<void> _reload() async {
     if (_disposed) return;
     _reloading = true;
@@ -146,6 +175,8 @@ class AccountDetailsViewModel {
       if (loaded is AccountAsset) {
         historySeries.value = await _accountHistorySeries(loaded);
       }
+      await _loadSubgroup(loaded);
+      if (_disposed) return;
       final counts = await repository.referenceCounts(assetId);
       if (_disposed) return;
       referenceCounts.value = counts;

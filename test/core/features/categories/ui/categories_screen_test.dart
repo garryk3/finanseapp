@@ -11,6 +11,7 @@ import 'package:finanseapp/core/features/categories/ui/categories_view_model.dar
 import 'package:finanseapp/core/features/categories/ui/category_form_screen.dart';
 import 'package:finanseapp/core/features/categories/ui/category_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -28,6 +29,7 @@ final class FakeCategoryRepository implements CategoryRepository {
     bool preset = false,
     bool archived = false,
     int entries = 0,
+    String? colorKey,
   }) {
     final id = _nextId++;
     categories.add(
@@ -36,6 +38,7 @@ final class FakeCategoryRepository implements CategoryRepository {
         kind: kind,
         name: name,
         isPreset: preset,
+        colorKey: colorKey,
         archivedAt: archived ? DateTime.utc(2026, 1, 1) : null,
       ),
     );
@@ -72,6 +75,7 @@ final class FakeCategoryRepository implements CategoryRepository {
         kind: draft.kind,
         name: draft.name.trim(),
         isPreset: false,
+        colorKey: draft.colorKey,
       ),
     );
     counts[id] = 0;
@@ -214,6 +218,64 @@ void main() {
 
     expect(find.text('Зарплата'), findsOneWidget);
     expect(find.text(l10n.commonLoading), findsNothing);
+  });
+
+  testWidgets('редактирование категории показывает цвет и сохраняет его', (
+    tester,
+  ) async {
+    final repository = FakeCategoryRepository()
+      ..seed(CashflowKind.expense, 'Питание', colorKey: '#A1B2C3');
+    final vm = CategoriesViewModel(repository: repository);
+
+    await pump(
+      tester,
+      CategoriesScreen(
+        viewModel: vm,
+        initialKind: CashflowKind.expense,
+        onKindChanged: (_) {},
+      ),
+    );
+    repository.emit(CashflowKind.expense);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final icon = tester.widgetList<Icon>(
+      find.byIcon(shadcn.LucideIcons.trendingDown),
+    );
+    expect(
+      icon.any((widget) => widget.color == parseEntityHexColor('#A1B2C3')),
+      isTrue,
+    );
+
+    await tester.tap(find.byTooltip(l10n.categoryActionsTooltip).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.commonRename).last);
+    await tester.pumpAndSettle();
+    expect(find.text('#A1B2C3'), findsOneWidget);
+
+    await tester.enterText(find.byType(shadcn.TextField).last, 'Дом');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(repository.categories.single.name, 'Дом');
+    expect(repository.categories.single.colorKey, '#A1B2C3');
+  });
+
+  testWidgets('форма новой категории содержит выбор цвета', (tester) async {
+    final repository = FakeCategoryRepository();
+    final vm = CategoryFormViewModel(
+      repository: repository,
+      kind: CashflowKind.expense,
+    );
+
+    await pump(tester, CategoryFormScreen(viewModel: vm));
+    expect(find.text(l10n.colorLabel), findsOneWidget);
+
+    await tester.enterText(find.byType(shadcn.TextField), 'Цветная');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(repository.categories.single.name, 'Цветная');
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('занятая категория предлагает архив/перенос', (tester) async {

@@ -428,6 +428,7 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
                     tone: rule.kind == CashflowKind.income
                         ? AppMoneyTone.income
                         : AppMoneyTone.expense,
+                    textAlign: TextAlign.end,
                   ),
                 ),
                 enabled: !widget.readOnly,

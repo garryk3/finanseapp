@@ -114,27 +114,33 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
             final vm = _viewModel;
             final state = vm.state.value;
             if (state is ViewError<List<RecurringRule>>) {
-              return AppErrorState(
-                title: l10n.errorStateTitle,
-                message: l10n.errorStateMessage,
-                errorLabel: l10n.errorLabel,
-                retryLabel: l10n.retry,
-                onRetry: vm.reload,
+              return AppScrollAwarePadded(
+                child: AppErrorState(
+                  title: l10n.errorStateTitle,
+                  message: l10n.errorStateMessage,
+                  errorLabel: l10n.errorLabel,
+                  retryLabel: l10n.retry,
+                  onRetry: vm.reload,
+                ),
               );
             }
             if (state is! ViewData<List<RecurringRule>>) {
-              return Center(
-                child: AppSpinner(semanticLabel: l10n.commonLoading),
+              return AppScrollAwarePadded(
+                child: Center(
+                  child: AppSpinner(semanticLabel: l10n.commonLoading),
+                ),
               );
             }
             final rules = state.value;
             if (rules.isEmpty) {
-              return AppEmptyState(
-                icon: shadcn.LucideIcons.calendarSync,
-                title: l10n.recurringEmpty,
-                message: l10n.recurringEmptyHint,
-                actionLabel: l10n.recurringAdd,
-                onAction: _add,
+              return AppScrollAwarePadded(
+                child: AppEmptyState(
+                  icon: shadcn.LucideIcons.calendarSync,
+                  title: l10n.recurringEmpty,
+                  message: l10n.recurringEmptyHint,
+                  actionLabel: l10n.recurringAdd,
+                  onAction: _add,
+                ),
               );
             }
             // Читаем справочники во внешнем SignalBuilder: itemBuilder
@@ -192,6 +198,7 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
                                 tone: income
                                     ? AppMoneyTone.income
                                     : AppMoneyTone.expense,
+                                textAlign: TextAlign.end,
                               ),
                       ),
                       onTap: () => _open(rule),

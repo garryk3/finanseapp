@@ -1,0 +1,215 @@
+import 'dart:async';
+
+import 'package:decimal/decimal.dart';
+import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/core/domain/common/exchange_rate.dart';
+import 'package:finanseapp/core/domain/common/local_date.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
+import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
+import 'package:finanseapp/core/features/settings/ui/key_rates_screen.dart';
+import 'package:finanseapp/core/features/settings/ui/key_rates_view_model.dart';
+import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
+
+final class _FakeKeyRates implements CbrKeyRateRepository {
+  final StreamController<List<CbrKeyRate>> _controller =
+      StreamController.broadcast(sync: true);
+  final List<CbrKeyRate> rates = [];
+  int _nextId = 1;
+  int refreshCalls = 0;
+
+  void seed(LocalDate date, int percent, {ExchangeRateSource? source}) {
+    rates.add(
+      CbrKeyRate(
+        id: _nextId++,
+        date: date,
+        ratePercent: Decimal.fromInt(percent),
+        source: source ?? ExchangeRateSource.cbr,
+        fetchedAt: DateTime.utc(2026, 1, 1),
+      ),
+    );
+    rates.sort((a, b) => b.date.compareTo(a.date));
+    _controller.add(List.of(rates));
+  }
+
+  @override
+  Stream<List<CbrKeyRate>> watchAll() async* {
+    yield List.of(rates);
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<List<CbrKeyRate>> getAll() async => List.of(rates);
+
+  @override
+  Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
+    CbrKeyRate? latest;
+    for (final rate in rates) {
+      if (rate.date.compareTo(date) <= 0 &&
+          (latest == null || rate.date.compareTo(latest.date) > 0)) {
+        latest = rate;
+      }
+    }
+    return latest;
+  }
+
+  @override
+  Future<bool> hasRateInMonth(LocalDate date) async =>
+      rates.any((r) => r.date.year == date.year && r.date.month == date.month);
+
+  @override
+  Future<List<CbrKeyRate>> refreshFromCbr({
+    required LocalDate from,
+    required LocalDate to,
+  }) async {
+    refreshCalls++;
+    return List.of(rates);
+  }
+
+  @override
+  Future<CbrKeyRate> saveManual(LocalDate date, Decimal ratePercent) async {
+    final existing = rates.where((r) => r.date == date).firstOrNull;
+    final saved = CbrKeyRate(
+      id: existing?.id ?? _nextId++,
+      date: date,
+      ratePercent: ratePercent,
+      source: ExchangeRateSource.manual,
+      fetchedAt: DateTime.utc(2026, 1, 2),
+    );
+    rates
+      ..removeWhere((r) => r.date == date)
+      ..add(saved)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    _controller.add(List.of(rates));
+    return saved;
+  }
+}
+
+KeyRatesViewModel _vm(_FakeKeyRates repository) => KeyRatesViewModel(
+  repository: repository,
+  refreshService: KeyRateRefreshService(repository: repository),
+);
+
+Future<void> _pump(WidgetTester tester, KeyRatesViewModel vm) async {
+  await tester.pumpWidget(
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
+      supportedLocales: const [Locale('ru')],
+      home: KeyRatesScreen(viewModel: vm),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
+void main() {
+  late AppLocalizations l10n;
+
+  setUp(() async {
+    l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+  });
+
+  testWidgets('показывает список ставок, при пустом списке — подсказку', (
+    tester,
+  ) async {
+    final repository = _FakeKeyRates();
+    final vm = _vm(repository);
+    await _pump(tester, vm);
+    expect(find.text(l10n.keyRatesEmptyTitle), findsOneWidget);
+    expect(find.text(l10n.keyRatesAdd), findsOneWidget);
+    expect(repository.refreshCalls, 1);
+
+    repository.seed(LocalDate(2026, 1, 1), 16);
+    repository.seed(
+      LocalDate(2026, 2, 1),
+      15,
+      source: ExchangeRateSource.manual,
+    );
+    await tester.pump();
+    expect(find.text('01.01.2026'), findsOneWidget);
+    expect(find.text('01.02.2026'), findsOneWidget);
+    expect(find.text('16%'), findsOneWidget);
+    expect(find.text('15%'), findsOneWidget);
+    expect(find.text(l10n.keyRatesSourceManual), findsOneWidget);
+    expect(find.text(l10n.ratesHistorySourceCbr), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('при наличии ставки за текущий месяц сеть не дёргается', (
+    tester,
+  ) async {
+    final now = LocalDate.fromDateTime(DateTime.now());
+    final repository = _FakeKeyRates()
+      ..seed(LocalDate(now.year, 1, 1), 16)
+      ..seed(LocalDate(now.year, now.month, 1), 16);
+    final vm = _vm(repository);
+    await _pump(tester, vm);
+
+    expect(repository.refreshCalls, 0);
+    expect(find.text('01.01.${now.year}'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('ручное редактирование ставки сохраняет и обновляет список', (
+    tester,
+  ) async {
+    final repository = _FakeKeyRates()..seed(LocalDate(2026, 1, 1), 16);
+    final vm = _vm(repository);
+    await _pump(tester, vm);
+
+    await tester.tap(find.text('01.01.2026'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.keyRatesEditTitle('01.01.2026')), findsOneWidget);
+    expect(find.text('16'), findsOneWidget);
+
+    await tester.enterText(find.byType(shadcn.TextField).last, '15,5');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final saved = repository.rates.single;
+    expect(saved.ratePercent, Decimal.parse('15.5'));
+    expect(saved.source, ExchangeRateSource.manual);
+    expect(find.text('15,5%'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('добавление ставки: валидация и сохранение на сегодня', (
+    tester,
+  ) async {
+    final repository = _FakeKeyRates();
+    final vm = _vm(repository);
+    await _pump(tester, vm);
+
+    await tester.tap(find.text(l10n.keyRatesAdd));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.keyRatesAddTitle), findsOneWidget);
+
+    await tester.enterText(find.byType(shadcn.TextField).last, 'abc');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump();
+    expect(find.text(l10n.keyRatesRateInvalid), findsOneWidget);
+    expect(repository.rates, isEmpty);
+
+    await tester.enterText(find.byType(shadcn.TextField).last, '16');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repository.rates, hasLength(1));
+    expect(repository.rates.single.ratePercent, Decimal.fromInt(16));
+    expect(
+      repository.rates.single.date,
+      LocalDate.fromDateTime(DateTime.now()),
+    );
+    expect(find.text('16%'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+}

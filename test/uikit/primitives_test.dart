@@ -23,6 +23,11 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
+  test('компактные контролы 36dp (26.2)', () {
+    expect(AppSpacing.controlHeight, 36);
+    expect(AppSpacing.compactButtonHeight, 36);
+  });
+
   group('AppButton', () {
     testWidgets('callback ровно один раз на tap', (tester) async {
       var taps = 0;
@@ -35,7 +40,7 @@ void main() {
     });
 
     testWidgets(
-      'визуальная высота 32dp, хит-зона 48dp и тап по полосе срабатывает (24.2)',
+      'визуальная высота 36dp, хит-зона 48dp и тап по полосе срабатывает (24.2)',
       (tester) async {
         var taps = 0;
         await tester.pumpWidget(
@@ -285,7 +290,7 @@ void main() {
           expect(
             buttonRect.height,
             closeTo(AppSpacing.compactButtonHeight, 0.5),
-            reason: '$variant: визуальная высота 32dp',
+            reason: '$variant: визуальная высота 36dp',
           );
         }
       },
@@ -1134,6 +1139,95 @@ void main() {
       // FAB выше бара с зазором AppSpacing.md.
       expect(fabRect.bottom, closeTo(barRect.top - AppSpacing.md, 0.5));
       expect(fabRect.overlaps(barRect), isFalse);
+    });
+  });
+
+  group('AppEntityColor', () {
+    test('parseEntityHexColor разбирает только #RRGGBB', () {
+      expect(parseEntityHexColor('#12abEF'), const Color(0xFF12ABEF));
+      expect(parseEntityHexColor(' #000000 '), const Color(0xFF000000));
+      expect(parseEntityHexColor('#12345'), isNull);
+      expect(parseEntityHexColor('primary'), isNull);
+      expect(parseEntityHexColor(null), isNull);
+    });
+
+    testWidgets('resolveEntityColor: hex, legacy allowlist, fallback', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (ctx) {
+              context = ctx;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final scheme = AppTheme.of(context).colorScheme;
+      expect(resolveEntityColor(context, '#12AB34'), const Color(0xFF12AB34));
+      expect(resolveEntityColor(context, 'primary'), scheme.primary);
+      expect(resolveEntityColor(context, 'secondary'), scheme.secondary);
+      expect(resolveEntityColor(context, 'tertiary'), scheme.tertiary);
+      expect(
+        resolveEntityColor(context, 'surfaceContainerHighest'),
+        scheme.surfaceContainerHighest,
+      );
+      expect(resolveEntityColor(context, 'unknown'), scheme.onSurfaceVariant);
+      expect(resolveEntityColor(context, null), scheme.onSurfaceVariant);
+    });
+  });
+
+  group('AppColorPicker', () {
+    testWidgets('показывает текущий hex и открывает палитру shadcn', (
+      tester,
+    ) async {
+      final changes = <String>[];
+      await tester.pumpWidget(
+        testApp(
+          AppColorPicker(
+            label: 'Цвет',
+            value: '#12AB34',
+            onChanged: changes.add,
+          ),
+        ),
+      );
+      expect(find.text('#12AB34'), findsOneWidget);
+      await tester.tap(find.text('#12AB34'));
+      await tester.pumpAndSettle();
+      expect(find.byType(shadcn.ColorPicker), findsOneWidget);
+
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      expect(changes, ['#12AB34']);
+    });
+
+    testWidgets('без цвета показывает нейтральный fallback и не падает', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(AppColorPicker(label: 'Цвет', value: null, onChanged: (_) {})),
+      );
+      expect(find.text('Цвет'), findsOneWidget);
+      expect(find.text('По умолчанию'), findsOneWidget);
+      expect(find.byType(shadcn.ColorPicker), findsNothing);
+    });
+
+    testWidgets('без изменения цвета не сохраняет fallback hex', (
+      tester,
+    ) async {
+      final changes = <String>[];
+      await tester.pumpWidget(
+        testApp(
+          AppColorPicker(label: 'Цвет', value: null, onChanged: changes.add),
+        ),
+      );
+      await tester.tap(find.text('По умолчанию'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
     });
   });
 }

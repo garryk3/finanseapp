@@ -14,6 +14,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
@@ -142,254 +143,242 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   double.infinity,
                 )
               : null;
-          return AppScrollAwareArea(
+          return AppScrollAwareSection(
             forceVisible: _filtersExpanded,
-            builder: (context, scroll) => Column(
+            header: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                AppScrollAwareHeader(
-                  controller: scroll,
-                  forceVisible: _filtersExpanded,
-                  child: Padding(
-                    // Горизонтальный отступ как у фильтров ниже (md), чтобы
-                    // левый край табов совпадал с поиском и селектами (22.79).
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    // Одиночный ряд табов — на всю ширину контейнера (22.79).
-                    child: OperationsTabs(
-                      current: 'transactions',
-                      onChanged: widget.onTabChanged,
-                    ),
+                Padding(
+                  // Горизонтальный отступ как у фильтров ниже (md), чтобы
+                  // левый край табов совпадал с поиском и селектами (22.79).
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  // Одиночный ряд табов — на всю ширину контейнера (22.79).
+                  child: OperationsTabs(
+                    current: 'transactions',
+                    onChanged: widget.onTabChanged,
                   ),
                 ),
-                Expanded(
-                  child: SignalBuilder(
-                    builder: (context) {
-                      final vm = _viewModel;
-                      final state = vm.state.value;
-                      final hasRows =
-                          state is ViewData<List<AssetTransaction>> &&
-                          state.value.isNotEmpty;
-                      final showFilters = hasRows || vm.filtersActive;
-                      // Под табами только переключатель фильтров (24.6); вид
-                      // операции и остальные фильтры — в раскрываемой панели.
-                      final activeFilters = vm.additionalFiltersCount;
-                      final toggleLabel = _filtersExpanded
-                          ? l10n.operationsFiltersHide
-                          : activeFilters > 0
-                          ? l10n.operationsFiltersShowCount(activeFilters)
-                          : l10n.operationsFiltersShow;
-                      final kindSelect = AppSelect<TransactionKindFilterOption>(
-                        label: l10n.cashflowFilterKindLabel,
-                        value: TransactionKindFilterOption.fromKind(
-                          vm.kind.value,
-                        ),
-                        hint: l10n.transactionsFilterAll,
-                        items: [
-                          for (final option
-                              in TransactionKindFilterOption.values)
-                            AppSelectItem(
-                              value: option,
-                              label: switch (option) {
-                                TransactionKindFilterOption.all =>
-                                  l10n.transactionsFilterAll,
-                                TransactionKindFilterOption.deposit =>
-                                  l10n.transactionsFilterDeposit,
-                                TransactionKindFilterOption.withdrawal =>
-                                  l10n.transactionsFilterWithdrawal,
-                                TransactionKindFilterOption.transferOut =>
-                                  l10n.transactionsFilterTransferOut,
-                                TransactionKindFilterOption.transferIn =>
-                                  l10n.transactionsFilterTransferIn,
-                              },
-                            ),
-                        ],
-                        onChanged: (option) => vm.setKind(option.kind),
-                      );
-                      // Поля фильтров собираются в фазе build (чтение сигналов
-                      // подписывает SignalBuilder, включая поздний приход активов
-                      // и earliestDate); LayoutBuilder только раскладывает.
-                      final assetsFilter = Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppText(l10n.transactionsFilterAssets),
-                          const SizedBox(height: AppSpacing.xs),
-                          AppMultiSelect<int>(
-                            items: _assetItems(l10n, vm),
-                            values: vm.assetIds.value,
-                            placeholder:
-                                l10n.transactionsFilterAssetsPlaceholder,
-                            resetLabel: l10n.assetsKindsClear,
-                            onChanged: vm.setAssetIds,
-                          ),
-                        ],
-                      );
-                      final periodFilter = AppPeriodField(
-                        label: l10n.transactionsFilterPeriodLabel,
-                        value: vm.effectiveRange,
-                        today: vm.today,
-                        earliest: vm.earliestDate.value,
-                        onSelected: (selection) {
-                          if (selection.preset == AppPeriodPreset.all) {
-                            vm.setAllTime();
-                          } else {
-                            vm.setRange(selection.range);
-                          }
-                        },
-                        onChanged: vm.setRange,
-                      );
-                      final panel = Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            kindSelect,
-                            const SizedBox(height: AppSpacing.sm),
-                            // «Активы | Период» в ряд на широком экране
-                            // (22.44); на компактном — столбцом во всю ширину,
-                            // иначе диапазон периода обрезается (22.80).
-                            LayoutBuilder(
-                              builder: (context, constraints) =>
-                                  constraints.maxWidth <
-                                      AppSpacing.twoColumnBreakpoint
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        assetsFilter,
-                                        const SizedBox(height: AppSpacing.sm),
-                                        periodFilter,
-                                      ],
-                                    )
-                                  : Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(child: assetsFilter),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        Expanded(child: periodFilter),
-                                      ],
-                                    ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            AppSearchField(
-                              controller: _search,
-                              label: l10n.transactionsSearchLabel,
-                              hint: l10n.transactionsSearchHint,
-                              onChanged: vm.setQuery,
-                              onClear: () => vm.setQuery(''),
-                              clearTooltip: l10n.transactionsSearchClear,
-                            ),
-                          ],
-                        ),
-                      );
-                      return Column(
-                        children: [
-                          if (showFilters)
-                            AppScrollAwareHeader(
-                              controller: scroll,
-                              forceVisible: _filtersExpanded,
-                              child: Column(
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.md,
-                                    ),
-                                    child: Align(
-                                      alignment:
-                                          AlignmentDirectional.centerStart,
-                                      child: MergeSemantics(
-                                        child: Semantics(
-                                          expanded: _filtersExpanded,
-                                          child: AppButton(
-                                            label: toggleLabel,
-                                            icon: _filtersExpanded
-                                                ? shadcn.LucideIcons.chevronUp
-                                                : shadcn
-                                                      .LucideIcons
-                                                      .chevronDown,
-                                            variant: AppButtonVariant.text,
-                                            onPressed: () => setState(
-                                              () => _filtersExpanded =
-                                                  !_filtersExpanded,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  if (_filtersExpanded)
-                                    ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        maxHeight:
-                                            maxPanelHeight ?? double.infinity,
-                                      ),
-                                      child: SingleChildScrollView(
-                                        child: panel,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          Expanded(
-                            child: switch (state) {
-                              ViewLoading() => Padding(
-                                padding: const EdgeInsets.all(AppSpacing.md),
-                                child: Column(
-                                  children: [
-                                    for (var i = 0; i < 4; i++) ...[
-                                      const AppSkeleton(
-                                        width: double.infinity,
-                                        height: 56,
-                                      ),
-                                      const SizedBox(height: AppSpacing.sm),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              ViewError() => AppErrorState(
-                                title: l10n.errorStateTitle,
-                                message: l10n.errorStateMessage,
-                                errorLabel: l10n.errorLabel,
-                                retryLabel: l10n.retry,
-                                onRetry: vm.init,
-                              ),
-                              ViewData(:final value) =>
-                                value.isEmpty
-                                    ? (vm.filtersActive
-                                          ? AppEmptyState(
-                                              icon: shadcn.LucideIcons.searchX,
-                                              title: l10n
-                                                  .transactionsFilteredEmptyTitle,
-                                              message: l10n
-                                                  .transactionsFilteredEmptyMessage,
-                                              actionLabel:
-                                                  l10n.transactionsResetFilters,
-                                              onAction: _resetFilters,
-                                            )
-                                          : AppEmptyState(
-                                              icon: shadcn
-                                                  .LucideIcons
-                                                  .receiptText,
-                                              title:
-                                                  l10n.transactionsEmptyTitle,
-                                              message:
-                                                  l10n.transactionsEmptyMessage,
-                                              actionLabel: l10n.transactionsAdd,
-                                              onAction: _add,
-                                            ))
-                                    : _journal(context, l10n, vm, value),
+                SignalBuilder(
+                  builder: (context) {
+                    final vm = _viewModel;
+                    final state = vm.state.value;
+                    final hasRows =
+                        state is ViewData<List<AssetTransaction>> &&
+                        state.value.isNotEmpty;
+                    final showFilters = hasRows || vm.filtersActive;
+                    // Под табами только переключатель фильтров (24.6); вид
+                    // операции и остальные фильтры — в раскрываемой панели.
+                    final activeFilters = vm.additionalFiltersCount;
+                    final toggleLabel = _filtersExpanded
+                        ? l10n.operationsFiltersHide
+                        : activeFilters > 0
+                        ? l10n.operationsFiltersShowCount(activeFilters)
+                        : l10n.operationsFiltersShow;
+                    final kindSelect = AppSelect<TransactionKindFilterOption>(
+                      label: l10n.cashflowFilterKindLabel,
+                      value: TransactionKindFilterOption.fromKind(
+                        vm.kind.value,
+                      ),
+                      hint: l10n.transactionsFilterAll,
+                      items: [
+                        for (final option in TransactionKindFilterOption.values)
+                          AppSelectItem(
+                            value: option,
+                            label: switch (option) {
+                              TransactionKindFilterOption.all =>
+                                l10n.transactionsFilterAll,
+                              TransactionKindFilterOption.deposit =>
+                                l10n.transactionsFilterDeposit,
+                              TransactionKindFilterOption.withdrawal =>
+                                l10n.transactionsFilterWithdrawal,
+                              TransactionKindFilterOption.transferOut =>
+                                l10n.transactionsFilterTransferOut,
+                              TransactionKindFilterOption.transferIn =>
+                                l10n.transactionsFilterTransferIn,
                             },
                           ),
+                      ],
+                      onChanged: (option) => vm.setKind(option.kind),
+                    );
+                    // Поля фильтров собираются в фазе build (чтение сигналов
+                    // подписывает SignalBuilder, включая поздний приход активов
+                    // и earliestDate); LayoutBuilder только раскладывает.
+                    final assetsFilter = Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppText(l10n.transactionsFilterAssets),
+                        const SizedBox(height: AppSpacing.xs),
+                        AppMultiSelect<int>(
+                          items: _assetItems(l10n, vm),
+                          values: vm.assetIds.value,
+                          placeholder: l10n.transactionsFilterAssetsPlaceholder,
+                          resetLabel: l10n.assetsKindsClear,
+                          onChanged: vm.setAssetIds,
+                        ),
+                      ],
+                    );
+                    final periodFilter = AppPeriodField(
+                      label: l10n.transactionsFilterPeriodLabel,
+                      value: vm.effectiveRange,
+                      today: vm.today,
+                      earliest: vm.earliestDate.value,
+                      onSelected: (selection) {
+                        if (selection.preset == AppPeriodPreset.all) {
+                          vm.setAllTime();
+                        } else {
+                          vm.setRange(selection.range);
+                        }
+                      },
+                      onChanged: vm.setRange,
+                    );
+                    final panel = Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          kindSelect,
+                          const SizedBox(height: AppSpacing.sm),
+                          // «Активы | Период» в ряд на широком экране
+                          // (22.44); на компактном — столбцом во всю ширину,
+                          // иначе диапазон периода обрезается (22.80).
+                          LayoutBuilder(
+                            builder: (context, constraints) =>
+                                constraints.maxWidth <
+                                    AppSpacing.twoColumnBreakpoint
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      assetsFilter,
+                                      const SizedBox(height: AppSpacing.sm),
+                                      periodFilter,
+                                    ],
+                                  )
+                                : Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(child: assetsFilter),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Expanded(child: periodFilter),
+                                    ],
+                                  ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppSearchField(
+                            controller: _search,
+                            label: l10n.transactionsSearchLabel,
+                            hint: l10n.transactionsSearchHint,
+                            onChanged: vm.setQuery,
+                            onClear: () => vm.setQuery(''),
+                            clearTooltip: l10n.transactionsSearchClear,
+                          ),
                         ],
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                    if (!showFilters) return const SizedBox.shrink();
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: MergeSemantics(
+                              child: Semantics(
+                                expanded: _filtersExpanded,
+                                child: AppButton(
+                                  label: toggleLabel,
+                                  icon: _filtersExpanded
+                                      ? shadcn.LucideIcons.chevronUp
+                                      : shadcn.LucideIcons.chevronDown,
+                                  variant: AppButtonVariant.text,
+                                  onPressed: () => setState(
+                                    () => _filtersExpanded = !_filtersExpanded,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (_filtersExpanded)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: maxPanelHeight ?? double.infinity,
+                            ),
+                            child: SingleChildScrollView(child: panel),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
+            ),
+            child: SignalBuilder(
+              builder: (context) {
+                final vm = _viewModel;
+                final state = vm.state.value;
+                // Подписка на имена активов: поздний приход перестраивает
+                // строки журнала (22.23).
+                final assetNames = {
+                  for (final asset in vm.assets.value) asset.id: asset.name,
+                };
+                return switch (state) {
+                  ViewLoading() => AppScrollAwarePadded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < 4; i++) ...[
+                            const AppSkeleton(
+                              width: double.infinity,
+                              height: 56,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  ViewError() => AppScrollAwarePadded(
+                    child: AppErrorState(
+                      title: l10n.errorStateTitle,
+                      message: l10n.errorStateMessage,
+                      errorLabel: l10n.errorLabel,
+                      retryLabel: l10n.retry,
+                      onRetry: vm.init,
+                    ),
+                  ),
+                  ViewData(:final value) =>
+                    value.isEmpty
+                        ? AppScrollAwarePadded(
+                            child: vm.filtersActive
+                                ? AppEmptyState(
+                                    icon: shadcn.LucideIcons.searchX,
+                                    title: l10n.transactionsFilteredEmptyTitle,
+                                    message:
+                                        l10n.transactionsFilteredEmptyMessage,
+                                    actionLabel: l10n.transactionsResetFilters,
+                                    onAction: _resetFilters,
+                                  )
+                                : AppEmptyState(
+                                    icon: shadcn.LucideIcons.receiptText,
+                                    title: l10n.transactionsEmptyTitle,
+                                    message: l10n.transactionsEmptyMessage,
+                                    actionLabel: l10n.transactionsAdd,
+                                    onAction: _add,
+                                  ),
+                          )
+                        : _journal(context, l10n, vm, value, assetNames),
+                };
+              },
             ),
           );
         },
@@ -402,6 +391,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     AppLocalizations l10n,
     TransactionsViewModel vm,
     List<AssetTransaction> transactions,
+    Map<int, String> assetNames,
   ) {
     final items = <Object>[];
     LocalDate? lastDate;
@@ -446,7 +436,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           children: [
             AppOperationListTile(
               key: ValueKey(transaction.id),
-              title: vm.assetName(transaction),
+              title: assetNames[transaction.assetId] ?? '—',
               typeLabel: _kindLabel(l10n, transaction.kind),
               icon: _kindIcon(transaction.kind),
               amountText:
@@ -455,6 +445,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               tone: isTransfer
                   ? AppMoneyTone.transfer
                   : (incoming ? AppMoneyTone.income : AppMoneyTone.expense),
+              iconColor: vm.assetColorKey(transaction) == null
+                  ? null
+                  : resolveEntityColor(context, vm.assetColorKey(transaction)),
               onTap: () => _open(transaction.id),
             ),
             if (hasNextInSameDay)
@@ -491,6 +484,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           AppSelectItem<int>(
             value: asset.id,
             label: asset.name,
+            icon: switch (asset.kind) {
+              AssetKind.account => shadcn.LucideIcons.wallet,
+              AssetKind.investment => shadcn.LucideIcons.trendingUp,
+              AssetKind.property => shadcn.LucideIcons.house,
+            },
+            colorKey: vm.assetColorKeyFor(asset),
             group: kindLabel(kind),
           ),
         );

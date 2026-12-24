@@ -25,6 +25,8 @@ import 'package:finanseapp/core/features/categories/domain/cashflow_category.dar
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
@@ -495,6 +497,55 @@ final class _Currencies implements CurrencyRepository {
   Future<void> deleteIfUnused(String code) async {}
 }
 
+final class _KeyRates implements CbrKeyRateRepository {
+  _KeyRates([List<CbrKeyRate>? rates])
+    : rates =
+          rates ??
+          [
+            CbrKeyRate(
+              id: 1,
+              date: LocalDate(2026, 1, 1),
+              ratePercent: Decimal.fromInt(16),
+              source: ExchangeRateSource.cbr,
+              fetchedAt: DateTime.utc(2026, 1, 1),
+            ),
+          ];
+
+  final List<CbrKeyRate> rates;
+
+  @override
+  Stream<List<CbrKeyRate>> watchAll() => Stream.value(rates);
+
+  @override
+  Future<List<CbrKeyRate>> getAll() async => rates;
+
+  @override
+  Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
+    CbrKeyRate? latest;
+    for (final rate in rates) {
+      if (rate.date.compareTo(date) <= 0 &&
+          (latest == null || rate.date.compareTo(latest.date) > 0)) {
+        latest = rate;
+      }
+    }
+    return latest;
+  }
+
+  @override
+  Future<bool> hasRateInMonth(LocalDate date) async =>
+      rates.any((r) => r.date.year == date.year && r.date.month == date.month);
+
+  @override
+  Future<List<CbrKeyRate>> refreshFromCbr({
+    required LocalDate from,
+    required LocalDate to,
+  }) async => rates;
+
+  @override
+  Future<CbrKeyRate> saveManual(LocalDate date, Decimal ratePercent) async =>
+      throw UnimplementedError();
+}
+
 final class _Categories implements CategoryRepository {
   _Categories({this.depositInterestId = 1});
 
@@ -731,6 +782,7 @@ void main() {
     int taxRatePercent = defaultTaxRatePercent,
     _Settings? settings,
     RateRefreshService? rateRefreshService,
+    CbrKeyRateRepository? keyRateRepository,
   }) => DashboardViewModel(
     queries:
         queries ??
@@ -771,6 +823,7 @@ void main() {
     categoryRepository: _Categories(depositInterestId: depositInterestId),
     now: () => _today,
     rateRefreshService: rateRefreshService,
+    keyRateRepository: keyRateRepository ?? _KeyRates(),
   );
 
   Future<DashboardViewModel> pump(
@@ -796,6 +849,7 @@ void main() {
     int taxRatePercent = defaultTaxRatePercent,
     _Settings? settings,
     RateRefreshService? rateRefreshService,
+    CbrKeyRateRepository? keyRateRepository,
   }) async {
     final vm = viewModel(
       total: total,
@@ -816,6 +870,7 @@ void main() {
       taxRatePercent: taxRatePercent,
       settings: settings,
       rateRefreshService: rateRefreshService,
+      keyRateRepository: keyRateRepository,
     );
     tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
@@ -1216,7 +1271,17 @@ void main() {
         matching: find.byType(AppInkWell),
       );
       expect(ink, findsOneWidget);
-      expect(tester.getRect(ink), lockedRect);
+      // 26.8: область ссылки — только контент без info-кнопки/тултипа.
+      final inkRect = tester.getRect(ink);
+      final infoRect = tester.getRect(
+        find.descendant(
+          of: find.byType(DashboardLockedAssets),
+          matching: find.byType(AppIconButton),
+        ),
+      );
+      expect(inkRect.contains(infoRect.center), isFalse);
+      expect(inkRect.left, greaterThanOrEqualTo(lockedRect.left));
+      expect(inkRect.right, lessThanOrEqualTo(lockedRect.right));
       expect(
         find.ancestor(
           of: ink,
@@ -2892,8 +2957,8 @@ void main() {
     expect(find.text(l10n.dashboardTaxTitle), findsNothing);
   });
 
-  testWidgets('налог: 13% от процентов за текущий год', (tester) async {
-    final queries = _Queries(_rubles(3000), taxBase: _rubles(10000));
+  testWidgets('налог: 13% от суммы сверх лимита по ставке ЦБ', (tester) async {
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(350000));
     final vm = await pump(
       tester,
       width: 427,
@@ -2902,9 +2967,15 @@ void main() {
     );
 
     expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
-    expect(find.text(vm.formatMoney(_rubles(1300))), findsOneWidget);
+    expect(find.text(vm.formatMoney(_rubles(24700))), findsOneWidget);
     expect(find.text(l10n.dashboardTaxBaseLabel), findsOneWidget);
-    expect(find.text(vm.formatMoney(_rubles(10000))), findsOneWidget);
+    expect(find.text(vm.formatMoney(_rubles(350000))), findsOneWidget);
+    expect(
+      find.text(
+        l10n.dashboardTaxKeyRateValue('16', vm.formatMoney(_rubles(160000))),
+      ),
+      findsOneWidget,
+    );
     expect(queries.lastTaxFilter?.period?.start, LocalDate(2026, 1, 1));
     expect(queries.lastTaxFilter?.period?.end, _today);
     expect(queries.lastTaxFilter?.categoryId, 1);
@@ -2969,7 +3040,7 @@ void main() {
       taxController: StreamController<int>.broadcast(),
     );
     addTearDown(settings.taxController!.close);
-    final queries = _Queries(_rubles(3000), taxBase: _rubles(10000));
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(350000));
     final vm = await pump(
       tester,
       width: 427,
@@ -2977,7 +3048,7 @@ void main() {
       snapshots: [_snapshot(1, _rubles(3000))],
       settings: settings,
     );
-    expect(vm.taxEstimate.value?.tax, _rubles(1300));
+    expect(vm.taxEstimate.value?.tax, _rubles(24700));
     // На Главной ставка только отображается — поля ввода нет (23.4).
     expect(find.byType(shadcn.TextField), findsNothing);
     expect(find.text(l10n.dashboardTaxRateValue(13)), findsOneWidget);
@@ -2994,9 +3065,27 @@ void main() {
     await tester.pump();
 
     expect(vm.taxRatePercent.value, 20);
-    expect(vm.taxEstimate.value?.tax, _rubles(2000));
-    expect(find.text(vm.formatMoney(_rubles(2000))), findsOneWidget);
+    expect(vm.taxEstimate.value?.tax, _rubles(38000));
+    expect(find.text(vm.formatMoney(_rubles(38000))), findsOneWidget);
     expect(find.text(l10n.dashboardTaxRateValue(20)), findsOneWidget);
+  });
+
+  testWidgets('налог: нет ставки ЦБ — inline-состояние «нет ставки ЦБ»', (
+    tester,
+  ) async {
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(350000));
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      snapshots: [_snapshot(1, _rubles(3000))],
+      keyRateRepository: _KeyRates(const []),
+    );
+
+    expect(vm.taxEstimate.value, isNull);
+    expect(vm.taxError.value, DomainErrorCode.keyRateUnavailable);
+    expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxKeyRateAction), findsOneWidget);
   });
 
   testWidgets('налог: ошибка курса — inline, блок не исчезает', (tester) async {

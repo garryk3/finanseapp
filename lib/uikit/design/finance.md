@@ -20,6 +20,17 @@ class AppMoneyText extends StatelessWidget {
   final String? semanticsLabel;
 }
 
+class AppAmountBlur extends StatelessWidget {
+  const AppAmountBlur({
+    super.key, required this.child, this.blurSigma = 4,
+    this.mask = AppAmountMask.dots, this.textAlign,
+  });
+  final Widget child;
+  final double blurSigma;
+  final AppAmountMask mask;
+  final TextAlign? textAlign;
+}
+
 class AppMoneyDelta extends StatelessWidget {
   const AppMoneyDelta({
     super.key, required this.formattedDelta, required this.directionLabel,
@@ -82,6 +93,15 @@ expanded — равные column видимых metrics, значения не �
 («Доход» — доход, «Расход» — расход), при «Все» — все три; скрытые метрики и
 нули не рисуются.
 
+При скрытых суммах (`AppMoneyVisibility`) `AppMoneyText`/`AppAmountBlur`
+рисуют ряд точек `AppAmountBlur.hiddenDots` в области исходной суммы той же
+ширины/высоты; маска повторяет её выравнивание `TextAlign.start/end/left/
+right/center` с учётом `Directionality` (физические left/right не зависят от
+RTL), а fallback без текстового child использует `AppAmountBlur.textAlign`.
+`AppMoneyText` пробрасывает свой `textAlign` в маску; суммы, визуально
+прижатые вправо в трейлинге/строке (`AppListTile`, `AppAssetListTile`,
+`AppOperationListTile`, итоги, аналитика), передают `TextAlign.end`.
+
 ## 2. Активы и операции
 
 ```dart
@@ -89,11 +109,13 @@ class AppAssetListTile extends StatelessWidget {
   const AppAssetListTile({
     super.key, required this.name, required this.kindLabel,
     required this.amountText, this.subtitle, this.baseAmountText,
-    this.icon, this.archived = false, this.archivedLabel, this.onTap,
+    this.icon, this.iconColor, this.archived = false, this.archivedLabel,
+    this.onTap,
   }) : assert(!archived || archivedLabel != null);
   final String name, kindLabel, amountText;
   final String? subtitle, baseAmountText;
   final IconData? icon;
+  final Color? iconColor;
   final bool archived;
   final String? archivedLabel;
   final VoidCallback? onTap;
@@ -104,11 +126,13 @@ class AppOperationListTile extends StatelessWidget {
     super.key, required this.title, required this.typeLabel,
     required this.icon, required this.amountText,
     required this.dateText, required this.tone,
+    this.iconColor,
     this.categoryLabel, this.accountLabel, this.comment,
     this.linkedLabel, this.deleted = false, this.deletedLabel, this.onTap,
   }) : assert(!deleted || deletedLabel != null);
   final String title, typeLabel;
   final IconData icon;
+  final Color? iconColor;
   final String amountText, dateText;
   final AppMoneyTone tone;
   final String? categoryLabel, accountLabel, comment, linkedLabel;
@@ -138,10 +162,18 @@ class AppCategoryChip extends StatelessWidget {
 }
 ```
 
-`colorKey` принимает только allowlisted semantic key (`primary|secondary|tertiary|
-surfaceContainerHighest`), resolver находится в UIKit theme layer. Произвольный key даёт
-neutral fallback, не Color.parse. `iconKey` из domain заранее преобразован View в IconData
-через закрытый mapper feature presentation; arbitrary code point запрещён.
+`colorKey` — hex `#RRGGBB` (26.1) или legacy allowlist semantic key
+(`primary|secondary|tertiary|surfaceContainerHighest`), resolver —
+`resolveEntityColor` в UIKit theme layer. Неизвестный/пустой key даёт neutral
+`onSurfaceVariant`, не исключение; парсинг — `parseEntityHexColor`. `iconKey` из
+domain заранее преобразован View в IconData через закрытый mapper feature
+presentation; arbitrary code point запрещён.
+
+`AppAssetListTile.iconColor` и `AppOperationListTile.iconColor` красят только
+иконку (сумма сохраняет `tone`, актив — дефолтный `primary`). Вызывающий код
+передаёт `iconColor` только при заданном цвете сущности (`colorKey == null` →
+`iconColor: null`, прежний дефолт); `archived`/`deleted` игнорируют `iconColor` и
+приглушают иконку `onSurfaceVariant`.
 
 Operation tile обязательно содержит `typeLabel` + `icon` и включает их в Semantics;
 пустые части meta-строки (`dateText`, category/account) опускаются перед `join(' · ')`:
@@ -192,6 +224,8 @@ Ratio clamp 0…1 для indicator; фактический процент >100 �
   semantics даже в monochrome; expense не error.
 - `AppOperationListTile` с tone income/expense/transfer даёт три разных цвета текста
   суммы; deleted — приглушение onSurfaceVariant, а не тон.
+- `iconColor` тайлов окрашивает иконку; deleted/archived игнорируют его
+  (onSurfaceVariant); без `iconColor` сохраняются прежние tone/primary цвета.
 - Очень большая сумма `−123 456 789 012,34 ₽` не overflow при 320dp и 1.3.
 - Goal 0%, 75%, 125%, achieved/closed; ratio и semantics корректны.
 - Archived asset/category и deleted operation показывают переданные labels визуально и в

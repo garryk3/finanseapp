@@ -954,6 +954,17 @@ class $SubgroupsTable extends Subgroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _colorKeyMeta = const VerificationMeta(
+    'colorKey',
+  );
+  @override
+  late final GeneratedColumn<String> colorKey = GeneratedColumn<String>(
+    'color_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> createdAt =
       GeneratedColumn<String>(
@@ -969,6 +980,7 @@ class $SubgroupsTable extends Subgroups
     kind,
     name,
     normalizedName,
+    colorKey,
     createdAt,
   ];
   @override
@@ -1005,6 +1017,12 @@ class $SubgroupsTable extends Subgroups
     } else if (isInserting) {
       context.missing(_normalizedNameMeta);
     }
+    if (data.containsKey('color_key')) {
+      context.handle(
+        _colorKeyMeta,
+        colorKey.isAcceptableOrUnknown(data['color_key']!, _colorKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -1036,6 +1054,10 @@ class $SubgroupsTable extends Subgroups
         DriftSqlType.string,
         data['${effectivePrefix}normalized_name'],
       )!,
+      colorKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_key'],
+      ),
       createdAt: $SubgroupsTable.$convertercreatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1061,12 +1083,16 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
   final SubgroupKind kind;
   final String name;
   final String normalizedName;
+
+  /// Пользовательский цвет иконки (`#RRGGBB`) или legacy semantic key.
+  final String? colorKey;
   final DateTime createdAt;
   const SubgroupRow({
     required this.id,
     required this.kind,
     required this.name,
     required this.normalizedName,
+    this.colorKey,
     required this.createdAt,
   });
   @override
@@ -1080,6 +1106,9 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
     }
     map['name'] = Variable<String>(name);
     map['normalized_name'] = Variable<String>(normalizedName);
+    if (!nullToAbsent || colorKey != null) {
+      map['color_key'] = Variable<String>(colorKey);
+    }
     {
       map['created_at'] = Variable<String>(
         $SubgroupsTable.$convertercreatedAt.toSql(createdAt),
@@ -1094,6 +1123,9 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       kind: Value(kind),
       name: Value(name),
       normalizedName: Value(normalizedName),
+      colorKey: colorKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorKey),
       createdAt: Value(createdAt),
     );
   }
@@ -1108,6 +1140,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       kind: serializer.fromJson<SubgroupKind>(json['kind']),
       name: serializer.fromJson<String>(json['name']),
       normalizedName: serializer.fromJson<String>(json['normalizedName']),
+      colorKey: serializer.fromJson<String?>(json['colorKey']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1119,6 +1152,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       'kind': serializer.toJson<SubgroupKind>(kind),
       'name': serializer.toJson<String>(name),
       'normalizedName': serializer.toJson<String>(normalizedName),
+      'colorKey': serializer.toJson<String?>(colorKey),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1128,12 +1162,14 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
     SubgroupKind? kind,
     String? name,
     String? normalizedName,
+    Value<String?> colorKey = const Value.absent(),
     DateTime? createdAt,
   }) => SubgroupRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
     name: name ?? this.name,
     normalizedName: normalizedName ?? this.normalizedName,
+    colorKey: colorKey.present ? colorKey.value : this.colorKey,
     createdAt: createdAt ?? this.createdAt,
   );
   SubgroupRow copyWithCompanion(SubgroupsCompanion data) {
@@ -1144,6 +1180,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       normalizedName: data.normalizedName.present
           ? data.normalizedName.value
           : this.normalizedName,
+      colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1155,13 +1192,15 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
           ..write('kind: $kind, ')
           ..write('name: $name, ')
           ..write('normalizedName: $normalizedName, ')
+          ..write('colorKey: $colorKey, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, name, normalizedName, createdAt);
+  int get hashCode =>
+      Object.hash(id, kind, name, normalizedName, colorKey, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1170,6 +1209,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
           other.kind == this.kind &&
           other.name == this.name &&
           other.normalizedName == this.normalizedName &&
+          other.colorKey == this.colorKey &&
           other.createdAt == this.createdAt);
 }
 
@@ -1178,12 +1218,14 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
   final Value<SubgroupKind> kind;
   final Value<String> name;
   final Value<String> normalizedName;
+  final Value<String?> colorKey;
   final Value<DateTime> createdAt;
   const SubgroupsCompanion({
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
     this.name = const Value.absent(),
     this.normalizedName = const Value.absent(),
+    this.colorKey = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   SubgroupsCompanion.insert({
@@ -1191,6 +1233,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     required SubgroupKind kind,
     required String name,
     required String normalizedName,
+    this.colorKey = const Value.absent(),
     required DateTime createdAt,
   }) : kind = Value(kind),
        name = Value(name),
@@ -1201,6 +1244,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     Expression<String>? kind,
     Expression<String>? name,
     Expression<String>? normalizedName,
+    Expression<String>? colorKey,
     Expression<String>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1208,6 +1252,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
       if (kind != null) 'kind': kind,
       if (name != null) 'name': name,
       if (normalizedName != null) 'normalized_name': normalizedName,
+      if (colorKey != null) 'color_key': colorKey,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1217,6 +1262,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     Value<SubgroupKind>? kind,
     Value<String>? name,
     Value<String>? normalizedName,
+    Value<String?>? colorKey,
     Value<DateTime>? createdAt,
   }) {
     return SubgroupsCompanion(
@@ -1224,6 +1270,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
       kind: kind ?? this.kind,
       name: name ?? this.name,
       normalizedName: normalizedName ?? this.normalizedName,
+      colorKey: colorKey ?? this.colorKey,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1245,6 +1292,9 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     if (normalizedName.present) {
       map['normalized_name'] = Variable<String>(normalizedName.value);
     }
+    if (colorKey.present) {
+      map['color_key'] = Variable<String>(colorKey.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(
         $SubgroupsTable.$convertercreatedAt.toSql(createdAt.value),
@@ -1260,6 +1310,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
           ..write('kind: $kind, ')
           ..write('name: $name, ')
           ..write('normalizedName: $normalizedName, ')
+          ..write('colorKey: $colorKey, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -9645,6 +9696,366 @@ class NotificationsCompanion extends UpdateCompanion<NotificationRow> {
   }
 }
 
+class $CbrKeyRatesTable extends CbrKeyRates
+    with TableInfo<$CbrKeyRatesTable, CbrKeyRateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CbrKeyRatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<LocalDate>($CbrKeyRatesTable.$converterdate);
+  @override
+  late final GeneratedColumnWithTypeConverter<Decimal, String> ratePercent =
+      GeneratedColumn<String>(
+        'rate_percent',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Decimal>($CbrKeyRatesTable.$converterratePercent);
+  @override
+  late final GeneratedColumnWithTypeConverter<ExchangeRateSource, String>
+  source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (source IN (\'cbr\', \'manual\'))',
+  ).withConverter<ExchangeRateSource>($CbrKeyRatesTable.$convertersource);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> fetchedAt =
+      GeneratedColumn<String>(
+        'fetched_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($CbrKeyRatesTable.$converterfetchedAt);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    date,
+    ratePercent,
+    source,
+    fetchedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cbr_key_rates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CbrKeyRateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {date},
+  ];
+  @override
+  CbrKeyRateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CbrKeyRateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      date: $CbrKeyRatesTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      ratePercent: $CbrKeyRatesTable.$converterratePercent.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}rate_percent'],
+        )!,
+      ),
+      source: $CbrKeyRatesTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
+      fetchedAt: $CbrKeyRatesTable.$converterfetchedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}fetched_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $CbrKeyRatesTable createAlias(String alias) {
+    return $CbrKeyRatesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<LocalDate, String> $converterdate =
+      const LocalDateConverter();
+  static TypeConverter<Decimal, String> $converterratePercent =
+      const DecimalConverter();
+  static TypeConverter<ExchangeRateSource, String> $convertersource =
+      const ExchangeRateSourceConverter();
+  static TypeConverter<DateTime, String> $converterfetchedAt =
+      const UtcTimestampConverter();
+}
+
+class CbrKeyRateRow extends DataClass implements Insertable<CbrKeyRateRow> {
+  final int id;
+  final LocalDate date;
+  final Decimal ratePercent;
+  final ExchangeRateSource source;
+  final DateTime fetchedAt;
+  const CbrKeyRateRow({
+    required this.id,
+    required this.date,
+    required this.ratePercent,
+    required this.source,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['date'] = Variable<String>(
+        $CbrKeyRatesTable.$converterdate.toSql(date),
+      );
+    }
+    {
+      map['rate_percent'] = Variable<String>(
+        $CbrKeyRatesTable.$converterratePercent.toSql(ratePercent),
+      );
+    }
+    {
+      map['source'] = Variable<String>(
+        $CbrKeyRatesTable.$convertersource.toSql(source),
+      );
+    }
+    {
+      map['fetched_at'] = Variable<String>(
+        $CbrKeyRatesTable.$converterfetchedAt.toSql(fetchedAt),
+      );
+    }
+    return map;
+  }
+
+  CbrKeyRatesCompanion toCompanion(bool nullToAbsent) {
+    return CbrKeyRatesCompanion(
+      id: Value(id),
+      date: Value(date),
+      ratePercent: Value(ratePercent),
+      source: Value(source),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory CbrKeyRateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CbrKeyRateRow(
+      id: serializer.fromJson<int>(json['id']),
+      date: serializer.fromJson<LocalDate>(json['date']),
+      ratePercent: serializer.fromJson<Decimal>(json['ratePercent']),
+      source: serializer.fromJson<ExchangeRateSource>(json['source']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'date': serializer.toJson<LocalDate>(date),
+      'ratePercent': serializer.toJson<Decimal>(ratePercent),
+      'source': serializer.toJson<ExchangeRateSource>(source),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  CbrKeyRateRow copyWith({
+    int? id,
+    LocalDate? date,
+    Decimal? ratePercent,
+    ExchangeRateSource? source,
+    DateTime? fetchedAt,
+  }) => CbrKeyRateRow(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    ratePercent: ratePercent ?? this.ratePercent,
+    source: source ?? this.source,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  CbrKeyRateRow copyWithCompanion(CbrKeyRatesCompanion data) {
+    return CbrKeyRateRow(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      ratePercent: data.ratePercent.present
+          ? data.ratePercent.value
+          : this.ratePercent,
+      source: data.source.present ? data.source.value : this.source,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CbrKeyRateRow(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('ratePercent: $ratePercent, ')
+          ..write('source: $source, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, date, ratePercent, source, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CbrKeyRateRow &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.ratePercent == this.ratePercent &&
+          other.source == this.source &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class CbrKeyRatesCompanion extends UpdateCompanion<CbrKeyRateRow> {
+  final Value<int> id;
+  final Value<LocalDate> date;
+  final Value<Decimal> ratePercent;
+  final Value<ExchangeRateSource> source;
+  final Value<DateTime> fetchedAt;
+  const CbrKeyRatesCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.ratePercent = const Value.absent(),
+    this.source = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+  });
+  CbrKeyRatesCompanion.insert({
+    this.id = const Value.absent(),
+    required LocalDate date,
+    required Decimal ratePercent,
+    required ExchangeRateSource source,
+    required DateTime fetchedAt,
+  }) : date = Value(date),
+       ratePercent = Value(ratePercent),
+       source = Value(source),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<CbrKeyRateRow> custom({
+    Expression<int>? id,
+    Expression<String>? date,
+    Expression<String>? ratePercent,
+    Expression<String>? source,
+    Expression<String>? fetchedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (ratePercent != null) 'rate_percent': ratePercent,
+      if (source != null) 'source': source,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+    });
+  }
+
+  CbrKeyRatesCompanion copyWith({
+    Value<int>? id,
+    Value<LocalDate>? date,
+    Value<Decimal>? ratePercent,
+    Value<ExchangeRateSource>? source,
+    Value<DateTime>? fetchedAt,
+  }) {
+    return CbrKeyRatesCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      ratePercent: ratePercent ?? this.ratePercent,
+      source: source ?? this.source,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $CbrKeyRatesTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (ratePercent.present) {
+      map['rate_percent'] = Variable<String>(
+        $CbrKeyRatesTable.$converterratePercent.toSql(ratePercent.value),
+      );
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(
+        $CbrKeyRatesTable.$convertersource.toSql(source.value),
+      );
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<String>(
+        $CbrKeyRatesTable.$converterfetchedAt.toSql(fetchedAt.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CbrKeyRatesCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('ratePercent: $ratePercent, ')
+          ..write('source: $source, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9680,6 +10091,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $InvestmentLockedAmountsTable investmentLockedAmounts =
       $InvestmentLockedAmountsTable(this);
   late final $NotificationsTable notifications = $NotificationsTable(this);
+  late final $CbrKeyRatesTable cbrKeyRates = $CbrKeyRatesTable(this);
   late final Index assetsKindArchived = Index(
     'assets_kind_archived',
     'CREATE INDEX assets_kind_archived ON assets (kind, archived_at)',
@@ -9835,6 +10247,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final NotificationsDao notificationsDao = NotificationsDao(
     this as AppDatabase,
   );
+  late final CbrKeyRatesDao cbrKeyRatesDao = CbrKeyRatesDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9860,6 +10275,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettings,
     investmentLockedAmounts,
     notifications,
+    cbrKeyRates,
     assetsKindArchived,
     assetsCurrency,
     assetsArchivedName,
@@ -12328,6 +12744,7 @@ typedef $$SubgroupsTableCreateCompanionBuilder = SubgroupsCompanion Function({
   required SubgroupKind kind,
   required String name,
   required String normalizedName,
+  Value<String?> colorKey,
   required DateTime createdAt,
 });
 typedef $$SubgroupsTableUpdateCompanionBuilder = SubgroupsCompanion Function({
@@ -12335,6 +12752,7 @@ typedef $$SubgroupsTableUpdateCompanionBuilder = SubgroupsCompanion Function({
   Value<SubgroupKind> kind,
   Value<String> name,
   Value<String> normalizedName,
+  Value<String?> colorKey,
   Value<DateTime> createdAt,
 });
 
@@ -12409,6 +12827,11 @@ class $$SubgroupsTableFilterComposer
 
   ColumnFilters<String> get normalizedName => $composableBuilder(
     column: $table.normalizedName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorKey => $composableBuilder(
+    column: $table.colorKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12498,6 +12921,11 @@ class $$SubgroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get colorKey => $composableBuilder(
+    column: $table.colorKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -12526,6 +12954,9 @@ class $$SubgroupsTableAnnotationComposer
     column: $table.normalizedName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get colorKey =>
+      $composableBuilder(column: $table.colorKey, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -12617,12 +13048,14 @@ class $$SubgroupsTableTableManager
                 Value<SubgroupKind> kind = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> normalizedName = const Value.absent(),
+                Value<String?> colorKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => SubgroupsCompanion(
                 id: id,
                 kind: kind,
                 name: name,
                 normalizedName: normalizedName,
+                colorKey: colorKey,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -12631,12 +13064,14 @@ class $$SubgroupsTableTableManager
                 required SubgroupKind kind,
                 required String name,
                 required String normalizedName,
+                Value<String?> colorKey = const Value.absent(),
                 required DateTime createdAt,
               }) => SubgroupsCompanion.insert(
                 id: id,
                 kind: kind,
                 name: name,
                 normalizedName: normalizedName,
+                colorKey: colorKey,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -20736,6 +21171,216 @@ typedef $$NotificationsTableProcessedTableManager =
       NotificationRow,
       PrefetchHooks Function()
     >;
+typedef $$CbrKeyRatesTableCreateCompanionBuilder =
+    CbrKeyRatesCompanion Function({
+      Value<int> id,
+      required LocalDate date,
+      required Decimal ratePercent,
+      required ExchangeRateSource source,
+      required DateTime fetchedAt,
+    });
+typedef $$CbrKeyRatesTableUpdateCompanionBuilder =
+    CbrKeyRatesCompanion Function({
+      Value<int> id,
+      Value<LocalDate> date,
+      Value<Decimal> ratePercent,
+      Value<ExchangeRateSource> source,
+      Value<DateTime> fetchedAt,
+    });
+
+class $$CbrKeyRatesTableFilterComposer
+    extends Composer<_$AppDatabase, $CbrKeyRatesTable> {
+  $$CbrKeyRatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<Decimal, Decimal, String> get ratePercent =>
+      $composableBuilder(
+        column: $table.ratePercent,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<ExchangeRateSource, ExchangeRateSource, String>
+  get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get fetchedAt =>
+      $composableBuilder(
+        column: $table.fetchedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$CbrKeyRatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CbrKeyRatesTable> {
+  $$CbrKeyRatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ratePercent => $composableBuilder(
+    column: $table.ratePercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CbrKeyRatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CbrKeyRatesTable> {
+  $$CbrKeyRatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<LocalDate, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Decimal, String> get ratePercent =>
+      $composableBuilder(
+        column: $table.ratePercent,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<ExchangeRateSource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$CbrKeyRatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CbrKeyRatesTable,
+          CbrKeyRateRow,
+          $$CbrKeyRatesTableFilterComposer,
+          $$CbrKeyRatesTableOrderingComposer,
+          $$CbrKeyRatesTableAnnotationComposer,
+          $$CbrKeyRatesTableCreateCompanionBuilder,
+          $$CbrKeyRatesTableUpdateCompanionBuilder,
+          (
+            CbrKeyRateRow,
+            BaseReferences<_$AppDatabase, $CbrKeyRatesTable, CbrKeyRateRow>,
+          ),
+          CbrKeyRateRow,
+          PrefetchHooks Function()
+        > {
+  $$CbrKeyRatesTableTableManager(_$AppDatabase db, $CbrKeyRatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CbrKeyRatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CbrKeyRatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CbrKeyRatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<LocalDate> date = const Value.absent(),
+                Value<Decimal> ratePercent = const Value.absent(),
+                Value<ExchangeRateSource> source = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+              }) => CbrKeyRatesCompanion(
+                id: id,
+                date: date,
+                ratePercent: ratePercent,
+                source: source,
+                fetchedAt: fetchedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required LocalDate date,
+                required Decimal ratePercent,
+                required ExchangeRateSource source,
+                required DateTime fetchedAt,
+              }) => CbrKeyRatesCompanion.insert(
+                id: id,
+                date: date,
+                ratePercent: ratePercent,
+                source: source,
+                fetchedAt: fetchedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CbrKeyRatesTable, CbrKeyRateRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CbrKeyRatesTable,
+                    CbrKeyRateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CbrKeyRatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CbrKeyRatesTable,
+      CbrKeyRateRow,
+      $$CbrKeyRatesTableFilterComposer,
+      $$CbrKeyRatesTableOrderingComposer,
+      $$CbrKeyRatesTableAnnotationComposer,
+      $$CbrKeyRatesTableCreateCompanionBuilder,
+      $$CbrKeyRatesTableUpdateCompanionBuilder,
+      (
+        CbrKeyRateRow,
+        BaseReferences<_$AppDatabase, $CbrKeyRatesTable, CbrKeyRateRow>,
+      ),
+      CbrKeyRateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -20792,4 +21437,6 @@ class $AppDatabaseManager {
       );
   $$NotificationsTableTableManager get notifications =>
       $$NotificationsTableTableManager(_db, _db.notifications);
+  $$CbrKeyRatesTableTableManager get cbrKeyRates =>
+      $$CbrKeyRatesTableTableManager(_db, _db.cbrKeyRates);
 }

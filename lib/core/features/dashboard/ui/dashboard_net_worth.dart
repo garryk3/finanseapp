@@ -83,6 +83,7 @@ class DashboardNetWorth extends StatelessWidget {
                                   part.value,
                                   style: secondaryStyle,
                                   maxLines: 1,
+                                  textAlign: TextAlign.end,
                                 ),
                               ),
                             ),

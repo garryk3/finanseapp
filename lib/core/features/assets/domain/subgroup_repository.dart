@@ -7,9 +7,9 @@ abstract interface class SubgroupRepository {
   /// Снимок справочника для форм: одноразовое чтение без подписки на поток.
   Future<List<Subgroup>> getByKind(SubgroupKind kind);
 
-  Future<int> create(SubgroupKind kind, String name);
+  Future<int> create(SubgroupKind kind, String name, {String? colorKey});
 
-  Future<void> rename(int id, String name);
+  Future<void> rename(int id, String name, {String? colorKey});
 
   Future<int> countAssets(int id);
 

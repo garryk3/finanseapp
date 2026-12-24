@@ -215,7 +215,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           error: vm.cashflowDifferenceError.value,
           l10n: l10n,
           formatMoney: vm.formatMoney,
-          onEnterRate: () => context.push('${AppRoutes.analytics}?period=3m'),
+          onEnterRate: () => context.go('${AppRoutes.analytics}?period=3m'),
           embedded: true,
         ),
       if (vm.hasLockedAssets.value)
@@ -235,6 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           error: vm.taxError.value,
           l10n: l10n,
           formatMoney: vm.formatMoney,
+          onEnterKeyRates: () => context.push(AppRoutes.keyRates),
           embedded: true,
         ),
       if (cushion != null || vm.safetyCushionError.value != null)
@@ -278,7 +279,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
           subtitle: subtitle,
           breakdown: breakdown,
-          onTap: () => context.push(AppRoutes.analytics),
+          onTap: () => context.go(AppRoutes.analytics),
         ),
       ),
       if (vm.cashflowError.value != null)
@@ -301,7 +302,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   label: l10n.analyticsEnterRate,
                   variant: AppButtonVariant.text,
                   onPressed: () =>
-                      context.push('${AppRoutes.analytics}?period=year'),
+                      context.go('${AppRoutes.analytics}?period=year'),
                 ),
               ],
             ],
@@ -319,7 +320,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           formatMoney: vm.formatMoney,
           padded: false,
           onOpenAnalytics: () =>
-              context.push('${AppRoutes.analytics}?period=year'),
+              context.go('${AppRoutes.analytics}?period=year'),
           onOpenDetails: () =>
               context.push(AppRoutes.analyticsDetailsPath(period: 'year')),
           onAddExpense: () =>
@@ -350,6 +351,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       DashboardRecentOperations(
         operations: vm.recentOperations.value,
         assetNames: vm.assetNames.value,
+        assetColorKeys: vm.assetColorKeys.value,
         l10n: l10n,
         formatMoney: vm.formatMoney,
         padded: false,
