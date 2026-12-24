@@ -2,6 +2,7 @@
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:finanseapp/uikit/app_bottom_inset.dart';
+import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 /// Ленивый или фиксированный список. Для неограниченных журналов используется
@@ -46,7 +47,13 @@ class AppListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectivePadding = AppBottomInset.paddingOf(context, padding);
+    // Место overlay-шапки (26.5) — верхний отступ внутри скролла: уезжает
+    // вместе с контентом, а не остаётся фиксированной полосой.
+    final headerExtent = AppScrollAwareHeaderExtent.maybeOf(context);
+    final padded = headerExtent == 0
+        ? padding
+        : (padding ?? EdgeInsets.zero).add(EdgeInsets.only(top: headerExtent));
+    final effectivePadding = AppBottomInset.paddingOf(context, padded);
     final builder = itemBuilder;
     if (builder != null) {
       return ListView.builder(

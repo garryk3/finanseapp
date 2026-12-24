@@ -3,9 +3,9 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:flutter/widgets.dart';
 
-/// Общий контроллер scroll-hide/reveal для [AppScrollAwareArea] и
-/// [AppScrollAwareHeader] (24.9): копит вертикальное смещение и переключает
-/// видимость шапки при скролле вниз/вверх; у верха списка шапка видима.
+/// Общий контроллер scroll-hide/reveal для [AppScrollAwareSection]: копит
+/// вертикальное смещение и переключает видимость шапки при скролле
+/// вниз/вверх; у верха списка шапка видима.
 class AppScrollAwareController extends ChangeNotifier {
   AppScrollAwareController({this.threshold = 6});
 
@@ -68,6 +68,30 @@ class AppScrollAwareController extends ChangeNotifier {
   }
 }
 
+/// Высота зарезервированного места шапки (26.5): scroll-aware шапка лежит
+/// overlay-слоем поверх скролла, а её место добавляется верхним отступом
+/// внутрь прокручиваемого контента ([AppListView] читает это значение) и
+/// уезжает вместе с контентом.
+class AppScrollAwareHeaderExtent extends InheritedWidget {
+  const AppScrollAwareHeaderExtent({
+    super.key,
+    required this.height,
+    required super.child,
+  });
+
+  final double height;
+
+  static double maybeOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<AppScrollAwareHeaderExtent>()
+          ?.height ??
+      0;
+
+  @override
+  bool updateShouldNotify(AppScrollAwareHeaderExtent oldWidget) =>
+      height != oldWidget.height;
+}
+
 /// Область экрана, чьи вертикальные скроллы управляют [AppScrollAwareHeader]:
 /// передаёт контроллер в [builder] и слушает уведомления потомков. Горизонтальные
 /// скроллы/карусели игнорируются.
@@ -119,15 +143,15 @@ class _AppScrollAwareAreaState extends State<AppScrollAwareArea> {
   }
 }
 
-/// Закреплённый над скроллом блок (табы/фильтры/кнопки), который уезжает
-/// вверх при скролле вниз и возвращается при скролле вверх (24.9).
+/// Overlay-шапка (табы/фильтры/кнопки): лежит поверх скролла, уезжает вверх
+/// при скролле вниз и возвращается при скролле вверх (24.9, 26.5).
 ///
-/// Управляется [controller] из [AppScrollAwareArea]. При [forceVisible]
-/// (фокус/раскрытая панель/поиск) блок всегда видим. Скрытый блок уезжает
-/// вверх внутри своей области, НО занимает прежнюю высоту (25.4): вьюпорт
-/// списка не меняет размер, и scroll offset/контент не скачут при
-/// скрытии/появлении. Вне семантики и не ловит тапы; при
-/// `MediaQuery.disableAnimations` анимация отключается.
+/// Управляется [controller]. При [forceVisible] (фокус/раскрытая панель)
+/// блок всегда видим. Скрытая шапка вне семантики и не ловит тапы; при
+/// `MediaQuery.disableAnimations` анимация отключается. Место шапки в
+/// скроллируемом контенте резервирует [AppScrollAwareSection] через
+/// [AppScrollAwareHeaderExtent] — у скрытой шапки нет фиксированной пустой
+/// полосы над списком.
 class AppScrollAwareHeader extends StatelessWidget {
   const AppScrollAwareHeader({
     super.key,
@@ -154,9 +178,6 @@ class AppScrollAwareHeader extends StatelessWidget {
               : const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,
           builder: (context, factor, child) => ClipRect(
-            // Высота шапки сохраняется в layout (без heightFactor): иначе
-            // скрытие/появление схлопывало/разворачивало область и скролл
-            // прыгал. Визуально содержимое уезжает вверх и обрезается.
             child: FractionalTranslation(
               translation: Offset(0, factor - 1),
               child: child,
@@ -178,10 +199,11 @@ class AppScrollAwareHeader extends StatelessWidget {
   }
 }
 
-/// Самодостаточная обёртка «закреплённый блок + скроллируемое содержимое»
-/// для экранов с одним header-слотом (24.9): слушает вертикальные скроллы
-/// [child] сама и прячет/возвращает [header]. Для раздельных слотов (табы
-/// снаружи, фильтры внутри builder'а) — [AppScrollAwareArea] + [AppScrollAwareHeader].
+/// Самодостаточная обёртка «overlay-шапка + скроллируемое содержимое» для
+/// экранов с одним header-слотом (24.9, 26.5): шапка живёт в [Stack] поверх
+/// [child], а её измеренная высота передаётся внутрь скролла
+/// ([AppScrollAwareHeaderExtent]) как верхний отступ — место шапки
+/// прокручивается вместе с контентом.
 class AppScrollAwareSection extends StatefulWidget {
   const AppScrollAwareSection({
     super.key,
@@ -199,21 +221,51 @@ class AppScrollAwareSection extends StatefulWidget {
 }
 
 class _AppScrollAwareSectionState extends State<AppScrollAwareSection> {
+  final GlobalKey _headerKey = GlobalKey();
+  double _headerHeight = 0;
+
+  void _scheduleMeasure() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = _headerKey.currentContext?.findRenderObject() as RenderBox?;
+      final height = box?.size.height ?? 0;
+      if ((height - _headerHeight).abs() > 0.5) {
+        setState(() => _headerHeight = height);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AppScrollAwareArea(
-      forceVisible: widget.forceVisible,
-      builder: (context, scroll) => Column(
-        mainAxisSize: MainAxisSize.max,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          AppScrollAwareHeader(
-            controller: scroll,
-            forceVisible: widget.forceVisible,
-            child: widget.header,
-          ),
-          Expanded(child: widget.child),
-        ],
+    _scheduleMeasure();
+    return NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (_) {
+        _scheduleMeasure();
+        return true;
+      },
+      child: AppScrollAwareArea(
+        forceVisible: widget.forceVisible,
+        builder: (context, scroll) => Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            AppScrollAwareHeaderExtent(
+              height: _headerHeight,
+              child: widget.child,
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: AppScrollAwareHeader(
+                controller: scroll,
+                forceVisible: widget.forceVisible,
+                child: SizeChangedLayoutNotifier(
+                  child: KeyedSubtree(key: _headerKey, child: widget.header),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

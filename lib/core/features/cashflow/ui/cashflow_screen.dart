@@ -236,25 +236,22 @@ class _CashflowScreenState extends State<CashflowScreen> {
                   double.infinity,
                 )
               : null;
-          return AppScrollAwareArea(
+          return AppScrollAwareSection(
             forceVisible: _filtersExpanded,
-            builder: (context, scroll) => Column(
+            header: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                AppScrollAwareHeader(
-                  controller: scroll,
-                  forceVisible: _filtersExpanded,
-                  child: Padding(
-                    // Горизонтальный отступ как у фильтров ниже (md), чтобы
-                    // левый край табов совпадал с поиском и селектами (22.79).
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    // Одиночный ряд табов — на всю ширину контейнера (22.79).
-                    child: OperationsTabs(
-                      current: 'cashflow',
-                      onChanged: widget.onTabChanged,
-                    ),
+                Padding(
+                  // Горизонтальный отступ как у фильтров ниже (md), чтобы
+                  // левый край табов совпадал с поиском и селектами (22.79).
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  // Одиночный ряд табов — на всю ширину контейнера (22.79).
+                  child: OperationsTabs(
+                    current: 'cashflow',
+                    onChanged: widget.onTabChanged,
                   ),
                 ),
                 SignalBuilder(
@@ -419,80 +416,73 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         ],
                       ),
                     );
-                    return AppScrollAwareHeader(
-                      controller: scroll,
-                      forceVisible: _filtersExpanded,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          header,
-                          if (_filtersExpanded)
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: maxPanelHeight ?? double.infinity,
-                              ),
-                              child: SingleChildScrollView(child: filters),
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        header,
+                        if (_filtersExpanded)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: maxPanelHeight ?? double.infinity,
                             ),
-                        ],
-                      ),
+                            child: SingleChildScrollView(child: filters),
+                          ),
+                      ],
                     );
                   },
                 ),
-                Expanded(
-                  child: SignalBuilder(
-                    builder: (context) {
-                      final vm = _viewModel;
-                      return switch (vm.state.value) {
-                        ViewLoading() => Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < 4; i++) ...[
-                                const AppSkeleton(
-                                  width: double.infinity,
-                                  height: 56,
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                            ],
-                          ),
-                        ),
-                        ViewError() => AppErrorState(
-                          title: l10n.errorStateTitle,
-                          message: l10n.errorStateMessage,
-                          errorLabel: l10n.errorLabel,
-                          retryLabel: l10n.retry,
-                          onRetry: vm.init,
-                        ),
-                        ViewData(:final value) =>
-                          value.isEmpty
-                              ? AppListView(
-                                  children: [
-                                    if (vm.filtersActive)
-                                      AppEmptyState(
-                                        icon: shadcn.LucideIcons.searchX,
-                                        title: l10n.cashflowFilteredEmptyTitle,
-                                        message:
-                                            l10n.cashflowFilteredEmptyMessage,
-                                        actionLabel: l10n.cashflowResetFilters,
-                                        onAction: _resetFilters,
-                                      )
-                                    else
-                                      AppEmptyState(
-                                        icon: shadcn.LucideIcons.receiptText,
-                                        title: l10n.cashflowEmptyTitle,
-                                        message: l10n.cashflowEmptyMessage,
-                                        actionLabel: l10n.cashflowAdd,
-                                        onAction: _add,
-                                      ),
-                                  ],
-                                )
-                              : _journal(context, l10n, vm, value),
-                      };
-                    },
-                  ),
-                ),
               ],
+            ),
+            child: SignalBuilder(
+              builder: (context) {
+                final vm = _viewModel;
+                // Подписка на имена категорий: их загрузка перестраивает
+                // строки журнала.
+                final categoryNames = vm.categoryNames.value;
+                return switch (vm.state.value) {
+                  ViewLoading() => Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < 4; i++) ...[
+                          const AppSkeleton(width: double.infinity, height: 56),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
+                  ),
+                  ViewError() => AppErrorState(
+                    title: l10n.errorStateTitle,
+                    message: l10n.errorStateMessage,
+                    errorLabel: l10n.errorLabel,
+                    retryLabel: l10n.retry,
+                    onRetry: vm.init,
+                  ),
+                  ViewData(:final value) =>
+                    value.isEmpty
+                        ? AppListView(
+                            children: [
+                              if (vm.filtersActive)
+                                AppEmptyState(
+                                  icon: shadcn.LucideIcons.searchX,
+                                  title: l10n.cashflowFilteredEmptyTitle,
+                                  message: l10n.cashflowFilteredEmptyMessage,
+                                  actionLabel: l10n.cashflowResetFilters,
+                                  onAction: _resetFilters,
+                                )
+                              else
+                                AppEmptyState(
+                                  icon: shadcn.LucideIcons.receiptText,
+                                  title: l10n.cashflowEmptyTitle,
+                                  message: l10n.cashflowEmptyMessage,
+                                  actionLabel: l10n.cashflowAdd,
+                                  onAction: _add,
+                                ),
+                            ],
+                          )
+                        : _journal(context, l10n, vm, value, categoryNames),
+                };
+              },
             ),
           );
         },
@@ -505,6 +495,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
     AppLocalizations l10n,
     CashflowViewModel vm,
     List<CashflowEntry> entries,
+    Map<int, String> categoryNames,
   ) {
     final totals = CashflowCalculator.totals(entries);
     final items = <Object>[];
@@ -553,7 +544,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
           children: [
             AppOperationListTile(
               key: ValueKey(entry.id),
-              title: vm.categoryName(entry.categoryId),
+              title: categoryNames[entry.categoryId] ?? '—',
               typeLabel: income ? l10n.cashflowIncome : l10n.cashflowExpense,
               icon: income
                   ? shadcn.LucideIcons.arrowDownLeft
