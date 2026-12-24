@@ -128,41 +128,51 @@
   опциями селектов); аналитика (`CategoryTotalsSection`, `CashflowDetails`).
   Учесть, что у операций `AppOperationListTile` уже есть цветовой тон суммы —
   цвет сущности применять именно к иконке. Обновить `DESIGN.md`/доки uikit.
-- **Files:** Create: `lib/uikit/app_color_picker.dart` (обёртка над
-  shadcn ColorPicker/превью). Modify:
-  `lib/core/database/app_database.dart`, `lib/core/database/tables/subgroups.dart`,
-  `lib/core/database/daos/references_dao.dart`,
+- **Files:** Create: `lib/uikit/app_color_picker.dart`, `lib/uikit/app_entity_color.dart`,
+  `drift_schemas/drift_schema_v8.json`, `test/core/database/migration_v7_v8_test.dart`.
+  Modify: `lib/core/database/app_database.dart`,
+  `lib/core/database/tables/subgroups.dart`, `lib/core/database/daos/references_dao.dart`,
   `lib/core/features/assets/domain/subgroup.dart`,
   `lib/core/features/assets/domain/subgroup_repository.dart`,
   `lib/core/features/assets/data/subgroup_repository_impl.dart`,
   `lib/core/features/references/ui/subgroups_screen.dart`,
   `lib/core/features/references/ui/subgroups_view_model.dart`,
+  `lib/core/features/categories/domain/cashflow_category.dart`,
   `lib/core/features/categories/ui/category_form_screen.dart`,
+  `lib/core/features/categories/ui/category_form_view_model.dart`,
   `lib/core/features/categories/ui/categories_screen.dart`,
   `lib/core/features/categories/ui/categories_view_model.dart`,
-  `lib/core/features/categories/ui/category_form_view_model.dart`,
-  `lib/core/features/categories/data/category_repository_impl.dart`,
-  `lib/uikit/app_category_select.dart`, `lib/uikit/app_category_chip.dart`,
-  `lib/uikit/app_operation_list_tile.dart`, `lib/uikit/app_asset_list_tile.dart`,
-  `lib/uikit/app_chip.dart` (при необходимости),
-  `lib/core/features/cashflow/ui/cashflow_screen.dart`,
-  `lib/core/features/transactions/ui/transactions_screen.dart`,
-  `lib/core/features/dashboard/ui/dashboard_recent_operations.dart`,
-  `lib/core/features/analytics/ui/cashflow_details_screen.dart`,
-  `lib/core/features/analytics/ui/category_totals_section.dart`,
-  `lib/core/features/assets/ui/assets_screen.dart`,
-  `lib/core/features/assets/ui/assets_view_model.dart`,
   `lib/core/features/assets/ui/account_details_screen.dart`,
-  `lib/core/features/assets/ui/investment_details_screen.dart`,
+  `lib/core/features/assets/ui/account_details_view_model.dart`,
   `lib/core/features/assets/ui/account_form_screen.dart`,
   `lib/core/features/assets/ui/investment_form_screen.dart`,
-  `lib/l10n/app_ru.arb`, `lib/uikit/uikit.dart`, документация uikit
-  (`lib/uikit/design/primitives.md`, `DESIGN.md`). Generated: Drift
-  (`*.g.dart`), l10n, `drift_schemas/drift_schema_v8.json`. Test:
-  новые/обновлённые тесты миграции БД, `references_dao`/`subgroup_repository`,
-  `categories_screen`, `category_form_screen`, `subgroups_screen`,
-  `app_operation_list_tile`/`app_category_select`, `assets_screen`,
-  `transactions`/`cashflow` экраны, `test/uikit/primitives_test.dart`.
+  `lib/core/features/assets/ui/assets_screen.dart`,
+  `lib/core/features/assets/ui/assets_view_model.dart`,
+  `lib/core/features/cashflow/ui/cashflow_screen.dart`,
+  `lib/core/features/cashflow/ui/cashflow_view_model.dart`,
+  `lib/core/features/transactions/ui/transactions_screen.dart`,
+  `lib/core/features/transactions/ui/transactions_view_model.dart`,
+  `lib/core/features/dashboard/ui/dashboard_recent_operations.dart`,
+  `lib/core/features/dashboard/ui/dashboard_screen.dart`,
+  `lib/core/features/dashboard/ui/dashboard_view_model.dart`,
+  `lib/core/features/analytics/ui/category_totals_section.dart`,
+  `lib/core/features/analytics/ui/cashflow_details_screen.dart`,
+  `lib/core/features/analytics/ui/cashflow_details_view_model.dart`,
+  `lib/uikit/app_category_select.dart`, `lib/uikit/app_operation_list_tile.dart`,
+  `lib/uikit/app_asset_list_tile.dart`, `lib/uikit/app_select.dart`,
+  `lib/uikit/uikit.dart`, `lib/app/router.dart`, `lib/main.dart`,
+  `lib/core/di/register_core_services.dart`, `lib/l10n/app_ru.arb`,
+  `DESIGN.md`, `lib/uikit/design/{README,finance,inputs,primitives}.md`.
+  Test: `test/core/database/app_database_test.dart`,
+  `test/core/database/migration_v6_v7_test.dart`,
+  `test/core/features/assets/data/subgroup_repository_test.dart`,
+  `test/core/features/categories/data/category_repository_test.dart`,
+  `test/core/features/categories/ui/categories_screen_test.dart`,
+  `test/core/features/references/ui/subgroups_screen_test.dart`,
+  `test/core/features/assets/ui/{account_screens,investment_screens}_test.dart`,
+  `test/core/features/analytics/ui/category_totals_section_test.dart`,
+  `test/core/features/transactions/ui/transactions_view_model_test.dart`,
+  `test/uikit/{primitives,finance}_test.dart`.
 - **DoD:** общий DoD; миграция v7→v8 сохраняет данные и добавляет nullable
   `Subgroups.colorKey`; цвет выбирается при создании и редактировании
   категории/банка/брокера, дефолт — текущий цвет; пользовательский hex-цвет
@@ -191,15 +201,12 @@
   (регрессия 25.2) и переполнений на 360dp с `AdaptiveScaling`/textScale 1.3.
   Обновить документацию размеров (`DESIGN.md`, `lib/uikit/design/*.md`) и
   тесты, фиксирующие 32dp.
-- **Files:** Modify: `lib/app/theme/app_spacing.dart`,
-  `lib/uikit/app_button.dart`, `lib/uikit/app_select.dart`,
-  `lib/uikit/app_segmented_control.dart`, `lib/uikit/app_text_field.dart`,
-  `lib/uikit/app_filter_field.dart` (и смежные фильтры),
-  `lib/uikit/app_period_field.dart`, `lib/uikit/app_date_picker_field.dart`,
-  при наличии зашитых 32 — `lib/uikit/app_bottom_sheet.dart` и другие
-  uikit-контролы; `DESIGN.md`, `lib/uikit/design/foundations.md`,
-  `lib/uikit/design/primitives.md`. Test: `test/uikit/primitives_test.dart`,
-  `test/uikit/inputs_test.dart`, тесты экранов, проверяющие высоты контролов.
+- **Files:** Modify: `lib/app/theme/app_spacing.dart` (`controlHeight` и
+  `compactButtonHeight` → 36dp; uikit-контролы наследуют через токены),
+  `DESIGN.md`, `lib/uikit/design/foundations.md`, `lib/uikit/design/inputs.md`.
+  Test: `test/uikit/primitives_test.dart`, `test/uikit/inputs_test.dart`,
+  `test/core/features/cashflow/ui/cashflow_journal_test.dart`,
+  `test/core/features/transactions/ui/transactions_journal_test.dart`.
 - **DoD:** общий DoD; все перечисленные контролы имеют визуальную высоту 36dp,
   хит-зона не меньше 48dp; тексты не обрезаются; layout-тесты и доки обновлены;
   тесты зелёные.
@@ -220,13 +227,14 @@
   Аналитика, Цели, Ещё) и `AppNavigationBar` (spaceEvenly, тултипы, Semantics,
   активная ветка, 6 пунктов на узкой ширине без переполнения). Проверить
   сохранение истории/возврат с деталей аналитики и deep-link.
-- **Files:** Modify: `lib/app/router.dart`, `lib/app/routes.dart`,
-  `lib/app/shell_screen.dart`, `lib/uikit/app_navigation_bar.dart`,
-  `lib/l10n/app_ru.arb`, при необходимости `lib/core/features/more/ui/` или
-  экраны, ссылающиеся на аналитику. Generated: l10n. Test:
-  `test/app/router_test.dart`/`shell_screen_test.dart` (или существующие
-  навигационные тесты), `test/uikit`-тесты `AppNavigationBar`, тесты
-  аналитики/переходов.
+- **Files:** Modify: `lib/app/router.dart`, `lib/core/features/settings/ui/more_screen.dart`,
+  `lib/core/features/dashboard/ui/dashboard_screen.dart`,
+  `lib/core/features/analytics/ui/cashflow_details_screen.dart`,
+  `lib/uikit/app_navigation_bar.dart`, `lib/l10n/app_ru.arb`,
+  `DESIGN.md`, `lib/uikit/design/primitives.md`
+  (`AppRoutes.analytics`/`analyticsDetails` сохранены).
+  Test: `test/app_test.dart`, `test/app/shell_screen_test.dart`,
+  `test/core/features/settings/ui/settings_screens_test.dart`.
 - **DoD:** общий DoD; в нижнем баре 6 пунктов с «Аналитика», тап открывает
   аналитику, активное состояние/тултип/Semantics корректны, детали аналитики
   открываются внутри ветки, «Ещё» и остальные пункты не сломаны; l10n
@@ -260,12 +268,9 @@
   что «Детализация» открывает экран детализации с тем же фильтром и находится
   в самом низу прокрутки.
 - **Files:** Modify: `lib/core/features/analytics/ui/analytics_screen.dart`,
-  `lib/core/features/analytics/ui/analytics_view_model.dart`,
-  `lib/core/features/analytics/ui/category_totals_section.dart`,
-  `lib/l10n/app_ru.arb` (при изменении/удалении строк). Test:
-  `test/core/features/analytics/ui/analytics_screen_test.dart`,
-  `test/core/features/analytics/ui/category_totals_section_test.dart`,
-  `test/core/features/analytics/ui/analytics_view_model_test.dart`.
+  `lib/core/features/analytics/ui/category_totals_section.dart`.
+  Test: `test/core/features/analytics/ui/analytics_screen_test.dart`,
+  `test/core/features/analytics/ui/category_totals_section_test.dart`.
 - **DoD:** общий DoD; порядок блоков на экране аналитики соответствует
   требованию (итоги под графиком денежного потока, детализация в самом низу);
   у итогов нет собственного фильтра, они следуют фильтру денежного потока для
@@ -299,9 +304,12 @@
   currencies, exchange_rate_history и др.). Обновить
   `lib/uikit/design/primitives.md`.
 - **Files:** Modify: `lib/uikit/app_scroll_aware_header.dart`,
-  `lib/uikit/design/primitives.md`. Test:
-  `test/uikit/scroll_aware_header_test.dart` и при необходимости точечные
-  тесты экранов с фильтрами.
+  `lib/uikit/app_list_view.dart`,
+  `lib/core/features/cashflow/ui/cashflow_screen.dart`,
+  `lib/core/features/transactions/ui/transactions_screen.dart`,
+  `lib/core/features/currencies/ui/exchange_rate_history_screen.dart`,
+  `lib/uikit/design/primitives.md`, `lib/uikit/design/patterns.md`.
+  Test: `test/uikit/scroll_aware_header_test.dart`.
 - **DoD:** общий DoD; при скрытии шапки место не остаётся фиксированным —
   прокручиваемое пространство уходит вместе с контентом; при скролле вверх
   шапка появляется в фиксированной позиции; высота контента/scroll offset
@@ -323,16 +331,23 @@
   (с учётом `Directionality`), позиционирование группы звёздочек/точек
   left/right/center относительно той же ширины/строки, что и сумма, без
   смещения при скрытии/показе; убедиться, что `AppMoneyText` и все места
-  показа сумм (включая `DashboardTaxEstimate`, `DashboardLockedAssets`,
-  списки/карточки, где сумма выровнена справа/по центру) пробрасывают
-  `textAlign`, и что маска получает его через `AppMoneyVisibility`/`AppMoneyText`.
+  показа сумм (списки/карточки и трейлинг, где сумма выровнена справа/по
+  центру) пробрасывают `textAlign`, и что маска получает его через
+  `AppMoneyVisibility`/`AppMoneyText`; суммы, выровненные по start
+  (`DashboardTaxEstimate`, `DashboardLockedAssets`), не требовали правок.
   Обновить `primitives.md`.
-- **Files:** Modify: `lib/uikit/app_amount_blur.dart`,
-  `lib/uikit/app_money_text.dart`, `lib/uikit/app_money_visibility.dart`,
-  `lib/ui`-потребители с денежными суммами при отсутствии проброса
-  `textAlign` (в т.ч. `lib/core/features/dashboard/ui/dashboard_tax_estimate.dart`,
-  `dashboard_locked_assets.dart`), `lib/uikit/design/primitives.md`. Test:
-  `test/uikit/app_money_visibility_test.dart`, тесты затронутых экранов.
+- **Files:** Modify: `lib/uikit/app_amount_blur.dart`, `lib/uikit/app_money_text.dart`,
+  `lib/uikit/app_asset_list_tile.dart`, `lib/uikit/app_operation_list_tile.dart`,
+  `lib/core/features/analytics/ui/category_totals_section.dart`,
+  `lib/core/features/analytics/ui/net_worth_chart_section.dart`,
+  `lib/core/features/dashboard/ui/dashboard_net_worth.dart`,
+  `lib/core/features/dashboard/ui/dashboard_recent_operations.dart`,
+  `lib/core/features/goals/ui/goals_screen.dart`,
+  `lib/core/features/notifications/ui/notifications_screen.dart`,
+  `lib/core/features/recurring/ui/recurring_rules_screen.dart`,
+  `lib/core/features/recurring/ui/recurring_rules_section.dart`,
+  `lib/uikit/design/finance.md`, `lib/uikit/design/primitives.md`.
+  Test: `test/uikit/app_money_visibility_test.dart`.
 - **DoD:** общий DoD; при скрытии сумм звёздочки/точки позиционируются
   так же, как оригинальная сумма (слева/справа/по центру, с учётом RTL),
   переключение скрытия не меняет занимаемую область/выравнивание; тесты
@@ -409,31 +424,36 @@
   5. Зафиксировать в доке/описании, что расчёт для резидентов и без
      исключений (≤1%, эскроу, иностранные банки) из-за отсутствия этих
      признаков в модели; ставка налога — ручная (13% по умолчанию).
-- **Files:** Create: `lib/core/features/currencies/data/cbr_key_rate_client.dart`
-  (или `lib/core/features/currencies/data/cbr_key_rate_parser.dart`),
-  `lib/core/features/currencies/data/key_rate_repository_impl.dart` (по
-  аналогии с exchange rates), таблица/DAO для ставок ЦБ (напр.
-  `lib/core/database/tables/cbr_key_rates.dart`,
-  `lib/core/database/daos/cbr_key_rates_dao.dart`). Modify:
-  `lib/core/database/app_database.dart`, `lib/core/features/dashboard/logic/tax_estimate.dart`,
+- **Files:** Create: `lib/core/database/tables/cbr_key_rates.dart`,
+  `lib/core/database/daos/cbr_key_rates_dao.dart`,
+  `lib/core/features/currencies/domain/cbr_key_rate.dart`,
+  `lib/core/features/currencies/domain/cbr_key_rate_repository.dart`,
+  `lib/core/features/currencies/data/cbr_key_rate_client.dart`,
+  `lib/core/features/currencies/data/cbr_key_rate_repository_impl.dart`,
+  `lib/core/features/currencies/logic/key_rate_refresh_service.dart`,
+  `lib/core/features/settings/ui/key_rates_screen.dart`,
+  `lib/core/features/settings/ui/key_rates_view_model.dart`,
+  `drift_schemas/drift_schema_v9.json`,
+  `test/core/database/migration_v8_v9_test.dart`,
+  `test/core/features/currencies/data/cbr_key_rate_client_test.dart`,
+  `test/core/features/currencies/logic/key_rate_refresh_service_test.dart`,
+  `test/core/features/settings/ui/key_rates_screen_test.dart`,
+  `test/fixtures/cbr_key_rate.xml`.
+  Modify: `lib/core/database/app_database.dart`,
+  `lib/core/features/dashboard/logic/tax_estimate.dart`,
   `lib/core/features/dashboard/ui/dashboard_tax_estimate.dart`,
   `lib/core/features/dashboard/ui/dashboard_view_model.dart`,
   `lib/core/features/settings/ui/settings_screen.dart`,
-  `lib/core/features/settings/ui/settings_view_model.dart`,
-  `lib/core/features/settings/ui/widgets/` (секция/диалог ставки),
-  `lib/core/features/currencies/` (репозиторий/refresh/DI по аналогии),
-  `lib/core/di/register_core_services.dart`, `lib/l10n/app_ru.arb`, доки
-  (`docs/PROJECT.md`/`DESIGN.md`/соответствующие design-доки при
-  необходимости). Generated: Drift, l10n,
-  `drift_schemas/drift_schema_v9.json`. Test:
-  `test/core/features/dashboard/logic/tax_estimate_test.dart`
-  (примеры 200 000/350 000/390 000 и лимиты 210 000/160 000, округление,
-  нулевая база, нет ставки), новые тесты парсера/клиента/refresh-сервиса
-  (не грузить при наличии ставки за текущий месяц), миграции/DAO,
+  `lib/core/di/register_core_services.dart`, `lib/app/app.dart`,
+  `lib/app/router.dart`, `lib/app/routes.dart`, `lib/main.dart`,
+  `lib/core/domain/common/result.dart`, `lib/l10n/app_ru.arb`,
+  `docs/PROJECT.md`.
+  Test: `test/app/test_app_locator.dart`,
+  `test/core/database/app_database_test.dart`,
+  `test/core/database/migration_v7_v8_test.dart`,
+  `test/core/features/dashboard/logic/tax_estimate_test.dart`,
   `test/core/features/dashboard/ui/dashboard_tax_estimate_test.dart`,
-  `test/core/features/settings/ui/settings_screens_test.dart`,
-  `test/core/features/settings/data/settings_repository_test.dart` (при
-  изменении контракта), тесты экрана истории ставок.
+  `test/core/features/dashboard/ui/dashboard_screen_test.dart`.
 - **DoD:** общий DoD; налог = `round(max(0, процентный доход − 1 000 000 ×
   maxKeyRate / 100) × ручная ставка / 100)`, лимит и ставка ЦБ корректны для
   2025/2026; ставка ЦБ загружается только при отсутствии данных за текущий
@@ -461,9 +481,7 @@
   не-embedded вариант карточки. Добавить/обновить тест: тап по info открывает
   инфо-диалог и не вызывает `onTap`/не меняет маршрут; тап по остальной
   области вызывает `onTap`.
-- **Files:** Modify:
-  `lib/core/features/dashboard/ui/dashboard_locked_assets.dart`,
-  при необходимости `lib/core/features/dashboard/ui/dashboard_screen.dart`.
+- **Files:** Modify: `lib/core/features/dashboard/ui/dashboard_locked_assets.dart`.
   Test: `test/core/features/dashboard/ui/dashboard_locked_assets_test.dart`,
   `test/core/features/dashboard/ui/dashboard_screen_test.dart`.
 - **DoD:** общий DoD; клик по info/тултипу открывает только информацию и не
@@ -496,11 +514,8 @@
   `TransactionsScreen` и проверяющий, что нижние кнопки попапа находятся выше
   бара и hit-testable.
 - **Files:** Modify: `lib/uikit/app_popup_menu.dart`,
-  `lib/uikit/app_select.dart`, при необходимости
-  `lib/uikit/app_scaffold.dart`/`lib/uikit/app_bottom_inset.dart`,
-  `lib/core/features/transactions/ui/transactions_screen.dart`. Test:
-  `test/core/features/transactions/ui/transactions_journal_test.dart`,
-  `test/uikit/app_select_test.dart`/`test/uikit/primitives_test.dart`.
+  `lib/uikit/design/inputs.md`.
+  Test: `test/core/features/transactions/ui/transactions_journal_test.dart`.
 - **DoD:** общий DoD; попап выбора активов и его нижние кнопки не
   перекрываются навигационным баром/FAB, список прокручивается в пределах
   доступной высоты, кнопки нажимаются; общий механизм применяется ко всем

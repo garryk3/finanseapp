@@ -31,11 +31,14 @@ class AppColorPicker extends StatelessWidget {
   final bool enabled;
 
   Future<void> _pick(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final selected = await showAppDialog<String>(
       context: context,
       builder: (_) => _ColorPickerDialog(
         title: label,
         initial: resolveEntityColor(context, value),
+        persistUnchanged: parseEntityHexColor(value) != null,
+        defaultHint: l10n.colorDefault,
       ),
     );
     if (selected != null) onChanged(selected);
@@ -46,7 +49,9 @@ class AppColorPicker extends StatelessWidget {
     final theme = AppTheme.of(context);
     final scheme = theme.colorScheme;
     final color = resolveEntityColor(context, value);
-    final hex = colorToHex(color).toUpperCase();
+    final explicitHex = parseEntityHexColor(value) != null;
+    final hex = explicitHex ? colorToHex(color).toUpperCase() : null;
+    final previewText = hex ?? AppLocalizations.of(context).colorDefault;
     return AppShadcnLocalTheme(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -57,7 +62,7 @@ class AppColorPicker extends StatelessWidget {
           Semantics(
             button: true,
             enabled: enabled,
-            label: '$label, $hex',
+            label: '$label, $previewText',
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: AppSpacing.controlHeight,
@@ -93,7 +98,7 @@ class AppColorPicker extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: AppText(
-                        hex,
+                        previewText,
                         style: theme.textTheme.bodyLarge,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -116,10 +121,17 @@ class AppColorPicker extends StatelessWidget {
 }
 
 class _ColorPickerDialog extends StatefulWidget {
-  const _ColorPickerDialog({required this.title, required this.initial});
+  const _ColorPickerDialog({
+    required this.title,
+    required this.initial,
+    required this.persistUnchanged,
+    required this.defaultHint,
+  });
 
   final String title;
   final Color initial;
+  final bool persistUnchanged;
+  final String defaultHint;
 
   @override
   State<_ColorPickerDialog> createState() => _ColorPickerDialogState();
@@ -127,6 +139,7 @@ class _ColorPickerDialog extends StatefulWidget {
 
 class _ColorPickerDialogState extends State<_ColorPickerDialog> {
   late ColorDerivative _selected = ColorDerivative.fromColor(widget.initial);
+  bool _changed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +178,10 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                 value: _selected,
                 showAlpha: false,
                 showHistoryButton: false,
-                onChanged: (value) => setState(() => _selected = value),
+                onChanged: (value) => setState(() {
+                  _selected = value;
+                  _changed = true;
+                }),
               ),
             ),
           ),
@@ -179,7 +195,9 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
         ),
         AppButton(
           label: l10n.commonDone,
-          onPressed: () => Navigator.of(context).pop(hex),
+          onPressed: () =>
+              Navigator.of(context)
+                  .pop(widget.persistUnchanged || _changed ? hex : null),
         ),
       ],
     );

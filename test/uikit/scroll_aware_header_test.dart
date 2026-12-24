@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
@@ -261,5 +262,31 @@ void main() {
     expanded.value = true;
     await tester.pumpAndSettle();
     expect(tester.getRect(find.text('Строка 0')).top, closeTo(100, 1));
+  });
+
+  testWidgets('26.5: шапка непрозрачна, не-списочный child получает inset', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        AppScrollAwareSection(
+          header: const SizedBox(height: 40, child: AppText('Шапка')),
+          child: const AppScrollAwarePadded(
+            child: SizedBox(key: ValueKey('state'), height: 200),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final context = tester.element(find.byType(AppScrollAwareHeader));
+    final surface = AppTheme.of(context).colorScheme.surface;
+    final backgrounds = tester.widgetList<ColoredBox>(
+      find.descendant(
+        of: find.byType(AppScrollAwareHeader),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(backgrounds.any((box) => box.color == surface), isTrue);
+    expect(tester.getRect(find.byKey(const ValueKey('state'))).top, 40);
   });
 }

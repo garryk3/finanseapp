@@ -331,42 +331,51 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   for (final asset in vm.assets.value) asset.id: asset.name,
                 };
                 return switch (state) {
-                  ViewLoading() => Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < 4; i++) ...[
-                          const AppSkeleton(width: double.infinity, height: 56),
-                          const SizedBox(height: AppSpacing.sm),
+                  ViewLoading() => AppScrollAwarePadded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < 4; i++) ...[
+                            const AppSkeleton(
+                              width: double.infinity,
+                              height: 56,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                  ViewError() => AppErrorState(
-                    title: l10n.errorStateTitle,
-                    message: l10n.errorStateMessage,
-                    errorLabel: l10n.errorLabel,
-                    retryLabel: l10n.retry,
-                    onRetry: vm.init,
+                  ViewError() => AppScrollAwarePadded(
+                    child: AppErrorState(
+                      title: l10n.errorStateTitle,
+                      message: l10n.errorStateMessage,
+                      errorLabel: l10n.errorLabel,
+                      retryLabel: l10n.retry,
+                      onRetry: vm.init,
+                    ),
                   ),
                   ViewData(:final value) =>
                     value.isEmpty
-                        ? (vm.filtersActive
-                              ? AppEmptyState(
-                                  icon: shadcn.LucideIcons.searchX,
-                                  title: l10n.transactionsFilteredEmptyTitle,
-                                  message:
-                                      l10n.transactionsFilteredEmptyMessage,
-                                  actionLabel: l10n.transactionsResetFilters,
-                                  onAction: _resetFilters,
-                                )
-                              : AppEmptyState(
-                                  icon: shadcn.LucideIcons.receiptText,
-                                  title: l10n.transactionsEmptyTitle,
-                                  message: l10n.transactionsEmptyMessage,
-                                  actionLabel: l10n.transactionsAdd,
-                                  onAction: _add,
-                                ))
+                        ? AppScrollAwarePadded(
+                            child: vm.filtersActive
+                                ? AppEmptyState(
+                                    icon: shadcn.LucideIcons.searchX,
+                                    title: l10n.transactionsFilteredEmptyTitle,
+                                    message:
+                                        l10n.transactionsFilteredEmptyMessage,
+                                    actionLabel: l10n.transactionsResetFilters,
+                                    onAction: _resetFilters,
+                                  )
+                                : AppEmptyState(
+                                    icon: shadcn.LucideIcons.receiptText,
+                                    title: l10n.transactionsEmptyTitle,
+                                    message: l10n.transactionsEmptyMessage,
+                                    actionLabel: l10n.transactionsAdd,
+                                    onAction: _add,
+                                  ),
+                          )
                         : _journal(context, l10n, vm, value, assetNames),
                 };
               },

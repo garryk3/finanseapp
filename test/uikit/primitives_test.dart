@@ -1210,7 +1210,24 @@ void main() {
         testApp(AppColorPicker(label: 'Цвет', value: null, onChanged: (_) {})),
       );
       expect(find.text('Цвет'), findsOneWidget);
+      expect(find.text('По умолчанию'), findsOneWidget);
       expect(find.byType(shadcn.ColorPicker), findsNothing);
+    });
+
+    testWidgets('без изменения цвета не сохраняет fallback hex', (
+      tester,
+    ) async {
+      final changes = <String>[];
+      await tester.pumpWidget(
+        testApp(
+          AppColorPicker(label: 'Цвет', value: null, onChanged: changes.add),
+        ),
+      );
+      await tester.tap(find.text('По умолчанию'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
     });
   });
 }

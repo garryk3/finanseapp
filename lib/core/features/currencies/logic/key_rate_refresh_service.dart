@@ -32,14 +32,16 @@ final class KeyRateRefreshService {
     if (!force && _lastRefreshDate == today) {
       return const KeyRateRefreshReport(skipped: true);
     }
-    _lastRefreshDate = today;
     try {
-      if (!force && await repository.hasRateInMonth(today)) {
+      if (!force && await _hasRequiredData(today)) {
+        _lastRefreshDate = today;
         return const KeyRateRefreshReport(skipped: true);
       }
-      // С прошлого декабря, чтобы ставка на 1 января была известна.
-      final from = LocalDate(today.year - 1, 12, 1);
+      // С начала прошлого года: последнее изменение ставки перед 1 января
+      // могло быть в октябре–ноябре, а не в декабре.
+      final from = LocalDate(today.year - 1, 1, 1);
       final saved = await repository.refreshFromCbr(from: from, to: today);
+      _lastRefreshDate = today;
       return KeyRateRefreshReport(refreshed: saved.length);
     } on DomainException catch (error) {
       // Сеть/источник недоступны — UI покажет состояние и даст ввести вручную.
@@ -49,5 +51,16 @@ final class KeyRateRefreshService {
         error: DomainException(DomainErrorCode.storageFailure),
       );
     }
+  }
+
+  /// Ставка за текущий месяц есть и данных достаточно для расчёта года:
+  /// на 1-е число каждого прошедшего месяца есть действующая ставка.
+  Future<bool> _hasRequiredData(LocalDate today) async {
+    if (!await repository.hasRateInMonth(today)) return false;
+    for (var month = 1; month <= today.month; month++) {
+      final first = LocalDate(today.year, month, 1);
+      if (await repository.findLatestOnOrBefore(first) == null) return false;
+    }
+    return true;
   }
 }

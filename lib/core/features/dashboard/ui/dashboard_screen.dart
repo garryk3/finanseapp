@@ -235,6 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           error: vm.taxError.value,
           l10n: l10n,
           formatMoney: vm.formatMoney,
+          onEnterKeyRates: () => context.push(AppRoutes.keyRates),
           embedded: true,
         ),
       if (cushion != null || vm.safetyCushionError.value != null)

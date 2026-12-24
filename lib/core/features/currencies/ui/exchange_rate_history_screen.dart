@@ -108,30 +108,39 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
             Expanded(
               child: SignalBuilder(
                 builder: (context) => switch (_viewModel.state.value) {
-                  ViewLoading() => Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < 4; i++) ...[
-                          const AppSkeleton(width: double.infinity, height: 56),
-                          const SizedBox(height: AppSpacing.sm),
+                  ViewLoading() => AppScrollAwarePadded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < 4; i++) ...[
+                            const AppSkeleton(
+                              width: double.infinity,
+                              height: 56,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                  ViewError() => AppErrorState(
-                    title: l10n.errorStateTitle,
-                    message: l10n.errorStateMessage,
-                    errorLabel: l10n.errorLabel,
-                    retryLabel: l10n.retry,
-                    onRetry: () => unawaited(_viewModel.init()),
+                  ViewError() => AppScrollAwarePadded(
+                    child: AppErrorState(
+                      title: l10n.errorStateTitle,
+                      message: l10n.errorStateMessage,
+                      errorLabel: l10n.errorLabel,
+                      retryLabel: l10n.retry,
+                      onRetry: () => unawaited(_viewModel.init()),
+                    ),
                   ),
                   ViewData(:final value) =>
                     value.isEmpty
-                        ? AppEmptyState(
-                            icon: shadcn.LucideIcons.history,
-                            title: l10n.ratesHistoryEmptyTitle,
-                            message: l10n.ratesHistoryEmptyMessage,
+                        ? AppScrollAwarePadded(
+                            child: AppEmptyState(
+                              icon: shadcn.LucideIcons.history,
+                              title: l10n.ratesHistoryEmptyTitle,
+                              message: l10n.ratesHistoryEmptyMessage,
+                            ),
                           )
                         : _list(value, l10n),
                 },

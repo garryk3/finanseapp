@@ -119,7 +119,11 @@ class AppNavigationBar extends StatelessWidget {
                           alignment: NavigationBarAlignment.spaceEvenly,
                           selectedKey: ValueKey<int>(selectedIndex),
                           labelType: NavigationLabelType.none,
-                          padding: const EdgeInsets.all(AppSpacing.xxs),
+                          // Только вертикальный padding: на 320dp шесть
+                          // пунктов получают ровно 48dp ширины хи-зоны.
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxs,
+                          ),
                           // Фон «пилюли» задаёт DecoratedBox выше:
                           // NavigationBar должен быть прозрачным.
                           backgroundColor: scheme.surface.withValues(alpha: 0),

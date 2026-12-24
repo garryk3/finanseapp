@@ -2,6 +2,7 @@ import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_amount_blur.dart';
@@ -29,6 +30,7 @@ class DashboardTaxEstimate extends StatelessWidget {
     required this.error,
     required this.l10n,
     required this.formatMoney,
+    this.onEnterKeyRates,
     this.embedded = false,
   });
 
@@ -43,6 +45,9 @@ class DashboardTaxEstimate extends StatelessWidget {
 
   final AppLocalizations l10n;
   final String Function(Money) formatMoney;
+
+  /// Переход к ключевым ставкам ЦБ из состояния «нет ставки» (26.7).
+  final VoidCallback? onEnterKeyRates;
 
   /// true — ячейка группы «Информация» (24.13): без AppSection/AppCard.
   final bool embedded;
@@ -108,6 +113,16 @@ class DashboardTaxEstimate extends StatelessWidget {
             ),
             style: secondary,
           ),
+        if (estimate == null &&
+            error == DomainErrorCode.keyRateUnavailable &&
+            onEnterKeyRates != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppButton(
+            label: l10n.dashboardTaxKeyRateAction,
+            variant: AppButtonVariant.text,
+            onPressed: onEnterKeyRates,
+          ),
+        ],
         const SizedBox(height: AppSpacing.xs),
         AppText(l10n.dashboardTaxRateValue(ratePercent), style: secondary),
       ],

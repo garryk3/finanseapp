@@ -210,6 +210,8 @@ class DashboardViewModel {
   final Map<int, String?> _bankColors = {};
   final Map<int, String?> _brokerColors = {};
   List<CbrKeyRate> _keyRates = const [];
+  Decimal _taxRateToRub = Decimal.one;
+  int _taxFractionDigits = 2;
   EffectCleanup? _rateCleanup;
 
   CashflowSummary? _safetySummary;
@@ -711,8 +713,21 @@ class DashboardViewModel {
         // дату нужно учесть в плашке Главной.
         stale = summary.staleRateDate;
       }
+      final baseInfo = baseCurrency.value;
+      var rateToRub = Decimal.one;
+      var fractionDigits = 2;
+      if (baseInfo != null) {
+        fractionDigits = baseInfo.fractionDigits;
+        if (!baseInfo.isRub) {
+          final resolved = await _resolveRates({baseInfo.code});
+          if (_disposed || token != _taxToken) return;
+          rateToRub = resolved.rates[baseInfo.code]!;
+        }
+      }
       if (_disposed || token != _taxToken) return;
       _taxBase = base;
+      _taxRateToRub = rateToRub;
+      _taxFractionDigits = fractionDigits;
       _staleTax = stale;
       taxError.value = null;
       _recomputeStaleRateDate();
@@ -784,6 +799,8 @@ class DashboardViewModel {
       base: base,
       ratePercent: taxRatePercent.value,
       maxKeyRatePercent: maxKeyRate,
+      baseCurrencyRateToRub: _taxRateToRub,
+      baseCurrencyFractionDigits: _taxFractionDigits,
     );
   }
 

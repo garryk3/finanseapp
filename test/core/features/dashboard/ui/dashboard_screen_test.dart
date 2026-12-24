@@ -3085,6 +3085,7 @@ void main() {
     expect(vm.taxEstimate.value, isNull);
     expect(vm.taxError.value, DomainErrorCode.keyRateUnavailable);
     expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxKeyRateAction), findsOneWidget);
   });
 
   testWidgets('налог: ошибка курса — inline, блок не исчезает', (tester) async {

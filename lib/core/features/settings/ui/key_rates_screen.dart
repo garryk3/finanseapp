@@ -8,7 +8,6 @@ import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
-import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/settings/ui/key_rates_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
@@ -122,7 +121,7 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
               message: l10n.errorStateMessage,
               errorLabel: l10n.errorLabel,
               retryLabel: l10n.retry,
-              onRetry: () => unawaited(_viewModel.refresh()),
+              onRetry: () => unawaited(_viewModel.refresh(force: true)),
             ),
             ViewData(:final value) => _list(context, l10n, value),
           };
@@ -171,6 +170,9 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
               trailing: AppText(
                 l10n.keyRatesPercentValue(
                   formatKeyRatePercent(rates[i].ratePercent),
+                ),
+                style: AppTheme.of(context).textTheme.titleSmall.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               onTap: () => unawaited(_openDialog(rate: rates[i])),
@@ -264,6 +266,7 @@ class _KeyRateDialogState extends State<_KeyRateDialog> {
       canPop: !_saving,
       child: AppDialog(
         title: AppText(title),
+        scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

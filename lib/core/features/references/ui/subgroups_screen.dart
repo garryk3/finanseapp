@@ -120,24 +120,28 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
         ),
         child: SignalBuilder(
           builder: (context) => switch (_viewModel.state.value) {
-            ViewLoading() => const _LoadingList(),
-            ViewError() => AppErrorState(
-              title: l10n.errorStateTitle,
-              message: l10n.errorStateMessage,
-              errorLabel: l10n.errorLabel,
-              retryLabel: l10n.retry,
-              onRetry: _viewModel.retry,
+            ViewLoading() => const AppScrollAwarePadded(child: _LoadingList()),
+            ViewError() => AppScrollAwarePadded(
+              child: AppErrorState(
+                title: l10n.errorStateTitle,
+                message: l10n.errorStateMessage,
+                errorLabel: l10n.errorLabel,
+                retryLabel: l10n.retry,
+                onRetry: _viewModel.retry,
+              ),
             ),
             ViewData(:final value) =>
               value.isEmpty
-                  ? AppEmptyState(
-                      icon: _kindIcon,
-                      title: l10n.subgroupEmptyTitle,
-                      message: _isBank
-                          ? l10n.subgroupEmptyMessageBank
-                          : l10n.subgroupEmptyMessageBroker,
-                      actionLabel: l10n.subgroupAdd,
-                      onAction: _create,
+                  ? AppScrollAwarePadded(
+                      child: AppEmptyState(
+                        icon: _kindIcon,
+                        title: l10n.subgroupEmptyTitle,
+                        message: _isBank
+                            ? l10n.subgroupEmptyMessageBank
+                            : l10n.subgroupEmptyMessageBroker,
+                        actionLabel: l10n.subgroupAdd,
+                        onAction: _create,
+                      ),
                     )
                   : _list(value, l10n),
           },
@@ -435,6 +439,7 @@ class _NameDialogState extends State<_NameDialog> {
       canPop: !_saving,
       child: AppDialog(
         title: AppText(widget.title),
+        scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -118,33 +118,39 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ),
         child: SignalBuilder(
           builder: (context) => switch (_viewModel.state.value) {
-            ViewLoading() => Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    const AppSkeleton(width: double.infinity, height: 56),
-                    const SizedBox(height: AppSpacing.sm),
+            ViewLoading() => AppScrollAwarePadded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < 4; i++) ...[
+                      const AppSkeleton(width: double.infinity, height: 56),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-            ViewError() => AppErrorState(
-              title: l10n.errorStateTitle,
-              message: l10n.errorStateMessage,
-              errorLabel: l10n.errorLabel,
-              retryLabel: l10n.retry,
-              onRetry: _viewModel.retry,
+            ViewError() => AppScrollAwarePadded(
+              child: AppErrorState(
+                title: l10n.errorStateTitle,
+                message: l10n.errorStateMessage,
+                errorLabel: l10n.errorLabel,
+                retryLabel: l10n.retry,
+                onRetry: _viewModel.retry,
+              ),
             ),
             ViewData(:final value) =>
               value.isEmpty
-                  ? AppEmptyState(
-                      icon: shadcn.LucideIcons.shapes,
-                      title: l10n.categoryEmptyTitle,
-                      message: l10n.categoryEmptyMessage,
-                      actionLabel: l10n.categoryAdd,
-                      onAction: () =>
-                          context.push(AppRoutes.categoryNewFor(_kindValue)),
+                  ? AppScrollAwarePadded(
+                      child: AppEmptyState(
+                        icon: shadcn.LucideIcons.shapes,
+                        title: l10n.categoryEmptyTitle,
+                        message: l10n.categoryEmptyMessage,
+                        actionLabel: l10n.categoryAdd,
+                        onAction: () =>
+                            context.push(AppRoutes.categoryNewFor(_kindValue)),
+                      ),
                     )
                   : _list(value, l10n),
           },
@@ -395,6 +401,7 @@ class _NameDialogState extends State<_NameDialog> {
       canPop: !_saving,
       child: AppDialog(
         title: AppText(widget.title),
+        scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

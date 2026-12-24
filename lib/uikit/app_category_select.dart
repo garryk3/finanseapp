@@ -92,6 +92,7 @@ class AppCategorySelect extends StatelessWidget {
             if (option == null) return null;
             final color = resolveCategoryColor(context, option.colorKey);
             if (option.icon == null) {
+              if (option.colorKey == null) return null;
               return _CategoryColorDot(color: color);
             }
             return Icon(option.icon, size: 18, color: color);
@@ -113,14 +114,15 @@ class AppCategorySelect extends StatelessWidget {
                         option?.colorKey,
                       ),
                     )
-                  else
+                  else if (option?.colorKey != null)
                     _CategoryColorDot(
                       color: resolveCategoryColor(
                         popupContext,
                         option?.colorKey,
                       ),
                     ),
-                  const SizedBox(width: AppSpacing.md),
+                  if (item.icon != null || option?.colorKey != null)
+                    const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

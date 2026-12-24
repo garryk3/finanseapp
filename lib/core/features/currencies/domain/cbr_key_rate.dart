@@ -18,3 +18,13 @@ final class CbrKeyRate {
   final ExchangeRateSource source;
   final DateTime fetchedAt;
 }
+
+/// Текст ключевой ставки без лишних нулей: 16.0 → «16», 7.5 → «7,5».
+String formatKeyRatePercent(Decimal rate) {
+  final text = rate.toString();
+  if (!text.contains('.')) return text;
+  final trimmed = text
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
+  return trimmed.replaceAll('.', ',');
+}

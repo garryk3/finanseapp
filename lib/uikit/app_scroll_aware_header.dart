@@ -1,6 +1,7 @@
 // ignore_for_file: type=lint
 // uikit: единственное место, где разрешены сырые Material-виджеты
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:flutter/widgets.dart';
 
 /// Общий контроллер scroll-hide/reveal для [AppScrollAwareSection]: копит
@@ -185,16 +186,39 @@ class AppScrollAwareHeader extends StatelessWidget {
           ),
           // Дерево шапки не пересоздаётся при show/forceVisible: поле поиска
           // и фокус сохраняются между кадрами; высота содержимого (раскрытие
-          // панели фильтров) не анимируется самой обёрткой.
-          child: Semantics(
-            hidden: !show,
-            child: ExcludeSemantics(
-              excluding: !show,
-              child: IgnorePointer(ignoring: !show, child: child),
+          // панели фильтров) не анимируется самой обёрткой. Непрозрачная
+          // подложка не даёт строкам списка просвечивать под overlay-шапкой.
+          child: ColoredBox(
+            color: AppTheme.of(context).colorScheme.surface,
+            child: Semantics(
+              hidden: !show,
+              child: ExcludeSemantics(
+                excluding: !show,
+                child: IgnorePointer(ignoring: !show, child: child),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Верхний отступ под overlay-шапку для не-скроллируемых состояний
+/// (loading/error/empty): берёт измеренную высоту шапки из
+/// [AppScrollAwareHeaderExtent], чтобы шапка не перекрывала контент.
+class AppScrollAwarePadded extends StatelessWidget {
+  const AppScrollAwarePadded({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: AppScrollAwareHeaderExtent.maybeOf(context),
+      ),
+      child: child,
     );
   }
 }

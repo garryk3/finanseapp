@@ -2699,4 +2699,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String keyRatesPercentValue(String rate) {
     return '$rate%';
   }
+
+  @override
+  String get colorDefault => 'По умолчанию';
+
+  @override
+  String get dashboardTaxKeyRateAction => 'Указать ставку';
 }

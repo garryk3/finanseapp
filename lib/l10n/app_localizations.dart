@@ -4947,6 +4947,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{rate}%'**
   String keyRatesPercentValue(String rate);
+
+  /// Нейтральное значение цвета сущности, когда цвет не выбран (26.1/дизайн-ревью).
+  ///
+  /// In ru, this message translates to:
+  /// **'По умолчанию'**
+  String get colorDefault;
+
+  /// Действие из состояния «нет ставки ЦБ» в блоке налога — переход к ключевым ставкам (26.7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать ставку'**
+  String get dashboardTaxKeyRateAction;
 }
 
 class _AppLocalizationsDelegate

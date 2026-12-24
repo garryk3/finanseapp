@@ -121,32 +121,38 @@ class _CurrenciesScreenState extends State<CurrenciesScreen> {
         ),
         child: SignalBuilder(
           builder: (context) => switch (_viewModel.state.value) {
-            ViewLoading() => Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    const AppSkeleton(width: double.infinity, height: 56),
-                    const SizedBox(height: AppSpacing.sm),
+            ViewLoading() => AppScrollAwarePadded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < 4; i++) ...[
+                      const AppSkeleton(width: double.infinity, height: 56),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-            ViewError() => AppErrorState(
-              title: l10n.errorStateTitle,
-              message: l10n.errorStateMessage,
-              errorLabel: l10n.errorLabel,
-              retryLabel: l10n.retry,
-              onRetry: _viewModel.retry,
+            ViewError() => AppScrollAwarePadded(
+              child: AppErrorState(
+                title: l10n.errorStateTitle,
+                message: l10n.errorStateMessage,
+                errorLabel: l10n.errorLabel,
+                retryLabel: l10n.retry,
+                onRetry: _viewModel.retry,
+              ),
             ),
             ViewData(:final value) =>
               value.isEmpty
-                  ? AppEmptyState(
-                      icon: shadcn.LucideIcons.banknote,
-                      title: l10n.subgroupEmptyTitle,
-                      message: l10n.currencyAdd,
-                      actionLabel: l10n.currencyAdd,
-                      onAction: () => context.push(AppRoutes.currencyNew),
+                  ? AppScrollAwarePadded(
+                      child: AppEmptyState(
+                        icon: shadcn.LucideIcons.banknote,
+                        title: l10n.subgroupEmptyTitle,
+                        message: l10n.currencyAdd,
+                        actionLabel: l10n.currencyAdd,
+                        onAction: () => context.push(AppRoutes.currencyNew),
+                      ),
                     )
                   : _list(value, l10n),
           },

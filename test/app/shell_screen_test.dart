@@ -73,6 +73,8 @@ void main() {
       expect(itemRect.right, lessThanOrEqualTo(barRect.right + 0.5));
       expect(itemRect.top, greaterThanOrEqualTo(barRect.top - 0.5));
       expect(itemRect.bottom, lessThanOrEqualTo(barRect.bottom + 0.5));
+      // Шесть пунктов на 320dp сохраняют хит-зону ≥48dp.
+      expect(itemRect.width, greaterThanOrEqualTo(48 - 0.5));
     }
     expect(find.byTooltip(l10n.navOperations), findsOneWidget);
     expect(tester.takeException(), isNull);

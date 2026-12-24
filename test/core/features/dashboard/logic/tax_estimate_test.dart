@@ -84,15 +84,18 @@ void main() {
   });
 
   test('дробная ключевая ставка и валюта базы сохраняются', () {
+    // 7.5% → лимит 75 000 ₽; при курсе 90 ₽/USD = 833,33 USD (83333 цента).
     final estimate = TaxEstimate.calculate(
       base: const Money(minorUnits: 100000000, currencyCode: 'USD'),
       ratePercent: 15,
       maxKeyRatePercent: Decimal.parse('7.5'),
+      baseCurrencyRateToRub: Decimal.fromInt(90),
     );
-    // 7.5% → лимит 75 000 ₽ (7 500 000 коп); taxable 92 500 000 коп × 15%.
-    expect(estimate.nonTaxableLimit.minorUnits, 7500000);
+    expect(estimate.nonTaxableLimit.currencyCode, 'USD');
+    expect(estimate.nonTaxableLimit.minorUnits, 83333);
     expect(estimate.tax.currencyCode, 'USD');
-    expect(estimate.tax.minorUnits, 13875000);
+    // taxable 99 916 667 центов × 15% = 14 987 500.05 → 14 987 500.
+    expect(estimate.tax.minorUnits, 14987500);
   });
 
   test('максимальная ключевая ставка на 1-е число месяцев года', () {
@@ -132,12 +135,23 @@ void main() {
     );
   });
 
-  test('нет ставки на нужный год → null (состояние «нет ставки ЦБ»)', () {
+  test('ставка прошлого года действует на 1 января следующего', () {
     expect(
       TaxEstimate.maxKeyRatePercentForYear(
-        rates: [_rate(LocalDate(2025, 1, 1), 21)],
+        rates: [_rate(LocalDate(2025, 10, 1), 21)],
         year: 2026,
         upToMonth: 1,
+      ),
+      Decimal.fromInt(21),
+    );
+  });
+
+  test('нет ставки на 1-е число → null (состояние «нет ставки ЦБ»)', () {
+    expect(
+      TaxEstimate.maxKeyRatePercentForYear(
+        rates: [_rate(LocalDate(2026, 3, 1), 16)],
+        year: 2026,
+        upToMonth: 2,
       ),
       isNull,
     );

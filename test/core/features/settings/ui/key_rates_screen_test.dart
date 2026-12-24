@@ -45,10 +45,20 @@ final class _FakeKeyRates implements CbrKeyRateRepository {
   Future<List<CbrKeyRate>> getAll() async => List.of(rates);
 
   @override
-  Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async => null;
+  Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
+    CbrKeyRate? latest;
+    for (final rate in rates) {
+      if (rate.date.compareTo(date) <= 0 &&
+          (latest == null || rate.date.compareTo(latest.date) > 0)) {
+        latest = rate;
+      }
+    }
+    return latest;
+  }
 
   @override
-  Future<bool> hasRateInMonth(LocalDate date) async => false;
+  Future<bool> hasRateInMonth(LocalDate date) async =>
+      rates.any((r) => r.date.year == date.year && r.date.month == date.month);
 
   @override
   Future<List<CbrKeyRate>> refreshFromCbr({
@@ -128,6 +138,21 @@ void main() {
     expect(find.text('15%'), findsOneWidget);
     expect(find.text(l10n.keyRatesSourceManual), findsOneWidget);
     expect(find.text(l10n.ratesHistorySourceCbr), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('при наличии ставки за текущий месяц сеть не дёргается', (
+    tester,
+  ) async {
+    final now = LocalDate.fromDateTime(DateTime.now());
+    final repository = _FakeKeyRates()
+      ..seed(LocalDate(now.year, 1, 1), 16)
+      ..seed(LocalDate(now.year, now.month, 1), 16);
+    final vm = _vm(repository);
+    await _pump(tester, vm);
+
+    expect(repository.refreshCalls, 0);
+    expect(find.text('01.01.${now.year}'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 

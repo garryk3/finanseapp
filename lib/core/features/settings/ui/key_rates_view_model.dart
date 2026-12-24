@@ -38,11 +38,13 @@ class KeyRatesViewModel {
         state.value = const ViewError(DomainErrorCode.storageFailure);
       },
     );
+    // Автозагрузка — только при отсутствии данных за текущий месяц/год;
+    // явный повтор из ошибки передаёт force: true.
     unawaited(refresh());
   }
 
-  Future<void> refresh() async {
-    await refreshService.refreshIfNeeded(force: true);
+  Future<void> refresh({bool force = false}) async {
+    await refreshService.refreshIfNeeded(force: force);
   }
 
   Future<Result<void>> saveManual(LocalDate date, Decimal ratePercent) async {
