@@ -57,18 +57,6 @@ class CategoryTotalsSection extends StatelessWidget {
     return list;
   }
 
-  Widget _kindHeader(BuildContext context, String label) {
-    final textTheme = AppTheme.of(context).textTheme;
-    final scheme = AppTheme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: AppText(
-        label,
-        style: textTheme.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-      ),
-    );
-  }
-
   Widget _emptyMessage(BuildContext context, CashflowKind kind) {
     final textTheme = AppTheme.of(context).textTheme;
     return AppText(
@@ -106,7 +94,7 @@ class CategoryTotalsSection extends StatelessWidget {
                       ],
                       Flexible(
                         child: AppText(
-                          category?.name ?? l10n.analyticsUnknownCategory,
+                          _label(total),
                           style: textTheme.bodyMedium,
                         ),
                       ),
@@ -116,8 +104,6 @@ class CategoryTotalsSection extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (_shareText(total).isNotEmpty)
-                    AppText(_shareText(total), style: textTheme.bodySmall),
                 ],
               ),
             ),
@@ -138,17 +124,18 @@ class CategoryTotalsSection extends StatelessWidget {
     );
   }
 
+  String _label(CategoryTotal total) {
+    final name =
+        categories[total.categoryId]?.name ?? l10n.analyticsUnknownCategory;
+    final share = _shareText(total);
+    return share.isEmpty ? name : '$name ($share)';
+  }
+
   Widget _singleKind(BuildContext context, CashflowKind kind) {
     final sorted = _sortedFor(kind);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _kindHeader(
-          context,
-          kind == CashflowKind.income
-              ? l10n.analyticsCashflowIncome
-              : l10n.analyticsCashflowExpense,
-        ),
         if (sorted.isEmpty)
           _emptyMessage(context, kind)
         else
@@ -180,12 +167,6 @@ class CategoryTotalsSection extends StatelessWidget {
           else
             for (var i = 0; i < groups.length; i++) ...[
               if (i > 0) const SizedBox(height: AppSpacing.sm),
-              _kindHeader(
-                context,
-                groups[i] == CashflowKind.income
-                    ? l10n.analyticsCashflowIncome
-                    : l10n.analyticsCashflowExpense,
-              ),
               for (final total in _sortedFor(groups[i])) _row(context, total),
             ],
         ],

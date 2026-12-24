@@ -173,9 +173,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         : null,
                     onAction: vm.filtersActive ? vm.resetFilters : null,
                   ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.xl),
                 _cashflowFilters(l10n, vm),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
                 if (base != null &&
                     vm.cashflowSummary.value != null &&
                     vm.cashflowPoints.value.isNotEmpty)
@@ -187,8 +187,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     l10n: l10n,
                     formatMoney: vm.formatMoney,
                   ),
-                // Итоги следуют фильтру денежного потока и идут сразу под
-                // графиком (26.4); «Детализация» — последним блоком экрана.
+                // Итоги следуют фильтру денежного потока и идут под
+                // графиком (26.4) с заметным межевым отступом (27.4).
+                if (base != null) const SizedBox(height: AppSpacing.xl),
                 if (base != null)
                   CategoryTotalsSection(
                     totals: vm.categoryTotals.value,
@@ -200,7 +201,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     showShare: vm.categoryId.value == null,
                   ),
                 // Зазор между итогами/легендой и тайлом «Детализация» (22.75).
-                if (base != null) const SizedBox(height: AppSpacing.sm),
+                if (base != null) const SizedBox(height: AppSpacing.lg),
                 if (base != null)
                   AppListTile(
                     title: l10n.analyticsDetailsTitle,
