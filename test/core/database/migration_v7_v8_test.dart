@@ -41,7 +41,7 @@ void main() {
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), appDatabaseSchemaVersion);
-    expect(appDatabaseSchemaVersion, 8);
+    expect(appDatabaseSchemaVersion, greaterThanOrEqualTo(8));
 
     final columns = await db.customSelect('PRAGMA table_info(subgroups)').get();
     final colorColumn = columns

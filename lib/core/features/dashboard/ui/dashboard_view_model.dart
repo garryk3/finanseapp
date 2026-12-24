@@ -15,6 +15,8 @@ import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
 import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
+import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
@@ -72,6 +74,7 @@ class DashboardViewModel {
     required this.now,
     this.rateRefreshService,
     this.subgroupRepository,
+    this.keyRateRepository,
   });
 
   final AnalyticsQueries queries;
@@ -92,6 +95,10 @@ class DashboardViewModel {
 
   /// Цвета банков/брокеров для иконок последних операций; null — без окраски.
   final SubgroupRepository? subgroupRepository;
+
+  /// Ключевые ставки ЦБ РФ для необлагаемого лимита налога (26.7);
+  /// null — ставок нет, блок покажет состояние «нет ставки ЦБ».
+  final CbrKeyRateRepository? keyRateRepository;
 
   static const recentLimit = 5;
 
@@ -199,8 +206,10 @@ class DashboardViewModel {
   StreamSubscription<List<Currency>>? _currenciesSubscription;
   StreamSubscription<List<Subgroup>>? _bankSubscription;
   StreamSubscription<List<Subgroup>>? _brokerSubscription;
+  StreamSubscription<List<CbrKeyRate>>? _keyRateSubscription;
   final Map<int, String?> _bankColors = {};
   final Map<int, String?> _brokerColors = {};
+  List<CbrKeyRate> _keyRates = const [];
   EffectCleanup? _rateCleanup;
 
   CashflowSummary? _safetySummary;
@@ -308,6 +317,12 @@ class DashboardViewModel {
         );
     // Единственный редактор ставки — Настройки (23.4): Главная слушает
     // поток настройки и пересчитывает налог без перезапуска.
+    _keyRateSubscription?.cancel();
+    _keyRateSubscription = keyRateRepository?.watchAll().listen((rates) {
+      if (_disposed) return;
+      _keyRates = rates;
+      _recomputeTax();
+    }, onError: (Object _) {});
     _taxRateSubscription?.cancel();
     _taxRateSubscription = settingsRepository.watchTaxRatePercent().listen(
       (percent) {
@@ -742,13 +757,33 @@ class DashboardViewModel {
   /// «0 ₽» без вкладов — шум, а не информация.
   void _recomputeTax() {
     final base = _taxBase;
-    if (base == null || base.isZero || taxError.value != null) {
+    if (base == null || base.isZero) {
       taxEstimate.value = null;
       return;
+    }
+    if (taxError.value != null &&
+        taxError.value != DomainErrorCode.keyRateUnavailable) {
+      taxEstimate.value = null;
+      return;
+    }
+    final date = today.value;
+    final maxKeyRate = TaxEstimate.maxKeyRatePercentForYear(
+      rates: _keyRates,
+      year: date.year,
+      upToMonth: date.month,
+    );
+    if (maxKeyRate == null) {
+      taxEstimate.value = null;
+      taxError.value = DomainErrorCode.keyRateUnavailable;
+      return;
+    }
+    if (taxError.value == DomainErrorCode.keyRateUnavailable) {
+      taxError.value = null;
     }
     taxEstimate.value = TaxEstimate.calculate(
       base: base,
       ratePercent: taxRatePercent.value,
+      maxKeyRatePercent: maxKeyRate,
     );
   }
 
@@ -1077,6 +1112,7 @@ class DashboardViewModel {
     _safetySubscription?.cancel();
     _taxSubscription?.cancel();
     _taxRateSubscription?.cancel();
+    _keyRateSubscription?.cancel();
     _currenciesSubscription?.cancel();
     _baseSubscription?.cancel();
     _bankSubscription?.cancel();

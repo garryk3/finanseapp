@@ -53,6 +53,8 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/core/features/settings/ui/about_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/about_view_model.dart';
+import 'package:finanseapp/core/features/settings/ui/key_rates_screen.dart';
+import 'package:finanseapp/core/features/settings/ui/key_rates_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
@@ -559,6 +561,13 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                         settingsRepository: locator.get<SettingsRepository>(),
                         now: () => LocalDate.fromDateTime(DateTime.now()),
                       ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'key-rates',
+                    name: 'key-rates',
+                    builder: (context, state) => KeyRatesScreen(
+                      viewModel: locator.get<KeyRatesViewModel>(),
                     ),
                   ),
                   GoRoute(

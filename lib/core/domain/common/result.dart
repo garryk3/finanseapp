@@ -5,6 +5,7 @@ enum DomainErrorCode {
   conflict,
   negativeBalance,
   rateUnavailable,
+  keyRateUnavailable,
   networkUnavailable,
   storageFailure,
 }

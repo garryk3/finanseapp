@@ -2033,7 +2033,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashboardTaxInfoBody =>
-      'Налог = сумма процентов по вкладам с 1 января по сегодня × ставка / 100. Ставка по умолчанию 13 %, её можно изменить, если у вас другая.';
+      'Налог = (проценты по вкладам за год − необлагаемый лимит) × ставка / 100, если проценты превышают лимит. Лимит = 1 000 000 ₽ × максимальная ключевая ставка ЦБ РФ, действовавшая на 1-е число каждого месяца года. Расчёт — для налоговых резидентов РФ; вклады со ставкой ≤1 %, эскроу и иностранные банки не выделяются. Ставка налога задаётся вручную (по умолчанию 13 %).';
 
   @override
   String get dashboardQuickActions => 'Быстрые действия';
@@ -2638,4 +2638,65 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get transferDeleteConflict =>
       'Перевод уже удалён или повреждён. Обновите журнал.';
+
+  @override
+  String get dashboardTaxKeyRateUnavailable =>
+      'Не удалось рассчитать: нет ставки ЦБ';
+
+  @override
+  String dashboardTaxKeyRateValue(String rate, String limit) {
+    return 'Ключевая ставка ЦБ: $rate% · лимит $limit';
+  }
+
+  @override
+  String get settingsKeyRatesTitle => 'Ключевые ставки ЦБ';
+
+  @override
+  String get settingsKeyRatesSubtitle =>
+      'Загруженные ставки для расчёта налога';
+
+  @override
+  String get keyRatesTitle => 'Ключевые ставки ЦБ';
+
+  @override
+  String get keyRatesExplanation =>
+      'Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.';
+
+  @override
+  String get keyRatesEmptyTitle => 'Ставок ЦБ пока нет';
+
+  @override
+  String get keyRatesEmptyMessage =>
+      'Подключитесь к интернету для загрузки или добавьте ставку вручную.';
+
+  @override
+  String get keyRatesAdd => 'Добавить ставку';
+
+  @override
+  String keyRatesEditTitle(String date) {
+    return 'Ставка на $date';
+  }
+
+  @override
+  String get keyRatesAddTitle => 'Новая ставка ЦБ';
+
+  @override
+  String get keyRatesDateLabel => 'Дата';
+
+  @override
+  String get keyRatesRateLabel => 'Ключевая ставка, %';
+
+  @override
+  String get keyRatesRateInvalid => 'Введите положительное число';
+
+  @override
+  String get keyRatesSaved => 'Ставка сохранена';
+
+  @override
+  String get keyRatesSourceManual => 'Вручную';
+
+  @override
+  String keyRatesPercentValue(String rate) {
+    return '$rate%';
+  }
 }

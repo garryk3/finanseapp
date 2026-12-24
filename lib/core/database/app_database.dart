@@ -17,6 +17,7 @@ import 'package:finanseapp/core/database/converters/utc_timestamp_converter.dart
 import 'package:finanseapp/core/database/daos/assets_dao.dart';
 import 'package:finanseapp/core/database/daos/audit_dao.dart';
 import 'package:finanseapp/core/database/daos/cashflow_dao.dart';
+import 'package:finanseapp/core/database/daos/cbr_key_rates_dao.dart';
 import 'package:finanseapp/core/database/daos/currencies_dao.dart';
 import 'package:finanseapp/core/database/daos/goals_dao.dart';
 import 'package:finanseapp/core/database/daos/notifications_dao.dart';
@@ -36,6 +37,7 @@ import 'package:finanseapp/core/database/tables/assets.dart';
 import 'package:finanseapp/core/database/tables/cashflow_entries.dart';
 import 'package:finanseapp/core/database/tables/cashflow_entry_revisions.dart';
 import 'package:finanseapp/core/database/tables/categories.dart';
+import 'package:finanseapp/core/database/tables/cbr_key_rates.dart';
 import 'package:finanseapp/core/database/tables/currencies.dart';
 import 'package:finanseapp/core/database/tables/exchange_rates.dart';
 import 'package:finanseapp/core/database/tables/goal_assets.dart';
@@ -51,7 +53,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x464E4150;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 8;
+const appDatabaseSchemaVersion = 9;
 
 /// Схема v1 FinanseApp (data_schema).
 ///
@@ -79,6 +81,7 @@ const appDatabaseSchemaVersion = 8;
     RecurringCashflowRules,
     InvestmentLockedAmounts,
     Notifications,
+    CbrKeyRates,
   ],
   daos: [
     AssetsDao,
@@ -92,6 +95,7 @@ const appDatabaseSchemaVersion = 8;
     SettingsDao,
     AuditDao,
     NotificationsDao,
+    CbrKeyRatesDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -180,6 +184,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 8) {
         // Цвет банка/брокера (26.1).
         await m.addColumn(subgroups, subgroups.colorKey);
+      }
+      if (from < 9) {
+        // Ключевые ставки ЦБ РФ для налога на вклады (26.7).
+        await m.createTable(cbrKeyRates);
       }
     },
     beforeOpen: (details) async {

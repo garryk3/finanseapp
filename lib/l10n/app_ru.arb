@@ -2769,9 +2769,9 @@
   "@dashboardTaxInfoTitle": {
     "description": "Заголовок инфо-диалога о расчёте налога."
   },
-  "dashboardTaxInfoBody": "Налог = сумма процентов по вкладам с 1 января по сегодня × ставка / 100. Ставка по умолчанию 13 %, её можно изменить, если у вас другая.",
+  "dashboardTaxInfoBody": "Налог = (проценты по вкладам за год − необлагаемый лимит) × ставка / 100, если проценты превышают лимит. Лимит = 1 000 000 ₽ × максимальная ключевая ставка ЦБ РФ, действовавшая на 1-е число каждого месяца года. Расчёт — для налоговых резидентов РФ; вклады со ставкой ≤1 %, эскроу и иностранные банки не выделяются. Ставка налога задаётся вручную (по умолчанию 13 %).",
   "@dashboardTaxInfoBody": {
-    "description": "Формула расчёта предполагаемого налога (D21.6/X4)."
+    "description": "Формула расчёта предполагаемого налога с лимитом по ключевой ставке ЦБ (D21.6/X4, 26.7)."
   },
   "dashboardQuickActions": "Быстрые действия",
   "@dashboardQuickActions": {
@@ -2914,16 +2914,24 @@
   "@notificationsAccountOverdue": {
     "description": "Уведомление о просроченном счёте (23.11).",
     "placeholders": {
-      "name": {"type": "String"},
-      "date": {"type": "String"}
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "notificationsAccountEndingSoon": "Срок счёта «{name}» истекает {date}",
   "@notificationsAccountEndingSoon": {
     "description": "Уведомление о скором окончании срока счёта (23.11).",
     "placeholders": {
-      "name": {"type": "String"},
-      "date": {"type": "String"}
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "notificationsAutoOperationTitle": "Автооперация",
@@ -2938,7 +2946,9 @@
   "@notificationsAutoOperationPending": {
     "description": "Уведомление об отложенной автооперации (23.11).",
     "placeholders": {
-      "reason": {"type": "String"}
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "notificationsPendingRateUnavailable": "нет курса",
@@ -2965,7 +2975,9 @@
   "@notificationsGoalReached": {
     "description": "Уведомление о достигнутой цели (23.11).",
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "dashboardCashflowDifferenceTitle": "Доходы и расходы за 3 месяца",
@@ -3567,5 +3579,95 @@
   "transferDeleteConflict": "Перевод уже удалён или повреждён. Обновите журнал.",
   "@transferDeleteConflict": {
     "description": "Конфликт при удалении перевода."
+  },
+  "dashboardTaxKeyRateUnavailable": "Не удалось рассчитать: нет ставки ЦБ",
+  "@dashboardTaxKeyRateUnavailable": {
+    "description": "Inline-состояние блока налога, когда не загружена ключевая ставка ЦБ (26.7)."
+  },
+  "dashboardTaxKeyRateValue": "Ключевая ставка ЦБ: {rate}% · лимит {limit}",
+  "@dashboardTaxKeyRateValue": {
+    "description": "Строка с ключевой ставкой ЦБ и необлагаемым лимитом в блоке налога (26.7).",
+    "placeholders": {
+      "rate": {
+        "type": "String",
+        "example": "16"
+      },
+      "limit": {
+        "type": "String",
+        "example": "160 000,00 ₽"
+      }
+    }
+  },
+  "settingsKeyRatesTitle": "Ключевые ставки ЦБ",
+  "@settingsKeyRatesTitle": {
+    "description": "Пункт настроек для просмотра/редактирования ставок ЦБ (26.7)."
+  },
+  "settingsKeyRatesSubtitle": "Загруженные ставки для расчёта налога",
+  "@settingsKeyRatesSubtitle": {
+    "description": "Подпись пункта ставок ЦБ в настройках (26.7)."
+  },
+  "keyRatesTitle": "Ключевые ставки ЦБ",
+  "@keyRatesTitle": {
+    "description": "Заголовок экрана ключевых ставок ЦБ (26.7)."
+  },
+  "keyRatesExplanation": "Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.",
+  "@keyRatesExplanation": {
+    "description": "Пояснение на экране ключевых ставок ЦБ (26.7)."
+  },
+  "keyRatesEmptyTitle": "Ставок ЦБ пока нет",
+  "@keyRatesEmptyTitle": {
+    "description": "Пустое состояние экрана ключевых ставок (26.7)."
+  },
+  "keyRatesEmptyMessage": "Подключитесь к интернету для загрузки или добавьте ставку вручную.",
+  "@keyRatesEmptyMessage": {
+    "description": "Пустое состояние экрана ключевых ставок (26.7)."
+  },
+  "keyRatesAdd": "Добавить ставку",
+  "@keyRatesAdd": {
+    "description": "Кнопка ручного добавления ключевой ставки (26.7)."
+  },
+  "keyRatesEditTitle": "Ставка на {date}",
+  "@keyRatesEditTitle": {
+    "description": "Заголовок диалога редактирования ставки (26.7).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "01.01.2026"
+      }
+    }
+  },
+  "keyRatesAddTitle": "Новая ставка ЦБ",
+  "@keyRatesAddTitle": {
+    "description": "Заголовок диалога добавления ставки (26.7)."
+  },
+  "keyRatesDateLabel": "Дата",
+  "@keyRatesDateLabel": {
+    "description": "Поле даты ставки ЦБ (26.7)."
+  },
+  "keyRatesRateLabel": "Ключевая ставка, %",
+  "@keyRatesRateLabel": {
+    "description": "Поле значения ключевой ставки (26.7)."
+  },
+  "keyRatesRateInvalid": "Введите положительное число",
+  "@keyRatesRateInvalid": {
+    "description": "Ошибка значения ключевой ставки (26.7)."
+  },
+  "keyRatesSaved": "Ставка сохранена",
+  "@keyRatesSaved": {
+    "description": "Тост сохранения ключевой ставки (26.7)."
+  },
+  "keyRatesSourceManual": "Вручную",
+  "@keyRatesSourceManual": {
+    "description": "Источник ключевой ставки: введена вручную (26.7)."
+  },
+  "keyRatesPercentValue": "{rate}%",
+  "@keyRatesPercentValue": {
+    "description": "Значение ключевой ставки в списке (26.7).",
+    "placeholders": {
+      "rate": {
+        "type": "String",
+        "example": "16"
+      }
+    }
   }
 }

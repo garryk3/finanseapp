@@ -14,6 +14,7 @@ import 'package:finanseapp/core/features/settings/domain/display_settings_reposi
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
+import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -37,6 +38,8 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
       .get<RecurringCatchupService>();
   late final RateRefreshService _rateRefresh = widget.locator
       .get<RateRefreshService>();
+  late final KeyRateRefreshService _keyRateRefresh = widget.locator
+      .get<KeyRateRefreshService>();
   EffectCleanup? _rateCleanup;
   Timer? _dateChangeTimer;
 
@@ -95,6 +98,11 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
       await _rateRefresh.refreshToday();
     } on Exception {
       // Следующая попытка — на `resumed`, смене даты или вручную.
+    }
+    try {
+      await _keyRateRefresh.refreshIfNeeded();
+    } on Exception {
+      // Ставка ЦБ не критична для UI: покажем состояние в блоке налога.
     }
   }
 

@@ -68,12 +68,12 @@ class DashboardTaxEstimate extends StatelessWidget {
         semanticsLabel: '${l10n.dashboardTaxTitle}: $formattedTax',
       );
     } else {
-      value = AppText(
-        error == DomainErrorCode.rateUnavailable
-            ? l10n.dashboardTaxRateUnavailable
-            : l10n.dashboardNetWorthUnavailable,
-        style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant),
-      );
+      value = AppText(switch (error) {
+        DomainErrorCode.rateUnavailable => l10n.dashboardTaxRateUnavailable,
+        DomainErrorCode.keyRateUnavailable =>
+          l10n.dashboardTaxKeyRateUnavailable,
+        _ => l10n.dashboardNetWorthUnavailable,
+      }, style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant));
     }
 
     final left = Column(
@@ -100,6 +100,14 @@ class DashboardTaxEstimate extends StatelessWidget {
             ],
           ),
         ],
+        if (estimate != null)
+          AppText(
+            l10n.dashboardTaxKeyRateValue(
+              formatKeyRatePercent(estimate.maxKeyRatePercent),
+              formatMoney(estimate.nonTaxableLimit),
+            ),
+            style: secondary,
+          ),
         const SizedBox(height: AppSpacing.xs),
         AppText(l10n.dashboardTaxRateValue(ratePercent), style: secondary),
       ],
@@ -131,7 +139,22 @@ class DashboardTaxEstimate extends StatelessWidget {
       context: context,
       builder: (context) => AppDialog(
         title: AppText(l10n.dashboardTaxInfoTitle),
-        content: AppText(l10n.dashboardTaxInfoBody),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppText(l10n.dashboardTaxInfoBody),
+            if (estimate case final value?) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppText(
+                l10n.dashboardTaxKeyRateValue(
+                  formatKeyRatePercent(value.maxKeyRatePercent),
+                  formatMoney(value.nonTaxableLimit),
+                ),
+              ),
+            ],
+          ],
+        ),
         scrollable: true,
         actions: [
           AppButton(
