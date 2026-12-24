@@ -117,10 +117,13 @@ class DashboardTaxEstimate extends StatelessWidget {
             error == DomainErrorCode.keyRateUnavailable &&
             onEnterKeyRates != null) ...[
           const SizedBox(height: AppSpacing.xs),
-          AppButton(
-            label: l10n.dashboardTaxKeyRateAction,
-            variant: AppButtonVariant.text,
-            onPressed: onEnterKeyRates,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: l10n.dashboardTaxKeyRateAction,
+              variant: AppButtonVariant.text,
+              onPressed: onEnterKeyRates,
+            ),
           ),
         ],
         const SizedBox(height: AppSpacing.xs),

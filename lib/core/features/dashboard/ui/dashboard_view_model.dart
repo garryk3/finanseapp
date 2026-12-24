@@ -718,10 +718,13 @@ class DashboardViewModel {
       var fractionDigits = 2;
       if (baseInfo != null) {
         fractionDigits = baseInfo.fractionDigits;
-        if (!baseInfo.isRub) {
+        // Курс нужен только для ненулевой базы: без процентов блок скрыт и
+        // не должен превращаться в ошибку курса (22.10).
+        if (!baseInfo.isRub && !base.isZero) {
           final resolved = await _resolveRates({baseInfo.code});
           if (_disposed || token != _taxToken) return;
           rateToRub = resolved.rates[baseInfo.code]!;
+          stale = _laterNullable(stale, resolved.stale);
         }
       }
       if (_disposed || token != _taxToken) return;

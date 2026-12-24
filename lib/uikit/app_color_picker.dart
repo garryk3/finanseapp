@@ -148,6 +148,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
     final scheme = theme.colorScheme;
     final color = _selected.toColor();
     final hex = colorToHex(color).toUpperCase();
+    final showDefault = !widget.persistUnchanged && !_changed;
     return AppDialog(
       title: AppText(widget.title),
       scrollable: true,
@@ -167,7 +168,10 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              AppText(hex, style: theme.textTheme.titleSmall),
+              AppText(
+                showDefault ? widget.defaultHint : hex,
+                style: theme.textTheme.titleSmall,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

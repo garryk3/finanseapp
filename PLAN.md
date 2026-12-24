@@ -308,6 +308,11 @@
   `lib/core/features/cashflow/ui/cashflow_screen.dart`,
   `lib/core/features/transactions/ui/transactions_screen.dart`,
   `lib/core/features/currencies/ui/exchange_rate_history_screen.dart`,
+  `lib/core/features/currencies/ui/currencies_screen.dart`,
+  `lib/core/features/recurring/ui/recurring_rules_screen.dart`,
+  `lib/core/features/assets/ui/assets_screen.dart`,
+  `lib/core/features/categories/ui/categories_screen.dart`,
+  `lib/core/features/references/ui/subgroups_screen.dart`,
   `lib/uikit/design/primitives.md`, `lib/uikit/design/patterns.md`.
   Test: `test/uikit/scroll_aware_header_test.dart`.
 - **DoD:** общий DoD; при скрытии шапки место не остаётся фиксированным —
