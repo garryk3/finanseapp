@@ -54,13 +54,22 @@ final class KeyRateRefreshService {
   }
 
   /// Ставка за текущий месяц есть и данных достаточно для расчёта года:
-  /// на 1-е число каждого прошедшего месяца есть действующая ставка.
+  /// на 1-е число каждого прошедшего месяца есть действующая ставка либо
+  /// есть ручная ставка текущего года (27.3) — она действует для месяцев до
+  /// своей даты.
   Future<bool> _hasRequiredData(LocalDate today) async {
     if (!await repository.hasRateInMonth(today)) return false;
     for (var month = 1; month <= today.month; month++) {
       final first = LocalDate(today.year, month, 1);
-      if (await repository.findLatestOnOrBefore(first) == null) return false;
+      if (await repository.findLatestOnOrBefore(first) == null) break;
+      if (month == today.month) return true;
     }
-    return true;
+    final rates = await repository.getAll();
+    final lastDay = DateTime.utc(today.year, today.month + 1, 0).day;
+    final periodEnd = LocalDate(today.year, today.month, lastDay);
+    return rates.any(
+      (rate) =>
+          rate.date.year == today.year && rate.date.compareTo(periodEnd) <= 0,
+    );
   }
 }
