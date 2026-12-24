@@ -66,10 +66,6 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
       // Детализация аналитики — L3 под аналитикой: крошки (22.46).
       breadcrumbs: [
         AppBreadcrumbItem(
-          label: l10n.navMore,
-          onTap: () => context.go(AppRoutes.more),
-        ),
-        AppBreadcrumbItem(
           label: l10n.analyticsTitle,
           onTap: () => context.go(AppRoutes.analytics),
         ),

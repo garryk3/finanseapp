@@ -138,6 +138,10 @@
   "@navAssets": {
     "description": "Пункт навигации: активы."
   },
+  "navAnalytics": "Аналитика",
+  "@navAnalytics": {
+    "description": "Пункт навигации: аналитика (26.3)."
+  },
   "navGoals": "Цели",
   "@navGoals": {
     "description": "Пункт навигации: финансовые цели."

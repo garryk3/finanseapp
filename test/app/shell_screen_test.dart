@@ -65,9 +65,9 @@ void main() {
       of: bar,
       matching: find.byType(shadcn.NavigationItem),
     );
-    expect(items, findsNWidgets(5));
-    // Пять иконок без подписей помещаются в 320dp/1.3 без overflow.
-    for (var i = 0; i < 5; i++) {
+    expect(items, findsNWidgets(6));
+    // Шесть иконок без подписей помещаются в 320dp/1.3 без overflow.
+    for (var i = 0; i < 6; i++) {
       final itemRect = tester.getRect(items.at(i));
       expect(itemRect.left, greaterThanOrEqualTo(barRect.left - 0.5));
       expect(itemRect.right, lessThanOrEqualTo(barRect.right + 0.5));
@@ -78,7 +78,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('360dp: пять пунктов с tooltip, без текстовых подписей (24.1)', (
+  testWidgets('360dp: шесть пунктов с tooltip, без текстовых подписей (24.1)', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -99,6 +99,7 @@ void main() {
       l10n.navDashboard,
       l10n.navOperations,
       l10n.navAssets,
+      l10n.navAnalytics,
       l10n.navGoals,
       l10n.navMore,
     ]) {
@@ -134,6 +135,7 @@ void main() {
       l10n.navDashboard,
       l10n.navOperations,
       l10n.navAssets,
+      l10n.navAnalytics,
       l10n.navGoals,
       l10n.navMore,
     ];
@@ -150,11 +152,11 @@ void main() {
       of: bar,
       matching: find.byType(shadcn.NavigationItem),
     );
-    expect(items, findsNWidgets(5));
+    expect(items, findsNWidgets(6));
     final scheme = AppTheme.of(tester.element(bar)).colorScheme;
-    final before = [for (var i = 0; i < 5; i++) tester.getRect(items.at(i))];
+    final before = [for (var i = 0; i < 6; i++) tester.getRect(items.at(i))];
 
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 6; i++) {
       expect(find.byTooltip(labels[i]), findsOneWidget, reason: labels[i]);
       await tester.tap(items.at(i));
       await tester.pumpAndSettle();
@@ -165,7 +167,7 @@ void main() {
           )
           .toList();
       expect(activeIcons.single.color, scheme.primary, reason: labels[i]);
-      for (var j = 0; j < 5; j++) {
+      for (var j = 0; j < 6; j++) {
         final rect = tester.getRect(items.at(j));
         expect(rect.left, closeTo(before[j].left, 0.5), reason: labels[j]);
         expect(rect.top, closeTo(before[j].top, 0.5), reason: labels[j]);

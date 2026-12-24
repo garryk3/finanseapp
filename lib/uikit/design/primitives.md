@@ -538,7 +538,7 @@ lazy list и не используется как замена первично�
   tap/focus/disabled/pending callbacks проходят ровно один раз.
 - Dialog/sheet/тост открываются/закрываются, title/action Semantics доступны.
 - NavigationBar отражает selection и вызывает callback; только иконки без подписей,
-  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; пять пунктов
+  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; шесть пунктов
   при 320dp и 1.3 не overflow; на всех ширинах (включая >=600dp) bar снизу, без rail;
   floatingFooter, контент под баром, FAB над баром.
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.
