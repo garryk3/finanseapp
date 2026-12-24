@@ -26,6 +26,7 @@ import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_popup_menu.dart';
+import 'package:finanseapp/uikit/app_refresh_indicator.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_snack_bar.dart';
 import 'package:finanseapp/uikit/app_section.dart';
@@ -111,6 +112,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ? l10n.currenciesRefreshUpToDate
           : l10n.currenciesRefreshDone(report.refreshed),
     );
+  }
+
+  /// Pull-to-refresh Главной (27.2): обновляет курсы/ставку и пересчитывает
+  /// блоки; ошибка сети по валютам — тостом, как у ручного обновления курсов.
+  Future<void> _onRefresh(AppLocalizations l10n, DashboardViewModel vm) async {
+    final RateRefreshReport? report;
+    try {
+      report = await vm.refresh();
+    } on Exception {
+      if (!mounted) return;
+      showAppSnackBar(context, message: l10n.errorStateMessage, isError: true);
+      return;
+    }
+    if (!mounted || report == null) return;
+    if (report.hasFailures) {
+      showAppSnackBar(
+        context,
+        message: l10n.currenciesRefreshFailed(report.failures.length),
+        isError: true,
+      );
+    }
   }
 
   @override
@@ -366,30 +388,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final gap = width >= AppSpacing.twoColumnBreakpoint
             ? AppSpacing.md
             : AppSpacing.sm;
-        return SingleChildScrollView(
-          // FAB (24.13) и плавающий нижний бар (24.1): единый
-          // AppBottomInset добавляет высоту бара + запас под FAB + зазор 24
-          // (25.5), последний блок остаётся над ними.
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: AppBottomInset(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSpacing.contentMaxWidth,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screenPadding(width),
+        return AppRefreshIndicator(
+          onRefresh: () => _onRefresh(l10n, vm),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            // FAB (24.13) и плавающий нижний бар (24.1): единый
+            // AppBottomInset добавляет высоту бара + запас под FAB + зазор 24
+            // (25.5), последний блок остаётся над ними.
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: AppBottomInset(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.contentMaxWidth,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < blocks.length; i++) ...[
-                        if (i > 0) SizedBox(height: gap),
-                        blocks[i],
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screenPadding(width),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < blocks.length; i++) ...[
+                          if (i > 0) SizedBox(height: gap),
+                          blocks[i],
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
