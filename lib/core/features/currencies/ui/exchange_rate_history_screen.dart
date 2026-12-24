@@ -87,27 +87,24 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
           AppBreadcrumbItem(label: l10n.ratesHistoryTitle),
         ],
       ),
-      body: AppScrollAwareArea(
-        builder: (context, scroll) => Column(
+      body: AppScrollAwareSection(
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: AppText(
+            l10n.ratesHistoryExplanation,
+            style: AppTheme.of(context).textTheme.bodyMedium.copyWith(
+              color: AppTheme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppScrollAwareHeader(
-              controller: scroll,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.sm,
-                ),
-                child: AppText(
-                  l10n.ratesHistoryExplanation,
-                  style: AppTheme.of(context).textTheme.bodyMedium.copyWith(
-                    color: AppTheme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
             Expanded(
               child: SignalBuilder(
                 builder: (context) => switch (_viewModel.state.value) {
