@@ -8,6 +8,7 @@ import 'package:finanseapp/core/features/analytics/ui/category_totals_section.da
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
+import 'package:finanseapp/uikit/app_pie_chart.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
@@ -263,6 +264,39 @@ void main() {
 
     expect(find.text('Продукты (25%)'), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
+  });
+
+  testWidgets('27.5: круговая диаграмма выше списка, цвета строк совпадают', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        l10n: l10n,
+        totals: totals,
+        categories: categories,
+        cashflowKind: CashflowKind.expense,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final pie = tester.widget<AppPieChart>(find.byType(AppPieChart));
+    expect(pie.slices.map((s) => s.label), ['Транспорт', 'Продукты']);
+    expect(pie.slices.map((s) => s.percentText), ['75%', '25%']);
+    expect(pie.slices[0].color, isNot(pie.slices[1].color));
+
+    final pieRect = tester.getRect(find.byType(AppPieChart));
+    final firstRow = tester.getRect(find.text('Транспорт (75%)'));
+    expect(pieRect.bottom, lessThanOrEqualTo(firstRow.top));
+
+    // Иконки строк окрашены теми же цветами, что и сектора (по порядку).
+    final icons = tester
+        .widgetList<Icon>(find.byIcon(shadcn.LucideIcons.trendingDown))
+        .toList();
+    expect(icons, hasLength(2));
+    expect(icons[0].color, pie.slices[0].color);
+    expect(icons[1].color, pie.slices[1].color);
+    final label = tester.widget<Text>(find.text('Транспорт (75%)'));
+    expect(label.style?.color, pie.slices[0].color);
   });
 
   testWidgets('иконка категории окрашена её цветом', (tester) async {

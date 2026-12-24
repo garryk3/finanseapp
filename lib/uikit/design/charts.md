@@ -49,6 +49,18 @@ class AppChartLegendItem {
   final bool dashed;
   final IconData? markerIcon;
 }
+
+class AppPieSlice {
+  const AppPieSlice({
+    required this.id, required this.label, required this.value,
+    required this.percentText, required this.color,
+  });
+  final Object id;
+  final String label;
+  final double value;
+  final String percentText;
+  final Color color;
+}
 ```
 
 Points сортируются по x в presentation mapper. Пустой список — AppEmptyState вне chart;
@@ -106,7 +118,24 @@ class AppCashflowChart extends StatelessWidget {
   final String accessibleSummary;
   final ValueChanged<AppCashflowBarGroup>? onGroupTap;
 }
+
+class AppPieChart extends StatelessWidget {
+  const AppPieChart({
+    super.key, required this.slices, required this.accessibleSummary,
+    this.size = 180,
+  });
+  final List<AppPieSlice> slices;
+  final String accessibleSummary;
+  final double size;
+}
 ```
+
+`AppPieChart` (27.5) — круговая диаграмма долей категорий: проценты выводятся
+на секторах (`percentText`), цвета секторов совпадают с цветами строк списка
+категорий (пользовательский `colorKey` либо детерминированная палитра
+`ChartSeriesColors.categoryPalette`). Нулевые/пустые сектора скрывают
+диаграмму; текстовая альтернатива (`appPieChartSummary`) содержит категории и
+проценты, canvas исключён из Semantics.
 
 `accessibleSummary` — полная русская строка с period, последним/min/max значением и
 направлением. Текстовая альтернатива: для net worth — expand/collapsed text table или

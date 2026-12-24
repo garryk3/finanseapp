@@ -275,8 +275,9 @@ Future<void> _pump(
   WidgetTester tester,
   AnalyticsViewModel viewModel, {
   double width = 1000,
+  double height = 1800,
 }) async {
-  tester.view.physicalSize = Size(width, 1800);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -553,7 +554,7 @@ void main() {
       queries,
       categories: [incomeCategory, expenseCategory],
     );
-    await _pump(tester, vm);
+    await _pump(tester, vm, height: 2600);
 
     // Вид денежного потока — сегмент-селект (22.36).
     Finder cashflowKindSegment(String label) => find.descendant(

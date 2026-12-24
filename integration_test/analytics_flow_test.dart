@@ -18,10 +18,7 @@ void main() {
   ) async {
     final l10n = await loadL10n();
     final locator = await pumpApp(tester);
-    await openMore(tester, l10n);
-
-    await tester.tap(find.text(l10n.analyticsTitle));
-    await tester.pumpAndSettle();
+    await openAnalytics(tester, l10n);
 
     expect(find.text(l10n.analyticsTitle), findsWidgets);
     expect(find.text(l10n.analyticsNoAssetsTitle), findsOneWidget);
@@ -59,31 +56,36 @@ void main() {
       ),
     );
     final locator = await pumpApp(tester, database: db);
-    await openMore(tester, l10n);
-    await tester.tap(find.text(l10n.analyticsTitle));
-    await tester.pumpAndSettle();
+    await openAnalytics(tester, l10n);
 
     expect(find.text(l10n.analyticsCashflowTitle), findsOneWidget);
+    final vertical = find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    );
     await tester.scrollUntilVisible(
       find.text(l10n.analyticsCategoriesTitle),
       400,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: vertical,
     );
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
-    await tester.drag(
-      find.text(l10n.analyticsCategoriesTitle),
-      const Offset(0, -300),
+    await tester.scrollUntilVisible(
+      find.textContaining(incomeCategoryName),
+      200,
+      scrollable: vertical,
     );
+    expect(find.textContaining(incomeCategoryName), findsOneWidget);
+    // Поднимаемся к фильтру вида денежного потока.
+    tester.state<ScrollableState>(vertical.first).position.jumpTo(0);
     await tester.pumpAndSettle();
-    expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsOneWidget);
     final incomeTab = find.descendant(
-      of: find.byType(AppSegmentedControl<CashflowKind>),
+      of: find.byType(AppSegmentedControl<CashflowKind?>),
       matching: find.text(l10n.analyticsCashflowIncome),
     );
     expect(incomeTab, findsOneWidget);
     await tester.tap(incomeTab);
     await tester.pumpAndSettle();
-    expect(find.text(incomeCategoryName), findsOneWidget);
+    expect(find.textContaining(incomeCategoryName), findsOneWidget);
     expect(find.text(l10n.analyticsNoAssetsTitle), findsNothing);
 
     await shutdownApp(tester, locator);

@@ -3,6 +3,7 @@
 // (см. AGENTS.md «Сырые Material-виджеты», CI-гейты).
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/chart_series_colors.dart';
 
 final RegExp _hexColorPattern = RegExp(r'^#([0-9a-fA-F]{6})$');
 
@@ -33,3 +34,17 @@ Color resolveEntityColor(BuildContext context, String? colorKey) {
 /// Совместимый алиас резолвера цвета категории.
 Color resolveCategoryColor(BuildContext context, String? colorKey) =>
     resolveEntityColor(context, colorKey);
+
+/// Цвет категории для диаграммы и строки списка (27.5): явный
+/// пользовательский/legacy `colorKey`, иначе — цвет из палитры по индексу.
+Color resolveCategoryPaletteColor(
+  BuildContext context,
+  String? colorKey,
+  int index,
+) {
+  if (colorKey != null && colorKey.trim().isNotEmpty) {
+    return resolveEntityColor(context, colorKey);
+  }
+  final palette = ChartSeriesColors.categoryPalette(context);
+  return palette[index % palette.length];
+}
