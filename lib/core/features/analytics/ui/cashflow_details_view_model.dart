@@ -10,7 +10,9 @@ import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart'
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
+import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
+import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
@@ -30,12 +32,16 @@ final class CashflowDetailsViewModel {
     required this.currencyRepository,
     required this.rateRepository,
     required this.now,
+    this.categoryRepository,
   });
 
   final AnalyticsQueries queries;
   final SettingsRepository settingsRepository;
   final CurrencyRepository currencyRepository;
   final ExchangeRateRepository rateRepository;
+
+  /// Справочник категорий для окраски унаследованного фильтра категории.
+  final CategoryRepository? categoryRepository;
 
   /// Провайдер «сегодня»: период считается актуальным при каждом reload.
   final LocalDate Function() now;
@@ -67,6 +73,7 @@ final class CashflowDetailsViewModel {
       );
   final Signal<CashflowKind?> cashflowKind = signal(null);
   final Signal<int?> categoryId = signal(null);
+  final Signal<CashflowCategory?> category = signal(null);
   final Signal<List<CashflowPeriodPoint>> points = signal(const []);
   final Signal<CashflowSummary?> summary = signal(null);
   final Signal<Currency?> baseCurrency = signal(null);
@@ -156,9 +163,27 @@ final class CashflowDetailsViewModel {
         kind: cashflowKind.value,
         categoryId: categoryId.value,
       );
+      CashflowCategory? selectedCategory;
+      final repo = categoryRepository;
+      final id = categoryId.value;
+      if (repo != null && id != null) {
+        final income = await repo
+            .watchByKind(CashflowKind.income, includeArchived: true)
+            .first;
+        final expense = await repo
+            .watchByKind(CashflowKind.expense, includeArchived: true)
+            .first;
+        for (final item in [...income, ...expense]) {
+          if (item.id == id) {
+            selectedCategory = item;
+            break;
+          }
+        }
+      }
       final cashflowSummary = await queries.cashflow(filter);
       final series = await queries.cashflowSeries(filter);
       if (_disposed || request != _requestId) return;
+      category.value = selectedCategory;
       baseCurrency.value = base;
       currencies.value = {
         for (final currency in currencyList) currency.code: currency,

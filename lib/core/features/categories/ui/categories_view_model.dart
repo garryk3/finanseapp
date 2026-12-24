@@ -44,19 +44,23 @@ class CategoriesViewModel {
     CashflowCategoryDraft(kind: kind.value, name: name),
   );
 
-  Future<Result<void>> rename(CashflowCategory category, String name) =>
-      CategoryCommands.update(
-        repository,
-        CashflowCategory(
-          id: category.id,
-          kind: category.kind,
-          name: name,
-          isPreset: category.isPreset,
-          colorKey: category.colorKey,
-          iconKey: category.iconKey,
-          archivedAt: category.archivedAt,
-        ),
-      );
+  Future<Result<void>> rename(
+    CashflowCategory category,
+    String name, {
+    String? colorKey,
+  }) => CategoryCommands.update(
+    repository,
+    CashflowCategory(
+      id: category.id,
+      kind: category.kind,
+      name: name,
+      isPreset: category.isPreset,
+      isDepositInterest: category.isDepositInterest,
+      colorKey: colorKey ?? category.colorKey,
+      iconKey: category.iconKey,
+      archivedAt: category.archivedAt,
+    ),
+  );
 
   Future<Result<void>> archive(int id) =>
       CategoryCommands.archive(repository, id);

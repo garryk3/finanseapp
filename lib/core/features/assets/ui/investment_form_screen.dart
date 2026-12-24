@@ -20,6 +20,7 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -260,7 +261,12 @@ class _InvestmentFormScreenState extends State<InvestmentFormScreen> {
                       value: _brokerId,
                       items: [
                         for (final broker in vm.brokers.value)
-                          AppSelectItem(value: broker.id, label: broker.name),
+                          AppSelectItem(
+                            value: broker.id,
+                            label: broker.name,
+                            icon: shadcn.LucideIcons.chartLine,
+                            colorKey: broker.colorKey,
+                          ),
                       ],
                       onChanged: (value) => setState(() {
                         _brokerId = value;

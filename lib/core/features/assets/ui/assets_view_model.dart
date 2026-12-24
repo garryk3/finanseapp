@@ -8,6 +8,8 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/analytics/logic/net_worth_calculator.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_resolver.dart';
@@ -24,6 +26,7 @@ class AssetsViewModel {
     required this.settingsRepository,
     required this.rateRepository,
     required this.today,
+    this.subgroupRepository,
   });
 
   final AssetRepository repository;
@@ -31,6 +34,9 @@ class AssetsViewModel {
   final SettingsRepository settingsRepository;
   final ExchangeRateRepository rateRepository;
   final LocalDate today;
+
+  /// Цвета банков/брокеров для иконок активов; null — без окрашивания.
+  final SubgroupRepository? subgroupRepository;
 
   final Signal<ViewState<List<AssetSnapshot>>> state = signal(
     const ViewLoading(),
@@ -47,9 +53,13 @@ class AssetsViewModel {
 
   final Map<String, Decimal> _rateCache = {};
   List<AssetSnapshot> _all = const [];
+  final Map<int, String?> _bankColors = {};
+  final Map<int, String?> _brokerColors = {};
   StreamSubscription<List<AssetSnapshot>>? _subscription;
   StreamSubscription<Currency>? _baseSubscription;
   StreamSubscription<List<Currency>>? _currencySubscription;
+  StreamSubscription<List<Subgroup>>? _bankSubscription;
+  StreamSubscription<List<Subgroup>>? _brokerSubscription;
   bool _disposed = false;
   bool _referencesReady = false;
   bool _hasData = false;
@@ -69,6 +79,7 @@ class AssetsViewModel {
       currencies.value = {for (final currency in list) currency.code: currency};
       _emit();
     }, onError: (Object _) {});
+    _subscribeSubgroups();
     _subscription = repository
         .watchAll(includeArchived: true)
         .listen(
@@ -79,6 +90,33 @@ class AssetsViewModel {
           },
         );
   }
+
+  void _subscribeSubgroups() {
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
+    final repo = subgroupRepository;
+    if (repo == null) return;
+    void apply(Map<int, String?> target, List<Subgroup> list) {
+      target
+        ..clear()
+        ..addEntries(list.map((s) => MapEntry(s.id, s.colorKey)));
+      _emit();
+    }
+
+    _bankSubscription = repo
+        .watchByKind(SubgroupKind.bank)
+        .listen((list) => apply(_bankColors, list), onError: (Object _) {});
+    _brokerSubscription = repo
+        .watchByKind(SubgroupKind.broker)
+        .listen((list) => apply(_brokerColors, list), onError: (Object _) {});
+  }
+
+  /// colorKey банка/брокера актива; null — цвет не задан.
+  String? assetColorKey(Asset asset) => switch (asset) {
+    AccountAsset(:final bankId) => _bankColors[bankId],
+    InvestmentAsset(:final brokerId) => _brokerColors[brokerId],
+    _ => null,
+  };
 
   Future<void> _loadReferences() async {
     try {
@@ -240,10 +278,14 @@ class AssetsViewModel {
       if (_subscription != null) _subscription!.cancel(),
       if (_baseSubscription != null) _baseSubscription!.cancel(),
       if (_currencySubscription != null) _currencySubscription!.cancel(),
+      if (_bankSubscription != null) _bankSubscription!.cancel(),
+      if (_brokerSubscription != null) _brokerSubscription!.cancel(),
     ];
     _subscription = null;
     _baseSubscription = null;
     _currencySubscription = null;
+    _bankSubscription = null;
+    _brokerSubscription = null;
     return Future.wait(pending);
   }
 

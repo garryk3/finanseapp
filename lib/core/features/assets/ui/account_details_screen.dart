@@ -25,7 +25,9 @@ import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_list_tile.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -145,6 +147,36 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if ((isAccount || isInvestment) &&
+                  vm.subgroupName.value != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      AppIcon(
+                        isAccount
+                            ? shadcn.LucideIcons.landmark
+                            : shadcn.LucideIcons.chartLine,
+                        size: 18,
+                        color: resolveEntityColor(
+                          context,
+                          vm.subgroupColorKey.value,
+                        ),
+                        semanticLabel: null,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: AppText(
+                          vm.subgroupName.value!,
+                          style: AppTheme.of(context).textTheme.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               AppSummaryCard(
                 title: isAccount
                     ? l10n.accountBalanceLabel
