@@ -10,16 +10,18 @@ import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_chip.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
+import 'package:finanseapp/uikit/app_pie_chart.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
-/// Итоги cashflow по категориям с долей от доходов/расходов (9.4, 26.4).
+/// Итоги cashflow по категориям с долей от доходов/расходов (9.4, 26.4, 27.4–27.5).
 ///
 /// Следует фильтру денежного потока [cashflowKind] без собственного
-/// переключателя: «Все операции» (`null`) — две раздельные группы доходов и
-/// расходов с подписями, конкретный вид — только его категории.
+/// переключателя: «Все операции» (`null`) — доходы, затем расходы; конкретный
+/// вид — только его категории. Над списком — круговая диаграмма процентов,
+/// сектора и строки списка окрашены одним детерминированным цветом.
 class CategoryTotalsSection extends StatelessWidget {
   const CategoryTotalsSection({
     super.key,
@@ -42,12 +44,14 @@ class CategoryTotalsSection extends StatelessWidget {
   /// Активный фильтр по типу cashflow; `null` — «Все операции».
   final CashflowKind? cashflowKind;
 
-  String _shareText(CategoryTotal total) {
-    if (!showShare) return '';
+  String _percentText(CategoryTotal total) {
     final share = shareOf(total);
     final percent = share * 100;
     return share > 0 && percent < 1 ? '<1%' : '${percent.round()}%';
   }
+
+  String _shareText(CategoryTotal total) =>
+      showShare ? _percentText(total) : '';
 
   List<CategoryTotal> _sortedFor(CashflowKind kind) {
     final list = [
@@ -67,7 +71,15 @@ class CategoryTotalsSection extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, CategoryTotal total) {
+  String _name(CategoryTotal total) =>
+      categories[total.categoryId]?.name ?? l10n.analyticsUnknownCategory;
+
+  Color _colorFor(BuildContext context, CategoryTotal total, int index) {
+    final category = categories[total.categoryId];
+    return resolveCategoryPaletteColor(context, category?.colorKey, index);
+  }
+
+  Widget _row(BuildContext context, CategoryTotal total, Color color) {
     final textTheme = AppTheme.of(context).textTheme;
     final category = categories[total.categoryId];
     return MergeSemantics(
@@ -76,34 +88,29 @@ class CategoryTotalsSection extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      if (category != null) ...[
-                        AppIcon(
-                          category.kind == CashflowKind.income
-                              ? shadcn.LucideIcons.trendingUp
-                              : shadcn.LucideIcons.trendingDown,
-                          size: 16,
-                          color: resolveEntityColor(context, category.colorKey),
-                          semanticLabel: null,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                      Flexible(
-                        child: AppText(
-                          _label(total),
-                          style: textTheme.bodyMedium,
-                        ),
-                      ),
-                      if (category?.archivedAt != null) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        AppChip(label: l10n.accountArchivedBadge),
-                      ],
-                    ],
+                  if (category != null) ...[
+                    AppIcon(
+                      category.kind == CashflowKind.income
+                          ? shadcn.LucideIcons.trendingUp
+                          : shadcn.LucideIcons.trendingDown,
+                      size: 16,
+                      color: color,
+                      semanticLabel: null,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
+                  Flexible(
+                    child: AppText(
+                      _label(total),
+                      style: textTheme.bodyMedium.copyWith(color: color),
+                    ),
                   ),
+                  if (category?.archivedAt != null) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    AppChip(label: l10n.accountArchivedBadge),
+                  ],
                 ],
               ),
             ),
@@ -125,21 +132,45 @@ class CategoryTotalsSection extends StatelessWidget {
   }
 
   String _label(CategoryTotal total) {
-    final name =
-        categories[total.categoryId]?.name ?? l10n.analyticsUnknownCategory;
+    final name = _name(total);
     final share = _shareText(total);
     return share.isEmpty ? name : '$name ($share)';
   }
 
-  Widget _singleKind(BuildContext context, CashflowKind kind) {
-    final sorted = _sortedFor(kind);
+  Widget _pie(BuildContext context, List<CategoryTotal> sorted) {
+    final slices = <AppPieSlice>[
+      for (var i = 0; i < sorted.length; i++)
+        AppPieSlice(
+          id: sorted[i].categoryId,
+          label: _name(sorted[i]),
+          value: sorted[i].total.minorUnits.abs().toDouble(),
+          percentText: _percentText(sorted[i]),
+          color: _colorFor(context, sorted[i], i),
+        ),
+    ];
+    return AppPieChart(
+      slices: slices,
+      accessibleSummary: appPieChartSummary(
+        l10n.analyticsCategoriesTitle,
+        slices,
+      ),
+    );
+  }
+
+  Widget _group(
+    BuildContext context,
+    CashflowKind kind,
+    List<CategoryTotal> sorted,
+  ) {
+    if (sorted.isEmpty) return _emptyMessage(context, kind);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (sorted.isEmpty)
-          _emptyMessage(context, kind)
-        else
-          for (final total in sorted) _row(context, total),
+        const SizedBox(height: AppSpacing.xs),
+        _pie(context, sorted),
+        const SizedBox(height: AppSpacing.sm),
+        for (var i = 0; i < sorted.length; i++)
+          _row(context, sorted[i], _colorFor(context, sorted[i], i)),
       ],
     );
   }
@@ -162,13 +193,10 @@ class CategoryTotalsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (filterKind != null)
-            _singleKind(context, filterKind)
-          else
-            for (var i = 0; i < groups.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.sm),
-              for (final total in _sortedFor(groups[i])) _row(context, total),
-            ],
+          for (var i = 0; i < groups.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.lg),
+            _group(context, groups[i], _sortedFor(groups[i])),
+          ],
         ],
       ),
     );
