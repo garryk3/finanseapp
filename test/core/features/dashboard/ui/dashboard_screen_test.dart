@@ -1216,7 +1216,17 @@ void main() {
         matching: find.byType(AppInkWell),
       );
       expect(ink, findsOneWidget);
-      expect(tester.getRect(ink), lockedRect);
+      // 26.8: область ссылки — только контент без info-кнопки/тултипа.
+      final inkRect = tester.getRect(ink);
+      final infoRect = tester.getRect(
+        find.descendant(
+          of: find.byType(DashboardLockedAssets),
+          matching: find.byType(AppIconButton),
+        ),
+      );
+      expect(inkRect.contains(infoRect.center), isFalse);
+      expect(inkRect.left, greaterThanOrEqualTo(lockedRect.left));
+      expect(inkRect.right, lessThanOrEqualTo(lockedRect.right));
       expect(
         find.ancestor(
           of: ink,
