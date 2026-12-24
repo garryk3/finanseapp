@@ -548,6 +548,48 @@ final class _KeyRates implements CbrKeyRateRepository {
       throw UnimplementedError();
 }
 
+final class _MutableKeyRates implements CbrKeyRateRepository {
+  final StreamController<List<CbrKeyRate>> controller =
+      StreamController<List<CbrKeyRate>>.broadcast();
+  List<CbrKeyRate> rates = const [];
+
+  void emit(List<CbrKeyRate> next) {
+    rates = next;
+    controller.add(next);
+  }
+
+  @override
+  Stream<List<CbrKeyRate>> watchAll() => controller.stream;
+
+  @override
+  Future<List<CbrKeyRate>> getAll() async => rates;
+
+  @override
+  Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async => null;
+
+  @override
+  Future<bool> hasRateInMonth(LocalDate date) async => false;
+
+  @override
+  Future<List<CbrKeyRate>> refreshFromCbr({
+    required LocalDate from,
+    required LocalDate to,
+  }) async => rates;
+
+  @override
+  Future<CbrKeyRate> saveManual(LocalDate date, Decimal ratePercent) async {
+    final rate = CbrKeyRate(
+      id: 1,
+      date: date,
+      ratePercent: ratePercent,
+      source: ExchangeRateSource.manual,
+      fetchedAt: DateTime.now(),
+    );
+    emit([...rates, rate]);
+    return rate;
+  }
+}
+
 final class _Categories implements CategoryRepository {
   _Categories({this.depositInterestId = 1});
 
@@ -3141,6 +3183,36 @@ void main() {
     expect(vm.taxError.value, DomainErrorCode.keyRateUnavailable);
     expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
     expect(find.text(l10n.dashboardTaxKeyRateAction), findsOneWidget);
+  });
+
+  testWidgets('27.3: ручной ввод ставки пересчитывает налог на Главной', (
+    tester,
+  ) async {
+    final repository = _MutableKeyRates();
+    addTearDown(repository.controller.close);
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(350000));
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      snapshots: [_snapshot(1, _rubles(3000))],
+      keyRateRepository: repository,
+    );
+
+    expect(vm.taxError.value, DomainErrorCode.keyRateUnavailable);
+    expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
+
+    await repository.saveManual(_today, Decimal.fromInt(16));
+    await tester.pump();
+    await tester.pump();
+
+    expect(vm.taxError.value, isNull);
+    final estimate = vm.taxEstimate.value;
+    expect(estimate, isNotNull);
+    // Лимит 1 000 000 × 16% = 160 000 ₽; (350 000 − 160 000) × 13% = 24 700 ₽.
+    expect(estimate!.tax, _rubles(24700));
+    expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsNothing);
+    expect(find.text(vm.formatMoney(estimate.tax)), findsOneWidget);
   });
 
   testWidgets('налог: ошибка курса — inline, блок не исчезает', (tester) async {
