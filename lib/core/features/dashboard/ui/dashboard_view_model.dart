@@ -27,6 +27,7 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_resolver.dart';
+import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
@@ -73,6 +74,7 @@ class DashboardViewModel {
     required this.categoryRepository,
     required this.now,
     this.rateRefreshService,
+    this.keyRateRefreshService,
     this.subgroupRepository,
     this.keyRateRepository,
   });
@@ -92,6 +94,10 @@ class DashboardViewModel {
   /// Ручное обновление курсов с плашки «курс устарел» (22.26); null —
   /// кнопка неактивна (тестовые фейки без сервиса).
   final RateRefreshService? rateRefreshService;
+
+  /// Принудительное обновление ключевой ставки ЦБ по pull-to-refresh (27.2);
+  /// null — в точечных тестах ключевая ставка не обновляется из сети.
+  final KeyRateRefreshService? keyRateRefreshService;
 
   /// Цвета банков/брокеров для иконок последних операций; null — без окраски.
   final SubgroupRepository? subgroupRepository;
@@ -1100,6 +1106,49 @@ class DashboardViewModel {
     } finally {
       refreshingRates.value = false;
     }
+  }
+
+  bool _refreshing = false;
+
+  /// Pull-to-refresh Главной (27.2): принудительно обновляет курсы валют и
+  /// ключевую ставку ЦБ, затем пересчитывает все блоки без сброса экрана в
+  /// `ViewLoading` (контент остаётся на месте). Повторный запуск в полёте
+  /// игнорируется.
+  Future<RateRefreshReport?> refresh() async {
+    if (_refreshing) return null;
+    _refreshing = true;
+    try {
+      final report = await refreshRates();
+      if (_disposed) return report;
+      final keyRateService = keyRateRefreshService;
+      if (keyRateService != null) {
+        try {
+          await keyRateService.refreshIfNeeded(force: true);
+        } on Exception {
+          // Не критично: ошибка ставки видна в блоке налога.
+        }
+      }
+      if (_disposed) return report;
+      await _reloadAll();
+      return report;
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  Future<void> _reloadAll() async {
+    today.value = now();
+    _rateCache.clear();
+    _rateStaleDates.clear();
+    unawaited(_recomputeGoals());
+    await Future.wait<void>([
+      _reloadNetWorth(),
+      _reloadLocked(),
+      _reloadCashflow(),
+      _reloadCashflowDifference(),
+      _reloadSafety(),
+      _reloadTax(),
+    ]);
   }
 
   Currency currencyOf(String code) =>

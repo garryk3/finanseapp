@@ -39,6 +39,19 @@ final class TaxEstimate {
     required int year,
     required int upToMonth,
   }) {
+    // Ручная ставка текущего года (27.3) может быть одна и датирована
+    // сегодняшним днём — для месяцев до неё используем самую раннюю ставку
+    // года не позже конца upToMonth. Будущие ставки не учитываются.
+    final lastDay = DateTime.utc(year, upToMonth + 1, 0).day;
+    final periodEnd = LocalDate(year, upToMonth, lastDay);
+    CbrKeyRate? fallback;
+    for (final rate in rates) {
+      if (rate.date.year != year) continue;
+      if (rate.date.compareTo(periodEnd) > 0) continue;
+      if (fallback == null || rate.date.compareTo(fallback.date) < 0) {
+        fallback = rate;
+      }
+    }
     Decimal? max;
     for (var month = 1; month <= upToMonth; month++) {
       final first = LocalDate(year, month, 1);
@@ -49,9 +62,10 @@ final class TaxEstimate {
           applicable = rate;
         }
       }
-      if (applicable == null) return null;
-      if (max == null || applicable.ratePercent > max) {
-        max = applicable.ratePercent;
+      final ratePercent = applicable?.ratePercent ?? fallback?.ratePercent;
+      if (ratePercent == null) return null;
+      if (max == null || ratePercent > max) {
+        max = ratePercent;
       }
     }
     return max;

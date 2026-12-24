@@ -43,6 +43,16 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   void _select(int index) {
+    // Явный tap по «Главной» всегда ведёт на корень её ветки (27.1):
+    // не восстанавливаем сохранённое состояние ветки и не оставляем историю
+    // предыдущего раздела, иначе на Главной появляется стрелка «назад» и
+    // предыдущий экран может вернуться вместо неё.
+    if (index == 0) {
+      _history.clear();
+      setState(() => _currentIndex = 0);
+      widget.navigationShell.goBranch(0, initialLocation: true);
+      return;
+    }
     widget.navigationShell.goBranch(
       index,
       // Повторный tap по текущему разделу возвращает на его root.

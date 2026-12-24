@@ -146,6 +146,28 @@ void main() {
     );
   });
 
+  test('ручная ставка текущего года перекрывает месяцы до её даты', () {
+    // Единственная ручная ставка на 24 декабря должна дать расчёт за год,
+    // а не «нет ставки ЦБ» (27.3): для месяцев без истории берётся самая
+    // ранняя ставка года не позже конца upToMonth.
+    expect(
+      TaxEstimate.maxKeyRatePercentForYear(
+        rates: [_rate(LocalDate(2026, 12, 24), 14)],
+        year: 2026,
+        upToMonth: 12,
+      ),
+      Decimal.fromInt(14),
+    );
+    expect(
+      TaxEstimate.maxKeyRatePercentForYear(
+        rates: [_rate(LocalDate(2026, 12, 24), 14)],
+        year: 2026,
+        upToMonth: 11,
+      ),
+      isNull,
+    );
+  });
+
   test('нет ставки на 1-е число → null (состояние «нет ставки ЦБ»)', () {
     expect(
       TaxEstimate.maxKeyRatePercentForYear(

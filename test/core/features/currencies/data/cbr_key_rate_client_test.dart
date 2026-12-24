@@ -25,6 +25,17 @@ void main() {
     expect(quotes[1].ratePercent, Decimal.fromInt(16));
   });
 
+  test('парсер KeyRate: реальный ISO-ответ ЦБ (yyyy-MM-ddTHH:mm:ss+03:00)', () {
+    final quotes = const CbrKeyRateParser().parse(
+      fixture('cbr_key_rate_iso.xml'),
+    );
+    expect(quotes, hasLength(2));
+    expect(quotes[0].date, LocalDate(2026, 3, 1));
+    expect(quotes[0].ratePercent, Decimal.parse('16'));
+    expect(quotes[1].date, LocalDate(2026, 12, 24));
+    expect(quotes[1].ratePercent, Decimal.parse('14'));
+  });
+
   test('парсер KeyRate: пустой/битый ответ → rateUnavailable', () {
     for (final xml in [
       '<broken',
