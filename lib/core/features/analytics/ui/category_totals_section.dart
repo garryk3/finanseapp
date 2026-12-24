@@ -200,6 +200,7 @@ class _CategoryTotalsSectionState extends State<CategoryTotalsSection> {
                       AppMoneyText(
                         widget.formatMoney(total.total),
                         style: textTheme.bodyMedium,
+                        textAlign: TextAlign.end,
                         tone:
                             switch (widget.categories[total.categoryId]?.kind) {
                               CashflowKind.income => AppMoneyTone.income,

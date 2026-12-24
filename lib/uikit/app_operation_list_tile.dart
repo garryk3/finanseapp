@@ -164,6 +164,7 @@ class AppOperationListTile extends StatelessWidget {
                         ? textTheme.titleSmall.copyWith(color: primaryText)
                         : null,
                     maxLines: 1,
+                    textAlign: TextAlign.end,
                     semanticsLabel: amountText,
                   ),
                 ),

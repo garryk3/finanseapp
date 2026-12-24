@@ -233,6 +233,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               amount,
               style: theme.textTheme.titleSmall,
               maxLines: 1,
+              textAlign: TextAlign.end,
             ),
       selected: unread,
       onTap: () => unawaited(_open(notification)),

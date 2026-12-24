@@ -20,6 +20,17 @@ class AppMoneyText extends StatelessWidget {
   final String? semanticsLabel;
 }
 
+class AppAmountBlur extends StatelessWidget {
+  const AppAmountBlur({
+    super.key, required this.child, this.blurSigma = 4,
+    this.mask = AppAmountMask.dots, this.textAlign,
+  });
+  final Widget child;
+  final double blurSigma;
+  final AppAmountMask mask;
+  final TextAlign? textAlign;
+}
+
 class AppMoneyDelta extends StatelessWidget {
   const AppMoneyDelta({
     super.key, required this.formattedDelta, required this.directionLabel,
@@ -81,6 +92,15 @@ expanded — равные column видимых metrics, значения не �
 Операций при фильтре вида (24.7) показывается только выбранная метрика
 («Доход» — доход, «Расход» — расход), при «Все» — все три; скрытые метрики и
 нули не рисуются.
+
+При скрытых суммах (`AppMoneyVisibility`) `AppMoneyText`/`AppAmountBlur`
+рисуют ряд точек `AppAmountBlur.hiddenDots` в области исходной суммы той же
+ширины/высоты; маска повторяет её выравнивание `TextAlign.start/end/left/
+right/center` с учётом `Directionality` (физические left/right не зависят от
+RTL), а fallback без текстового child использует `AppAmountBlur.textAlign`.
+`AppMoneyText` пробрасывает свой `textAlign` в маску; суммы, визуально
+прижатые вправо в трейлинге/строке (`AppListTile`, `AppAssetListTile`,
+`AppOperationListTile`, итоги, аналитика), передают `TextAlign.end`.
 
 ## 2. Активы и операции
 

@@ -183,6 +183,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         trailing: AppMoneyText(
           vm.formatTarget(goal),
           style: AppTheme.of(context).textTheme.titleSmall,
+          textAlign: TextAlign.end,
         ),
         onTap: () => _open(goal.id),
       );

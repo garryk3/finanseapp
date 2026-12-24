@@ -48,6 +48,7 @@ class AppMoneyText extends StatelessWidget {
     // D21.4: под активным AppMoneyVisibility сумма прячется за блюром и
     // исключается из семантики.
     return AppAmountBlur(
+      textAlign: textAlign,
       child: AppText(
         formattedAmount,
         style: effectiveStyle,

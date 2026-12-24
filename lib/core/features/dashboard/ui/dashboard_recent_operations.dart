@@ -82,6 +82,7 @@ class DashboardRecentOperations extends StatelessWidget {
                         '${_sign(operation.kind)}'
                         '${formatMoney(operation.amount)}',
                         tone: _tone(operation.kind),
+                        textAlign: TextAlign.end,
                       ),
                       onTap: () => onOpen(operation.id),
                     ),
