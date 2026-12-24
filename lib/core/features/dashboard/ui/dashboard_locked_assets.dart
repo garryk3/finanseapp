@@ -100,35 +100,35 @@ class DashboardLockedAssets extends StatelessWidget {
       onPressed: () => _showInfo(context),
     );
     if (embedded) {
-      final cell = Padding(
+      final content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppText(l10n.dashboardLockedTitle, style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          valueBlock,
+        ],
+      );
+      return Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // Ссылка только на контент: info-кнопка и её тултип вне
+            // области перехода (26.8).
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppText(
-                    l10n.dashboardLockedTitle,
-                    style: textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  valueBlock,
-                ],
-              ),
+              child: onTap == null
+                  ? content
+                  : AppInkWell(
+                      onTap: onTap,
+                      borderRadius: BorderRadius.zero,
+                      child: content,
+                    ),
             ),
             const SizedBox(width: AppSpacing.sm),
             infoButton,
           ],
         ),
-      );
-      if (onTap == null) return cell;
-      return AppInkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.zero,
-        child: cell,
       );
     }
     return AppSection(
