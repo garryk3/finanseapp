@@ -29,6 +29,7 @@ import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
+import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
@@ -38,6 +39,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operation
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
+import 'package:finanseapp/uikit/app_refresh_indicator.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
@@ -782,6 +784,7 @@ void main() {
     int taxRatePercent = defaultTaxRatePercent,
     _Settings? settings,
     RateRefreshService? rateRefreshService,
+    KeyRateRefreshService? keyRateRefreshService,
     CbrKeyRateRepository? keyRateRepository,
   }) => DashboardViewModel(
     queries:
@@ -823,6 +826,7 @@ void main() {
     categoryRepository: _Categories(depositInterestId: depositInterestId),
     now: () => _today,
     rateRefreshService: rateRefreshService,
+    keyRateRefreshService: keyRateRefreshService,
     keyRateRepository: keyRateRepository ?? _KeyRates(),
   );
 
@@ -849,6 +853,7 @@ void main() {
     int taxRatePercent = defaultTaxRatePercent,
     _Settings? settings,
     RateRefreshService? rateRefreshService,
+    KeyRateRefreshService? keyRateRefreshService,
     CbrKeyRateRepository? keyRateRepository,
   }) async {
     final vm = viewModel(
@@ -870,6 +875,7 @@ void main() {
       taxRatePercent: taxRatePercent,
       settings: settings,
       rateRefreshService: rateRefreshService,
+      keyRateRefreshService: keyRateRefreshService,
       keyRateRepository: keyRateRepository,
     );
     tester.view.physicalSize = Size(width, 2000);
@@ -1801,6 +1807,55 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('27.2: pull-to-refresh обновляет курсы на Главной', (
+    tester,
+  ) async {
+    final rates = _Rates();
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: _Queries(_rubles(1000)),
+      rateRefreshService: refreshServiceFor(rates),
+    );
+    expect(find.byType(AppRefreshIndicator), findsOneWidget);
+    expect(rates.fetched, isEmpty);
+
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 400),
+    );
+    await tester.pumpAndSettle();
+
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(vm.refreshingRates.value, isFalse);
+    expect(find.text(l10n.currenciesRefreshDone(2)), findsNothing);
+  });
+
+  testWidgets(
+    '27.2: ошибка pull-to-refresh показывает тост и не роняет экран',
+    (tester) async {
+      final rates = _Rates()..failFetch = true;
+      await pump(
+        tester,
+        width: 427,
+        queries: _Queries(_rubles(1000)),
+        rateRefreshService: refreshServiceFor(rates),
+      );
+
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, 400),
+      );
+      await tester.pumpAndSettle();
+
+      expect(rates.fetched, ['USD', 'EUR']);
+      expect(find.text(l10n.currenciesRefreshFailed(2)), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('заблокированные: без отметок блок не выводится (22.13)', (
     tester,
