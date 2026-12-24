@@ -18,6 +18,7 @@ import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart'
 import 'package:finanseapp/core/features/analytics/ui/analytics_screen.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_view_model.dart';
 import 'package:finanseapp/core/features/analytics/ui/cashflow_chart_section.dart';
+import 'package:finanseapp/core/features/analytics/ui/category_totals_section.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
@@ -305,16 +306,10 @@ Future<void> _pumpRouter(WidgetTester tester, GoRouter router) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
-Finder _categoryTab(String label) => find.descendant(
-  of: find.byType(AppSegmentedControl<CashflowKind>),
+Finder _totalsText(String label) => find.descendant(
+  of: find.byType(CategoryTotalsSection),
   matching: find.text(label),
 );
-
-Set<CashflowKind> _selectedKind(WidgetTester tester) => tester
-    .widget<AppSegmentedControl<CashflowKind>>(
-      find.byType(AppSegmentedControl<CashflowKind>),
-    )
-    .selected;
 
 void main() {
   late AppLocalizations l10n;
@@ -494,11 +489,19 @@ void main() {
     expect(queries.lastKind, isNull);
   });
 
-  testWidgets('cashflow-секция, категории и табы по типу', (tester) async {
+  testWidgets('итоги следуют фильтру денежного потока и идут под графиком', (
+    tester,
+  ) async {
     final incomeCategory = CashflowCategory(
       id: 1,
       kind: CashflowKind.income,
       name: 'Зарплата',
+      isPreset: false,
+    );
+    final expenseCategory = CashflowCategory(
+      id: 2,
+      kind: CashflowKind.expense,
+      name: 'Продукты',
       isPreset: false,
     );
     final queries = _Queries(
@@ -514,8 +517,8 @@ void main() {
       ],
       cashflowResult: const CashflowSummary(
         income: Money(minorUnits: 100000, currencyCode: 'RUB'),
-        expense: Money(minorUnits: 0, currencyCode: 'RUB'),
-        net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+        expense: Money(minorUnits: 40000, currencyCode: 'RUB'),
+        net: Money(minorUnits: 60000, currencyCode: 'RUB'),
         currencyCode: 'RUB',
       ),
       cashflowPoints: [
@@ -523,8 +526,8 @@ void main() {
           periodStart: LocalDate(2026, 11, 1),
           summary: const CashflowSummary(
             income: Money(minorUnits: 100000, currencyCode: 'RUB'),
-            expense: Money(minorUnits: 0, currencyCode: 'RUB'),
-            net: Money(minorUnits: 100000, currencyCode: 'RUB'),
+            expense: Money(minorUnits: 40000, currencyCode: 'RUB'),
+            net: Money(minorUnits: 60000, currencyCode: 'RUB'),
             currencyCode: 'RUB',
           ),
         ),
@@ -534,10 +537,17 @@ void main() {
           categoryId: 1,
           total: Money(minorUnits: 100000, currencyCode: 'RUB'),
         ),
+        CategoryTotal(
+          categoryId: 2,
+          total: Money(minorUnits: 40000, currencyCode: 'RUB'),
+        ),
       ],
     );
 
-    await _pump(tester, _viewModel(queries, categories: [incomeCategory]));
+    await _pump(
+      tester,
+      _viewModel(queries, categories: [incomeCategory, expenseCategory]),
+    );
 
     // Вид денежного потока — сегмент-селект (22.36).
     Finder cashflowKindSegment(String label) => find.descendant(
@@ -545,16 +555,23 @@ void main() {
       matching: find.text(label),
     );
     final filterIncome = cashflowKindSegment(l10n.analyticsCashflowIncome);
+    final filterExpense = cashflowKindSegment(l10n.analyticsCashflowExpense);
     final filterAll = cashflowKindSegment(l10n.analyticsCashflowKindAll);
 
-    expect(find.text(l10n.analyticsCashflowTitle), findsOneWidget);
+    // У итогов нет собственного переключателя (26.4).
+    expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
-    expect(_categoryTab(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(_categoryTab(l10n.analyticsCashflowIncome), findsOneWidget);
-    expect(_selectedKind(tester), {CashflowKind.expense});
-    expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsOneWidget);
-    expect(find.text('Зарплата'), findsNothing);
-    expect(find.text('100%'), findsNothing);
+    // «Все операции» — обе группы с подписями.
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(find.text('Зарплата'), findsOneWidget);
+    expect(find.text('Продукты'), findsOneWidget);
+    // Порядок: график денежного потока → итоги → «Детализация» внизу.
+    final chart = tester.getRect(find.byType(CashflowChartSection));
+    final totals = tester.getRect(find.byType(CategoryTotalsSection));
+    final details = tester.getRect(find.text(l10n.analyticsDetailsTitle));
+    expect(totals.top, greaterThanOrEqualTo(chart.bottom));
+    expect(details.top, greaterThanOrEqualTo(totals.bottom));
 
     await tester.tap(filterIncome);
     await tester.pump();
@@ -569,23 +586,29 @@ void main() {
         tester.getTopLeft(find.text(l10n.analyticsCategoryFilterLabel)).dy,
       ),
     );
-    expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowExpense), findsNothing);
     expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
-    expect(find.text('100% · Доходы'), findsNothing);
-    expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsNothing);
+    expect(find.text('Продукты'), findsNothing);
+
+    await tester.tap(filterExpense);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(queries.lastCashflowFilter?.kind, CashflowKind.expense);
+    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsNothing);
+    expect(find.text('Продукты'), findsOneWidget);
+    expect(find.text('Зарплата'), findsNothing);
 
     await tester.tap(filterAll);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(_selectedKind(tester), {CashflowKind.income});
-
-    await tester.tap(_categoryTab(l10n.analyticsCashflowExpense));
-    await tester.pump();
-
-    expect(_selectedKind(tester), {CashflowKind.expense});
-    expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsOneWidget);
+    expect(queries.lastCashflowFilter?.kind, isNull);
+    expect(find.text(l10n.analyticsCategoryFilterLabel), findsNothing);
+    expect(find.text('Зарплата'), findsOneWidget);
+    expect(find.text('Продукты'), findsOneWidget);
   });
 
   testWidgets('перед тайлом «Детализация» есть отступ от легенды (22.75)', (

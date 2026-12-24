@@ -32,8 +32,8 @@ class AppNavigationDestination {
 /// тултипе и Semantics (TalkBack). Активный пункт выделяется цветом иконки
 /// (primary), а не заливкой контейнера (22.59).
 ///
-/// Экраны: адаптивный shell — пять root-разделов (Главная, Операции,
-/// Активы, Цели, Ещё).
+/// Экраны: адаптивный shell — шесть root-разделов (Главная, Операции,
+/// Активы, Аналитика, Цели, Ещё).
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
     super.key,
