@@ -315,6 +315,68 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.analytics,
+                name: 'analytics',
+                builder: (context, state) {
+                  final viewModel = locator.get<AnalyticsViewModel>();
+                  final period = _analyticsPeriod(
+                    state.uri.queryParameters['period'],
+                  );
+                  if (period != null) {
+                    viewModel.setInitialPeriod(period);
+                  }
+                  return AnalyticsScreen(
+                    viewModel: viewModel,
+                    disposeViewModel: false,
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: 'details',
+                    name: 'analytics-details',
+                    builder: (context, state) {
+                      final query = state.uri.queryParameters;
+                      final kind = switch (AppRoutes.parseAllowlisted(
+                        query['kind'],
+                        const {'income', 'expense'},
+                      )) {
+                        'income' => CashflowKind.income,
+                        'expense' => CashflowKind.expense,
+                        _ => null,
+                      };
+                      final viewModel =
+                          analytics_details.CashflowDetailsViewModel(
+                              queries: locator.get<AnalyticsQueries>(),
+                              settingsRepository: locator
+                                  .get<SettingsRepository>(),
+                              currencyRepository: locator
+                                  .get<CurrencyRepository>(),
+                              rateRepository: locator
+                                  .get<ExchangeRateRepository>(),
+                              categoryRepository: locator
+                                  .get<CategoryRepository>(),
+                              now: () => LocalDate.fromDateTime(DateTime.now()),
+                            )
+                            ..setInitialPeriod(
+                              _analyticsPeriod(query['period']) ??
+                                  AnalyticsPeriod.month,
+                            )
+                            ..setInitialKind(kind)
+                            ..setInitialCategoryId(
+                              AppRoutes.parseId(query['categoryId']),
+                            );
+                      return analytics_details.CashflowDetailsScreen(
+                        viewModel: viewModel,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.goals,
                 name: 'goals',
                 builder: (context, state) =>
@@ -500,62 +562,6 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                         now: () => LocalDate.fromDateTime(DateTime.now()),
                       ),
                     ),
-                  ),
-                  GoRoute(
-                    path: 'analytics',
-                    name: 'analytics',
-                    builder: (context, state) {
-                      final viewModel = locator.get<AnalyticsViewModel>();
-                      final period = _analyticsPeriod(
-                        state.uri.queryParameters['period'],
-                      );
-                      if (period != null) {
-                        viewModel.setInitialPeriod(period);
-                      }
-                      return AnalyticsScreen(
-                        viewModel: viewModel,
-                        disposeViewModel: false,
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: 'analytics/details',
-                    name: 'analytics-details',
-                    builder: (context, state) {
-                      final query = state.uri.queryParameters;
-                      final kind = switch (AppRoutes.parseAllowlisted(
-                        query['kind'],
-                        const {'income', 'expense'},
-                      )) {
-                        'income' => CashflowKind.income,
-                        'expense' => CashflowKind.expense,
-                        _ => null,
-                      };
-                      final viewModel =
-                          analytics_details.CashflowDetailsViewModel(
-                              queries: locator.get<AnalyticsQueries>(),
-                              settingsRepository: locator
-                                  .get<SettingsRepository>(),
-                              currencyRepository: locator
-                                  .get<CurrencyRepository>(),
-                              rateRepository: locator
-                                  .get<ExchangeRateRepository>(),
-                              categoryRepository: locator
-                                  .get<CategoryRepository>(),
-                              now: () => LocalDate.fromDateTime(DateTime.now()),
-                            )
-                            ..setInitialPeriod(
-                              _analyticsPeriod(query['period']) ??
-                                  AnalyticsPeriod.month,
-                            )
-                            ..setInitialKind(kind)
-                            ..setInitialCategoryId(
-                              AppRoutes.parseId(query['categoryId']),
-                            );
-                      return analytics_details.CashflowDetailsScreen(
-                        viewModel: viewModel,
-                      );
-                    },
                   ),
                   GoRoute(
                     path: 'key-rates',
@@ -931,6 +937,10 @@ List<AppNavigationDestination> _destinations(BuildContext context) {
     AppNavigationDestination(
       label: l10n.navAssets,
       icon: shadcn.LucideIcons.wallet,
+    ),
+    AppNavigationDestination(
+      label: l10n.navAnalytics,
+      icon: shadcn.LucideIcons.chartNoAxesCombined,
     ),
     AppNavigationDestination(
       label: l10n.navGoals,

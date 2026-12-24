@@ -271,6 +271,12 @@ abstract class AppLocalizations {
   /// **'Активы'**
   String get navAssets;
 
+  /// Пункт навигации: аналитика (26.3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика'**
+  String get navAnalytics;
+
   /// Пункт навигации: финансовые цели.
   ///
   /// In ru, this message translates to:

@@ -43,26 +43,49 @@ void main() {
           ),
         ),
       );
+      await tester.pump();
       expect(find.text('Шапка'), findsOneWidget);
       final listBefore = tester.getRect(find.byType(ListView));
+      expect(listBefore.top, closeTo(0, 0.5));
+      expect(listBefore.height, closeTo(600, 0.5));
+      // Место шапки (26.5) — верхний отступ внутри скролла: первая строка
+      // начинается под шапкой и уезжает вместе с контентом.
+      final rowBefore = tester.getRect(find.text('Строка 0'));
+      expect(rowBefore.top, closeTo(40, 1));
 
       await tester.drag(find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
       expect(find.byType(AppScrollAwareHeader).hitTestable(), findsNothing);
-      // 25.4: место под скрытую шапку резервируется — вьюпорт не меняется.
-      expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 40);
+      // Вьюпорт списка не меняется и не появляется фиксированная полоса:
+      // список занимает всю высоту, а spacer уехал со скроллом.
       final listAfter = tester.getRect(find.byType(ListView));
-      expect(listAfter.top, closeTo(listBefore.top, 0.5));
-      expect(listAfter.height, closeTo(listBefore.height, 0.5));
+      expect(listAfter.top, closeTo(0, 0.5));
+      expect(listAfter.height, closeTo(600, 0.5));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final pixelsAfterDown = position.pixels;
+      expect(pixelsAfterDown, greaterThan(250));
+      // Spacer 40dp уехал выше вьюпорта: строки идут под шапкой.
+      expect(tester.getRect(find.text('Строка 5')).top, lessThan(40));
 
       await tester.drag(find.byType(ListView), const Offset(0, 120));
       await tester.pumpAndSettle();
       expect(find.byType(AppScrollAwareHeader).hitTestable(), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(AppScrollAwareHeader)).top,
+        closeTo(0, 1),
+      );
+      expect(
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+        lessThan(pixelsAfterDown - 80),
+      );
 
-      // У самого верха шапка видна даже после попытки скролла вниз от края.
+      // У самого верха шапка видна и spacer снова на месте.
       await tester.drag(find.byType(ListView), const Offset(0, 1000));
       await tester.pumpAndSettle();
       expect(find.byType(AppScrollAwareHeader).hitTestable(), findsOneWidget);
+      expect(tester.getRect(find.text('Строка 0')).top, closeTo(40, 1));
     },
   );
 
@@ -149,41 +172,40 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pump();
     expect(find.byType(AppScrollAwareHeader).hitTestable(), findsNothing);
-    expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 40);
+    expect(tester.getRect(find.byType(ListView)).top, closeTo(0, 0.5));
   });
 
-  testWidgets('24.9: AppScrollAwareArea управляет несколькими шапками', (
+  testWidgets('26.5: AppScrollAwareArea управляет составной шапкой', (
     tester,
   ) async {
     await tester.pumpWidget(
       testApp(
-        AppScrollAwareArea(
-          builder: (context, scroll) => Column(
+        AppScrollAwareSection(
+          header: const Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              AppScrollAwareHeader(
-                controller: scroll,
-                child: const SizedBox(height: 40, child: AppText('Табы')),
-              ),
-              AppScrollAwareHeader(
-                controller: scroll,
-                child: const SizedBox(height: 40, child: AppText('Фильтры')),
-              ),
-              Expanded(child: listWithRows()),
+              SizedBox(height: 40, child: AppText('Табы')),
+              SizedBox(height: 40, child: AppText('Фильтры')),
             ],
           ),
+          child: listWithRows(),
         ),
       ),
     );
+    await tester.pump();
+    expect(tester.getRect(find.text('Строка 0')).top, closeTo(80, 1));
+
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
-    final headers = find.byType(AppScrollAwareHeader);
-    expect(tester.getSize(headers.at(0)).height, 40);
-    expect(tester.getSize(headers.at(1)).height, 40);
-    // 25.4: высота полосы зарезервирована — список не прыгает и не
-    // разворачивается на освободившееся место.
+    expect(find.byType(AppScrollAwareHeader).hitTestable(), findsNothing);
+    // Список занимает весь вьюпорт, spacer 80dp уехал вместе с контентом.
     final listRect = tester.getRect(find.byType(ListView));
-    expect(listRect.top, closeTo(80, 0.5));
-    expect(listRect.height, closeTo(600 - 80, 0.5));
+    expect(listRect.top, closeTo(0, 0.5));
+    expect(listRect.height, closeTo(600, 0.5));
+
+    await tester.drag(find.byType(ListView), const Offset(0, 150));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppScrollAwareHeader).hitTestable(), findsOneWidget);
     expect(AppSpacing.controlHeight, greaterThan(0));
   });
   testWidgets(
@@ -213,4 +235,31 @@ void main() {
       expect(tester.getSize(find.byType(AppScrollAwareHeader)).height, 40);
     },
   );
+
+  testWidgets('26.5: изменение высоты шапки обновляет место в скролле', (
+    tester,
+  ) async {
+    final expanded = ValueNotifier<bool>(false);
+    addTearDown(expanded.dispose);
+    await tester.pumpWidget(
+      testApp(
+        ValueListenableBuilder<bool>(
+          valueListenable: expanded,
+          builder: (context, open, _) => AppScrollAwareSection(
+            header: SizedBox(
+              height: open ? 100 : 40,
+              child: const AppText('Шапка'),
+            ),
+            child: listWithRows(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.getRect(find.text('Строка 0')).top, closeTo(40, 1));
+
+    expanded.value = true;
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('Строка 0')).top, closeTo(100, 1));
+  });
 }

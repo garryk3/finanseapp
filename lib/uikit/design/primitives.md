@@ -223,12 +223,16 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 
 
 `AppScrollAwareArea`/`AppScrollAwareHeader`/`AppScrollAwareSection` —
-scroll-hide/reveal шапки фильтров (24.9): вертикальный скролл вниз скрывает
-закреплённый блок над списком, скролл вверх возвращает; у верха/фокусе/
-раскрытой панели блок видим всегда; `AppTopAppBar` не скрывается. Высота
-блока резервируется всегда (25.4) — содержимое уезжает вверх внутри своей
-области, поэтому вьюпорт списка и scroll offset не меняются; скрытый блок
-исключён из семантики и не ловит тапы.
+scroll-hide/reveal overlay-шапки фильтров (24.9, 26.5): вертикальный скролл
+вниз скрывает блок над списком (сдвиг вверх), скролл вверх возвращает его в
+фиксированную позицию сверху; у верха/фокусе/раскрытой панели блок видим
+всегда; `AppTopAppBar` не скрывается. `AppScrollAwareSection` кладёт шапку
+overlay-слоем (`Stack`) поверх скролла, измеряет её высоту и передаёт внутрь
+скролла через `AppScrollAwareHeaderExtent`: `AppListView` добавляет её к
+верхнему padding контента, поэтому зарезервированное место уезжает вместе с
+контентом (скрытая шапка не оставляет фиксированной пустой полосы и не меняет
+вьюпорт/scroll offset). Скрытый блок исключён из семантики и не ловит тапы;
+при `MediaQuery.disableAnimations` анимация отключена.
 
 ## 2. Buttons и навигация
 
@@ -567,7 +571,7 @@ class AppColorPicker extends StatelessWidget {
   tap/focus/disabled/pending callbacks проходят ровно один раз.
 - Dialog/sheet/тост открываются/закрываются, title/action Semantics доступны.
 - NavigationBar отражает selection и вызывает callback; только иконки без подписей,
-  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; пять пунктов
+  tooltip/Semantics с названием, blur-фон и полупрозрачная «пилюля»; шесть пунктов
   при 320dp и 1.3 не overflow; на всех ширинах (включая >=600dp) bar снизу, без rail;
   floatingFooter, контент под баром, FAB над баром.
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.

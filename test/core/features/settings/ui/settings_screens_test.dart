@@ -368,19 +368,19 @@ void main() {
           );
 
           final tiles = find.byType(AppListTile);
-          expect(tester.widgetList(tiles), hasLength(9));
+          expect(tester.widgetList(tiles), hasLength(8));
           // Разделители между строками групп, без хвостовых (23.7).
-          expect(find.byType(AppDivider), findsNWidgets(5));
+          expect(find.byType(AppDivider), findsNWidgets(4));
           // Каждый пункт — внутри карточки секции (видимое отделение
           // от фона, в тёмной теме особенно).
           expect(
             find.ancestor(of: tiles, matching: find.byType(AppCard)),
-            findsNWidgets(9),
+            findsNWidgets(8),
           );
 
           // Иконки всех строк на одной вертикальной оси.
           final iconLefts = <double>[];
-          for (var i = 0; i < 9; i++) {
+          for (var i = 0; i < 8; i++) {
             final tile = tiles.at(i);
             final icon = find.descendant(
               of: tile,
