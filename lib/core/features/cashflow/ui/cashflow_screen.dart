@@ -18,6 +18,7 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_button.dart';
@@ -552,6 +553,12 @@ class _CashflowScreenState extends State<CashflowScreen> {
               amountText: '${income ? '+' : '−'}${vm.formatAmount(entry)}',
               dateText: '',
               tone: income ? AppMoneyTone.income : AppMoneyTone.expense,
+              iconColor: vm.categoryColorKey(entry.categoryId) == null
+                  ? null
+                  : resolveEntityColor(
+                      context,
+                      vm.categoryColorKey(entry.categoryId),
+                    ),
               comment: entry.comment,
               onTap: () => _open(entry.id),
             ),

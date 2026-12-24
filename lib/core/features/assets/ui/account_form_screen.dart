@@ -23,6 +23,7 @@ import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -282,7 +283,12 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                       value: _bankId,
                       items: [
                         for (final bank in vm.banks.value)
-                          AppSelectItem(value: bank.id, label: bank.name),
+                          AppSelectItem(
+                            value: bank.id,
+                            label: bank.name,
+                            icon: shadcn.LucideIcons.landmark,
+                            colorKey: bank.colorKey,
+                          ),
                       ],
                       onChanged: (value) => setState(() => _bankId = value),
                     ),

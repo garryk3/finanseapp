@@ -70,9 +70,9 @@ abstract final class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
   static const double minTouchTarget = 48;
-  static const double controlHeight = 32;
+  static const double controlHeight = 36;
   static const double listTileVertical = 6;
-  static const double compactButtonHeight = 32;
+  static const double compactButtonHeight = 36;
   static const double buttonMinWidth = 160;
   static const double contentMaxWidth = 1200;
   static const double formMaxWidth = 640;
@@ -93,13 +93,13 @@ abstract final class AppRadii {
   operation tile vertical 6dp (24.2); inputs/buttons 12 (радиусы shadcn-компонентов —
   дефолты пакета, триггерный хром селектов задаётся `SelectTheme`), sheets 24 top
   corners.
-- Компактные фильтры/поля/сегменты — высота 32dp (`AppSpacing.controlHeight`, 24.2;
+- Компактные фильтры/поля/сегменты — высота 36dp (`AppSpacing.controlHeight`, 24.2 → 36dp в 26.2;
   было 40dp в 23.5): `AppSegmentedControl`, `AppTextField` (single-line),
   `AppSearchField`, `AppPeriodField`, `AppSelect`, `AppMultiSelect`, `AppFilterField`,
   `AppFilterChip`, `AppFilterBar`, `AppDatePickerField`.
   Исключение из 48dp только для этих контролов; standalone иконки, FAB, primary CTA,
   `AppSwitch`, list actions и очистка поиска (ширина) остаются ≥48dp. `AppButton`:
-  визуальная высота 32dp (`compactButtonHeight`) в хит-зоне 48dp — тап по полосе
+  визуальная высота 36dp (`compactButtonHeight`) в хит-зоне 48dp — тап по полосе
   хит-зоны срабатывает; вертикальный padding компактный (0dp), чтобы подписи
   не обрезались при AdaptiveScaling mobile 1.25 (25.2); action-варианты (кроме
   `text`) — не уже 160dp (`buttonMinWidth`, 24.1.1).
@@ -177,7 +177,7 @@ Grid/axis — outlineVariant/onSurfaceVariant. Конкретные raw chart co
   и lerp семантики не возвращает null.
 - Contrast test проверяет вычисленные pairs ролей, не hardcoded ожидание hex.
 - 48dp constraints для button/icon/switch/list actions; компактные контролы —
-  32dp (`controlHeight`), визуальная высота AppButton — 32dp при хит-зоне 48dp;
+  36dp (`controlHeight`), визуальная высота AppButton — 36dp при хит-зоне 48dp;
   font scale 1.3 не меняет tokens.
 - Seed (в `AppTheme.seedColor`) остаётся единственным literal app brand color вне
   chart/test fixtures и палитры `app_color_scheme.dart`.

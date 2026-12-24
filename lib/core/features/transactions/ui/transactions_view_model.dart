@@ -6,6 +6,8 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
@@ -19,11 +21,15 @@ class TransactionsViewModel {
     required this.repository,
     required this.assetRepository,
     required this.today,
+    this.subgroupRepository,
   });
 
   final AssetTransactionRepository repository;
   final AssetRepository assetRepository;
   final LocalDate today;
+
+  /// Цвета банков/брокеров для иконок операций; null — без окрашивания.
+  final SubgroupRepository? subgroupRepository;
 
   static const pageSize = 200;
 
@@ -62,6 +68,10 @@ class TransactionsViewModel {
 
   StreamSubscription<List<AssetTransaction>>? _subscription;
   StreamSubscription<List<AssetSnapshot>>? _assetSubscription;
+  StreamSubscription<List<Subgroup>>? _bankSubscription;
+  StreamSubscription<List<Subgroup>>? _brokerSubscription;
+  final Map<int, String?> _bankColors = {};
+  final Map<int, String?> _brokerColors = {};
   bool _disposed = false;
   int _limit = pageSize;
 
@@ -77,8 +87,37 @@ class TransactionsViewModel {
       },
       onError: (Object _) {},
     );
+    _subscribeSubgroups();
     _subscribe();
     _loadEarliest();
+  }
+
+  void _subscribeSubgroups() {
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
+    final repository = subgroupRepository;
+    if (repository == null) return;
+    void apply(Map<int, String?> target, List<Subgroup> list) {
+      target
+        ..clear()
+        ..addEntries(list.map((s) => MapEntry(s.id, s.colorKey)));
+      _emitTransactions();
+    }
+
+    _bankSubscription = repository
+        .watchByKind(SubgroupKind.bank)
+        .listen((list) => apply(_bankColors, list), onError: (Object _) {});
+    _brokerSubscription = repository
+        .watchByKind(SubgroupKind.broker)
+        .listen((list) => apply(_brokerColors, list), onError: (Object _) {});
+  }
+
+  void _emitTransactions() {
+    if (_disposed) return;
+    final current = state.value;
+    if (current is ViewData<List<AssetTransaction>>) {
+      state.value = ViewData(List.of(current.value));
+    }
   }
 
   Future<void> _loadEarliest() async {
@@ -226,6 +265,17 @@ class TransactionsViewModel {
     return null;
   }
 
+  /// colorKey банка/брокера актива операции; null — цвет не задан.
+  String? assetColorKey(AssetTransaction transaction) =>
+      assetColorKeyFor(assetOf(transaction));
+
+  /// colorKey банка/брокера актива; null — цвет не задан.
+  String? assetColorKeyFor(Asset? asset) => switch (asset) {
+    AccountAsset(:final bankId) => _bankColors[bankId],
+    InvestmentAsset(:final brokerId) => _brokerColors[brokerId],
+    _ => null,
+  };
+
   String assetName(AssetTransaction transaction) =>
       assetOf(transaction)?.name ?? '—';
 
@@ -246,5 +296,7 @@ class TransactionsViewModel {
     _disposed = true;
     _subscription?.cancel();
     _assetSubscription?.cancel();
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
   }
 }

@@ -536,7 +536,36 @@ label. Radio group сообщает Semantics selected value и не требу�
 Popup не содержит destructive default без AppConfirmDialog. Refresh доступен поверх
 lazy list и не используется как замена первичному skeleton.
 
-## 5. Обязательные primitive tests
+## 5. Цвет сущностей
+
+```dart
+Color? parseEntityHexColor(String? colorKey);
+Color resolveEntityColor(BuildContext context, String? colorKey);
+Color resolveCategoryColor(BuildContext context, String? colorKey);
+
+class AppColorPicker extends StatelessWidget {
+  const AppColorPicker({
+    super.key, required this.label, required this.value,
+    required this.onChanged, this.enabled = true,
+  });
+  final String label;
+  final String? value;
+  final ValueChanged<String> onChanged;
+  final bool enabled;
+}
+```
+
+`colorKey` сущности (категория/банк/брокер) — hex `#RRGGBB` (регистр hex не
+важен, пробелы по краям игнорируются) или legacy allowlist-ключ
+(`primary|secondary|tertiary|surfaceContainerHighest`). Неизвестный/пустой key —
+нейтральный `onSurfaceVariant`, не exception. `resolveCategoryColor` — алиас
+`resolveEntityColor` для категорий. `AppColorPicker` показывает текущий цвет
+свотчем и hex (`colorToHex`), открывает `AppDialog` с shadcn `ColorPicker`
+(`showAlpha: false`, без history), подтверждение возвращает `#RRGGBB`; отмена
+не меняет значение. Новые hex в feature-коде не пишутся: цвет приходит из
+`colorKey` через резолвер.
+
+## 6. Обязательные primitive tests
 
 - Каждый wrapper рендерится без сырых виджетов дизайн-систем в feature fixture,
   tap/focus/disabled/pending callbacks проходят ровно один раз.
@@ -555,3 +584,7 @@ lazy list и не используется как замена первично�
 - Radio selection по label и клавиатуре, disabled state, target ≥48dp и Semantics selected value
   проверяются отдельно. `AppChip(onDeleted != null, deleteTooltip == null)` падает assert;
   доступный deleteTooltip проходит в Semantics.
+- `parseEntityHexColor`: `#RRGGBB` (любой регистр, trim), отклонение невалидных
+  значений и legacy-ключей; `resolveEntityColor`: hex, allowlist, fallback
+  onSurfaceVariant; `AppColorPicker` показывает текущий hex, открывает палитру и
+  возвращает выбранный цвет.

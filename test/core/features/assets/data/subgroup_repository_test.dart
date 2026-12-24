@@ -76,6 +76,32 @@ void main() {
     expect(accountDetail.bankId, id);
   });
 
+  test(
+    'цвет создаётся и обновляется, rename без цвета его сохраняет',
+    () async {
+      final id = await repository.create(
+        SubgroupKind.bank,
+        'Цветной',
+        colorKey: '#12AB34',
+      );
+      expect(
+        (await repository.watchByKind(SubgroupKind.bank).first).single.colorKey,
+        '#12AB34',
+      );
+
+      await repository.rename(id, 'Переименован', colorKey: '#A1B2C3');
+      var subgroup =
+          (await repository.watchByKind(SubgroupKind.bank).first).single;
+      expect(subgroup.name, 'Переименован');
+      expect(subgroup.colorKey, '#A1B2C3');
+
+      await repository.rename(id, 'Ещё раз');
+      subgroup = (await repository.watchByKind(SubgroupKind.bank).first).single;
+      expect(subgroup.name, 'Ещё раз');
+      expect(subgroup.colorKey, '#A1B2C3');
+    },
+  );
+
   test('занятый справочник нельзя удалить, свободный удаляется', () async {
     final used = await repository.create(SubgroupKind.bank, 'Занятый');
     final free = await repository.create(SubgroupKind.bank, 'Свободный');

@@ -456,7 +456,7 @@ void main() {
     expect(find.byType(AppDivider), findsOneWidget);
   });
 
-  testWidgets('фильтры Операций одной компактной высоты 32dp (24.2/24.5)', (
+  testWidgets('фильтры Операций одной компактной высоты 36dp (24.2/24.5)', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 900);

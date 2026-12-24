@@ -6,7 +6,10 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:finanseapp/uikit/app_chip.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
+import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
@@ -152,6 +155,21 @@ class _CategoryTotalsSectionState extends State<CategoryTotalsSection> {
                           children: [
                             Row(
                               children: [
+                                if (widget.categories[total.categoryId]
+                                    case final category?) ...[
+                                  AppIcon(
+                                    category.kind == CashflowKind.income
+                                        ? shadcn.LucideIcons.trendingUp
+                                        : shadcn.LucideIcons.trendingDown,
+                                    size: 16,
+                                    color: resolveEntityColor(
+                                      context,
+                                      category.colorKey,
+                                    ),
+                                    semanticLabel: null,
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                ],
                                 Flexible(
                                   child: AppText(
                                     widget.categories[total.categoryId]?.name ??

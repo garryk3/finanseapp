@@ -173,10 +173,14 @@ final class FakeSubgroups implements SubgroupRepository {
   Future<List<Subgroup>> getByKind(SubgroupKind kind) async => [...brokers];
 
   @override
-  Future<int> create(SubgroupKind kind, String name) async => 1;
+  Future<int> create(
+    SubgroupKind kind,
+    String name, {
+    String? colorKey,
+  }) async => 1;
 
   @override
-  Future<void> rename(int id, String name) async {}
+  Future<void> rename(int id, String name, {String? colorKey}) async {}
 
   @override
   Future<int> countAssets(int id) async => 0;
