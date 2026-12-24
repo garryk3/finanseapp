@@ -4,11 +4,15 @@
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 
+export 'package:finanseapp/uikit/app_entity_color.dart'
+    show parseEntityHexColor, resolveCategoryColor, resolveEntityColor;
+
 /// Категория дохода/расхода как presentation-опция.
-/// [colorKey] — только allowlisted semantic key
+/// [colorKey] — `#RRGGBB` или legacy semantic key
 /// (`primary|secondary|tertiary|surfaceContainerHighest`), иначе neutral.
 class AppCategoryOption {
   const AppCategoryOption({
@@ -24,19 +28,6 @@ class AppCategoryOption {
   final IconData? icon;
   final String? colorKey;
   final bool archived;
-}
-
-/// Резолвер allowlisted colorKey в цвет категории; неизвестный ключ —
-/// нейтральный fallback onSurfaceVariant, не Color.parse (finance.md §2).
-Color resolveCategoryColor(BuildContext context, String? colorKey) {
-  final scheme = AppTheme.of(context).colorScheme;
-  return switch (colorKey) {
-    'primary' => scheme.primary,
-    'secondary' => scheme.secondary,
-    'tertiary' => scheme.tertiary,
-    'surfaceContainerHighest' => scheme.surfaceContainerHighest,
-    _ => scheme.onSurfaceVariant,
-  };
 }
 
 /// Выбор категории дохода/расхода. Архивные категории видны только как
@@ -98,12 +89,12 @@ class AppCategorySelect extends StatelessWidget {
           searchable: true,
           triggerIcon: (item) {
             final option = optionFor(item.value);
-            if (option?.icon == null) return null;
-            return Icon(
-              option!.icon,
-              size: 18,
-              color: resolveCategoryColor(context, option.colorKey),
-            );
+            if (option == null) return null;
+            final color = resolveCategoryColor(context, option.colorKey);
+            if (option.icon == null) {
+              return _CategoryColorDot(color: color);
+            }
+            return Icon(option.icon, size: 18, color: color);
           },
           popupItem: (popupContext, item) {
             final theme = AppTheme.of(popupContext);
@@ -113,7 +104,7 @@ class AppCategorySelect extends StatelessWidget {
               enabled: item.enabled,
               child: Row(
                 children: <Widget>[
-                  if (item.icon != null) ...<Widget>[
+                  if (item.icon != null)
                     Icon(
                       item.icon,
                       size: 20,
@@ -121,9 +112,15 @@ class AppCategorySelect extends StatelessWidget {
                         popupContext,
                         option?.colorKey,
                       ),
+                    )
+                  else
+                    _CategoryColorDot(
+                      color: resolveCategoryColor(
+                        popupContext,
+                        option?.colorKey,
+                      ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                  ],
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -152,6 +149,22 @@ class AppCategorySelect extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Точка цвета категории, когда у категории нет собственной иконки.
+class _CategoryColorDot extends StatelessWidget {
+  const _CategoryColorDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

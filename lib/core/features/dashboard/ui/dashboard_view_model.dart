@@ -13,6 +13,8 @@ import 'package:finanseapp/core/features/analytics/logic/analytics_periods.dart'
 import 'package:finanseapp/core/features/analytics/logic/net_worth_calculator.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_entry.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dart';
@@ -69,6 +71,7 @@ class DashboardViewModel {
     required this.categoryRepository,
     required this.now,
     this.rateRefreshService,
+    this.subgroupRepository,
   });
 
   final AnalyticsQueries queries;
@@ -87,6 +90,9 @@ class DashboardViewModel {
   /// кнопка неактивна (тестовые фейки без сервиса).
   final RateRefreshService? rateRefreshService;
 
+  /// Цвета банков/брокеров для иконок последних операций; null — без окраски.
+  final SubgroupRepository? subgroupRepository;
+
   static const recentLimit = 5;
 
   final Signal<ViewState<void>> state = signal(const ViewLoading());
@@ -96,6 +102,7 @@ class DashboardViewModel {
   final Signal<List<DashboardGoal>> goals = signal(const []);
   final Signal<List<AssetTransaction>> recentOperations = signal(const []);
   final Signal<Map<int, String>> assetNames = signal(const {});
+  final Signal<Map<int, String?>> assetColorKeys = signal(const {});
 
   /// Итоги денежного потока за текущий год (январь–сегодня, 24.12).
   final Signal<CashflowSummary?> cashflowSummary = signal(null);
@@ -190,6 +197,10 @@ class DashboardViewModel {
   StreamSubscription<List<CashflowEntry>>? _taxSubscription;
   StreamSubscription<int>? _taxRateSubscription;
   StreamSubscription<List<Currency>>? _currenciesSubscription;
+  StreamSubscription<List<Subgroup>>? _bankSubscription;
+  StreamSubscription<List<Subgroup>>? _brokerSubscription;
+  final Map<int, String?> _bankColors = {};
+  final Map<int, String?> _brokerColors = {};
   EffectCleanup? _rateCleanup;
 
   CashflowSummary? _safetySummary;
@@ -324,6 +335,7 @@ class DashboardViewModel {
             for (final snapshot in snapshots)
               snapshot.asset.id: snapshot.asset.name,
           };
+          _updateAssetColorKeys();
           unawaited(_recomputeGoals());
           unawaited(_reloadNetWorth());
           unawaited(_reloadLocked());
@@ -334,6 +346,7 @@ class DashboardViewModel {
       _goalsReady = true;
       unawaited(_recomputeGoals());
     }, onError: _fail);
+    _subscribeSubgroups();
     _transactionsSubscription?.cancel();
     _transactionsSubscription = transactionRepository
         .watch(const TransactionFilter())
@@ -342,6 +355,39 @@ class DashboardViewModel {
           _transactionsReady = true;
           _emit();
         }, onError: _fail);
+  }
+
+  void _subscribeSubgroups() {
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
+    final repository = subgroupRepository;
+    if (repository == null) return;
+    void apply(Map<int, String?> target, List<Subgroup> list) {
+      target
+        ..clear()
+        ..addEntries(list.map((s) => MapEntry(s.id, s.colorKey)));
+      _updateAssetColorKeys();
+    }
+
+    _bankSubscription = repository
+        .watchByKind(SubgroupKind.bank)
+        .listen((list) => apply(_bankColors, list), onError: (Object _) {});
+    _brokerSubscription = repository
+        .watchByKind(SubgroupKind.broker)
+        .listen((list) => apply(_brokerColors, list), onError: (Object _) {});
+  }
+
+  void _updateAssetColorKeys() {
+    final colors = <int, String?>{};
+    for (final snapshot in _snapshots.values) {
+      final key = switch (snapshot.asset) {
+        AccountAsset(:final bankId) => _bankColors[bankId],
+        InvestmentAsset(:final brokerId) => _brokerColors[brokerId],
+        _ => null,
+      };
+      if (key != null) colors[snapshot.asset.id] = key;
+    }
+    assetColorKeys.value = colors;
   }
 
   /// Начальное состояние блюра — из настройки (D21.4/H5).
@@ -1033,6 +1079,8 @@ class DashboardViewModel {
     _taxRateSubscription?.cancel();
     _currenciesSubscription?.cancel();
     _baseSubscription?.cancel();
+    _bankSubscription?.cancel();
+    _brokerSubscription?.cancel();
     _rateCleanup?.call();
     _rateCleanup = null;
   }

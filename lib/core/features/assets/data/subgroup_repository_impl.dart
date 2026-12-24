@@ -21,11 +21,12 @@ final class SubgroupRepositoryImpl implements SubgroupRepository {
   }
 
   @override
-  Future<int> create(SubgroupKind kind, String name) =>
-      _dao.createSubgroup(kind, name);
+  Future<int> create(SubgroupKind kind, String name, {String? colorKey}) =>
+      _dao.createSubgroup(kind, name, colorKey: colorKey);
 
   @override
-  Future<void> rename(int id, String name) => _dao.renameSubgroup(id, name);
+  Future<void> rename(int id, String name, {String? colorKey}) =>
+      _dao.renameSubgroup(id, name, colorKey: colorKey);
 
   @override
   Future<int> countAssets(int id) => _dao.countAssets(id);
@@ -37,6 +38,10 @@ final class SubgroupRepositoryImpl implements SubgroupRepository {
   Future<void> moveAssetsAndDelete(int id, int targetId) =>
       _dao.moveAssetsAndDelete(id, targetId);
 
-  static Subgroup _map(SubgroupRow row) =>
-      Subgroup(id: row.id, kind: row.kind, name: row.name);
+  static Subgroup _map(SubgroupRow row) => Subgroup(
+    id: row.id,
+    kind: row.kind,
+    name: row.name,
+    colorKey: row.colorKey,
+  );
 }

@@ -954,6 +954,17 @@ class $SubgroupsTable extends Subgroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _colorKeyMeta = const VerificationMeta(
+    'colorKey',
+  );
+  @override
+  late final GeneratedColumn<String> colorKey = GeneratedColumn<String>(
+    'color_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> createdAt =
       GeneratedColumn<String>(
@@ -969,6 +980,7 @@ class $SubgroupsTable extends Subgroups
     kind,
     name,
     normalizedName,
+    colorKey,
     createdAt,
   ];
   @override
@@ -1005,6 +1017,12 @@ class $SubgroupsTable extends Subgroups
     } else if (isInserting) {
       context.missing(_normalizedNameMeta);
     }
+    if (data.containsKey('color_key')) {
+      context.handle(
+        _colorKeyMeta,
+        colorKey.isAcceptableOrUnknown(data['color_key']!, _colorKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -1036,6 +1054,10 @@ class $SubgroupsTable extends Subgroups
         DriftSqlType.string,
         data['${effectivePrefix}normalized_name'],
       )!,
+      colorKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_key'],
+      ),
       createdAt: $SubgroupsTable.$convertercreatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1061,12 +1083,16 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
   final SubgroupKind kind;
   final String name;
   final String normalizedName;
+
+  /// Пользовательский цвет иконки (`#RRGGBB`) или legacy semantic key.
+  final String? colorKey;
   final DateTime createdAt;
   const SubgroupRow({
     required this.id,
     required this.kind,
     required this.name,
     required this.normalizedName,
+    this.colorKey,
     required this.createdAt,
   });
   @override
@@ -1080,6 +1106,9 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
     }
     map['name'] = Variable<String>(name);
     map['normalized_name'] = Variable<String>(normalizedName);
+    if (!nullToAbsent || colorKey != null) {
+      map['color_key'] = Variable<String>(colorKey);
+    }
     {
       map['created_at'] = Variable<String>(
         $SubgroupsTable.$convertercreatedAt.toSql(createdAt),
@@ -1094,6 +1123,9 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       kind: Value(kind),
       name: Value(name),
       normalizedName: Value(normalizedName),
+      colorKey: colorKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorKey),
       createdAt: Value(createdAt),
     );
   }
@@ -1108,6 +1140,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       kind: serializer.fromJson<SubgroupKind>(json['kind']),
       name: serializer.fromJson<String>(json['name']),
       normalizedName: serializer.fromJson<String>(json['normalizedName']),
+      colorKey: serializer.fromJson<String?>(json['colorKey']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1119,6 +1152,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       'kind': serializer.toJson<SubgroupKind>(kind),
       'name': serializer.toJson<String>(name),
       'normalizedName': serializer.toJson<String>(normalizedName),
+      'colorKey': serializer.toJson<String?>(colorKey),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1128,12 +1162,14 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
     SubgroupKind? kind,
     String? name,
     String? normalizedName,
+    Value<String?> colorKey = const Value.absent(),
     DateTime? createdAt,
   }) => SubgroupRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
     name: name ?? this.name,
     normalizedName: normalizedName ?? this.normalizedName,
+    colorKey: colorKey.present ? colorKey.value : this.colorKey,
     createdAt: createdAt ?? this.createdAt,
   );
   SubgroupRow copyWithCompanion(SubgroupsCompanion data) {
@@ -1144,6 +1180,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
       normalizedName: data.normalizedName.present
           ? data.normalizedName.value
           : this.normalizedName,
+      colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1155,13 +1192,15 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
           ..write('kind: $kind, ')
           ..write('name: $name, ')
           ..write('normalizedName: $normalizedName, ')
+          ..write('colorKey: $colorKey, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, name, normalizedName, createdAt);
+  int get hashCode =>
+      Object.hash(id, kind, name, normalizedName, colorKey, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1170,6 +1209,7 @@ class SubgroupRow extends DataClass implements Insertable<SubgroupRow> {
           other.kind == this.kind &&
           other.name == this.name &&
           other.normalizedName == this.normalizedName &&
+          other.colorKey == this.colorKey &&
           other.createdAt == this.createdAt);
 }
 
@@ -1178,12 +1218,14 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
   final Value<SubgroupKind> kind;
   final Value<String> name;
   final Value<String> normalizedName;
+  final Value<String?> colorKey;
   final Value<DateTime> createdAt;
   const SubgroupsCompanion({
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
     this.name = const Value.absent(),
     this.normalizedName = const Value.absent(),
+    this.colorKey = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   SubgroupsCompanion.insert({
@@ -1191,6 +1233,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     required SubgroupKind kind,
     required String name,
     required String normalizedName,
+    this.colorKey = const Value.absent(),
     required DateTime createdAt,
   }) : kind = Value(kind),
        name = Value(name),
@@ -1201,6 +1244,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     Expression<String>? kind,
     Expression<String>? name,
     Expression<String>? normalizedName,
+    Expression<String>? colorKey,
     Expression<String>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1208,6 +1252,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
       if (kind != null) 'kind': kind,
       if (name != null) 'name': name,
       if (normalizedName != null) 'normalized_name': normalizedName,
+      if (colorKey != null) 'color_key': colorKey,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1217,6 +1262,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     Value<SubgroupKind>? kind,
     Value<String>? name,
     Value<String>? normalizedName,
+    Value<String?>? colorKey,
     Value<DateTime>? createdAt,
   }) {
     return SubgroupsCompanion(
@@ -1224,6 +1270,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
       kind: kind ?? this.kind,
       name: name ?? this.name,
       normalizedName: normalizedName ?? this.normalizedName,
+      colorKey: colorKey ?? this.colorKey,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1245,6 +1292,9 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
     if (normalizedName.present) {
       map['normalized_name'] = Variable<String>(normalizedName.value);
     }
+    if (colorKey.present) {
+      map['color_key'] = Variable<String>(colorKey.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(
         $SubgroupsTable.$convertercreatedAt.toSql(createdAt.value),
@@ -1260,6 +1310,7 @@ class SubgroupsCompanion extends UpdateCompanion<SubgroupRow> {
           ..write('kind: $kind, ')
           ..write('name: $name, ')
           ..write('normalizedName: $normalizedName, ')
+          ..write('colorKey: $colorKey, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -12328,6 +12379,7 @@ typedef $$SubgroupsTableCreateCompanionBuilder = SubgroupsCompanion Function({
   required SubgroupKind kind,
   required String name,
   required String normalizedName,
+  Value<String?> colorKey,
   required DateTime createdAt,
 });
 typedef $$SubgroupsTableUpdateCompanionBuilder = SubgroupsCompanion Function({
@@ -12335,6 +12387,7 @@ typedef $$SubgroupsTableUpdateCompanionBuilder = SubgroupsCompanion Function({
   Value<SubgroupKind> kind,
   Value<String> name,
   Value<String> normalizedName,
+  Value<String?> colorKey,
   Value<DateTime> createdAt,
 });
 
@@ -12409,6 +12462,11 @@ class $$SubgroupsTableFilterComposer
 
   ColumnFilters<String> get normalizedName => $composableBuilder(
     column: $table.normalizedName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorKey => $composableBuilder(
+    column: $table.colorKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12498,6 +12556,11 @@ class $$SubgroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get colorKey => $composableBuilder(
+    column: $table.colorKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -12526,6 +12589,9 @@ class $$SubgroupsTableAnnotationComposer
     column: $table.normalizedName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get colorKey =>
+      $composableBuilder(column: $table.colorKey, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -12617,12 +12683,14 @@ class $$SubgroupsTableTableManager
                 Value<SubgroupKind> kind = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> normalizedName = const Value.absent(),
+                Value<String?> colorKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => SubgroupsCompanion(
                 id: id,
                 kind: kind,
                 name: name,
                 normalizedName: normalizedName,
+                colorKey: colorKey,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -12631,12 +12699,14 @@ class $$SubgroupsTableTableManager
                 required SubgroupKind kind,
                 required String name,
                 required String normalizedName,
+                Value<String?> colorKey = const Value.absent(),
                 required DateTime createdAt,
               }) => SubgroupsCompanion.insert(
                 id: id,
                 kind: kind,
                 name: name,
                 normalizedName: normalizedName,
+                colorKey: colorKey,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

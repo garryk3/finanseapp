@@ -1136,4 +1136,76 @@ void main() {
       expect(fabRect.overlaps(barRect), isFalse);
     });
   });
+
+  group('AppEntityColor', () {
+    test('parseEntityHexColor разбирает только #RRGGBB', () {
+      expect(parseEntityHexColor('#12abEF'), const Color(0xFF12ABEF));
+      expect(parseEntityHexColor(' #000000 '), const Color(0xFF000000));
+      expect(parseEntityHexColor('#12345'), isNull);
+      expect(parseEntityHexColor('primary'), isNull);
+      expect(parseEntityHexColor(null), isNull);
+    });
+
+    testWidgets('resolveEntityColor: hex, legacy allowlist, fallback', (
+      tester,
+    ) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (ctx) {
+              context = ctx;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final scheme = AppTheme.of(context).colorScheme;
+      expect(resolveEntityColor(context, '#12AB34'), const Color(0xFF12AB34));
+      expect(resolveEntityColor(context, 'primary'), scheme.primary);
+      expect(resolveEntityColor(context, 'secondary'), scheme.secondary);
+      expect(resolveEntityColor(context, 'tertiary'), scheme.tertiary);
+      expect(
+        resolveEntityColor(context, 'surfaceContainerHighest'),
+        scheme.surfaceContainerHighest,
+      );
+      expect(resolveEntityColor(context, 'unknown'), scheme.onSurfaceVariant);
+      expect(resolveEntityColor(context, null), scheme.onSurfaceVariant);
+    });
+  });
+
+  group('AppColorPicker', () {
+    testWidgets('показывает текущий hex и открывает палитру shadcn', (
+      tester,
+    ) async {
+      final changes = <String>[];
+      await tester.pumpWidget(
+        testApp(
+          AppColorPicker(
+            label: 'Цвет',
+            value: '#12AB34',
+            onChanged: changes.add,
+          ),
+        ),
+      );
+      expect(find.text('#12AB34'), findsOneWidget);
+      await tester.tap(find.text('#12AB34'));
+      await tester.pumpAndSettle();
+      expect(find.byType(shadcn.ColorPicker), findsOneWidget);
+
+      await tester.tap(find.text('Готово'));
+      await tester.pumpAndSettle();
+      expect(changes, ['#12AB34']);
+    });
+
+    testWidgets('без цвета показывает нейтральный fallback и не падает', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(AppColorPicker(label: 'Цвет', value: null, onChanged: (_) {})),
+      );
+      expect(find.text('Цвет'), findsOneWidget);
+      expect(find.byType(shadcn.ColorPicker), findsNothing);
+    });
+  });
 }

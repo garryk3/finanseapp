@@ -45,6 +45,17 @@ Semantic mapping:
 destructive и не окрашиваются error. Контраст текст ≥4.5:1, крупный текст/UI ≥3:1;
 проверяется на вычисленных light/dark roles. См. `uikit/design/foundations.md`.
 
+Пользовательский цвет сущности (категория, банк, брокер) хранится в `colorKey`
+как hex `#RRGGBB`; legacy allowlist-ключи (`primary|secondary|tertiary|
+surfaceContainerHighest`) сохранены. Единый резолвер — `resolveEntityColor`
+(`lib/uikit/app_entity_color.dart`), неизвестный/пустой ключ даёт нейтральный
+`onSurfaceVariant`. Цвет применяется к иконке/точке сущности (списки, селекты,
+тайлы операций и активов, аналитика, детали) и не заменяет смысл: направление и
+тон суммы остаются знак+подпись+`AppMoneyTone`, архив/удалённое приглушается
+`onSurfaceVariant` независимо от цвета. Выбор цвета — `AppColorPicker`
+(превью-свотч+hex, палитра shadcn `ColorPicker` в `AppDialog`, `#RRGGBB` на
+выходе); он единственная точка raw `ColorPicker` в uikit.
+
 ## 3. Типографика и числа
 
 Компактная типографика shadcn (этап 23.2, углублена в 24.2, максимум 26sp,

@@ -5,6 +5,8 @@ import 'package:finanseapp/core/database/app_database.dart';
 import 'package:finanseapp/core/database/daos/transactions_dao.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/core/features/assets/data/asset_repository_impl.dart';
+import 'package:finanseapp/core/features/assets/data/subgroup_repository_impl.dart';
+import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:finanseapp/core/features/transactions/data/asset_transaction_repository_impl.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
@@ -222,5 +224,45 @@ void main() {
     expect(vm.assetIds.value, isEmpty);
     expect(vm.additionalFiltersCount, 0);
     expect(vm.filtersActive, isFalse);
+  });
+
+  test('цвет банка актива доступен для иконки операции', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final subgroupRepository = SubgroupRepositoryImpl(db.referencesDao);
+    final bankId = await subgroupRepository.create(
+      SubgroupKind.bank,
+      'Цветной банк',
+      colorKey: '#12AB34',
+    );
+    final accountId = await createAccount(db, name: 'Счёт', bankId: bankId);
+    await db.transactionsDao.create(
+      AssetTransactionInput(
+        assetId: accountId,
+        kind: AssetTransactionKind.deposit,
+        amountMinor: 100,
+        occurredOn: LocalDate(2026, 11, 17),
+        rateToRub: Decimal.one,
+        amountRubMinor: 100,
+      ),
+    );
+    final vm = TransactionsViewModel(
+      repository: AssetTransactionRepositoryImpl(db),
+      assetRepository: AssetRepositoryImpl(
+        db.assetsDao,
+        db.transactionsDao,
+        db.valuationsDao,
+        db.currenciesDao,
+      ),
+      today: LocalDate(2026, 11, 17),
+      subgroupRepository: subgroupRepository,
+    );
+    addTearDown(vm.dispose);
+
+    vm.init();
+    await pumpEventQueue();
+    final transaction =
+        (vm.state.value as ViewData<List<AssetTransaction>>).value.single;
+    expect(vm.assetColorKey(transaction), '#12AB34');
   });
 }

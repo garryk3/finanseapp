@@ -12,6 +12,8 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_category_select.dart';
+import 'package:finanseapp/uikit/app_color_picker.dart';
 import 'package:finanseapp/uikit/app_confirm_dialog.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
@@ -34,7 +36,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-enum _CategoryAction { rename, archive, delete }
+enum _CategoryAction { edit, archive, delete }
 
 /// Категории доходов/расходов: CRUD, архив, перенос записей (BR-CAT).
 class CategoriesScreen extends StatefulWidget {
@@ -178,12 +180,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   category.kind == CashflowKind.income
                       ? shadcn.LucideIcons.trendingUp
                       : shadcn.LucideIcons.trendingDown,
+                  color: resolveEntityColor(context, category.colorKey),
                 ),
                 trailing: AppPopupMenu<_CategoryAction>(
                   tooltip: l10n.categoryActionsTooltip,
                   items: [
                     AppPopupMenuItem(
-                      value: _CategoryAction.rename,
+                      value: _CategoryAction.edit,
                       label: l10n.commonRename,
                       icon: shadcn.LucideIcons.pencil,
                     ),
@@ -200,7 +203,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     ),
                   ],
                   onSelected: (action) => switch (action) {
-                    _CategoryAction.rename => _rename(category),
+                    _CategoryAction.edit => _edit(category),
                     _CategoryAction.archive => _archive(category),
                     _CategoryAction.delete => _delete(categories, category),
                   },
@@ -216,14 +219,19 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         },
       );
 
-  Future<void> _rename(CashflowCategory category) async {
+  Future<void> _edit(CashflowCategory category) async {
     await showAppDialog<void>(
       context: context,
       builder: (context) => _NameDialog(
         title: _l10n.categoryRenameNamed(category.name),
         initial: category.name,
-        submit: (name) async {
-          final result = await _viewModel.rename(category, name);
+        initialColorKey: category.colorKey,
+        submit: (name, colorKey) async {
+          final result = await _viewModel.rename(
+            category,
+            name,
+            colorKey: colorKey,
+          );
           return result is Failure<void> ? result.error : null;
         },
         errorText: _errorText,
@@ -334,11 +342,13 @@ class _NameDialog extends StatefulWidget {
     required this.submit,
     required this.errorText,
     this.initial,
+    this.initialColorKey,
   });
 
   final String title;
   final String? initial;
-  final Future<DomainException?> Function(String name) submit;
+  final String? initialColorKey;
+  final Future<DomainException?> Function(String name, String? colorKey) submit;
   final String Function(DomainException error) errorText;
 
   @override
@@ -349,6 +359,7 @@ class _NameDialogState extends State<_NameDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initial,
   );
+  late String? _colorKey = widget.initialColorKey;
   String? _error;
   bool _saving = false;
 
@@ -365,7 +376,7 @@ class _NameDialogState extends State<_NameDialog> {
       _saving = true;
       _error = null;
     });
-    final error = await widget.submit(name);
+    final error = await widget.submit(name, _colorKey);
     if (!mounted) return;
     if (error == null) {
       Navigator.of(context).pop();
@@ -384,11 +395,23 @@ class _NameDialogState extends State<_NameDialog> {
       canPop: !_saving,
       child: AppDialog(
         title: AppText(widget.title),
-        content: AppTextField(
-          label: l10n.commonNameLabel,
-          controller: _controller,
-          errorText: _error,
-          autofocus: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            AppTextField(
+              label: l10n.commonNameLabel,
+              controller: _controller,
+              errorText: _error,
+              autofocus: true,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppColorPicker(
+              label: l10n.colorLabel,
+              value: _colorKey,
+              onChanged: (value) => setState(() => _colorKey = value),
+            ),
+          ],
         ),
         actions: [
           AppButton(

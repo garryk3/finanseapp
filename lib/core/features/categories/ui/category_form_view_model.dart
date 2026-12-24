@@ -13,11 +13,13 @@ class CategoryFormViewModel {
 
   final Signal<bool> busy = signal(false);
 
-  Future<Result<int>> create(String name) async {
+  Future<Result<int>> create(String name, {String? colorKey}) async {
     busy.value = true;
     try {
       return Success(
-        await repository.create(CashflowCategoryDraft(kind: kind, name: name)),
+        await repository.create(
+          CashflowCategoryDraft(kind: kind, name: name, colorKey: colorKey),
+        ),
       );
     } on DomainException catch (error) {
       return Failure(error);

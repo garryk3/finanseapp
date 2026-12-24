@@ -112,6 +112,7 @@ Future<ServiceLocator> registerCoreServices(
       currencyRepository: locator.get<CurrencyRepository>(),
       settingsRepository: locator.get<SettingsRepository>(),
       rateRepository: locator.get<ExchangeRateRepository>(),
+      subgroupRepository: locator.get<SubgroupRepository>(),
       today: LocalDate.fromDateTime(DateTime.now()),
     ),
   );

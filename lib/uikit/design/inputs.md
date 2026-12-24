@@ -81,13 +81,16 @@ class AppDatePickerField extends StatelessWidget {
 class AppSelectItem<T> {
   const AppSelectItem({
     required this.value, required this.label,
-    this.subtitle, this.icon, this.enabled = true,
+    this.subtitle, this.icon, this.colorKey, this.enabled = true,
+    this.group,
   });
   final T value;
   final String label;
   final String? subtitle;
   final IconData? icon;
+  final String? colorKey;
   final bool enabled;
+  final String? group;
 }
 
 class AppSelect<T> extends StatelessWidget {
@@ -137,7 +140,9 @@ anchored-слоем поверх диалога (тап вне закрывае�
 применяется сразу), вне диалога мобильный drawer и закрытие по BACK сохранены (24.4);
 `showAppSelectSheet` помечен `@Deprecated`, шторка — только совместимость).
 Generic value сравнивается по equality; отсутствие value среди items — assert в debug
-и безопасный hint, не crash в production.
+и безопасный hint, не crash в production. `AppSelectItem.colorKey` (hex `#RRGGBB`
+или legacy allowlist) окрашивает иконку опции в попапе и иконку триггера через
+`resolveEntityColor`; без `icon` для категорий рисуется точка цвета.
 
 ## 3. Финансовые selects — только presentation options
 
@@ -181,13 +186,13 @@ class AppCategorySelect extends StatelessWidget {
   const AppCategorySelect({
     super.key, required this.label, required this.items,
     required this.onChanged, this.valueId, this.errorText,
-    this.enabled = true, this.kindLabel,
+    this.enabled = true, this.kindLabel, this.archivedLabel,
   });
   final String label;
   final List<AppCategoryOption> items;
   final ValueChanged<int> onChanged;
   final int? valueId;
-  final String? errorText, kindLabel;
+  final String? errorText, kindLabel, archivedLabel;
   final bool enabled;
 }
 

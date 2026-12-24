@@ -46,11 +46,11 @@ class SubgroupsViewModel {
   Future<Result<int>> countAssets(int id) =>
       _run(() => repository.countAssets(id));
 
-  Future<Result<int>> create(String name) =>
-      _run(() => repository.create(kind.value, name));
+  Future<Result<int>> create(String name, {String? colorKey}) =>
+      _run(() => repository.create(kind.value, name, colorKey: colorKey));
 
-  Future<Result<void>> rename(int id, String name) =>
-      _run(() => repository.rename(id, name));
+  Future<Result<void>> rename(int id, String name, {String? colorKey}) =>
+      _run(() => repository.rename(id, name, colorKey: colorKey));
 
   /// Удаление свободного справочника; занятый вернёт conflict (BR-P-3).
   Future<Result<void>> deleteIfUnused(int id) =>
