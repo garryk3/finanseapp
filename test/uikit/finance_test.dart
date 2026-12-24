@@ -419,4 +419,90 @@ void main() {
       expect(find.text('Ноябрь 2026'), findsOneWidget);
     });
   });
+
+  group('Цвет иконок сущностей в тайлах', () {
+    testWidgets('AppOperationListTile окрашивает иконку iconColor', (
+      tester,
+    ) async {
+      const custom = Color(0xFF12AB34);
+      await tester.pumpWidget(
+        testApp(
+          const AppOperationListTile(
+            title: 'Продукты',
+            typeLabel: 'Расход',
+            icon: shadcn.LucideIcons.arrowDown,
+            amountText: '−1 000,00 ₽',
+            dateText: '',
+            tone: AppMoneyTone.expense,
+            iconColor: custom,
+          ),
+        ),
+      );
+      final icon = tester.widget<Icon>(
+        find.byIcon(shadcn.LucideIcons.arrowDown),
+      );
+      expect(icon.color, custom);
+    });
+
+    testWidgets('AppOperationListTile deleted игнорирует iconColor', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          const AppOperationListTile(
+            title: 'Продукты',
+            typeLabel: 'Расход',
+            icon: shadcn.LucideIcons.arrowDown,
+            amountText: '−1 000,00 ₽',
+            dateText: '',
+            tone: AppMoneyTone.expense,
+            iconColor: Color(0xFF12AB34),
+            deleted: true,
+            deletedLabel: 'Удалено',
+          ),
+        ),
+      );
+      final icon = tester.widget<Icon>(
+        find.byIcon(shadcn.LucideIcons.arrowDown),
+      );
+      final context = tester.element(find.byType(AppOperationListTile));
+      expect(icon.color, AppTheme.of(context).colorScheme.onSurfaceVariant);
+    });
+
+    testWidgets('AppAssetListTile окрашивает иконку и глушит архивную', (
+      tester,
+    ) async {
+      const custom = Color(0xFF12AB34);
+      await tester.pumpWidget(
+        testApp(
+          const AppAssetListTile(
+            name: 'Счёт',
+            kindLabel: 'Счёт',
+            amountText: '1 000 ₽',
+            icon: shadcn.LucideIcons.landmark,
+            iconColor: custom,
+          ),
+        ),
+      );
+      var icon = tester.widget<Icon>(find.byIcon(shadcn.LucideIcons.landmark));
+      expect(icon.color, custom);
+
+      await tester.pumpWidget(
+        testApp(
+          const AppAssetListTile(
+            name: 'Счёт',
+            kindLabel: 'Счёт',
+            amountText: '1 000 ₽',
+            icon: shadcn.LucideIcons.landmark,
+            iconColor: custom,
+            archived: true,
+            archivedLabel: 'Архив',
+          ),
+        ),
+      );
+      final context = tester.element(find.byType(AppAssetListTile));
+      icon = tester.widget<Icon>(find.byIcon(shadcn.LucideIcons.landmark));
+      expect(icon.color, AppTheme.of(context).colorScheme.onSurfaceVariant);
+    });
+  });
 }

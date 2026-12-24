@@ -11,6 +11,7 @@ import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
@@ -136,9 +137,18 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppIcon(
-                      shadcn.LucideIcons.filter,
+                      vm.category.value == null
+                          ? shadcn.LucideIcons.filter
+                          : vm.category.value!.kind == CashflowKind.income
+                          ? shadcn.LucideIcons.trendingUp
+                          : shadcn.LucideIcons.trendingDown,
                       size: 16,
-                      color: AppTheme.of(context).colorScheme.onSurfaceVariant,
+                      color: vm.category.value == null
+                          ? AppTheme.of(context).colorScheme.onSurfaceVariant
+                          : resolveEntityColor(
+                              context,
+                              vm.category.value!.colorKey,
+                            ),
                       semanticLabel: null,
                     ),
                     const SizedBox(width: AppSpacing.xs),

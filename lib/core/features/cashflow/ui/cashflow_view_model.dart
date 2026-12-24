@@ -42,6 +42,7 @@ class CashflowViewModel {
     const ViewLoading(),
   );
   final Signal<Map<int, String>> categoryNames = signal(const {});
+  final Signal<Map<int, String?>> categoryColors = signal(const {});
   final Signal<Map<String, Currency>> currencies = signal(const {});
   final Signal<List<CashflowCategory>> categories = signal(const []);
   final Signal<List<AccountAsset>> accounts = signal(const []);
@@ -232,6 +233,9 @@ class CashflowViewModel {
       categoryNames.value = {
         for (final category in all) category.id: category.name,
       };
+      categoryColors.value = {
+        for (final category in all) category.id: category.colorKey,
+      };
       final list = await currencyRepository.watchAll().first;
       currencies.value = {for (final currency in list) currency.code: currency};
       final snapshots = await assetRepository.watchAll().first;
@@ -253,6 +257,8 @@ class CashflowViewModel {
   }
 
   String categoryName(int id) => categoryNames.value[id] ?? '—';
+
+  String? categoryColorKey(int id) => categoryColors.value[id];
 
   Currency currencyOf(String code) =>
       currencies.value[code] ??

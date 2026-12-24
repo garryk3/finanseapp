@@ -210,6 +210,8 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                                     .get<RecurringRepository>(),
                                 categoryRepository: locator
                                     .get<CategoryRepository>(),
+                                subgroupRepository: locator
+                                    .get<SubgroupRepository>(),
                               ),
                             );
                     },
@@ -536,6 +538,8 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                                   .get<CurrencyRepository>(),
                               rateRepository: locator
                                   .get<ExchangeRateRepository>(),
+                              categoryRepository: locator
+                                  .get<CategoryRepository>(),
                               now: () => LocalDate.fromDateTime(DateTime.now()),
                             )
                             ..setInitialPeriod(

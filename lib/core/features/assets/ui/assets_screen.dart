@@ -8,6 +8,7 @@ import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_asset_list_tile.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_list_view.dart';
@@ -246,6 +247,12 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                     ? l10n.assetBaseUnavailable
                                     : null),
                             icon: _kindIcon(asset.kind),
+                            iconColor: vm.assetColorKey(asset) == null
+                                ? null
+                                : resolveEntityColor(
+                                    context,
+                                    vm.assetColorKey(asset),
+                                  ),
                             archived: asset.archivedAt != null,
                             archivedLabel: l10n.accountArchivedBadge,
                             onTap: () => context.push(

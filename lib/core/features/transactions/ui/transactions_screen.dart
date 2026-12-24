@@ -14,6 +14,7 @@ import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_date_header.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
@@ -455,6 +456,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               tone: isTransfer
                   ? AppMoneyTone.transfer
                   : (incoming ? AppMoneyTone.income : AppMoneyTone.expense),
+              iconColor: vm.assetColorKey(transaction) == null
+                  ? null
+                  : resolveEntityColor(context, vm.assetColorKey(transaction)),
               onTap: () => _open(transaction.id),
             ),
             if (hasNextInSameDay)
@@ -491,6 +495,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           AppSelectItem<int>(
             value: asset.id,
             label: asset.name,
+            icon: switch (asset.kind) {
+              AssetKind.account => shadcn.LucideIcons.wallet,
+              AssetKind.investment => shadcn.LucideIcons.trendingUp,
+              AssetKind.property => shadcn.LucideIcons.house,
+            },
+            colorKey: vm.assetColorKeyFor(asset),
             group: kindLabel(kind),
           ),
         );

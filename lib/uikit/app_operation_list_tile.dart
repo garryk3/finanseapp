@@ -29,6 +29,7 @@ class AppOperationListTile extends StatelessWidget {
     this.accountLabel,
     this.comment,
     this.linkedLabel,
+    this.iconColor,
     this.deleted = false,
     this.deletedLabel,
     this.showDeletedBadge = true,
@@ -41,6 +42,10 @@ class AppOperationListTile extends StatelessWidget {
   final String amountText, dateText;
   final AppMoneyTone tone;
   final String? categoryLabel, accountLabel, comment, linkedLabel;
+
+  /// Цвет иконки сущности (категория/банк/брокер); для active-строки
+  /// переопределяет цвет тона суммы, у deleted остаётся приглушение.
+  final Color? iconColor;
   final bool deleted;
   final String? deletedLabel;
 
@@ -93,7 +98,7 @@ class AppOperationListTile extends StatelessWidget {
                     size: 22,
                     color: deleted
                         ? secondary
-                        : resolveMoneyToneColor(context, tone),
+                        : iconColor ?? resolveMoneyToneColor(context, tone),
                     semanticLabel: typeLabel,
                   ),
                 ),

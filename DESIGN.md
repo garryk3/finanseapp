@@ -45,6 +45,17 @@ Semantic mapping:
 destructive и не окрашиваются error. Контраст текст ≥4.5:1, крупный текст/UI ≥3:1;
 проверяется на вычисленных light/dark roles. См. `uikit/design/foundations.md`.
 
+Пользовательский цвет сущности (категория, банк, брокер) хранится в `colorKey`
+как hex `#RRGGBB`; legacy allowlist-ключи (`primary|secondary|tertiary|
+surfaceContainerHighest`) сохранены. Единый резолвер — `resolveEntityColor`
+(`lib/uikit/app_entity_color.dart`), неизвестный/пустой ключ даёт нейтральный
+`onSurfaceVariant`. Цвет применяется к иконке/точке сущности (списки, селекты,
+тайлы операций и активов, аналитика, детали) и не заменяет смысл: направление и
+тон суммы остаются знак+подпись+`AppMoneyTone`, архив/удалённое приглушается
+`onSurfaceVariant` независимо от цвета. Выбор цвета — `AppColorPicker`
+(превью-свотч+hex, палитра shadcn `ColorPicker` в `AppDialog`, `#RRGGBB` на
+выходе); он единственная точка raw `ColorPicker` в uikit.
+
 ## 3. Типографика и числа
 
 Компактная типографика shadcn (этап 23.2, углублена в 24.2, максимум 26sp,
@@ -100,11 +111,11 @@ tabular figures, сумма списка titleSmall. Локальные `copyWit
 - Touch targets ≥48×48dp и gaps ≥8dp. List tiles ≥48dp (вертикальный padding 6dp у
   `AppListTile`, 8dp у `AppOperationListTile`); standalone иконки, FAB и primary CTA —
   ≥48dp; иконка в trailing имеет собственный target и tooltip.
-- Компактные контролы фильтров и форм — единая высота 32dp (`AppSpacing.controlHeight`,
-  24.2, снижено с 40dp): табы/сегменты, селекты и мультиселекты, текстовые поля и поиск,
+- Компактные контролы фильтров и форм — единая высота 36dp (`AppSpacing.controlHeight`,
+  24.2 → 36dp в 26.2): табы/сегменты, селекты и мультиселекты, текстовые поля и поиск,
   период, поле фильтров, чипсы фильтров и поле даты. Это осознанное исключение из 48dp
   по решению владельца; кнопка очистки поиска сохраняет ширину ≥48dp,
-  standalone-действия — ≥48dp. `AppButton` — визуальная высота 32dp
+  standalone-действия — ≥48dp. `AppButton` — визуальная высота 36dp
   (`compactButtonHeight`) внутри хит-зоны 48dp (`minTouchTarget`); action-кнопки
   (`filled`/`tonal`/`outlined`/`destructive`) — не уже 160dp (`buttonMinWidth`,
   24.1.1), `text` — по содержимому.

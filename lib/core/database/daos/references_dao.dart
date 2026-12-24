@@ -41,39 +41,47 @@ class ReferencesDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(s) => OrderingTerm.asc(s.name)]))
           .get();
 
-  Future<int> createSubgroup(SubgroupKind kind, String name) =>
-      transaction(() async {
-        final trimmed = _requireName(name);
-        await _requireSubgroupNameFree(kind, trimmed);
-        return into(subgroups).insert(
-          SubgroupsCompanion.insert(
-            kind: kind,
-            name: trimmed,
-            normalizedName: normalizeEntityName(trimmed),
-            createdAt: attachedDatabase.clock(),
-          ),
-        );
-      });
-
-  Future<void> renameSubgroup(int id, String name) => transaction(() async {
+  Future<int> createSubgroup(
+    SubgroupKind kind,
+    String name, {
+    String? colorKey,
+  }) => transaction(() async {
     final trimmed = _requireName(name);
-    final current = await (select(
-      subgroups,
-    )..where((s) => s.id.equals(id))).getSingleOrNull();
-    if (current == null) {
-      throw const DomainException(
-        DomainErrorCode.notFound,
-        fieldErrors: {'subgroupId': 'validationSubgroupNotFound'},
-      );
-    }
-    await _requireSubgroupNameFree(current.kind, trimmed, exceptId: id);
-    await (update(subgroups)..where((s) => s.id.equals(id))).write(
-      SubgroupsCompanion(
-        name: Value(trimmed),
-        normalizedName: Value(normalizeEntityName(trimmed)),
+    await _requireSubgroupNameFree(kind, trimmed);
+    return into(subgroups).insert(
+      SubgroupsCompanion.insert(
+        kind: kind,
+        name: trimmed,
+        normalizedName: normalizeEntityName(trimmed),
+        colorKey: Value(colorKey),
+        createdAt: attachedDatabase.clock(),
       ),
     );
   });
+
+  Future<void> renameSubgroup(int id, String name, {String? colorKey}) =>
+      transaction(() async {
+        final trimmed = _requireName(name);
+        final current = await (select(
+          subgroups,
+        )..where((s) => s.id.equals(id))).getSingleOrNull();
+        if (current == null) {
+          throw const DomainException(
+            DomainErrorCode.notFound,
+            fieldErrors: {'subgroupId': 'validationSubgroupNotFound'},
+          );
+        }
+        await _requireSubgroupNameFree(current.kind, trimmed, exceptId: id);
+        await (update(subgroups)..where((s) => s.id.equals(id))).write(
+          SubgroupsCompanion(
+            name: Value(trimmed),
+            normalizedName: Value(normalizeEntityName(trimmed)),
+            colorKey: colorKey == null
+                ? const Value<String?>.absent()
+                : Value(colorKey),
+          ),
+        );
+      });
 
   /// Сколько активов ссылается на банк или брокера.
   Future<int> countAssets(int subgroupId) async {

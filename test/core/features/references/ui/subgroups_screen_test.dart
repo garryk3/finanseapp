@@ -8,6 +8,7 @@ import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart'
 import 'package:finanseapp/core/features/references/ui/subgroups_screen.dart';
 import 'package:finanseapp/core/features/references/ui/subgroups_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -23,9 +24,14 @@ final class FakeSubgroupRepository implements SubgroupRepository {
   };
   int _nextId = 1;
 
-  void addSubgroup(SubgroupKind kind, String name, {int assetCount = 0}) {
+  void addSubgroup(
+    SubgroupKind kind,
+    String name, {
+    int assetCount = 0,
+    String? colorKey,
+  }) {
     final id = _nextId++;
-    _byId[id] = Subgroup(id: id, kind: kind, name: name);
+    _byId[id] = Subgroup(id: id, kind: kind, name: name, colorKey: colorKey);
     _assetCounts[id] = assetCount;
     _emit(kind);
   }
@@ -51,7 +57,7 @@ final class FakeSubgroupRepository implements SubgroupRepository {
       _controllers[kind]!.stream;
 
   @override
-  Future<int> create(SubgroupKind kind, String name) async {
+  Future<int> create(SubgroupKind kind, String name, {String? colorKey}) async {
     final trimmed = name.trim();
     final normalized = trimmed.toLowerCase();
     if (_byId.values.any(
@@ -63,16 +69,21 @@ final class FakeSubgroupRepository implements SubgroupRepository {
       );
     }
     final id = _nextId++;
-    _byId[id] = Subgroup(id: id, kind: kind, name: trimmed);
+    _byId[id] = Subgroup(id: id, kind: kind, name: trimmed, colorKey: colorKey);
     _assetCounts[id] = 0;
     _emit(kind);
     return id;
   }
 
   @override
-  Future<void> rename(int id, String name) async {
+  Future<void> rename(int id, String name, {String? colorKey}) async {
     final current = _byId[id]!;
-    _byId[id] = Subgroup(id: id, kind: current.kind, name: name.trim());
+    _byId[id] = Subgroup(
+      id: id,
+      kind: current.kind,
+      name: name.trim(),
+      colorKey: colorKey ?? current.colorKey,
+    );
     _emit(current.kind);
   }
 
@@ -265,6 +276,45 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Московский Кредитный Банк'), findsOneWidget);
     expect(find.text(l10n.subgroupAssetsCount(3)), findsOneWidget);
+  });
+
+  testWidgets('редактирование банка показывает цвет и сохраняет его', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    repository.addSubgroup(SubgroupKind.bank, 'Банк', colorKey: '#123456');
+    await pumpScreen(tester);
+
+    final icons = tester.widgetList<Icon>(
+      find.byIcon(shadcn.LucideIcons.landmark),
+    );
+    expect(
+      icons.any((widget) => widget.color == parseEntityHexColor('#123456')),
+      isTrue,
+    );
+
+    await tester.tap(find.byTooltip(l10n.subgroupActionsTooltip).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.subgroupEditTooltip).last);
+    await tester.pumpAndSettle();
+    expect(find.text('#123456'), findsOneWidget);
+
+    await tester.enterText(find.byType(shadcn.TextField).last, 'Новый банк');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(find.text('Новый банк'), findsOneWidget);
+    final list = await repository.getByKind(SubgroupKind.bank);
+    expect(list.single.name, 'Новый банк');
+    expect(list.single.colorKey, '#123456');
+  });
+
+  testWidgets('создание банка содержит выбор цвета', (tester) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    await pumpScreen(tester);
+    await tester.tap(find.byTooltip(l10n.subgroupAdd));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l10n.colorLabel), findsOneWidget);
   });
 
   testWidgets('брокеры показываются на своей вкладке', (tester) async {

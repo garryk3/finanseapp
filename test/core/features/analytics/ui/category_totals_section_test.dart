@@ -6,6 +6,7 @@ import 'package:finanseapp/core/features/categories/domain/cashflow_category.dar
 import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/analytics/ui/category_totals_section.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
+import 'package:finanseapp/uikit/app_entity_color.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,11 +20,13 @@ CashflowCategory _category(
   CashflowKind kind,
   String name, {
   DateTime? archivedAt,
+  String? colorKey,
 }) => CashflowCategory(
   id: id,
   kind: kind,
   name: name,
   isPreset: false,
+  colorKey: colorKey,
   archivedAt: archivedAt,
 );
 
@@ -263,5 +266,27 @@ void main() {
     expect(find.text('Продукты'), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);
+  });
+
+  testWidgets('иконка категории окрашена её цветом', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        l10n: l10n,
+        totals: const [
+          CategoryTotal(
+            categoryId: 1,
+            total: Money(minorUnits: 2500000, currencyCode: 'RUB'),
+          ),
+        ],
+        categories: [
+          _category(1, CashflowKind.expense, 'Продукты', colorKey: '#12AB34'),
+        ],
+      ),
+    );
+
+    final icon = tester.widget<Icon>(
+      find.byIcon(shadcn.LucideIcons.trendingDown),
+    );
+    expect(icon.color, parseEntityHexColor('#12AB34'));
   });
 }
