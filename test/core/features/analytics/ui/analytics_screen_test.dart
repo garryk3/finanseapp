@@ -562,10 +562,10 @@ void main() {
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
     // «Все операции» — обе группы с подписями.
-    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
-    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsOneWidget);
+    expect(_totalsText('Зарплата (100%)'), findsOneWidget);
+    expect(_totalsText('Продукты (100%)'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (100%)'), findsOneWidget);
     // Порядок: график денежного потока → итоги → «Детализация» внизу.
     final chart = tester.getRect(find.byType(CashflowChartSection));
     final totals = tester.getRect(find.byType(CategoryTotalsSection));
@@ -586,20 +586,20 @@ void main() {
         tester.getTopLeft(find.text(l10n.analyticsCategoryFilterLabel)).dy,
       ),
     );
-    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
-    expect(_totalsText(l10n.analyticsCashflowExpense), findsNothing);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsNothing);
+    expect(_totalsText('Зарплата (100%)'), findsOneWidget);
+    expect(_totalsText('Продукты (100%)'), findsNothing);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (100%)'), findsNothing);
 
     await tester.tap(filterExpense);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(queries.lastCashflowFilter?.kind, CashflowKind.expense);
-    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(_totalsText(l10n.analyticsCashflowIncome), findsNothing);
-    expect(find.text('Продукты'), findsOneWidget);
-    expect(find.text('Зарплата'), findsNothing);
+    expect(_totalsText('Продукты (100%)'), findsOneWidget);
+    expect(_totalsText('Зарплата (100%)'), findsNothing);
+    expect(find.text('Продукты (100%)'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsNothing);
 
     await tester.tap(filterAll);
     await tester.pump();
@@ -607,8 +607,8 @@ void main() {
 
     expect(queries.lastCashflowFilter?.kind, isNull);
     expect(find.text(l10n.analyticsCategoryFilterLabel), findsNothing);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (100%)'), findsOneWidget);
   });
 
   testWidgets('перед тайлом «Детализация» есть отступ от легенды (22.75)', (
@@ -638,7 +638,7 @@ void main() {
     // Легенда графика не должна прилипать к hover-фону тайла.
     final section = tester.getRect(find.byType(CashflowChartSection));
     final title = tester.getRect(find.text(l10n.analyticsDetailsTitle));
-    expect(title.top - section.bottom, greaterThanOrEqualTo(AppSpacing.sm));
+    expect(title.top - section.bottom, greaterThanOrEqualTo(AppSpacing.lg));
   });
 
   testWidgets('нет активов, но есть cashflow — показывается cashflow', (

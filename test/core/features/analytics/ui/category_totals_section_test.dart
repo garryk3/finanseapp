@@ -100,7 +100,7 @@ void main() {
     ),
   ];
 
-  testWidgets('Все операции: обе группы с подписями, без своего фильтра', (
+  testWidgets('27.4: Все операции — без подписей вида, проценты в скобках', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -109,19 +109,17 @@ void main() {
 
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
-    // «Доходы» идут отдельной группой выше расходов (26.4).
+    // Заголовки «Доходы»/«Расходы» убраны (27.4) — вид задаёт фильтр.
+    expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
+    expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
+    // Доходы по-прежнему выше расходов, процент — в скобках в той же строке.
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (25%)'), findsOneWidget);
+    expect(find.text('Транспорт (75%)'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text(l10n.analyticsCashflowIncome)).dy,
-      lessThan(tester.getTopLeft(find.text(l10n.analyticsCashflowExpense)).dy),
+      tester.getTopLeft(find.text('Зарплата (100%)')).dy,
+      lessThan(tester.getTopLeft(find.text('Продукты (25%)')).dy),
     );
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsOneWidget);
-    expect(find.text('Транспорт'), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
-    expect(find.text('25%'), findsOneWidget);
-    expect(find.text('75%'), findsOneWidget);
     expect(
       tester
           .widget<AppMoneyText>(find.widgetWithText(AppMoneyText, '25000 ₽'))
@@ -149,11 +147,11 @@ void main() {
     );
 
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
     expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsNothing);
-    expect(find.text('Транспорт'), findsNothing);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (25%)'), findsNothing);
+    expect(find.text('Транспорт (75%)'), findsNothing);
 
     await tester.pumpWidget(
       _app(
@@ -166,11 +164,11 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
     expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
-    expect(find.text('Продукты'), findsOneWidget);
-    expect(find.text('Транспорт'), findsOneWidget);
-    expect(find.text('Зарплата'), findsNothing);
+    expect(find.text('Продукты (25%)'), findsOneWidget);
+    expect(find.text('Транспорт (75%)'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsNothing);
   });
 
   testWidgets('«Все» без одной группы не рисует пустой заголовок', (
@@ -189,8 +187,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
     expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
   });
 
@@ -212,7 +210,7 @@ void main() {
       );
 
       expect(find.text(l10n.analyticsCategoriesEmptyIncome), findsOneWidget);
-      expect(find.text('Продукты'), findsNothing);
+      expect(find.text('Продукты (25%)'), findsNothing);
       expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
 
       await tester.pumpWidget(
@@ -231,7 +229,7 @@ void main() {
       await tester.pump();
 
       expect(find.text(l10n.analyticsCategoriesEmptyExpense), findsOneWidget);
-      expect(find.text('Зарплата'), findsNothing);
+      expect(find.text('Зарплата (100%)'), findsNothing);
 
       await tester.pumpWidget(
         _app(l10n: l10n, totals: const [], categories: categories),
@@ -263,9 +261,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Продукты'), findsOneWidget);
+    expect(find.text('Продукты (25%)'), findsOneWidget);
     expect(find.text(l10n.accountArchivedBadge), findsOneWidget);
-    expect(find.text('25%'), findsOneWidget);
   });
 
   testWidgets('иконка категории окрашена её цветом', (tester) async {
