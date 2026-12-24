@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
+import 'package:finanseapp/app/routes.dart';
+import 'package:finanseapp/core/features/analytics/ui/analytics_screen.dart';
+import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
@@ -30,7 +33,7 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('ru'));
   });
 
-  testWidgets('стартует на главной, все пять разделов в навигации', (
+  testWidgets('стартует на главной, все шесть разделов в навигации', (
     tester,
   ) async {
     final locator = await buildTestLocator();
@@ -40,6 +43,7 @@ void main() {
     expect(find.byTooltip(l10n.navDashboard), findsOneWidget);
     expect(find.byTooltip(l10n.navOperations), findsOneWidget);
     expect(find.byTooltip(l10n.navAssets), findsOneWidget);
+    expect(find.byTooltip(l10n.navAnalytics), findsOneWidget);
     expect(find.byTooltip(l10n.navGoals), findsOneWidget);
     expect(find.byTooltip(l10n.navMore), findsOneWidget);
     expect(find.byType(DashboardScreen), findsOneWidget);
@@ -88,7 +92,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
-  testWidgets('smoke: все пять разделов открываются', (tester) async {
+  testWidgets('smoke: все шесть разделов открываются', (tester) async {
     final locator = await buildTestLocator();
     await tester.pumpWidget(FinanseApp(locator: locator));
     await tester.pumpAndSettle();
@@ -96,8 +100,35 @@ void main() {
     await tapNav(tester, l10n.navOperations);
     expect(find.text(l10n.cashflowEmptyTitle), findsOneWidget);
 
+    await tapNav(tester, l10n.navAnalytics);
+    expect(find.byType(AnalyticsScreen), findsOneWidget);
+
     await tapNav(tester, l10n.navGoals);
     expect(find.text(l10n.goalsEmptyTitle), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('детали аналитики открываются внутри ветки с баром', (
+    tester,
+  ) async {
+    final locator = await buildTestLocator();
+    await tester.pumpWidget(FinanseApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    await tapNav(tester, l10n.navAnalytics);
+    expect(find.byType(AnalyticsScreen), findsOneWidget);
+
+    final context = tester.element(find.byType(AnalyticsScreen));
+    GoRouter.of(context).push(AppRoutes.analyticsDetailsPath());
+    await tester.pumpAndSettle();
+    expect(find.byType(AppNavigationBar), findsOneWidget);
+    expect(find.text(l10n.analyticsDetailsTitle), findsWidgets);
+
+    GoRouter.of(context).go(AppRoutes.analytics);
+    await tester.pumpAndSettle();
+    expect(find.byType(AnalyticsScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 20));

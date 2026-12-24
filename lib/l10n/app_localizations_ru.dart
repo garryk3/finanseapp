@@ -108,6 +108,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navAssets => 'Активы';
 
   @override
+  String get navAnalytics => 'Аналитика';
+
+  @override
   String get navGoals => 'Цели';
 
   @override

@@ -63,15 +63,6 @@ class _MoreScreenState extends State<MoreScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppListTile(
-                      title: l10n.analyticsTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.chartLine),
-                      onTap: () => context.push(AppRoutes.analytics),
-                    ),
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                    AppListTile(
                       title: l10n.comparisonTitle,
                       leading: const AppIcon(shadcn.LucideIcons.gitCompare),
                       onTap: () => context.push(AppRoutes.comparison),
