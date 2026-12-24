@@ -125,6 +125,7 @@ class CategoryTotalsSection extends StatelessWidget {
             AppMoneyText(
               formatMoney(total.total),
               style: textTheme.bodyMedium,
+              textAlign: TextAlign.end,
               tone: switch (category?.kind) {
                 CashflowKind.income => AppMoneyTone.income,
                 CashflowKind.expense => AppMoneyTone.expense,

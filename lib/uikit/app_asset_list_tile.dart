@@ -106,6 +106,7 @@ class AppAssetListTile extends StatelessWidget {
                     amountText,
                     style: textTheme.titleSmall.copyWith(color: primaryText),
                     maxLines: 1,
+                    textAlign: TextAlign.end,
                     semanticsLabel: '$name, $amountText',
                   ),
                   if (baseAmountText != null) ...<Widget>[

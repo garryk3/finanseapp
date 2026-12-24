@@ -209,6 +209,12 @@ hover-подсветки. Decorative AppImage имеет `semanticLabel = null` 
 по constraints, не по platform/orientation; приложение зафиксировано в portrait,
 адаптивность — по ширине (fold/планшет).
 
+`AppAmountBlur` (D21.4, 26.6) прячет денежный узел рядом точек; маска
+повторяет выравнивание исходного текста (`TextAlign.start/end/left/right/
+center`, с учётом `Directionality`) и поддерживает явный `textAlign` для
+fallback-детей; область исходной суммы и layout при скрытии/показе не
+меняются.
+
 `AppNavigationBackScope` (24.15) — inherited-область shell с callback
 возврата к предыдущей ветке; `AppTopAppBar` показывает автоматическую стрелку
 «назад» на корне ветки, если маршрут не может сделать pop, но история shell

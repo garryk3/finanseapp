@@ -192,6 +192,7 @@ class _RecurringRulesScreenState extends State<RecurringRulesScreen> {
                                 tone: income
                                     ? AppMoneyTone.income
                                     : AppMoneyTone.expense,
+                                textAlign: TextAlign.end,
                               ),
                       ),
                       onTap: () => _open(rule),

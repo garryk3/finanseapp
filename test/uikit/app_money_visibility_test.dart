@@ -36,6 +36,29 @@ Widget _scaledHost({
   ),
 );
 
+Widget _alignHost({
+  required bool hidden,
+  required Widget child,
+  TextDirection direction = TextDirection.ltr,
+}) => shadcn.ShadcnApp(
+  home: Directionality(
+    textDirection: direction,
+    child: AppMoneyVisibility(
+      hidden: hidden,
+      child: shadcn.Scaffold(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            key: const ValueKey('alignBox'),
+            width: 200,
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
 void main() {
   testWidgets('AppMoneyVisibility.of по умолчанию false без провайдера', (
     tester,
@@ -243,5 +266,107 @@ void main() {
     expect(hidden.width, closeTo(visible.width, 0.5));
     expect(find.text('12 345,67 ₽'), findsNothing);
     expect(find.text(AppAmountBlur.hiddenDots), findsNWidgets(2));
+  });
+
+  group('26.6: маска повторяет выравнивание исходной суммы', () {
+    bool isLeft(TextAlign align, TextDirection dir) =>
+        align == TextAlign.left ||
+        (align == TextAlign.start && dir == TextDirection.ltr) ||
+        (align == TextAlign.end && dir == TextDirection.rtl);
+    bool isRight(TextAlign align, TextDirection dir) =>
+        align == TextAlign.right ||
+        (align == TextAlign.start && dir == TextDirection.rtl) ||
+        (align == TextAlign.end && dir == TextDirection.ltr);
+
+    for (final align in [
+      TextAlign.left,
+      TextAlign.center,
+      TextAlign.right,
+      TextAlign.start,
+      TextAlign.end,
+    ]) {
+      for (final dir in [TextDirection.ltr, TextDirection.rtl]) {
+        testWidgets('AppMoneyText ${align.name}/${dir.name}', (tester) async {
+          await tester.pumpWidget(
+            _alignHost(
+              hidden: true,
+              direction: dir,
+              child: AppMoneyText('1 000,00 ₽', textAlign: align),
+            ),
+          );
+          final box = tester.getRect(find.byKey(const ValueKey('alignBox')));
+          final dots = tester.getRect(find.text(AppAmountBlur.hiddenDots));
+          if (align == TextAlign.center) {
+            expect(dots.center.dx, closeTo(box.center.dx, 0.5));
+          } else if (isLeft(align, dir)) {
+            expect(dots.left, closeTo(box.left, 0.5));
+          } else if (isRight(align, dir)) {
+            expect(dots.right, closeTo(box.right, 0.5));
+          }
+        });
+      }
+    }
+
+    testWidgets('fallback-маска без текстового child следует textAlign', (
+      tester,
+    ) async {
+      for (final (align, check) in <(TextAlign, bool Function(Rect, Rect))>[
+        (TextAlign.left, (dots, box) => dots.left == box.left),
+        (TextAlign.center, (dots, box) => dots.center.dx == box.center.dx),
+        (TextAlign.right, (dots, box) => dots.right == box.right),
+      ]) {
+        await tester.pumpWidget(
+          _alignHost(
+            hidden: true,
+            child: AppAmountBlur(
+              textAlign: align,
+              child: const SizedBox(key: ValueKey('fallbackChild'), height: 20),
+            ),
+          ),
+        );
+        final box = tester.getRect(find.byKey(const ValueKey('alignBox')));
+        final dots = tester.getRect(find.text(AppAmountBlur.hiddenDots));
+        expect(check(dots, box), isTrue, reason: align.name);
+      }
+
+      await tester.pumpWidget(
+        _alignHost(
+          hidden: true,
+          direction: TextDirection.rtl,
+          child: AppAmountBlur(
+            textAlign: TextAlign.right,
+            child: const SizedBox(key: ValueKey('fallbackChild'), height: 20),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byKey(const ValueKey('alignBox')));
+      final dots = tester.getRect(find.text(AppAmountBlur.hiddenDots));
+      // Physical right в RTL остаётся правым краем.
+      expect(dots.right, closeTo(box.right, 0.5));
+    });
+
+    testWidgets('переключение скрытия не меняет область и выравнивание', (
+      tester,
+    ) async {
+      const align = TextAlign.right;
+      await tester.pumpWidget(
+        _alignHost(
+          hidden: false,
+          child: const AppMoneyText('1 000,00 ₽', textAlign: align),
+        ),
+      );
+      final visibleRect = tester.getRect(find.byType(AppMoneyText));
+      await tester.pumpWidget(
+        _alignHost(
+          hidden: true,
+          child: const AppMoneyText('1 000,00 ₽', textAlign: align),
+        ),
+      );
+      final hiddenRect = tester.getRect(find.byType(AppMoneyText));
+      final box = tester.getRect(find.byKey(const ValueKey('alignBox')));
+      final dots = tester.getRect(find.text(AppAmountBlur.hiddenDots));
+      expect(hiddenRect, visibleRect);
+      expect(dots.right, closeTo(box.right, 0.5));
+    });
   });
 }
