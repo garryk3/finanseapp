@@ -143,6 +143,10 @@ Generic value сравнивается по equality; отсутствие value
 и безопасный hint, не crash в production. `AppSelectItem.colorKey` (hex `#RRGGBB`
 или legacy allowlist) окрашивает иконку опции в попапе и иконку триггера через
 `resolveEntityColor`; без `icon` для категорий рисуется точка цвета.
+Попап у якоря (`showAppAnchoredPopup`) учитывает нижний inset `AppScaffold`
+(плавающий `AppNavigationBar`/FAB), SafeArea и клавиатуру (26.9): панель целиком
+помещается над баром, длинный список скроллится, футер с кнопками всегда
+доступен для тапа.
 
 ## 3. Финансовые selects — только presentation options
 

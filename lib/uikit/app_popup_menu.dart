@@ -8,6 +8,7 @@ import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
+import 'package:finanseapp/uikit/app_scaffold.dart';
 
 /// Пункт popup-меню со значением, подписью и опциональной иконкой.
 class AppPopupMenuItem<T> {
@@ -106,10 +107,18 @@ Future<T?> showAppAnchoredPopup<T>({
     context,
     AppLocalizations,
   )?.commonDismiss;
+  // Попап — оверлей поверх экрана: не даём ему уйти под плавающий
+  // AppNavigationBar/FAB, SafeArea и клавиатуру (26.9).
+  final media = MediaQuery.of(context);
+  final scaffoldInset = AppScaffold.bottomContentInsetOf(context);
+  final bottomInset =
+      math.max(scaffoldInset, media.padding.bottom) + media.viewInsets.bottom;
   return Navigator.of(context).push<T>(
     _AppMenuRoute<T>(
       anchor: anchorRect,
       barrierLabel: barrierLabel,
+      topInset: media.padding.top,
+      bottomInset: bottomInset,
       builder: builder,
     ),
   );
@@ -188,11 +197,15 @@ class _AppMenuRoute<T> extends PopupRoute<T> {
     required this.anchor,
     required this.builder,
     required String? barrierLabel,
+    required this.topInset,
+    required this.bottomInset,
   }) : _barrierLabel = barrierLabel;
 
   final Rect anchor;
   final WidgetBuilder builder;
   final String? _barrierLabel;
+  final double topInset;
+  final double bottomInset;
 
   @override
   bool get barrierDismissible => true;
@@ -217,6 +230,8 @@ class _AppMenuRoute<T> extends PopupRoute<T> {
       delegate: _AppMenuLayout(
         anchor: anchor,
         textDirection: Directionality.of(context),
+        topInset: topInset,
+        bottomInset: bottomInset,
       ),
       child: Builder(builder: builder),
     );
@@ -243,19 +258,29 @@ class _AppMenuRoute<T> extends PopupRoute<T> {
 /// Позиционирует меню у кнопки: под ней, при нехватке места — над ней,
 /// с отступом от краёв экрана.
 class _AppMenuLayout extends SingleChildLayoutDelegate {
-  const _AppMenuLayout({required this.anchor, required this.textDirection});
+  const _AppMenuLayout({
+    required this.anchor,
+    required this.textDirection,
+    required this.topInset,
+    required this.bottomInset,
+  });
 
   static const double _margin = AppSpacing.xs;
   static const double _gap = AppSpacing.xxs;
 
   final Rect anchor;
   final TextDirection textDirection;
+  final double topInset;
+  final double bottomInset;
+
+  double get _topLimit => topInset + _margin;
+  double get _bottomLimit => bottomInset + _margin;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     return BoxConstraints(
       maxWidth: math.max(0, constraints.maxWidth - _margin * 2),
-      maxHeight: math.max(0, constraints.maxHeight - _margin * 2),
+      maxHeight: math.max(0, constraints.maxHeight - _topLimit - _bottomLimit),
     );
   }
 
@@ -273,17 +298,19 @@ class _AppMenuLayout extends SingleChildLayoutDelegate {
     final double below = anchor.bottom + _gap;
     final double above = anchor.top - childSize.height - _gap;
     final double maxTop = math.max(
-      _margin,
-      size.height - childSize.height - _margin,
+      _topLimit,
+      size.height - _bottomLimit - childSize.height,
     );
     final double top =
-        (below + childSize.height <= size.height - _margin ? below : above)
-            .clamp(_margin, maxTop);
+        (below + childSize.height <= size.height - _bottomLimit ? below : above)
+            .clamp(_topLimit, maxTop);
     return Offset(left, top);
   }
 
   @override
   bool shouldRelayout(_AppMenuLayout oldDelegate) =>
       anchor != oldDelegate.anchor ||
-      textDirection != oldDelegate.textDirection;
+      textDirection != oldDelegate.textDirection ||
+      topInset != oldDelegate.topInset ||
+      bottomInset != oldDelegate.bottomInset;
 }
