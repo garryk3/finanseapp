@@ -23,6 +23,11 @@ Widget testApp(Widget child, {bool dark = false}) {
 }
 
 void main() {
+  test('компактные контролы 36dp (26.2)', () {
+    expect(AppSpacing.controlHeight, 36);
+    expect(AppSpacing.compactButtonHeight, 36);
+  });
+
   group('AppButton', () {
     testWidgets('callback ровно один раз на tap', (tester) async {
       var taps = 0;
@@ -35,7 +40,7 @@ void main() {
     });
 
     testWidgets(
-      'визуальная высота 32dp, хит-зона 48dp и тап по полосе срабатывает (24.2)',
+      'визуальная высота 36dp, хит-зона 48dp и тап по полосе срабатывает (24.2)',
       (tester) async {
         var taps = 0;
         await tester.pumpWidget(
@@ -285,7 +290,7 @@ void main() {
           expect(
             buttonRect.height,
             closeTo(AppSpacing.compactButtonHeight, 0.5),
-            reason: '$variant: визуальная высота 32dp',
+            reason: '$variant: визуальная высота 36dp',
           );
         }
       },
