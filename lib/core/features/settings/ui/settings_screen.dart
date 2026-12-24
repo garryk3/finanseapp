@@ -166,17 +166,32 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
               AppSection(
                 header: l10n.settingsTaxSection,
-                child: AppTextField(
-                  label: l10n.settingsTaxRateLabel,
-                  controller: _taxController,
-                  focusNode: _taxFocus,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  errorText: _viewModel.taxRateInvalid.value
-                      ? l10n.settingsTaxRateInvalid
-                      : null,
-                  onChanged: _viewModel.setTaxRateDraftRaw,
-                  onSubmitted: (_) => unawaited(_viewModel.commitTaxRate()),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppTextField(
+                      label: l10n.settingsTaxRateLabel,
+                      controller: _taxController,
+                      focusNode: _taxFocus,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      errorText: _viewModel.taxRateInvalid.value
+                          ? l10n.settingsTaxRateInvalid
+                          : null,
+                      onChanged: _viewModel.setTaxRateDraftRaw,
+                      onSubmitted: (_) => unawaited(_viewModel.commitTaxRate()),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppCard(
+                      padding: EdgeInsets.zero,
+                      child: AppListTile(
+                        title: l10n.settingsKeyRatesTitle,
+                        subtitle: l10n.settingsKeyRatesSubtitle,
+                        leading: const AppIcon(shadcn.LucideIcons.percent),
+                        onTap: () => context.push(AppRoutes.keyRates),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               BackupSection(
