@@ -49,8 +49,6 @@ class AnalyticsScreen extends StatefulWidget {
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
   late AnalyticsViewModel _viewModel = widget.viewModel;
 
-  /// Выбор таба «Расходы/Доходы» переживает unmount секции на время reload.
-  CashflowKind _categoryKind = CashflowKind.expense;
   bool _headerFocused = false;
 
   /// Была хотя бы одна успешная загрузка: при перезагрузках после
@@ -101,10 +99,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   ) {
     final state = vm.state.value;
     if (state is ViewData) _loadedOnce = true;
-    final filterKind = vm.cashflowKind.value;
-    // Активный kind-фильтр задаёт тип итогов; запоминаем его в state экрана,
-    // чтобы после сброса фильтра таб не прыгал (и переживал reload).
-    if (filterKind != null) _categoryKind = filterKind;
     final points = vm.points.value;
     final base = vm.baseCurrency.value;
     return Center(
@@ -193,8 +187,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     l10n: l10n,
                     formatMoney: vm.formatMoney,
                   ),
-                // Зазор между легендой графика и тайлом «Детализация» (22.75):
-                // без него hover-фон тайла прилипал к легенде.
+                // Итоги следуют фильтру денежного потока и идут сразу под
+                // графиком (26.4); «Детализация» — последним блоком экрана.
+                if (base != null)
+                  CategoryTotalsSection(
+                    totals: vm.categoryTotals.value,
+                    categories: vm.categories.value,
+                    cashflowKind: vm.cashflowKind.value,
+                    l10n: l10n,
+                    formatMoney: vm.formatMoney,
+                    shareOf: vm.categoryShare,
+                    showShare: vm.categoryId.value == null,
+                  ),
+                // Зазор между итогами/легендой и тайлом «Детализация» (22.75).
                 if (base != null) const SizedBox(height: AppSpacing.sm),
                 if (base != null)
                   AppListTile(
@@ -210,22 +215,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         categoryId: vm.categoryId.value,
                       ),
                     ),
-                  ),
-                if (base != null)
-                  CategoryTotalsSection(
-                    totals: vm.categoryTotals.value,
-                    categories: vm.categories.value,
-                    cashflowKind: vm.cashflowKind.value,
-                    selectedKind: _categoryKind,
-                    onKindChanged: (kind) {
-                      if (kind != _categoryKind) {
-                        setState(() => _categoryKind = kind);
-                      }
-                    },
-                    l10n: l10n,
-                    formatMoney: vm.formatMoney,
-                    shareOf: vm.categoryShare,
-                    showShare: vm.categoryId.value == null,
                   ),
               ],
             ],
