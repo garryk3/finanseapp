@@ -3622,9 +3622,13 @@
   "@keyRatesTitle": {
     "description": "Заголовок экрана ключевых ставок ЦБ (26.7)."
   },
-  "keyRatesExplanation": "Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.",
+  "keyRatesExplanation": "Ставки по месяцам, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.",
   "@keyRatesExplanation": {
-    "description": "Пояснение на экране ключевых ставок ЦБ (26.7)."
+    "description": "Пояснение на экране ключевых ставок ЦБ (26.7, этап 29 — месячные ставки)."
+  },
+  "keyRatesLoadMore": "Загрузить ещё",
+  "@keyRatesLoadMore": {
+    "description": "Кнопка догрузки следующей страницы ключевых ставок (по 10 строк, этап 29)."
   },
   "keyRatesEmptyTitle": "Ставок ЦБ пока нет",
   "@keyRatesEmptyTitle": {
@@ -3638,13 +3642,13 @@
   "@keyRatesAdd": {
     "description": "Кнопка ручного добавления ключевой ставки (26.7)."
   },
-  "keyRatesEditTitle": "Ставка на {date}",
+  "keyRatesEditTitle": "Ставка за {date}",
   "@keyRatesEditTitle": {
-    "description": "Заголовок диалога редактирования ставки (26.7).",
+    "description": "Заголовок диалога редактирования ставки по месяцу (26.7, этап 29).",
     "placeholders": {
       "date": {
         "type": "String",
-        "example": "01.01.2026"
+        "example": "Январь 2026"
       }
     }
   },
@@ -3652,9 +3656,9 @@
   "@keyRatesAddTitle": {
     "description": "Заголовок диалога добавления ставки (26.7)."
   },
-  "keyRatesDateLabel": "Дата",
+  "keyRatesDateLabel": "Месяц",
   "@keyRatesDateLabel": {
-    "description": "Поле даты ставки ЦБ (26.7)."
+    "description": "Поле выбора месяца ставки ЦБ (26.7, этап 29)."
   },
   "keyRatesRateLabel": "Ключевая ставка, %",
   "@keyRatesRateLabel": {

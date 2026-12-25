@@ -2669,7 +2669,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get keyRatesExplanation =>
-      'Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.';
+      'Ставки по месяцам, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.';
+
+  @override
+  String get keyRatesLoadMore => 'Загрузить ещё';
 
   @override
   String get keyRatesEmptyTitle => 'Ставок ЦБ пока нет';
@@ -2683,14 +2686,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String keyRatesEditTitle(String date) {
-    return 'Ставка на $date';
+    return 'Ставка за $date';
   }
 
   @override
   String get keyRatesAddTitle => 'Новая ставка ЦБ';
 
   @override
-  String get keyRatesDateLabel => 'Дата';
+  String get keyRatesDateLabel => 'Месяц';
 
   @override
   String get keyRatesRateLabel => 'Ключевая ставка, %';
