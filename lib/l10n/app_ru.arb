@@ -3610,6 +3610,19 @@
       }
     }
   },
+  "dashboardTaxLimitUsedLabel": "Использовано из лимита:",
+  "@dashboardTaxLimitUsedLabel": {
+    "description": "Подпись строки использования необлагаемого лимита в блоке налога (этап 29)."
+  },
+  "dashboardTaxLimitUsedPercent": "({percent}%)",
+  "@dashboardTaxLimitUsedPercent": {
+    "description": "Процент использования необлагаемого лимита в блоке налога (этап 29).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "settingsKeyRatesTitle": "Ключевые ставки ЦБ",
   "@settingsKeyRatesTitle": {
     "description": "Пункт настроек для просмотра/редактирования ставок ЦБ (26.7)."

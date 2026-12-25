@@ -27,6 +27,21 @@ final class TaxEstimate {
   final Money nonTaxableLimit;
   final Decimal maxKeyRatePercent;
 
+  /// Сколько процентов необлагаемого лимита уже занято полученным доходом
+  /// (`base / nonTaxableLimit`), целое с математическим округлением.
+  int get limitUsagePercent {
+    final limit = nonTaxableLimit.minorUnits;
+    final used = base.minorUnits;
+    if (limit <= 0 || used <= 0) return 0;
+    final numerator = BigInt.from(used) * BigInt.from(200) + BigInt.from(limit);
+    final denominator = BigInt.from(limit) * BigInt.two;
+    return (numerator ~/ denominator).toInt();
+  }
+
+  /// Превышает ли полученный доход необлагаемый лимит.
+  bool get exceedsNonTaxableLimit =>
+      base.minorUnits > nonTaxableLimit.minorUnits;
+
   /// Максимальная ключевая ставка ЦБ, действовавшая на 1-е число месяцев
   /// года `year` с января по `upToMonth` включительно; null — данных нет
   /// (хотя бы для одного месяца нет ставки на эту дату).
