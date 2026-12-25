@@ -542,6 +542,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryArchiveAction => 'Архивировать';
 
   @override
+  String get categoryRestoreAction => 'Вернуть из архива';
+
+  @override
   String get categoryMoveAction => 'Перенести и удалить';
 
   @override
@@ -569,6 +572,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoryArchived => 'Категория архивирована.';
+
+  @override
+  String get categoryRestored => 'Категория возвращена из архива.';
 
   @override
   String get categoryNewTitle => 'Новая категория';

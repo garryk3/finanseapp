@@ -36,7 +36,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-enum _CategoryAction { edit, archive, delete }
+enum _CategoryAction { edit, archive, restore, delete }
 
 /// Категории доходов/расходов: CRUD, архив, перенос записей (BR-CAT).
 class CategoriesScreen extends StatefulWidget {
@@ -201,6 +201,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         value: _CategoryAction.archive,
                         label: l10n.categoryArchiveAction,
                         icon: shadcn.LucideIcons.archive,
+                      )
+                    else
+                      AppPopupMenuItem(
+                        value: _CategoryAction.restore,
+                        label: l10n.categoryRestoreAction,
+                        icon: shadcn.LucideIcons.rotateCcw,
                       ),
                     AppPopupMenuItem(
                       value: _CategoryAction.delete,
@@ -211,6 +217,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   onSelected: (action) => switch (action) {
                     _CategoryAction.edit => _edit(category),
                     _CategoryAction.archive => _archive(category),
+                    _CategoryAction.restore => _restore(category),
                     _CategoryAction.delete => _delete(categories, category),
                   },
                 ),
@@ -249,6 +256,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final result = await _viewModel.archive(category.id);
     if (!mounted) return;
     _report(result, success: _l10n.categoryArchived);
+  }
+
+  Future<void> _restore(CashflowCategory category) async {
+    final result = await _viewModel.restore(category.id);
+    if (!mounted) return;
+    _report(result, success: _l10n.categoryRestored);
   }
 
   Future<void> _delete(

@@ -102,7 +102,46 @@ final class FakeCategoryRepository implements CategoryRepository {
       kind: current.kind,
       name: current.name,
       isPreset: current.isPreset,
+      isDepositInterest: current.isDepositInterest,
+      colorKey: current.colorKey,
+      iconKey: current.iconKey,
       archivedAt: DateTime.utc(2026, 1, 2),
+    );
+  }
+
+  @override
+  Future<void> restore(int id) async {
+    final index = categories.indexWhere((item) => item.id == id);
+    if (index < 0) {
+      throw const DomainException(
+        DomainErrorCode.notFound,
+        fieldErrors: {'categoryId': 'validationCategoryNotFound'},
+      );
+    }
+    final current = categories[index];
+    if (current.archivedAt == null) return;
+    final normalized = current.name.trim().toLowerCase();
+    final duplicate = categories.any(
+      (item) =>
+          item.id != id &&
+          item.kind == current.kind &&
+          item.archivedAt == null &&
+          item.name.trim().toLowerCase() == normalized,
+    );
+    if (duplicate) {
+      throw const DomainException(
+        DomainErrorCode.conflict,
+        fieldErrors: {'name': 'validationCategoryDuplicate'},
+      );
+    }
+    categories[index] = CashflowCategory(
+      id: current.id,
+      kind: current.kind,
+      name: current.name,
+      isPreset: current.isPreset,
+      isDepositInterest: current.isDepositInterest,
+      colorKey: current.colorKey,
+      iconKey: current.iconKey,
     );
   }
 
@@ -305,6 +344,76 @@ void main() {
     expect(find.textContaining('Питание'), findsWidgets);
     expect(find.text(l10n.categoryArchiveAction), findsWidgets);
     expect(find.text(l10n.categoryMoveAction), findsWidgets);
+  });
+
+  testWidgets('29.8: архивную категорию можно вернуть из архива', (
+    tester,
+  ) async {
+    final repository = FakeCategoryRepository()
+      ..seed(CashflowKind.expense, 'Старое', archived: true);
+    final vm = CategoriesViewModel(repository: repository);
+    await pump(
+      tester,
+      CategoriesScreen(
+        viewModel: vm,
+        initialKind: CashflowKind.expense,
+        onKindChanged: (_) {},
+      ),
+    );
+    repository.emit(CashflowKind.expense);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining(l10n.categoryArchivedBadge), findsOneWidget);
+
+    await tester.tap(find.byTooltip(l10n.categoryActionsTooltip).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.categoryRestoreAction), findsOneWidget);
+    expect(find.text(l10n.categoryArchiveAction), findsNothing);
+    await tester.tap(find.text(l10n.categoryRestoreAction));
+    await tester.pump();
+    repository.emit(CashflowKind.expense);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repository.categories.single.archivedAt, isNull);
+    expect(find.text(l10n.categoryRestored), findsOneWidget);
+    expect(find.textContaining(l10n.categoryArchivedBadge), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('29.8: конфликт имени не снимает архив', (tester) async {
+    final repository = FakeCategoryRepository()
+      ..seed(CashflowKind.expense, 'Продукты', archived: true)
+      ..seed(CashflowKind.expense, 'Продукты');
+    final vm = CategoriesViewModel(repository: repository);
+    await pump(
+      tester,
+      CategoriesScreen(
+        viewModel: vm,
+        initialKind: CashflowKind.expense,
+        onKindChanged: (_) {},
+      ),
+    );
+    repository.emit(CashflowKind.expense);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final archivedTile = find.byKey(const ValueKey<int>(1));
+    await tester.tap(
+      find.descendant(
+        of: archivedTile,
+        matching: find.byTooltip(l10n.categoryActionsTooltip),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.categoryRestoreAction));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.categoryErrorDuplicate), findsOneWidget);
+    expect(
+      repository.categories
+          .firstWhere((category) => category.id == 1)
+          .archivedAt,
+      isNotNull,
+    );
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('29.6: тост архивации категории виден над нижним баром', (

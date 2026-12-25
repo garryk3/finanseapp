@@ -165,6 +165,9 @@ final class _Categories implements CategoryRepository {
   Future<void> archive(int id) => throw UnimplementedError();
 
   @override
+  Future<void> restore(int id) => throw UnimplementedError();
+
+  @override
   Future<void> moveEntriesAndDelete(int id, int targetId) =>
       throw UnimplementedError();
 
