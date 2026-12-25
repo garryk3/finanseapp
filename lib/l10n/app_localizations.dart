@@ -4876,6 +4876,18 @@ abstract class AppLocalizations {
   /// **'Ключевая ставка ЦБ: {rate}% · лимит {limit}'**
   String dashboardTaxKeyRateValue(String rate, String limit);
 
+  /// Подпись строки использования необлагаемого лимита в блоке налога (этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Использовано из лимита:'**
+  String get dashboardTaxLimitUsedLabel;
+
+  /// Процент использования необлагаемого лимита в блоке налога (этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'({percent}%)'**
+  String dashboardTaxLimitUsedPercent(int percent);
+
   /// Пункт настроек для просмотра/редактирования ставок ЦБ (26.7).
   ///
   /// In ru, this message translates to:

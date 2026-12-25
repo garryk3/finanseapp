@@ -2658,6 +2658,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get dashboardTaxLimitUsedLabel => 'Использовано из лимита:';
+
+  @override
+  String dashboardTaxLimitUsedPercent(int percent) {
+    return '($percent%)';
+  }
+
+  @override
   String get settingsKeyRatesTitle => 'Ключевые ставки ЦБ';
 
   @override

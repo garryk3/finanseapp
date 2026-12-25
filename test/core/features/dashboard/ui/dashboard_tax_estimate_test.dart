@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/features/dashboard/logic/tax_estimate.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
@@ -66,7 +67,18 @@ void main() {
     expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
     expect(find.text(_formatMoney(estimate.tax)), findsOneWidget);
     expect(find.text(l10n.dashboardTaxBaseLabel), findsOneWidget);
-    expect(find.text(_formatMoney(estimate.base)), findsOneWidget);
+    // Сумма процентов видна и в базовой строке, и в строке использования лимита.
+    expect(find.text(_formatMoney(estimate.base)), findsNWidgets(2));
+    expect(find.text(l10n.dashboardTaxLimitUsedLabel), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxLimitUsedPercent(250)), findsOneWidget);
+    // 400 000 ₽ > лимита 160 000 ₽ — строка использования выделена ошибкой.
+    final scheme = AppTheme.of(
+      tester.element(find.byType(DashboardTaxEstimate)),
+    ).colorScheme;
+    final usedLabel = tester.widget<Text>(
+      find.text(l10n.dashboardTaxLimitUsedLabel),
+    );
+    expect(usedLabel.style?.color, scheme.error);
     // Ставка read-only на Главной (23.4): поля ввода нет, показана подпись.
     expect(find.byType(shadcn.TextField), findsNothing);
     expect(find.text(l10n.dashboardTaxRateValue(13)), findsOneWidget);
@@ -79,6 +91,28 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('до лимита: показывает процент использования без ошибки', (
+    tester,
+  ) async {
+    final estimate = TaxEstimate.calculate(
+      base: _rubles(100000),
+      ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
+    );
+    await tester.pumpWidget(_app(l10n, estimate: estimate));
+    await tester.pump();
+
+    expect(find.text(l10n.dashboardTaxLimitUsedLabel), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxLimitUsedPercent(63)), findsOneWidget);
+    final scheme = AppTheme.of(
+      tester.element(find.byType(DashboardTaxEstimate)),
+    ).colorScheme;
+    final usedLabel = tester.widget<Text>(
+      find.text(l10n.dashboardTaxLimitUsedLabel),
+    );
+    expect(usedLabel.style?.color, isNot(scheme.error));
   });
 
   testWidgets('ставка только отображается и меняется при обновлении', (

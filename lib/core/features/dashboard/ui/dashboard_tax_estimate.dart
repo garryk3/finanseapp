@@ -113,6 +113,8 @@ class DashboardTaxEstimate extends StatelessWidget {
             ),
             style: secondary,
           ),
+        if (estimate != null)
+          _limitUsageLine(context, estimate, l10n, secondary),
         if (estimate == null &&
             error == DomainErrorCode.keyRateUnavailable &&
             onEnterKeyRates != null) ...[
@@ -170,6 +172,12 @@ class DashboardTaxEstimate extends StatelessWidget {
                   formatMoney(value.nonTaxableLimit),
                 ),
               ),
+              _limitUsageLine(
+                context,
+                value,
+                l10n,
+                AppTheme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ],
         ),
@@ -182,6 +190,32 @@ class DashboardTaxEstimate extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _limitUsageLine(
+    BuildContext context,
+    TaxEstimate estimate,
+    AppLocalizations l10n,
+    TextStyle style,
+  ) {
+    final scheme = AppTheme.of(context).colorScheme;
+    final lineStyle = estimate.exceedsNonTaxableLimit
+        ? style.copyWith(color: scheme.error)
+        : style;
+    return Wrap(
+      spacing: AppSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AppText(l10n.dashboardTaxLimitUsedLabel, style: lineStyle),
+        AppAmountBlur(
+          child: AppText(formatMoney(estimate.base), style: lineStyle),
+        ),
+        AppText(
+          l10n.dashboardTaxLimitUsedPercent(estimate.limitUsagePercent),
+          style: lineStyle,
+        ),
+      ],
     );
   }
 }

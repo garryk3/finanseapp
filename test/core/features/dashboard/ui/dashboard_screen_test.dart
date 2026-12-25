@@ -3092,13 +3092,16 @@ void main() {
     expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
     expect(find.text(vm.formatMoney(_rubles(24700))), findsOneWidget);
     expect(find.text(l10n.dashboardTaxBaseLabel), findsOneWidget);
-    expect(find.text(vm.formatMoney(_rubles(350000))), findsOneWidget);
+    // База показана дважды: в строке процентов и в использовании лимита.
+    expect(find.text(vm.formatMoney(_rubles(350000))), findsNWidgets(2));
     expect(
       find.text(
         l10n.dashboardTaxKeyRateValue('16', vm.formatMoney(_rubles(160000))),
       ),
       findsOneWidget,
     );
+    expect(find.text(l10n.dashboardTaxLimitUsedLabel), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxLimitUsedPercent(219)), findsOneWidget);
     expect(queries.lastTaxFilter?.period?.start, LocalDate(2026, 1, 1));
     expect(queries.lastTaxFilter?.period?.end, _today);
     expect(queries.lastTaxFilter?.categoryId, 1);
