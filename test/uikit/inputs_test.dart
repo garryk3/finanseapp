@@ -1022,10 +1022,26 @@ void main() {
         greaterThan(AppSpacing.controlHeight),
       );
 
+      final chips = find.byType(AppChip);
+      expect(chips, findsNWidgets(3));
+      final heights = tester
+          .widgetList(chips)
+          .map((chip) => tester.getSize(find.byWidget(chip)).height)
+          .toSet();
+      expect(heights, {AppSpacing.controlHeight});
+      final labelRect = tester.getRect(find.text('Продукты'));
+      final xRect = tester.getRect(
+        find.descendant(
+          of: chips.first,
+          matching: find.byIcon(shadcn.LucideIcons.x),
+        ),
+      );
+      expect(labelRect.center.dy, closeTo(xRect.center.dy, 0.5));
+
       await tester.tap(
         find.descendant(
-          of: find.byType(AppChip).first,
-          matching: find.byType(shadcn.IconButton),
+          of: chips.first,
+          matching: find.byIcon(shadcn.LucideIcons.x),
         ),
       );
       await tester.pump();

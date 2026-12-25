@@ -440,6 +440,11 @@ class AppChip extends StatelessWidget {
   final String? deleteTooltip;
   final Color? color;
 }
+```
+
+Удаляемый `AppChip` (`onDeleted != null`, чипы выбранных фильтров) — компактная
+плашка высотой `AppSpacing.controlHeight` (36dp) с подписью и крестиком на одной
+вертикальной оси и без пустых полей (28.1); остальные чипы — shadcn-`Chip`.
 
 class AppTooltip extends StatelessWidget {
   const AppTooltip({
