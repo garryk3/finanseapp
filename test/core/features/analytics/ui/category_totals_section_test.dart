@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/chart_series_colors.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
@@ -398,5 +399,71 @@ void main() {
     expect(find.textContaining('Очень длинное'), findsOneWidget);
     expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
     expect(find.byType(AppPieChart), findsOneWidget);
+  });
+
+  testWidgets('29.9: TalkBack различает доходы и расходы в итогах', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _app(l10n: l10n, totals: totals, categories: categories),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.bySemanticsLabel('Доходы: Итоги по категориям: Зарплата 100%'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        'Расходы: Итоги по категориям: Транспорт 75%, Продукты 25%',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp('Расходы: 75000 ₽')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Доходы: 100000 ₽')), findsOneWidget);
+    handle.dispose();
+  });
+
+  test('29.9: контрастный цвет бейджа — порог WCAG 0.179', () {
+    expect(
+      contrastOnEntityColor(parseEntityHexColor('#B0B0B0')!),
+      parseEntityHexColor('#000000'),
+    );
+    expect(
+      contrastOnEntityColor(parseEntityHexColor('#404040')!),
+      parseEntityHexColor('#FFFFFF'),
+    );
+  });
+
+  testWidgets('29.9: палитра категорий контрастна к surface (>=3:1)', (
+    tester,
+  ) async {
+    for (final dark in [false, true]) {
+      late List<Color> palette;
+      late Color surface;
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: dark ? shadcn.ThemeMode.dark : shadcn.ThemeMode.light,
+          home: Builder(
+            builder: (context) {
+              palette = ChartSeriesColors.categoryPalette(context);
+              surface = AppTheme.of(context).colorScheme.surface;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      for (final color in palette) {
+        final l = color.computeLuminance();
+        final s = surface.computeLuminance();
+        final ratio =
+            (l > s ? l + 0.05 : s + 0.05) / (l > s ? s + 0.05 : l + 0.05);
+        expect(ratio, greaterThanOrEqualTo(3), reason: '$color on $surface');
+      }
+    }
   });
 }

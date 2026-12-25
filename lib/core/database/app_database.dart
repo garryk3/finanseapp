@@ -243,7 +243,9 @@ class AppDatabase extends _$AppDatabase {
         _KeyRateMigrationRow(
           date: firstDate,
           ratePercent: chosen.ratePercent,
-          source: chosen.source,
+          // Ручная ставка прошлого месяца, перенесённая значением на новый
+          // месяц, не должна навсегда оставаться manual (29.9).
+          source: manual.isNotEmpty ? chosen.source : 'cbr',
           fetchedAt: chosen.fetchedAt,
         ),
       );

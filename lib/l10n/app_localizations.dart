@@ -4918,6 +4918,12 @@ abstract class AppLocalizations {
   /// **'Загрузить ещё'**
   String get keyRatesLoadMore;
 
+  /// Подпись pending кнопки догрузки ключевых ставок (этап 29.9).
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружается…'**
+  String get keyRatesLoadMorePending;
+
   /// Пустое состояние экрана ключевых ставок (26.7).
   ///
   /// In ru, this message translates to:

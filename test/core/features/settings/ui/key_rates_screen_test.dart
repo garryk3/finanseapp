@@ -133,11 +133,11 @@ Future<void> _pump(WidgetTester tester, KeyRatesViewModel vm) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
+String _monthRaw(int year, int month) =>
+    DateFormat('LLLL yyyy', 'ru').format(DateTime.utc(year, month, 1));
+
 String _month(int year, int month) {
-  final formatted = DateFormat(
-    'LLLL yyyy',
-    'ru',
-  ).format(DateTime.utc(year, month, 1));
+  final formatted = _monthRaw(year, month);
   return formatted[0].toUpperCase() + formatted.substring(1);
 }
 
@@ -223,6 +223,25 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('29.9: фоновое изменение ставок обновляет открытый список', (
+    tester,
+  ) async {
+    final repository = _FakeKeyRates()..seed(LocalDate(2026, 1, 1), 16);
+    final vm = _vm(repository);
+    await _pump(tester, vm);
+    expect(find.text(_month(2026, 1)), findsOneWidget);
+    expect(find.text(_month(2026, 2)), findsNothing);
+
+    // Новая строка приходит из БД (например, после фоновой предзагрузки).
+    repository.seed(LocalDate(2026, 2, 1), 15);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text(_month(2026, 2)), findsOneWidget);
+    expect(find.text(_month(2026, 1)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('ручное редактирование ставки сохраняет и обновляет список', (
     tester,
   ) async {
@@ -232,7 +251,10 @@ void main() {
 
     await tester.tap(find.text(_month(2026, 1)));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(l10n.keyRatesEditTitle(_month(2026, 1))), findsOneWidget);
+    expect(
+      find.text(l10n.keyRatesEditTitle(_monthRaw(2026, 1))),
+      findsOneWidget,
+    );
     expect(find.text('16'), findsOneWidget);
 
     await tester.enterText(find.byType(shadcn.TextField).last, '15,5');

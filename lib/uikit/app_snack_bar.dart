@@ -27,14 +27,21 @@ Future<void> showAppSnackBar(
   final foreground = isError
       ? scheme.onErrorContainer
       : scheme.onInverseSurface;
-  // Плавающий нижний бар (shell) перекрывает нижнюю часть экрана: поднимаем
-  // тост над ним (29.6). ToastLayer уже добавляет SafeArea, поэтому
-  // компенсируем высоту бара за вычетом нижнего safe area.
+  // Плавающий нижний бар shell и FAB перекрывают нижнюю часть экрана:
+  // поднимаем тост над ними (29.6/29.9). Контекст State экрана находится выше
+  // его собственного AppScaffold, поэтому inset этого экрана (в т.ч. FAB)
+  // может не попасть в наследника — добавляем запас FAB, если contentInset не
+  // больше barInset. ToastLayer уже добавляет SafeArea, поэтому компенсируем
+  // inset за вычетом нижнего safe area.
   final navInset = AppScaffold.bottomNavigationBarInsetOf(context);
+  final contentInset = AppScaffold.bottomContentInsetOf(context);
+  final effectiveInset = contentInset > navInset
+      ? contentInset
+      : contentInset + AppSpacing.fabClearance;
   final view = View.of(context);
   final safeBottom = view.padding.bottom / view.devicePixelRatio;
-  final bottomLift = navInset > 0
-      ? (navInset - safeBottom).clamp(0.0, double.infinity).toDouble()
+  final bottomLift = effectiveInset > 0
+      ? (effectiveInset - safeBottom).clamp(0.0, double.infinity).toDouble()
       : 0.0;
   showToast(
     context: context,

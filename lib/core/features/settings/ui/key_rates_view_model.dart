@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -29,10 +31,22 @@ class KeyRatesViewModel {
   bool _disposed = false;
   bool _started = false;
   int _loadToken = 0;
+  int _visibleLimit = pageSize;
+  StreamSubscription<List<CbrKeyRate>>? _watchSubscription;
 
   Future<void> init() async {
     if (_started || _disposed) return;
     _started = true;
+    // Изменения из фоновой предзагрузки/возврата в приложение обновляют
+    // загруженное окно страниц без переоткрытия экрана (29.9).
+    _watchSubscription?.cancel();
+    _watchSubscription = repository.watchAll().listen((_) {
+      if (_disposed) return;
+      final current = state.value;
+      if (current is ViewData<List<CbrKeyRate>>) {
+        unawaited(_reloadCurrent());
+      }
+    }, onError: (Object _) {});
     await _loadFirst(showLoading: true);
     if (_disposed) return;
     await refresh();
@@ -58,13 +72,19 @@ class KeyRatesViewModel {
     try {
       final cursor = current.value.last;
       final page = await repository.page(
-        limit: pageSize,
+        limit: pageSize + 1,
         beforeDate: cursor.date,
         beforeId: cursor.id,
       );
       if (_disposed || token != _loadToken) return;
-      hasMore.value = page.length == pageSize;
-      state.value = ViewData([...current.value, ...page]);
+      final hasNext = page.length > pageSize;
+      hasMore.value = hasNext;
+      final added = hasNext ? pageSize : page.length;
+      _visibleLimit = current.value.length + added;
+      state.value = ViewData([
+        ...current.value,
+        ...(hasNext ? page.sublist(0, pageSize) : page),
+      ]);
     } finally {
       // Ошибка догрузки пробрасывается вызывающему (экран покажет тост):
       // выборка и hasMore не тронуты, кнопка повторит курсор.
@@ -99,12 +119,14 @@ class KeyRatesViewModel {
 
   Future<void> _loadFirst({required bool showLoading}) async {
     final token = ++_loadToken;
+    _visibleLimit = pageSize;
     if (showLoading) state.value = const ViewLoading();
     try {
-      final page = await repository.page(limit: pageSize);
+      final page = await repository.page(limit: _visibleLimit + 1);
       if (_disposed || token != _loadToken) return;
-      hasMore.value = page.length == pageSize;
-      state.value = ViewData(page);
+      final hasNext = page.length > _visibleLimit;
+      hasMore.value = hasNext;
+      state.value = ViewData(hasNext ? page.sublist(0, _visibleLimit) : page);
     } on DomainException catch (error) {
       if (_disposed || token != _loadToken) return;
       state.value = ViewError(error.code);
@@ -114,7 +136,24 @@ class KeyRatesViewModel {
     }
   }
 
+  /// Тихо перечитывает уже загруженное окно строк при изменении БД извне
+  /// (фон/возврат в приложение), не сбрасывая экран в loading.
+  Future<void> _reloadCurrent() async {
+    if (state.value is! ViewData<List<CbrKeyRate>>) return;
+    final token = ++_loadToken;
+    try {
+      final page = await repository.page(limit: _visibleLimit + 1);
+      if (_disposed || token != _loadToken) return;
+      final hasNext = page.length > _visibleLimit;
+      hasMore.value = hasNext;
+      state.value = ViewData(hasNext ? page.sublist(0, _visibleLimit) : page);
+    } on Exception {
+      // Фоновое обновление не должно сбрасывать показанный список в ошибку.
+    }
+  }
+
   void dispose() {
     _disposed = true;
+    unawaited(_watchSubscription?.cancel());
   }
 }

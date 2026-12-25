@@ -35,13 +35,17 @@ import 'package:signals_flutter/signals_flutter.dart';
 
 LocalDate _monthStart(LocalDate date) => LocalDate(date.year, date.month, 1);
 
-String _monthLabel(BuildContext context, LocalDate date) {
+String _monthLabel(
+  BuildContext context,
+  LocalDate date, {
+  bool capitalize = true,
+}) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   final formatted = DateFormat(
     'LLLL yyyy',
     locale,
   ).format(date.toUtcDateTime());
-  if (formatted.isEmpty) return formatted;
+  if (!capitalize || formatted.isEmpty) return formatted;
   return formatted[0].toUpperCase() + formatted.substring(1);
 }
 
@@ -208,7 +212,7 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
               variant: AppButtonVariant.tonal,
               expanded: true,
               pending: loadingMore,
-              pendingLabel: l10n.currenciesRefreshPending,
+              pendingLabel: l10n.keyRatesLoadMorePending,
               onPressed: loadingMore ? null : () => unawaited(_loadMore()),
             ),
           ),
@@ -306,7 +310,7 @@ class _KeyRateDialogState extends State<_KeyRateDialog> {
     final edit = widget.initial != null;
     final monthLabel = _monthLabel(context, _date);
     final title = edit
-        ? l10n.keyRatesEditTitle(monthLabel)
+        ? l10n.keyRatesEditTitle(_monthLabel(context, _date, capitalize: false))
         : l10n.keyRatesAddTitle;
     return PopScope(
       canPop: !_saving,

@@ -108,7 +108,9 @@ class AppChip extends StatelessWidget {
                       right: Radius.circular(AppRadii.sm),
                     ),
                     child: SizedBox(
-                      width: height,
+                      width: compact
+                          ? AppSpacing.filterChipHeight
+                          : AppSpacing.minTouchTarget,
                       height: height,
                       child: Center(
                         child: Icon(

@@ -75,13 +75,11 @@ class AppFilterField extends StatelessWidget {
                 borderRadius: AppRadii.input,
               ),
             ),
-            // Компактная высота поля 32dp, как у селекта (24.2);
-            // чипы растягивают блок.
+            // Горизонтальный padding без вертикального: компактные чипсы
+            // 28dp центрируются в поле высотой 36dp, а крестик сброса
+            // получает высоту 36dp и ширину 48dp без роста поля (29.9).
             padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-              EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xxs,
-              ),
+              EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -110,7 +108,7 @@ class AppFilterField extends StatelessWidget {
                         )
                       : Wrap(
                           spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xxs,
+                          runSpacing: AppSpacing.xs,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: chips,
                         ),
@@ -128,8 +126,8 @@ class AppFilterField extends StatelessWidget {
                         onTap: onReset,
                         borderRadius: BorderRadius.circular(AppRadii.sm),
                         child: SizedBox(
-                          width: AppSpacing.filterChipHeight,
-                          height: AppSpacing.filterChipHeight,
+                          width: AppSpacing.minTouchTarget,
+                          height: AppSpacing.controlHeight,
                           child: Center(
                             child: Icon(
                               LucideIcons.x,

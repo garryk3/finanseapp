@@ -2682,6 +2682,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keyRatesLoadMore => 'Загрузить ещё';
 
   @override
+  String get keyRatesLoadMorePending => 'Загружается…';
+
+  @override
   String get keyRatesEmptyTitle => 'Ставок ЦБ пока нет';
 
   @override
