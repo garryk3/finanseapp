@@ -22,21 +22,27 @@ final class AppPieSlice {
   final Color color;
 }
 
-/// Круговая диаграмма долей категорий с процентами на секторах (27.5).
+/// Круговая (кольцевая) диаграмма долей категорий (27.5, этап 29).
 ///
 /// Только presentation: доли и проценты приходят из feature-слоя, цвета
-/// секторов совпадают с цветами строк списка категорий. Canvas исключён из
-/// Semantics — [accessibleSummary] содержит текстовую альтернативу.
+/// секторов совпадают с цветами строк списка категорий. Проценты на секторах
+/// не подписываются (сливаются на малых долях); при [centerText] рисуется
+/// кольцо с центральной подписью («Доходы»/«Расходы»). Canvas исключён из
+/// Semantics — [accessibleSummary] содержит текстовую альтернативу с долями.
 class AppPieChart extends StatelessWidget {
   const AppPieChart({
     super.key,
     required this.slices,
     required this.accessibleSummary,
+    this.centerText,
     this.size = 180,
   });
 
   final List<AppPieSlice> slices;
   final String accessibleSummary;
+
+  /// Подпись в центре кольца; `null`/пусто — полная круговая диаграмма.
+  final String? centerText;
   final double size;
 
   @override
@@ -49,6 +55,10 @@ class AppPieChart extends StatelessWidget {
     final theme = AppTheme.of(context);
     final disableAnimations = MediaQuery.of(context).disableAnimations;
     final radius = size / 2;
+    final label = centerText?.trim() ?? '';
+    final hasCenter = label.isNotEmpty;
+    final centerSpace = hasCenter ? size * 0.26 : 0.0;
+    final sectionRadius = radius - centerSpace;
     return Semantics(
       label: accessibleSummary,
       child: ExcludeSemantics(
@@ -56,32 +66,46 @@ class AppPieChart extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: PieChart(
-              PieChartData(
-                sectionsSpace: 2,
-                centerSpaceRadius: 0,
-                startDegreeOffset: -90,
-                sections: [
-                  for (final slice in visible)
-                    PieChartSectionData(
-                      value: slice.value,
-                      color: slice.color,
-                      radius: radius,
-                      showTitle: slice.percentText.isNotEmpty,
-                      title: slice.percentText,
-                      titlePositionPercentageOffset: 0.55,
-                      titleStyle: theme.textTheme.labelSmall.copyWith(
-                        color: slice.color.computeLuminance() > 0.5
-                            ? const Color(0xFF000000)
-                            : const Color(0xFFFFFFFF),
-                        fontWeight: FontWeight.w700,
+            child: Stack(
+              fit: StackFit.expand,
+              alignment: Alignment.center,
+              children: [
+                PieChart(
+                  PieChartData(
+                    sectionsSpace: 2,
+                    centerSpaceRadius: centerSpace,
+                    startDegreeOffset: -90,
+                    sections: [
+                      for (final slice in visible)
+                        PieChartSectionData(
+                          value: slice.value,
+                          color: slice.color,
+                          radius: sectionRadius,
+                          showTitle: false,
+                        ),
+                    ],
+                  ),
+                  duration: disableAnimations
+                      ? Duration.zero
+                      : const Duration(milliseconds: 250),
+                ),
+                if (hasCenter)
+                  Center(
+                    child: SizedBox(
+                      width: centerSpace * 1.7,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleSmall.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
                       ),
                     ),
-                ],
-              ),
-              duration: disableAnimations
-                  ? Duration.zero
-                  : const Duration(milliseconds: 250),
+                  ),
+              ],
             ),
           ),
         ),
