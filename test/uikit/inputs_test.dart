@@ -1049,6 +1049,56 @@ void main() {
       expect(labels, ['Квартира', 'Второй счёт']);
       expect(taps, 0);
     });
+
+    testWidgets('28.2: крестик общего сброса в правом краю, без попапа', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      var resets = 0;
+      await tester.pumpWidget(
+        testApp(
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(
+              width: 300,
+              child: AppFilterField(
+                placeholder: 'Все фильтры',
+                semanticLabel: 'Фильтры',
+                onTap: () => taps++,
+                onReset: () => resets++,
+                resetTooltip: 'Сбросить фильтры',
+                chips: [
+                  AppChip(
+                    label: 'Продукты',
+                    onDeleted: () {},
+                    deleteTooltip: 'Сбросить фильтр',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final reset = find.bySemanticsLabel('Сбросить фильтры');
+      expect(reset, findsOneWidget);
+      final fieldRect = tester.getRect(find.byType(AppFilterField));
+      final resetRect = tester.getRect(reset);
+      final chipRect = tester.getRect(find.byType(AppChip));
+      expect(fieldRect.right - resetRect.right, lessThanOrEqualTo(16));
+      expect(
+        resetRect.left - chipRect.right,
+        greaterThanOrEqualTo(AppSpacing.xs),
+      );
+
+      await tester.tap(reset);
+      await tester.pump();
+      expect(resets, 1);
+      expect(taps, 0);
+      semantics.dispose();
+    });
   });
 
   group('AppFormSection', () {

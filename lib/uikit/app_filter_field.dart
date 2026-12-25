@@ -5,14 +5,16 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/uikit/app_ink_well.dart';
 import 'package:finanseapp/uikit/app_text.dart';
+import 'package:finanseapp/uikit/app_tooltip.dart';
 
 /// Полноширинное поле фильтров: вид и высота поля-селекта, внутри — чипы
 /// выбранных фильтров (22.77).
 ///
 /// Пусто — [placeholder] приглушённым текстом с иконкой; выбрано что-то —
-/// чипы в `Wrap`, блок растёт по высоте. Вся область, кроме крестиков чипов,
-/// открывает попап фильтров через [onTap].
+/// чипы в `Wrap`, блок растёт по высоте. Вся область, кроме крестиков чипов
+/// и крестика общего сброса, открывает попап фильтров через [onTap].
 ///
 /// Экраны: Операции → Доходы и расходы (общий фильтр).
 class AppFilterField extends StatelessWidget {
@@ -22,6 +24,8 @@ class AppFilterField extends StatelessWidget {
     required this.semanticLabel,
     this.chips = const <Widget>[],
     this.onTap,
+    this.onReset,
+    this.resetTooltip = 'Сбросить фильтры',
     this.icon = LucideIcons.filter,
   });
 
@@ -35,6 +39,14 @@ class AppFilterField extends StatelessWidget {
   final List<Widget> chips;
 
   final VoidCallback? onTap;
+
+  /// Общий сброс всех фильтров: крестик в правом краю поля рядом с чипами
+  /// (28.2). `null` — крестик не показывается.
+  final VoidCallback? onReset;
+
+  /// Тултип/семантика крестика общего сброса.
+  final String resetTooltip;
+
   final IconData icon;
 
   @override
@@ -49,7 +61,7 @@ class AppFilterField extends StatelessWidget {
         label: semanticLabel,
         // Пустое поле: подпись кнопки — «Фильтры», плейсхолдер не дублируем
         // в семантике. С чипами — читаются и значения (22.77).
-        excludeSemantics: empty,
+        excludeSemantics: empty && onReset == null,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: AppSpacing.controlHeight,
@@ -71,29 +83,67 @@ class AppFilterField extends StatelessWidget {
                 vertical: AppSpacing.xxs,
               ),
             ),
-            child: empty
-                ? Row(
-                    children: <Widget>[
-                      Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: AppText(
-                          placeholder,
-                          style: theme.textTheme.bodyLarge.copyWith(
-                            color: scheme.onSurfaceVariant,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Expanded(
+                  child: empty
+                      ? Row(
+                          children: <Widget>[
+                            Icon(
+                              icon,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: AppText(
+                                placeholder,
+                                style: theme.textTheme.bodyLarge.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: chips,
+                        ),
+                ),
+                if (onReset != null) ...<Widget>[
+                  const SizedBox(width: AppSpacing.xs),
+                  AppTooltip(
+                    message: resetTooltip,
+                    child: Semantics(
+                      container: true,
+                      button: true,
+                      label: resetTooltip,
+                      excludeSemantics: true,
+                      child: AppInkWell(
+                        onTap: onReset,
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                        child: SizedBox(
+                          width: AppSpacing.controlHeight,
+                          height: AppSpacing.controlHeight,
+                          child: Center(
+                            child: Icon(
+                              LucideIcons.x,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ],
-                  )
-                : Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xxs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: chips,
+                    ),
                   ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
