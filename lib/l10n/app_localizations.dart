@@ -4888,18 +4888,6 @@ abstract class AppLocalizations {
   /// **'({percent}%)'**
   String dashboardTaxLimitUsedPercent(int percent);
 
-  /// Пункт настроек для просмотра/редактирования ставок ЦБ (26.7).
-  ///
-  /// In ru, this message translates to:
-  /// **'Ключевые ставки ЦБ'**
-  String get settingsKeyRatesTitle;
-
-  /// Подпись пункта ставок ЦБ в настройках (26.7).
-  ///
-  /// In ru, this message translates to:
-  /// **'Загруженные ставки для расчёта налога'**
-  String get settingsKeyRatesSubtitle;
-
   /// Заголовок экрана ключевых ставок ЦБ (26.7).
   ///
   /// In ru, this message translates to:

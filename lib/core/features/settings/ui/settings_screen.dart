@@ -181,16 +181,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                       onChanged: _viewModel.setTaxRateDraftRaw,
                       onSubmitted: (_) => unawaited(_viewModel.commitTaxRate()),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppCard(
-                      padding: EdgeInsets.zero,
-                      child: AppListTile(
-                        title: l10n.settingsKeyRatesTitle,
-                        subtitle: l10n.settingsKeyRatesSubtitle,
-                        leading: const AppIcon(shadcn.LucideIcons.percent),
-                        onTap: () => context.push(AppRoutes.keyRates),
-                      ),
-                    ),
                   ],
                 ),
               ),

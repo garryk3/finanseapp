@@ -153,6 +153,10 @@ void main() {
           builder: (context, state) => const AppText('CURRENCIES'),
         ),
         GoRoute(
+          path: '/more/key-rates',
+          builder: (context, state) => const AppText('KEY_RATES'),
+        ),
+        GoRoute(
           path: '/more/audit',
           builder: (context, state) => const AppText('AUDIT'),
         ),
@@ -162,6 +166,12 @@ void main() {
     expect(find.text(l10n.categoriesTitle), findsOneWidget);
     expect(find.text(l10n.subgroupsTitle), findsOneWidget);
     expect(find.text(l10n.currenciesTitle), findsOneWidget);
+    expect(find.text(l10n.keyRatesTitle), findsOneWidget);
+    // Ключевые ставки ЦБ — в «Справочниках» сразу под «Валютами» (29.7).
+    expect(
+      tester.getTopLeft(find.text(l10n.keyRatesTitle)).dy,
+      greaterThan(tester.getTopLeft(find.text(l10n.currenciesTitle)).dy),
+    );
     expect(find.text(l10n.settingsTitle), findsOneWidget);
     expect(find.text(l10n.aboutTitle), findsOneWidget);
 
@@ -174,6 +184,12 @@ void main() {
     await tester.tap(find.text(l10n.currenciesTitle));
     await tester.pumpAndSettle();
     expect(find.text('CURRENCIES'), findsOneWidget);
+
+    router.go('/');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.keyRatesTitle));
+    await tester.pumpAndSettle();
+    expect(find.text('KEY_RATES'), findsOneWidget);
 
     router.go('/');
     await tester.pumpAndSettle();
@@ -216,6 +232,8 @@ void main() {
     expect(find.text(l10n.baseCurrencyTitle), findsOneWidget);
     expect(find.text('USD · Доллар'), findsOneWidget);
     expect(find.text(l10n.settingsUpdateVersion('0.1.0')), findsOneWidget);
+    // 29.7: ключевые ставки ЦБ перенесены в «Ещё» → Справочники.
+    expect(find.text(l10n.keyRatesTitle), findsNothing);
     // Настройка отображения отражает сохранённое значение (D21.4).
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
 
@@ -368,19 +386,19 @@ void main() {
           );
 
           final tiles = find.byType(AppListTile);
-          expect(tester.widgetList(tiles), hasLength(8));
+          expect(tester.widgetList(tiles), hasLength(9));
           // Разделители между строками групп, без хвостовых (23.7).
-          expect(find.byType(AppDivider), findsNWidgets(4));
+          expect(find.byType(AppDivider), findsNWidgets(5));
           // Каждый пункт — внутри карточки секции (видимое отделение
           // от фона, в тёмной теме особенно).
           expect(
             find.ancestor(of: tiles, matching: find.byType(AppCard)),
-            findsNWidgets(8),
+            findsNWidgets(9),
           );
 
           // Иконки всех строк на одной вертикальной оси.
           final iconLefts = <double>[];
-          for (var i = 0; i < 8; i++) {
+          for (var i = 0; i < 9; i++) {
             final tile = tiles.at(i);
             final icon = find.descendant(
               of: tile,

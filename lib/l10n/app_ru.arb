@@ -3623,14 +3623,6 @@
       }
     }
   },
-  "settingsKeyRatesTitle": "Ключевые ставки ЦБ",
-  "@settingsKeyRatesTitle": {
-    "description": "Пункт настроек для просмотра/редактирования ставок ЦБ (26.7)."
-  },
-  "settingsKeyRatesSubtitle": "Загруженные ставки для расчёта налога",
-  "@settingsKeyRatesSubtitle": {
-    "description": "Подпись пункта ставок ЦБ в настройках (26.7)."
-  },
   "keyRatesTitle": "Ключевые ставки ЦБ",
   "@keyRatesTitle": {
     "description": "Заголовок экрана ключевых ставок ЦБ (26.7)."

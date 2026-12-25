@@ -2666,13 +2666,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsKeyRatesTitle => 'Ключевые ставки ЦБ';
-
-  @override
-  String get settingsKeyRatesSubtitle =>
-      'Загруженные ставки для расчёта налога';
-
-  @override
   String get keyRatesTitle => 'Ключевые ставки ЦБ';
 
   @override
