@@ -377,6 +377,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                           .firstOrNull
                                           ?.name ??
                                       l10n.cashflowCategoryLabel,
+                                  compact: true,
                                   onDeleted: () => vm.setCategory(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
@@ -388,6 +389,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                           .firstOrNull
                                           ?.name ??
                                       l10n.cashflowPropertyLabel,
+                                  compact: true,
                                   onDeleted: () => vm.setProperty(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
@@ -399,12 +401,14 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                           .firstOrNull
                                           ?.name ??
                                       l10n.cashflowAccountLabel,
+                                  compact: true,
                                   onDeleted: () => vm.setAccount(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
                               if (vm.currencyCode.value case final code?)
                                 AppChip(
                                   label: code,
+                                  compact: true,
                                   onDeleted: () => vm.setCurrency(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),

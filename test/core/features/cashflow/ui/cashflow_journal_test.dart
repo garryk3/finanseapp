@@ -880,9 +880,23 @@ void main() {
       // Текстовой кнопки «Фильтры» больше нет — только иконка/чипы.
       expect(find.text(l10n.cashflowFilters), findsNothing);
       expect(find.byType(AppChip), findsNothing);
+      final emptyFilterHeight = tester
+          .getRect(find.byType(AppFilterField))
+          .height;
+      expect(emptyFilterHeight, closeTo(AppSpacing.controlHeight, 0.5));
 
       vm.setCategory(20);
       await tester.pumpAndSettle();
+
+      // 29.4: чипсы в одну строку не увеличивают высоту поля «Все фильтры».
+      expect(
+        tester.getRect(find.byType(AppFilterField)).height,
+        closeTo(emptyFilterHeight, 0.5),
+      );
+      expect(
+        tester.getRect(find.byType(AppChip)).height,
+        closeTo(AppSpacing.filterChipHeight, 0.5),
+      );
 
       final chip = find.descendant(
         of: find.byType(AppChip),
