@@ -3426,6 +3426,18 @@
   "@comparisonSelectTitle": {
     "description": "Заголовок выбора активов."
   },
+  "comparisonFiltersShow": "Показать фильтры",
+  "@comparisonFiltersShow": {
+    "description": "Кнопка раскрытия выбора активов на экране сравнения (28.6)."
+  },
+  "comparisonFiltersHide": "Скрыть фильтры",
+  "@comparisonFiltersHide": {
+    "description": "Кнопка сворачивания выбора активов на экране сравнения (28.6)."
+  },
+  "comparisonAssetsPlaceholder": "Выберите активы",
+  "@comparisonAssetsPlaceholder": {
+    "description": "Плейсхолдер мультиселекта активов на экране сравнения (28.6)."
+  },
   "comparisonChartTitle": "Динамика стоимости",
   "@comparisonChartTitle": {
     "description": "Заголовок графика сравнения."

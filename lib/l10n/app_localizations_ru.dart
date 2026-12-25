@@ -2517,6 +2517,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get comparisonSelectTitle => 'Активы для сравнения';
 
   @override
+  String get comparisonFiltersShow => 'Показать фильтры';
+
+  @override
+  String get comparisonFiltersHide => 'Скрыть фильтры';
+
+  @override
+  String get comparisonAssetsPlaceholder => 'Выберите активы';
+
+  @override
   String get comparisonChartTitle => 'Динамика стоимости';
 
   @override

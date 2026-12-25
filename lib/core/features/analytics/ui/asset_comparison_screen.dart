@@ -6,8 +6,8 @@ import 'package:finanseapp/core/features/analytics/ui/asset_comparison_view_mode
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_chart_data.dart';
+import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_chart_frame.dart';
-import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:finanseapp/uikit/app_error_state.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
@@ -18,6 +18,7 @@ import 'package:finanseapp/uikit/app_list_view.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
 import 'package:finanseapp/uikit/app_section.dart';
+import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,7 @@ class AssetComparisonScreen extends StatefulWidget {
 class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
   late AssetComparisonViewModel _viewModel = widget.viewModel;
   bool _headerFocused = false;
+  bool _filtersExpanded = false;
 
   @override
   void initState() {
@@ -101,17 +103,50 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AppText(l10n.comparisonSelectHint),
-                          for (final asset in vm.assets.value)
-                            AppCheckbox(
-                              value: vm.selected.value.contains(asset.id),
-                              label: asset.name,
-                              onChanged:
-                                  vm.selected.value.contains(asset.id) ||
-                                      vm.canSelectMore
-                                  ? (_) => vm.toggleAsset(asset.id)
-                                  : null,
+                          // 28.6: выбор активов — сворачиваемый мультиселект
+                          // как в Операциях; по умолчанию список свёрнут и не
+                          // занимает пол-экрана.
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: MergeSemantics(
+                              child: Semantics(
+                                expanded: _filtersExpanded,
+                                child: AppButton(
+                                  label: _filtersExpanded
+                                      ? l10n.comparisonFiltersHide
+                                      : l10n.comparisonFiltersShow,
+                                  icon: _filtersExpanded
+                                      ? shadcn.LucideIcons.chevronUp
+                                      : shadcn.LucideIcons.chevronDown,
+                                  variant: AppButtonVariant.text,
+                                  onPressed: () => setState(
+                                    () => _filtersExpanded = !_filtersExpanded,
+                                  ),
+                                ),
+                              ),
                             ),
+                          ),
+                          if (_filtersExpanded) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            AppText(l10n.comparisonSelectHint),
+                            const SizedBox(height: AppSpacing.xs),
+                            AppMultiSelect<int>(
+                              items: [
+                                for (final asset in vm.assets.value)
+                                  AppSelectItem(
+                                    value: asset.id,
+                                    label: asset.name,
+                                  ),
+                              ],
+                              values: vm.selected.value,
+                              placeholder: l10n.comparisonAssetsPlaceholder,
+                              doneLabel: l10n.commonDone,
+                              showReset: false,
+                              minSelected: AssetComparisonViewModel.minAssets,
+                              maxSelected: AssetComparisonViewModel.maxAssets,
+                              onChanged: vm.setSelectedAssets,
+                            ),
+                          ],
                           if (vm.ready) ...[
                             const SizedBox(height: AppSpacing.sm),
                             // Табы режима всегда выше поля периода (23.9).
