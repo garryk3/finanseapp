@@ -480,7 +480,10 @@ title, actions при узком экране располагаются без 
 (`showAppSnackBar` на shadcn `showToast`, `ToastLocation.bottomLeft` — тост не перекрывает FAB справа внизу, 22.9; 4 секунды,
 макс. ширина 420): error использует errorContainer/onErrorContainer и дополнительный
 icon (`LucideIcons.circleAlert`)/текст; требует `ToastLayer` в дереве (ставит
-`ShadcnApp`). Skeleton исключён из semantics и не анимируется при disableAnimations.
+`ShadcnApp`). При наличии плавающего нижнего бара (`AppScaffold.bottomNavigationBarInsetOf`)
+тост поднимается над ним с учётом нижнего SafeArea (этап 29), чтобы подтверждения
+архивации/отключения категорий и валют не перекрывались баром. Skeleton исключён
+из semantics и не анимируется при disableAnimations.
 
 ## 4. Selection controls и system gestures
 

@@ -12,6 +12,8 @@ import 'package:finanseapp/core/features/categories/ui/category_form_screen.dart
 import 'package:finanseapp/core/features/categories/ui/category_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_entity_color.dart';
+import 'package:finanseapp/uikit/app_navigation_bar.dart';
+import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -303,6 +305,65 @@ void main() {
     expect(find.textContaining('Питание'), findsWidgets);
     expect(find.text(l10n.categoryArchiveAction), findsWidgets);
     expect(find.text(l10n.categoryMoveAction), findsWidgets);
+  });
+
+  testWidgets('29.6: тост архивации категории виден над нижним баром', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = FakeCategoryRepository()
+      ..seed(CashflowKind.expense, 'Питание');
+    final vm = CategoriesViewModel(repository: repository);
+
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.light,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: AppScaffold(
+          bottomNavigationBar: AppNavigationBar(
+            destinations: const [
+              AppNavigationDestination(
+                label: 'Главная',
+                icon: shadcn.LucideIcons.house,
+              ),
+              AppNavigationDestination(
+                label: 'Ещё',
+                icon: shadcn.LucideIcons.ellipsis,
+              ),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+          ),
+          body: CategoriesScreen(
+            viewModel: vm,
+            initialKind: CashflowKind.expense,
+            onKindChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    repository.emit(CashflowKind.expense);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.byTooltip(l10n.categoryActionsTooltip).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.categoryArchiveAction).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final toast = find.text(l10n.categoryArchived);
+    expect(toast, findsOneWidget);
+    final toastRect = tester.getRect(toast);
+    final barRect = tester.getRect(find.byType(AppNavigationBar));
+    expect(toastRect.bottom, lessThanOrEqualTo(barRect.top));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 }
 
