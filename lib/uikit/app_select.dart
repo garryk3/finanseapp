@@ -612,6 +612,7 @@ class AppMultiSelect<T> extends StatefulWidget {
     required this.onChanged,
     required this.placeholder,
     this.resetLabel = 'Сбросить',
+    this.doneLabel = 'Готово',
     this.enabled = true,
   });
 
@@ -620,6 +621,10 @@ class AppMultiSelect<T> extends StatefulWidget {
   final ValueChanged<Set<T>> onChanged;
   final String placeholder;
   final String resetLabel;
+
+  /// Кнопка закрытия попапа в правом нижнем углу футера (28.5).
+  final String doneLabel;
+
   final bool enabled;
 
   @override
@@ -645,6 +650,7 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
         items: widget.items,
         values: widget.values,
         resetLabel: widget.resetLabel,
+        doneLabel: widget.doneLabel,
         onChanged: widget.onChanged,
       ),
     );
@@ -716,12 +722,13 @@ class _MultiSelectPanel<T> extends StatefulWidget {
     required this.items,
     required this.values,
     required this.resetLabel,
+    required this.doneLabel,
     required this.onChanged,
   });
 
   final List<AppSelectItem<T>> items;
   final Set<T> values;
-  final String resetLabel;
+  final String resetLabel, doneLabel;
   final ValueChanged<Set<T>> onChanged;
 
   @override
@@ -823,13 +830,24 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
                   AppSpacing.md,
                   AppSpacing.sm,
                 ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppButton(
-                    label: widget.resetLabel,
-                    variant: AppButtonVariant.text,
-                    onPressed: _selected.isEmpty ? null : _reset,
-                  ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppButton(
+                          label: widget.resetLabel,
+                          variant: AppButtonVariant.text,
+                          onPressed: _selected.isEmpty ? null : _reset,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppButton(
+                      label: widget.doneLabel,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
                 ),
               ),
             ],
