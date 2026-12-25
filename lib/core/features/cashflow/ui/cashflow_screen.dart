@@ -114,6 +114,10 @@ class _CashflowScreenState extends State<CashflowScreen> {
 
   Future<void> _openAdvancedFilters() async {
     final l10n = AppLocalizations.of(context);
+    // 28.4: диалог открывается тапом по не-фокусируемому Clickable; при
+    // возврате Flutter не должен восстанавливать фокус на первом поле экрана
+    // («Поиск по комментарию»).
+    FocusManager.instance.primaryFocus?.unfocus();
     await showAppDialog<void>(
       context: context,
       builder: (context) => AppDialog(
@@ -184,6 +188,8 @@ class _CashflowScreenState extends State<CashflowScreen> {
         ],
       ),
     );
+    if (!mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   /// Подпись периода в сводке: пресеты — словами, произвольный

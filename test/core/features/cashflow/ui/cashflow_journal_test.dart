@@ -813,6 +813,47 @@ void main() {
   );
 
   testWidgets(
+    '28.4: после закрытия фильтров поиск по комментарию не в фокусе',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final searchField = find.byType(AppSearchField);
+      expect(searchField, findsOneWidget);
+      final editable = tester.widget<EditableText>(
+        find.descendant(of: searchField, matching: find.byType(EditableText)),
+      );
+      expect(editable.focusNode.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+    },
+  );
+
+  testWidgets(
     'chip-input: выбранная категория чипом, крестик сбрасывает (22.64)',
     (tester) async {
       tester.view.physicalSize = const Size(420, 900);
