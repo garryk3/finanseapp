@@ -108,8 +108,8 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
             onTap: () => context.go(AppRoutes.more),
           ),
           AppBreadcrumbItem(
-            label: l10n.settingsTitle,
-            onTap: () => context.go(AppRoutes.settings),
+            label: l10n.currenciesTitle,
+            onTap: () => context.go(AppRoutes.currencies),
           ),
           AppBreadcrumbItem(label: l10n.keyRatesTitle),
         ],

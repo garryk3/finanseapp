@@ -163,6 +163,8 @@ void main() {
     expect(find.text('15%'), findsOneWidget);
     expect(find.text(l10n.keyRatesSourceManual), findsOneWidget);
     expect(find.text(l10n.ratesHistorySourceCbr), findsOneWidget);
+    // 29.7: крошки ведут через «Валюты», а не через Настройки.
+    expect(find.text(l10n.currenciesTitle), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 
