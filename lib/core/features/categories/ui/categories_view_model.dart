@@ -65,6 +65,9 @@ class CategoriesViewModel {
   Future<Result<void>> archive(int id) =>
       CategoryCommands.archive(repository, id);
 
+  Future<Result<void>> restore(int id) =>
+      CategoryCommands.restore(repository, id);
+
   Future<Result<void>> deleteIfUnused(int id) =>
       CategoryCommands.deleteIfUnused(repository, id);
 

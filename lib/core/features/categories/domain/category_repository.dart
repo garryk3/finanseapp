@@ -24,6 +24,8 @@ abstract interface class CategoryRepository {
 
   Future<void> archive(int id);
 
+  Future<void> restore(int id);
+
   Future<void> moveEntriesAndDelete(int id, int targetId);
 
   Future<void> deleteIfUnused(int id);

@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// **'Архивировать'**
   String get categoryArchiveAction;
 
+  /// Действие возврата архивной категории (этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из архива'**
+  String get categoryRestoreAction;
+
   /// Действие переноса записей и удаления категории.
   ///
   /// In ru, this message translates to:
@@ -1098,6 +1104,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Категория архивирована.'**
   String get categoryArchived;
+
+  /// Подтверждение возврата категории из архива (этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория возвращена из архива.'**
+  String get categoryRestored;
 
   /// Заголовок формы создания категории.
   ///

@@ -734,6 +734,10 @@
   "@categoryArchiveAction": {
     "description": "Действие архивирования категории."
   },
+  "categoryRestoreAction": "Вернуть из архива",
+  "@categoryRestoreAction": {
+    "description": "Действие возврата архивной категории (этап 29)."
+  },
   "categoryMoveAction": "Перенести и удалить",
   "@categoryMoveAction": {
     "description": "Действие переноса записей и удаления категории."
@@ -769,6 +773,10 @@
   "categoryArchived": "Категория архивирована.",
   "@categoryArchived": {
     "description": "Подтверждение архивации категории."
+  },
+  "categoryRestored": "Категория возвращена из архива.",
+  "@categoryRestored": {
+    "description": "Подтверждение возврата категории из архива (этап 29)."
   },
   "categoryNewTitle": "Новая категория",
   "@categoryNewTitle": {

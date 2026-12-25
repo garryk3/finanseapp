@@ -326,6 +326,26 @@ class ReferencesDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Возвращает категорию из архива. Если активная категория с тем же
+  /// нормализованным именем уже есть в этом виде — `validationCategoryDuplicate`,
+  /// строка остаётся архивной.
+  Future<void> restoreCategory(int id) => transaction(() async {
+    final current = await (select(
+      categories,
+    )..where((c) => c.id.equals(id))).getSingleOrNull();
+    if (current == null) {
+      throw const DomainException(
+        DomainErrorCode.notFound,
+        fieldErrors: {'categoryId': 'validationCategoryNotFound'},
+      );
+    }
+    if (current.archivedAt == null) return;
+    await _requireCategoryNameFree(current.kind, current.name, exceptId: id);
+    await (update(categories)..where((c) => c.id.equals(id))).write(
+      const CategoriesCompanion(archivedAt: Value(null)),
+    );
+  });
+
   /// Сколько записей денежного потока ссылается на категорию (включая
   /// soft-deleted: физическое удаление сломало бы историю).
   Future<int> countEntries(int categoryId) async {
