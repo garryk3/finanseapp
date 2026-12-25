@@ -116,6 +116,7 @@ class AppMultiSelect<T> extends StatefulWidget {
     super.key, required this.items, required this.values,
     required this.onChanged, required this.placeholder,
     this.resetLabel = 'Сбросить', this.doneLabel = 'Готово',
+    this.showReset = true, this.minSelected = 0, this.maxSelected,
     this.enabled = true,
   });
   final List<AppSelectItem<T>> items;
@@ -124,12 +125,19 @@ class AppMultiSelect<T> extends StatefulWidget {
   final String placeholder;
   final String resetLabel;
   final String doneLabel;
+  final bool showReset;
+  final int minSelected;
+  final int? maxSelected;
   final bool enabled;
 }
 ```
 
 Футер попапа `AppMultiSelect` — «Сбросить» слева и «Готово» справа на одном
 уровне (28.5); «Готово» закрывает попап, сохраняя применённый на лету выбор.
+`showReset: false` скрывает сброс слева, когда пустой набор недопустим
+(сравнение активов, 28.6). `minSelected`/`maxSelected` не дают снять выбор
+ниже минимума и отметить сверх максимума — прямо в попапе, без расхождения
+состояния панели и ViewModel.
 
 Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвращает DateTime без
 бизнес-конвертации; ViewModel преобразует LocalDate. Диапазон `firstDate..lastDate`

@@ -4631,6 +4631,24 @@ abstract class AppLocalizations {
   /// **'Активы для сравнения'**
   String get comparisonSelectTitle;
 
+  /// Кнопка раскрытия выбора активов на экране сравнения (28.6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать фильтры'**
+  String get comparisonFiltersShow;
+
+  /// Кнопка сворачивания выбора активов на экране сравнения (28.6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть фильтры'**
+  String get comparisonFiltersHide;
+
+  /// Плейсхолдер мультиселекта активов на экране сравнения (28.6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите активы'**
+  String get comparisonAssetsPlaceholder;
+
   /// Заголовок графика сравнения.
   ///
   /// In ru, this message translates to:

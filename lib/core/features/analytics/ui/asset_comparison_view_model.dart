@@ -117,6 +117,22 @@ final class AssetComparisonViewModel {
     reload();
   }
 
+  /// Применяет набор из мультиселекта (28.6): неизвестные id отбрасываются,
+  /// набор вне лимита 2–5 игнорируется. Порядок — как в списке активов.
+  void setSelectedAssets(Set<int> ids) {
+    final next = <int>{
+      for (final asset in assets.value)
+        if (ids.contains(asset.id)) asset.id,
+    };
+    if (next.length < minAssets || next.length > maxAssets) return;
+    if (next.length == selected.value.length &&
+        next.containsAll(selected.value)) {
+      return;
+    }
+    selected.value = next;
+    reload();
+  }
+
   void setPeriod(AnalyticsPeriod value) {
     customRange.value = null;
     period.value = value;
