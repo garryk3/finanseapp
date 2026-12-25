@@ -29,6 +29,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart'
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
+import 'package:finanseapp/core/features/currencies/logic/startup_data_preloader.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/core/features/settings/ui/about_view_model.dart';
@@ -59,6 +60,10 @@ Future<void> main() async {
 Future<ServiceLocator> buildAppLocator() async {
   final ServiceLocator locator = ServiceLocator();
   await registerCoreServices(locator);
+  // Ранняя предзагрузка курсов и ключевой ставки (этап 29): стартует сразу
+  // после сборки DI — во время splash и до PIN-экрана, не дожидаясь
+  // монтирования FinanseApp.
+  unawaited(locator.get<StartupDataPreloader>().start());
   // Догоняющая генерация не блокирует первый кадр (BR-RC-11, D8).
   unawaited(locator.get<RecurringCatchupService>().catchUp());
 
