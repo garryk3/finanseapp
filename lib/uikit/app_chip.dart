@@ -13,7 +13,9 @@ import 'package:finanseapp/uikit/app_tooltip.dart';
 /// Delete-кнопка имеет собственный target с обязательным [deleteTooltip].
 ///
 /// Удаляемый чип высотой 36dp рисует подпись и крестик на одной
-/// вертикальной оси (28.1); обычные/selectable-чипы остаются на shadcn-Chip.
+/// вертикальной оси (28.1); `compact` (этап 29) сжимает его до 28dp для поля
+/// выбранных фильтров, чтобы один ряд чипсов не увеличивал высоту поля.
+/// Обычные/selectable-чипы остаются на shadcn-Chip.
 ///
 /// Экраны: фильтры и подсказки-статусы — Операции, Активы, Аналитика,
 /// Аудит; выбранные связи в формах (CashflowForm, TransactionForm).
@@ -27,6 +29,7 @@ class AppChip extends StatelessWidget {
     this.onDeleted,
     this.deleteTooltip,
     this.color,
+    this.compact = false,
   }) : assert(onDeleted == null || deleteTooltip != null);
 
   final String label;
@@ -39,6 +42,9 @@ class AppChip extends StatelessWidget {
   /// Цвет иконки (category colorKey и т.п.); `null` — цвет по умолчанию.
   final Color? color;
 
+  /// Компактная высота 28dp для удаляемых чипсов поля фильтров.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
@@ -48,9 +54,12 @@ class AppChip extends StatelessWidget {
         ? null
         : Icon(icon, size: 18, color: color);
     if (onDeleted != null) {
+      final height = compact
+          ? AppSpacing.filterChipHeight
+          : AppSpacing.controlHeight;
       return AppShadcnLocalTheme(
         child: SizedBox(
-          height: AppSpacing.controlHeight,
+          height: height,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: selected
@@ -75,7 +84,9 @@ class AppChip extends StatelessWidget {
                 Flexible(
                   child: Padding(
                     padding: EdgeInsets.only(
-                      left: icon == null ? AppSpacing.sm : AppSpacing.xs,
+                      left: icon == null
+                          ? (compact ? AppSpacing.xs : AppSpacing.sm)
+                          : AppSpacing.xs,
                       right: AppSpacing.xxs,
                     ),
                     child: AppText(
@@ -97,8 +108,8 @@ class AppChip extends StatelessWidget {
                       right: Radius.circular(AppRadii.sm),
                     ),
                     child: SizedBox(
-                      width: AppSpacing.controlHeight,
-                      height: AppSpacing.controlHeight,
+                      width: height,
+                      height: height,
                       child: Center(
                         child: Icon(
                           LucideIcons.x,

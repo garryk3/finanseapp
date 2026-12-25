@@ -1003,6 +1003,7 @@ void main() {
                     for (final label in labels)
                       AppChip(
                         label: label,
+                        compact: true,
                         onDeleted: () => setState(() => labels.remove(label)),
                         deleteTooltip: 'Сбросить фильтр',
                       ),
@@ -1028,7 +1029,7 @@ void main() {
           .widgetList(chips)
           .map((chip) => tester.getSize(find.byWidget(chip)).height)
           .toSet();
-      expect(heights, {AppSpacing.controlHeight});
+      expect(heights, {AppSpacing.filterChipHeight});
       final labelRect = tester.getRect(find.text('Продукты'));
       final xRect = tester.getRect(
         find.descendant(
@@ -1058,23 +1059,27 @@ void main() {
       var resets = 0;
       await tester.pumpWidget(
         testApp(
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: 300,
-              child: AppFilterField(
-                placeholder: 'Все фильтры',
-                semanticLabel: 'Фильтры',
-                onTap: () => taps++,
-                onReset: () => resets++,
-                resetTooltip: 'Сбросить фильтры',
-                chips: [
-                  AppChip(
-                    label: 'Продукты',
-                    onDeleted: () {},
-                    deleteTooltip: 'Сбросить фильтр',
-                  ),
-                ],
+          Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: 300,
+                child: AppFilterField(
+                  placeholder: 'Все фильтры',
+                  semanticLabel: 'Фильтры',
+                  onTap: () => taps++,
+                  onReset: () => resets++,
+                  resetTooltip: 'Сбросить фильтры',
+                  chips: [
+                    AppChip(
+                      label: 'Продукты',
+                      compact: true,
+                      onDeleted: () {},
+                      deleteTooltip: 'Сбросить фильтр',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1087,6 +1092,8 @@ void main() {
       final fieldRect = tester.getRect(find.byType(AppFilterField));
       final resetRect = tester.getRect(reset);
       final chipRect = tester.getRect(find.byType(AppChip));
+      expect(fieldRect.height, closeTo(AppSpacing.controlHeight, 0.5));
+      expect(chipRect.height, closeTo(AppSpacing.filterChipHeight, 0.5));
       expect(fieldRect.right - resetRect.right, lessThanOrEqualTo(16));
       expect(
         resetRect.left - chipRect.right,
@@ -1099,6 +1106,63 @@ void main() {
       expect(taps, 0);
       semantics.dispose();
     });
+
+    testWidgets(
+      '29.4: чипсы в одну строку не меняют высоту поля, перенос — растёт',
+      (tester) async {
+        Future<double> fieldHeight(List<Widget> chips) async {
+          await tester.pumpWidget(
+            testApp(
+              Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: 360,
+                    child: AppFilterField(
+                      placeholder: 'Все фильтры',
+                      semanticLabel: 'Фильтры',
+                      onReset: chips.isEmpty ? null : () {},
+                      chips: chips,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          return tester.getRect(find.byType(AppFilterField)).height;
+        }
+
+        final empty = await fieldHeight(const []);
+        final oneRow = await fieldHeight([
+          AppChip(
+            label: 'Продукты',
+            compact: true,
+            onDeleted: () {},
+            deleteTooltip: 'Сбросить фильтр',
+          ),
+        ]);
+        expect(empty, closeTo(AppSpacing.controlHeight, 0.5));
+        expect(oneRow, closeTo(empty, 0.5));
+        expect(
+          tester.getRect(find.byType(AppChip)).height,
+          closeTo(AppSpacing.filterChipHeight, 0.5),
+        );
+
+        final twoRows = await fieldHeight([
+          for (final label in const ['Продукты', 'Квартира', 'Второй счёт'])
+            AppChip(
+              label: label,
+              compact: true,
+              onDeleted: () {},
+              deleteTooltip: 'Сбросить фильтр',
+            ),
+        ]);
+        expect(twoRows, greaterThan(empty));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('AppFormSection', () {

@@ -36,6 +36,11 @@ abstract final class AppSpacing {
   /// сохранении внешней hit-area 48dp.
   static const double compactButtonHeight = 36;
 
+  /// Высота компактных удаляемых чипсов внутри поля фильтра (этап 29):
+  /// `controlHeight (36) - 2 * xxs (4)`, чтобы один ряд чипсов не увеличивал
+  /// высоту `AppFilterField` относительно пустого поля.
+  static const double filterChipHeight = 28;
+
   /// Минимальная визуальная ширина action-кнопок `AppButton` (24.1.1):
   /// Save/Delete/Изменить и т.п. на разных экранах близки по ширине, а не
   /// сжимаются по длине подписи. Text-навигация (variant text) не ограничена.

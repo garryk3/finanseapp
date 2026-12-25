@@ -431,6 +431,7 @@ class AppChip extends StatelessWidget {
   const AppChip({
     super.key, required this.label, this.icon, this.selected = false,
     this.onSelected, this.onDeleted, this.deleteTooltip, this.color,
+    this.compact = false,
   }) : assert(onDeleted == null || deleteTooltip != null);
   final String label;
   final IconData? icon;
@@ -439,12 +440,16 @@ class AppChip extends StatelessWidget {
   final VoidCallback? onDeleted;
   final String? deleteTooltip;
   final Color? color;
+  final bool compact;
 }
 ```
 
 Удаляемый `AppChip` (`onDeleted != null`, чипы выбранных фильтров) — компактная
 плашка высотой `AppSpacing.controlHeight` (36dp) с подписью и крестиком на одной
 вертикальной оси и без пустых полей (28.1); остальные чипы — shadcn-`Chip`.
+`compact: true` (этап 29) уменьшает удаляемый чип до
+`AppSpacing.filterChipHeight` (28dp) — для поля «Все фильтры», чтобы один ряд
+чипсов не увеличивал высоту поля относительно пустого (36dp).
 
 class AppTooltip extends StatelessWidget {
   const AppTooltip({

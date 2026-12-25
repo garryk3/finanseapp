@@ -128,8 +128,8 @@ class AppFilterField extends StatelessWidget {
                         onTap: onReset,
                         borderRadius: BorderRadius.circular(AppRadii.sm),
                         child: SizedBox(
-                          width: AppSpacing.controlHeight,
-                          height: AppSpacing.controlHeight,
+                          width: AppSpacing.filterChipHeight,
+                          height: AppSpacing.filterChipHeight,
                           child: Center(
                             child: Icon(
                               LucideIcons.x,
