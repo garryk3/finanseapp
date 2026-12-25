@@ -1383,6 +1383,63 @@ void main() {
     });
   });
 
+  group('AppMultiSelect: кнопка Готово (28.5)', () {
+    testWidgets('футер: сброс слева, «Готово» справа закрывает попап', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Set<String> selected = <String>{};
+      await tester.pumpWidget(
+        testApp(
+          Center(
+            child: SizedBox(
+              width: 300,
+              child: StatefulBuilder(
+                builder: (context, setState) => AppMultiSelect<String>(
+                  items: const [
+                    AppSelectItem(value: 'a', label: 'Актив A'),
+                    AppSelectItem(value: 'b', label: 'Актив B'),
+                  ],
+                  values: selected,
+                  placeholder: 'Все активы',
+                  doneLabel: 'Готово',
+                  onChanged: (value) => setState(() => selected = value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byType(AppMultiSelect<String>));
+      await tester.pumpAndSettle();
+
+      final reset = find.text('Сбросить');
+      final done = find.text('Готово');
+      expect(reset, findsOneWidget);
+      expect(done, findsOneWidget);
+      expect(
+        tester.getRect(reset).center.dy,
+        closeTo(tester.getRect(done).center.dy, 1),
+      );
+      expect(
+        tester.getRect(done).right,
+        greaterThan(tester.getRect(reset).right),
+      );
+
+      await tester.tap(find.text('Актив A'));
+      await tester.pumpAndSettle();
+      expect(selected, {'a'});
+
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(find.text('Готово'), findsNothing);
+      expect(selected, {'a'});
+    });
+  });
+
   group('AppMultiSelect: высокий список (22.80)', () {
     testWidgets('скроллится, последний пункт достижим, футер закреплён', (
       tester,
