@@ -749,6 +749,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(l10n.cashflowCategoryLabel), findsOneWidget);
+      // 28.3: все целочисленные фильтры (категория/недвижимость/счёт) —
+      // обычные селекты без поиска.
+      expect(
+        tester
+            .widgetList<AppSelect<int>>(find.byType(AppSelect<int>))
+            .where((select) => select.searchable),
+        isEmpty,
+      );
 
       // Тап по селекту категории открывает попап поверх диалога.
       await tester.tap(find.byType(AppSelect<int>).first);
@@ -764,6 +772,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
       expect(vm.categoryId.value, 20);
+
+      // 28.3: «Недвижимость» и «Счёт» — обычные селекты без поиска.
+      await tester.tap(find.byType(AppSelect<int>).at(1));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Поиск'), findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.byType(AppSelect<int>).at(2));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Поиск'), findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
 
       // Строковый селект валюты — тот же попап поверх диалога.
       await tester.tap(find.byType(AppSelect<String>));

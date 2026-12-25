@@ -144,7 +144,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     for (final property in vm.properties.value)
                       AppSelectItem(value: property.id, label: property.name),
                   ],
-                  searchable: true,
                   onChanged: (value) => vm.setProperty(value),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -160,7 +159,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         subtitle: account.currencyCode,
                       ),
                   ],
-                  searchable: true,
                   onChanged: (value) => vm.setAccount(value),
                 ),
                 const SizedBox(height: AppSpacing.md),
