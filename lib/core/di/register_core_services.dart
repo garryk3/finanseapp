@@ -44,6 +44,7 @@ import 'package:finanseapp/core/features/currencies/data/exchange_rate_repositor
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
+import 'package:finanseapp/core/features/currencies/logic/startup_data_preloader.dart';
 import 'package:finanseapp/core/features/currencies/ui/base_currency_view_model.dart';
 import 'package:finanseapp/core/features/currencies/ui/currencies_view_model.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
@@ -148,6 +149,12 @@ Future<ServiceLocator> registerCoreServices(
   );
   locator.register<KeyRateRefreshService>(
     KeyRateRefreshService(repository: locator.get<CbrKeyRateRepository>()),
+  );
+  locator.register<StartupDataPreloader>(
+    StartupDataPreloader(
+      rateRefreshService: locator.get<RateRefreshService>(),
+      keyRateRefreshService: locator.get<KeyRateRefreshService>(),
+    ),
   );
   locator.registerFactory<KeyRatesViewModel>(
     () => KeyRatesViewModel(
