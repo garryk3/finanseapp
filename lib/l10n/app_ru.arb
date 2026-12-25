@@ -3643,6 +3643,10 @@
   "@keyRatesLoadMore": {
     "description": "Кнопка догрузки следующей страницы ключевых ставок (по 10 строк, этап 29)."
   },
+  "keyRatesLoadMorePending": "Загружается…",
+  "@keyRatesLoadMorePending": {
+    "description": "Подпись pending кнопки догрузки ключевых ставок (этап 29.9)."
+  },
   "keyRatesEmptyTitle": "Ставок ЦБ пока нет",
   "@keyRatesEmptyTitle": {
     "description": "Пустое состояние экрана ключевых ставок (26.7)."

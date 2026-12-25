@@ -177,6 +177,29 @@ void main() {
     expect(find.text(l10n.dashboardTaxInfoBody), findsOneWidget);
   });
 
+  testWidgets('29.9: скрытый доход не раскрывается в инфо-диалоге', (
+    tester,
+  ) async {
+    final estimate = TaxEstimate.calculate(
+      base: _rubles(400000),
+      ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
+    );
+    await tester.pumpWidget(_app(l10n, estimate: estimate, hidden: true));
+    await tester.pump();
+    expect(find.text(_formatMoney(estimate.base)), findsNothing);
+
+    await tester.tap(find.byIcon(shadcn.LucideIcons.info));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.dashboardTaxInfoTitle), findsOneWidget);
+    // Строка использования есть и в карточке под диалогом, и в самом диалоге;
+    // сумма в обоих местах замаскирована.
+    expect(find.text(l10n.dashboardTaxLimitUsedLabel), findsNWidgets(2));
+    expect(find.text(l10n.dashboardTaxLimitUsedPercent(250)), findsNWidgets(2));
+    expect(find.text(_formatMoney(estimate.base)), findsNothing);
+  });
+
   testWidgets('неустранимая ошибка курса — inline-состояние', (tester) async {
     await tester.pumpWidget(_app(l10n, error: DomainErrorCode.rateUnavailable));
     await tester.pump();

@@ -126,7 +126,10 @@ class CbrKeyRatesDao extends DatabaseAccessor<AppDatabase>
         fieldErrors: {'rate': 'validationRatePositive'},
       );
     }
-    final existing = await findOnDate(date);
+    // Инвариант таблицы — одна строка на месяц (YYYY-MM-01), даже при
+    // прямом вызове DAO (29.9).
+    final monthStart = LocalDate(date.year, date.month, 1);
+    final existing = await findOnDate(monthStart);
     if (existing != null) {
       if (existing.source == ExchangeRateSource.manual &&
           source == ExchangeRateSource.cbr) {
@@ -148,7 +151,7 @@ class CbrKeyRatesDao extends DatabaseAccessor<AppDatabase>
     }
     final id = await into(cbrKeyRates).insert(
       CbrKeyRatesCompanion.insert(
-        date: date,
+        date: monthStart,
         ratePercent: ratePercent,
         source: source,
         fetchedAt: fetchedAt,

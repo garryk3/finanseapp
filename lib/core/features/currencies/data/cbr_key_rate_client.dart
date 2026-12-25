@@ -68,8 +68,9 @@ final class CbrKeyRateParser {
     final value = raw.trim();
     if (value.isEmpty) return null;
     // Реальный SOAP-ответ ЦБ отдаёт дату-время в ISO
-    // (`2026-12-24T00:00:00+03:00`); старый формат — `dd.MM.yyyy`.
-    if (value.contains('T')) {
+    // (`2026-12-24T00:00:00+03:00`); старый формат — `dd.MM.yyyy`; также
+    // поддерживаем ISO-дату без времени `yyyy-MM-dd` (29.9).
+    if (value.contains('T') || value.contains('-')) {
       final datePart = value.split('T').first.split('-');
       if (datePart.length != 3) return null;
       final year = int.tryParse(datePart[0]);

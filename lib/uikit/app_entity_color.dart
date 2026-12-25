@@ -36,9 +36,11 @@ Color resolveCategoryColor(BuildContext context, String? colorKey) =>
     resolveEntityColor(context, colorKey);
 
 /// Контрастный цвет (чёрный/белый) поверх заливки [background] — для
-/// иконки внутри цветного круглого бейджа категории (этап 29).
+/// иконки внутри цветного круглого бейджа категории (этап 29). Порог
+/// luminance 0.179 — точка равного контраста чёрного и белого по WCAG
+/// (29.9).
 Color contrastOnEntityColor(Color background) =>
-    background.computeLuminance() > 0.5
+    background.computeLuminance() > 0.179
     ? const Color(0xFF000000)
     : const Color(0xFFFFFFFF);
 

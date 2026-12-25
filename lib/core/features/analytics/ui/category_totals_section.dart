@@ -86,6 +86,11 @@ class CategoryTotalsSection extends StatelessWidget {
     final theme = AppTheme.of(context);
     final textTheme = theme.textTheme;
     final category = categories[total.categoryId];
+    final kindLabel = switch (category?.kind) {
+      CashflowKind.income => l10n.analyticsCashflowIncome,
+      CashflowKind.expense => l10n.analyticsCashflowExpense,
+      null => null,
+    };
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
@@ -138,6 +143,9 @@ class CategoryTotalsSection extends StatelessWidget {
               formatMoney(total.total),
               style: textTheme.bodyMedium,
               textAlign: TextAlign.end,
+              semanticsLabel: kindLabel == null
+                  ? null
+                  : '$kindLabel: ${formatMoney(total.total)}',
               tone: switch (category?.kind) {
                 CashflowKind.income => AppMoneyTone.income,
                 CashflowKind.expense => AppMoneyTone.expense,
@@ -171,13 +179,14 @@ class CategoryTotalsSection extends StatelessWidget {
           color: _colorFor(context, sorted[i], i),
         ),
     ];
+    final kindLabel = kind == CashflowKind.income
+        ? l10n.analyticsCashflowIncome
+        : l10n.analyticsCashflowExpense;
     return AppPieChart(
       slices: slices,
-      centerText: kind == CashflowKind.income
-          ? l10n.analyticsCashflowIncome
-          : l10n.analyticsCashflowExpense,
+      centerText: kindLabel,
       accessibleSummary: appPieChartSummary(
-        l10n.analyticsCategoriesTitle,
+        '$kindLabel: ${l10n.analyticsCategoriesTitle}',
         slices,
       ),
     );

@@ -33,7 +33,7 @@ abstract final class ChartSeriesColors {
     final scheme = AppTheme.of(context).colorScheme;
     final baseHue = HSLColor.fromColor(scheme.primary).hue;
     final isDark = scheme.brightness == Brightness.dark;
-    final lightness = isDark ? 0.68 : 0.42;
+    final lightness = isDark ? 0.68 : 0.36;
     final saturation = isDark ? 0.55 : 0.62;
     const offsets = <double>[0, 48, 96, 144, 192, 240, 288, 336];
     return [

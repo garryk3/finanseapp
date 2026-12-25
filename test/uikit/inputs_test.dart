@@ -1094,6 +1094,8 @@ void main() {
       final chipRect = tester.getRect(find.byType(AppChip));
       expect(fieldRect.height, closeTo(AppSpacing.controlHeight, 0.5));
       expect(chipRect.height, closeTo(AppSpacing.filterChipHeight, 0.5));
+      expect(resetRect.width, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      expect(resetRect.height, closeTo(AppSpacing.controlHeight, 0.5));
       expect(fieldRect.right - resetRect.right, lessThanOrEqualTo(16));
       expect(
         resetRect.left - chipRect.right,

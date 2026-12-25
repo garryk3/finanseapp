@@ -73,4 +73,44 @@ void main() {
     expect(integrity.read<String>('integrity_check'), 'ok');
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
+
+  test('v9→v10: ручная ставка прошлого месяца не залипает manual', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'finanseapp_migration_',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final path = p.join(directory.path, 'v9.sqlite');
+    final old = v9.DatabaseAtV9(NativeDatabase(File(path)));
+    const fetchedAt = '2026-01-01T00:00:00.000000Z';
+    await old.customStatement(
+      'INSERT INTO cbr_key_rates (date, rate_percent, source, fetched_at) '
+      'VALUES (?, ?, ?, ?)',
+      ['2026-05-31', '13', 'manual', fetchedAt],
+    );
+    await old.customStatement(
+      'INSERT INTO cbr_key_rates (date, rate_percent, source, fetched_at) '
+      'VALUES (?, ?, ?, ?)',
+      ['2026-06-02', '15', 'cbr', fetchedAt],
+    );
+    await old.close();
+
+    final db = AppDatabase(executor: NativeDatabase(File(path)));
+    addTearDown(db.close);
+    await db.customSelect('SELECT 1').get();
+
+    final rows = await db.cbrKeyRatesDao.getAll();
+    final byDate = {for (final row in rows) row.date: row};
+    // Май — ручной месяц.
+    expect(byDate[LocalDate(2026, 5, 1)]!.source, ExchangeRateSource.manual);
+    // Июнь унаследовал значение мая, но как CBR-строка и обновляется ЦБ.
+    expect(byDate[LocalDate(2026, 6, 1)]!.ratePercent, Decimal.fromInt(13));
+    expect(byDate[LocalDate(2026, 6, 1)]!.source, ExchangeRateSource.cbr);
+
+    final updated = await db.cbrKeyRatesDao.saveRate(
+      date: LocalDate(2026, 6, 1),
+      ratePercent: Decimal.fromInt(14),
+      source: ExchangeRateSource.cbr,
+    );
+    expect(updated.ratePercent, Decimal.fromInt(14));
+  });
 }

@@ -12,6 +12,7 @@ import 'package:finanseapp/core/features/categories/ui/category_form_screen.dart
 import 'package:finanseapp/core/features/categories/ui/category_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_entity_color.dart';
+import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -470,7 +471,10 @@ void main() {
     expect(toast, findsOneWidget);
     final toastRect = tester.getRect(toast);
     final barRect = tester.getRect(find.byType(AppNavigationBar));
+    final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
     expect(toastRect.bottom, lessThanOrEqualTo(barRect.top));
+    expect(barRect.overlaps(fabRect), isFalse);
+    expect(toastRect.overlaps(fabRect), isFalse);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });

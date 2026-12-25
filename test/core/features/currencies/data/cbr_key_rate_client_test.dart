@@ -36,6 +36,15 @@ void main() {
     expect(quotes[1].ratePercent, Decimal.parse('14'));
   });
 
+  test('парсер KeyRate: ISO-дата без времени yyyy-MM-dd (29.9)', () {
+    final quotes = const CbrKeyRateParser().parse(
+      '<root><KR><DT>2026-05-01</DT><Rate>15</Rate></KR></root>',
+    );
+    expect(quotes, hasLength(1));
+    expect(quotes.single.date, LocalDate(2026, 5, 1));
+    expect(quotes.single.ratePercent, Decimal.fromInt(15));
+  });
+
   test('парсер KeyRate: пустой/битый ответ → rateUnavailable', () {
     for (final xml in [
       '<broken',
@@ -212,5 +221,18 @@ void main() {
       LocalDate(2025, 2, 1),
       LocalDate(2025, 1, 1),
     ]);
+  });
+
+  test('DAO нормализует дату ставки к 1-му числу месяца (29.9)', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+
+    await db.cbrKeyRatesDao.saveRate(
+      date: LocalDate(2026, 3, 17),
+      ratePercent: Decimal.fromInt(16),
+      source: ExchangeRateSource.cbr,
+    );
+    final rows = await db.cbrKeyRatesDao.getAll();
+    expect(rows.single.date, LocalDate(2026, 3, 1));
   });
 }

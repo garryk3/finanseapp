@@ -59,6 +59,7 @@ export 'package:finanseapp/uikit/app_navigation_back_scope.dart';
 export 'package:finanseapp/uikit/app_navigation_bar.dart';
 export 'package:finanseapp/uikit/app_operation_list_tile.dart';
 export 'package:finanseapp/uikit/app_period_field.dart';
+export 'package:finanseapp/uikit/app_pie_chart.dart';
 export 'package:finanseapp/uikit/app_popup_menu.dart';
 export 'package:finanseapp/uikit/app_progress.dart';
 export 'package:finanseapp/uikit/app_radio_list_tile.dart';

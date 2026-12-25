@@ -653,6 +653,10 @@ void main() {
               selectedIndex: 0,
               onDestinationSelected: (_) {},
             ),
+            floatingActionButton: AppFloatingActionButton(
+              icon: shadcn.LucideIcons.plus,
+              tooltip: 'Добавить',
+            ),
             body: Builder(
               builder: (context) => Align(
                 alignment: Alignment.topLeft,
@@ -669,9 +673,17 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      final toastRect = tester.getRect(find.text('Готово.'));
+      final toastBox = find
+          .ancestor(
+            of: find.text('Готово.'),
+            matching: find.byType(DecoratedBox),
+          )
+          .first;
+      final toastRect = tester.getRect(toastBox);
       final barRect = tester.getRect(find.byType(AppNavigationBar));
+      final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
       expect(toastRect.bottom, lessThanOrEqualTo(barRect.top));
+      expect(toastRect.overlaps(fabRect), isFalse);
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();

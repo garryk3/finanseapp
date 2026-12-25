@@ -60,7 +60,7 @@
 | 26 | Цвета сущностей, размеры контролов, аналитика, scroll-aware, скрытие сумм, налог с ЦБ, фиксы Главной и фильтра активов | 26.1–26.9 | ✅ | 2026-12-24: все 26.1–26.9 закрыты (`[x]`+дата), PR #218 влит в `main` (релиз v0.14.0) |
 | 27 | Главная (навигация, pull-to-refresh), ставка ЦБ и налог, аналитика по категориям | 27.1–27.6 | ⏳ | — |
 | 28 | Фильтры Операций, мультиселект активов и сравнение активов по TASKS.md | 28.1–28.6 | ⏳ | — |
-| 29 | Месячные ставки ЦБ с пагинацией, ранняя предзагрузка курсов, лимит налога, чипсы фильтра, диаграммы категорий, тост над баром, перенос ключевых ставок в Справочники и возврат категории из архива | 29.1–29.8 | ⏳ | — |
+| 29 | Месячные ставки ЦБ с пагинацией, ранняя предзагрузка курсов, лимит налога, чипсы фильтра, диаграммы категорий, тост над баром, перенос ключевых ставок в Справочники, возврат категории из архива и фиксы релизных ревью | 29.1–29.9 | ⏳ | — |
 
 Завершённые этапы 1–26 — `PLAN_ARCHIVE.md`.
 
@@ -109,7 +109,7 @@
   Modify: `lib/app/shell_screen.dart` (при необходимости
   `lib/uikit/app_navigation_bar.dart` — только если подтверждена проблема
   проброса key/onSelected).
-  Test: `test/app/shell_screen_test.dart`, `test/app/router_test.dart`.
+  Test: `test/app/shell_screen_test.dart`.
 - **DoD:** общий DoD; явный клик по иконке «Главная» с любой другой ветки и
   вложенного экрана открывает Главную (корень ветки 0), состояние выделения
   бара совпадает с экраном, стрелка «назад» не показывает предыдущий раздел;
@@ -297,7 +297,7 @@
   `lib/uikit/uikit.dart`, `lib/l10n/app_ru.arb` (строки
   семантики/подписей диаграммы при необходимости), `lib/uikit/design/charts.md`,
   `lib/uikit/design/README.md`.
-  Test: `test/uikit/pie_chart_test.dart` (Create),
+  Test: `test/uikit/app_pie_chart_test.dart` (Create),
   `test/core/features/analytics/ui/category_totals_section_test.dart`,
   `test/core/features/analytics/ui/analytics_screen_test.dart`.
 - **DoD:** общий DoD; круговая диаграмма отображается выше списка категорий,
@@ -336,8 +336,7 @@
   `lib/core/features/analytics/ui/analytics_screen.dart` (при необходимости
   `cashflow_chart_section.dart` — только проброс/подписи).
   Test: `test/core/features/analytics/ui/analytics_view_model_test.dart`,
-  `test/core/features/analytics/ui/analytics_screen_test.dart`,
-  `test/core/features/analytics/ui/cashflow_chart_section_test.dart`.
+  `test/core/features/analytics/ui/analytics_screen_test.dart`.
 - **DoD:** общий DoD; блок «Доход/Расход/Итог» показывает общие итоги за
   выбранный период независимо от фильтра вида/категории; список итогов и
   график по-прежнему следуют фильтру; доли категорий корректны; тесты
@@ -587,7 +586,7 @@
   зелёные.
   Commit: `task/28.6: сравнение активов — сворачиваемый селект активов`.
 
-## Этап 29 — Месячные ставки ЦБ с пагинацией, ранняя предзагрузка курсов, использование лимита налога и компактные чипсы фильтра
+## Этап 29 — Месячные ставки ЦБ, предзагрузка курсов, лимит налога, фильтры, диаграммы категорий, тосты, Справочники и возврат из архива
 
 Источник — пожелания владельца (2026-12-25): ставки ЦБ хранить и
 показывать по месяцам (без дневной детализации) с пагинацией по 10; начинать
@@ -595,9 +594,16 @@
 «Предполагаемый налог» после лимита показывать, сколько лимита использовано
 (получено процентов), чтобы видеть приближение к превышению; в Операциях →
 «Доходы и расходы» чипсы выбранных фильтров не должны увеличивать высоту поля
-«Все фильтры», когда помещаются в одну строку. Нумерация продолжает этап 28.
-Рекомендуемый порядок: 29.1 → 29.2 → 29.3 → 29.4. Ветка этапа —
-`release/0.15.0`.
+«Все фильтры», когда помещаются в одну строку; в «Итогах по категориям» —
+круглый бейдж категории, кольцевая диаграмма без процентов на секторах и
+подпись «Доходы»/«Расходы» в центре; тост подтверждения поверх нижнего бара;
+перенос ключевых ставок ЦБ из Настроек в «Ещё» → Справочники под Валюты;
+возврат категории из архива; фиксы релизных ревью 0.15.0. Нумерация
+продолжает этап 28. Рекомендуемый порядок: 29.1 → 29.2 → 29.3 → 29.4 → 29.5
+→ 29.6 → 29.7 → 29.8 → 29.9. Ветка этапа — `release/0.15.0`.
+Полный QA-прогон android-tester не проводился по решению владельца
+(2026-12-25: релиз на unit/widget-тестах и CI); e2e на Linux прогонялся для
+задач 29.1–29.6 (9 тестов) и пропущен по решению владельца для 29.7–29.8.
 
 ### 29.1 Ключевые ставки ЦБ по месяцам и пагинация по 10 — [x] 2026-12-25
 
@@ -780,7 +786,8 @@
   и семантика сохранены.
 - **Files:** Create: —.
   Modify: `lib/uikit/app_chip.dart`, `lib/uikit/app_filter_field.dart` (если
-  компактность задаётся на уровне поля), `lib/core/features/cashflow/ui/cashflow_screen.dart`,
+  компактность задаётся на уровне поля), `lib/app/theme/app_spacing.dart`
+  (`filterChipHeight`), `lib/core/features/cashflow/ui/cashflow_screen.dart`,
   `lib/uikit/design/primitives.md`, `lib/uikit/design/inputs.md`.
   Test: `test/uikit/inputs_test.dart` (высоты `AppFilterField`/`AppChip`,
   одна строка vs несколько, оси), `test/core/features/cashflow/ui/cashflow_journal_test.dart`
@@ -952,3 +959,64 @@
   выборе формы/аналитики; при конфликте имени возврат отклоняется с
   сообщением; тесты/analyze зелёные.
   Commit: `task/29.8: категории — возврат из архива`.
+
+### 29.9 Релизные фиксы по ревью 0.15.0 — [x] 2026-12-25
+
+- **Источник:** релизные ревью `release/0.15.0` (2026-12-25):
+  `task-reviewer` — `DO NOT SHIP` (WILL BREAK приватность в инфо-диалоге
+  налога + WILL COST/ROT), `design-reviewer` — `APPROVE WITH FIXES` (High:
+  семантика TalkBack «Итогов по категориям» и хит-зоны крестиков фильтров;
+  Medium: тост поверх FAB, контраст палитры), `plan-review` — документальные
+  замечания.
+- **Суть:**
+  1. `DashboardTaxEstimate._showInfo`: захватывать `AppMoneyVisibility.of
+     (context)` до открытия root-диалога и оборачивать содержимое диалога в
+     `AppMoneyVisibility(hidden: hidden, ...)`, чтобы скрытый доход/процент не
+     раскрывались в диалоге; тест с `hidden: true` на диалог.
+  2. `CategoryTotalsSection`: семантика групп и строк для TalkBack — в
+     `accessibleSummary` кольца включать вид («Доходы: …»/«Расходы: …»),
+     в `AppMoneyText` строки передавать `semanticsLabel` вида/направления
+     (`Доходы: сумма` / `Расходы: сумма`); тесты семантики для обеих групп.
+  3. Хит-зоны фильтров: `AppFilterField` без вертикального padding (высота
+     поля остаётся 36dp, чипсы 28dp центрируются), крестик общего сброса —
+     48×36dp, `Wrap` чипсов spacing/runSpacing ≥8dp; в `DESIGN.md` §4 явно
+     зафиксировать компактное исключение для чипсов/крестика чипа 28dp
+     (≥24dp WCAG 2.2), обновить `inputs.md`/`primitives.md`; тесты размеров.
+  4. `AppSnackBar`: поднимать тост на `AppScaffold.bottomContentInsetOf`
+     (бар + запас FAB) минус нижний safe area, чтобы не перекрывать FAB; тест
+     с FAB над баром. `AppSnackBar`/`primitives.md`.
+  5. Прочие рекомендации ревью: поддержка `yyyy-MM-dd` в
+     `CbrKeyRateParser`; нормализация даты к 1-му числу в
+     `CbrKeyRatesDao._saveRate`; в миграции v9→v10 перенос значения из
+     ручной строки прошлого месяца не делать `manual` (ставить `source=cbr`);
+     порог контраста `contrastOnEntityColor` по WCAG (`> 0.179` для чёрного);
+     live-обновление `KeyRatesViewModel` через подписку на `watchAll` с
+     сохранением загруженных страниц; экспорт `app_pie_chart.dart` в
+     `lib/uikit/uikit.dart`; отдельный l10n `keyRatesLoadMorePending`,
+     «Ставка за январь 2026» (месяц строчно в заголовке), неразрывная
+     группировка суммы и процента в строке лимита налога.
+  6. Документально: обновить заголовок/порядок этапа 29 и неточные имена
+     файлов в `PLAN.md` по замечаниям `plan-review`; отметить пропуск
+     короткого/полного QA по решению владельца.
+- **Files:** Create: —.
+  Modify: `PLAN.md`, `lib/core/features/dashboard/ui/dashboard_tax_estimate.dart`,
+  `lib/core/features/analytics/ui/category_totals_section.dart`,
+  `lib/uikit/app_filter_field.dart`, `lib/uikit/app_chip.dart`,
+  `lib/uikit/app_snack_bar.dart`, `lib/uikit/app_entity_color.dart`,
+  `lib/uikit/uikit.dart`, `lib/core/features/currencies/data/cbr_key_rate_client.dart`,
+  `lib/core/database/daos/cbr_key_rates_dao.dart`,
+  `lib/core/database/app_database.dart`,
+  `lib/core/features/settings/ui/key_rates_view_model.dart`,
+  `lib/core/features/settings/ui/key_rates_screen.dart`,
+  `lib/l10n/app_ru.arb`, `DESIGN.md`, `lib/uikit/design/inputs.md`,
+  `lib/uikit/design/primitives.md`.
+  Test: `test/core/features/dashboard/ui/dashboard_tax_estimate_test.dart`,
+  `test/core/features/analytics/ui/category_totals_section_test.dart`,
+  `test/uikit/inputs_test.dart`, `test/uikit/primitives_test.dart`,
+  `test/core/features/currencies/data/cbr_key_rate_client_test.dart`,
+  `test/core/database/migration_v9_v10_test.dart`,
+  `test/core/features/settings/ui/key_rates_screen_test.dart`.
+- **DoD:** общий DoD; закрыты `DO NOT SHIP` и оба High дизайн-ревью; полный
+  `flutter test`, analyze-гейты, format зелёные; точечные проверки ревью
+  проходят; CI зелёный.
+  Commit: `task/29.9: релизные фиксы по ревью 0.15.0`.
