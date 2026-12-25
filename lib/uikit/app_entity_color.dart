@@ -35,6 +35,13 @@ Color resolveEntityColor(BuildContext context, String? colorKey) {
 Color resolveCategoryColor(BuildContext context, String? colorKey) =>
     resolveEntityColor(context, colorKey);
 
+/// Контрастный цвет (чёрный/белый) поверх заливки [background] — для
+/// иконки внутри цветного круглого бейджа категории (этап 29).
+Color contrastOnEntityColor(Color background) =>
+    background.computeLuminance() > 0.5
+    ? const Color(0xFF000000)
+    : const Color(0xFFFFFFFF);
+
 /// Цвет категории для диаграммы и строки списка (27.5): явный
 /// пользовательский/legacy `colorKey`, иначе — цвет из палитры по индексу.
 Color resolveCategoryPaletteColor(

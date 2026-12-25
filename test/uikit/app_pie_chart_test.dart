@@ -9,6 +9,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 Widget _app({
   required List<AppPieSlice> slices,
   String summary = 'Итоги по категориям',
+  String? centerText,
   bool disableAnimations = false,
 }) => shadcn.ShadcnApp(
   theme: AppShadcnTheme.light(),
@@ -21,7 +22,11 @@ Widget _app({
         )
       : null,
   home: Center(
-    child: AppPieChart(slices: slices, accessibleSummary: summary),
+    child: AppPieChart(
+      slices: slices,
+      centerText: centerText,
+      accessibleSummary: summary,
+    ),
   ),
 );
 
@@ -45,18 +50,24 @@ void main() {
     ),
   ];
 
-  testWidgets('27.5: рисует сектора с процентами и разными цветами', (
+  testWidgets('29.5: кольцо без процентов на секторах, центр и разные цвета', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(slices: slices, disableAnimations: true));
+    await tester.pumpWidget(
+      _app(slices: slices, centerText: 'Расходы', disableAnimations: true),
+    );
     await tester.pumpAndSettle();
 
     final chart = tester.widget<PieChart>(find.byType(PieChart));
     final data = chart.data;
     expect(data.sections, hasLength(2));
-    expect(data.sections.map((s) => s.title), ['75%', '25%']);
+    expect(data.sections.every((s) => !s.showTitle), isTrue);
     expect(data.sections.map((s) => s.value), [75, 25]);
     expect(data.sections.map((s) => s.color).toSet(), hasLength(2));
+    expect(data.centerSpaceRadius, greaterThan(0));
+    expect(find.text('Расходы'), findsOneWidget);
+    expect(find.text('75%'), findsNothing);
+    expect(find.text('25%'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

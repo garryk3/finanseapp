@@ -20,8 +20,11 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 ///
 /// Следует фильтру денежного потока [cashflowKind] без собственного
 /// переключателя: «Все операции» (`null`) — доходы, затем расходы; конкретный
-/// вид — только его категории. Над списком — круговая диаграмма процентов,
-/// сектора и строки списка окрашены одним детерминированным цветом.
+/// вид — только его категории. Над списком — кольцевая диаграмма долей с
+/// подписью типа в центре («Доходы»/«Расходы»), сектора и круглые бейджи
+/// строк окрашены одним детерминированным цветом; проценты на секторах не
+/// подписываются (сливаются на малых долях), а остаются в строках списка и
+/// текстовой альтернативе.
 class CategoryTotalsSection extends StatelessWidget {
   const CategoryTotalsSection({
     super.key,
@@ -80,7 +83,8 @@ class CategoryTotalsSection extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, CategoryTotal total, Color color) {
-    final textTheme = AppTheme.of(context).textTheme;
+    final theme = AppTheme.of(context);
+    final textTheme = theme.textTheme;
     final category = categories[total.categoryId];
     return MergeSemantics(
       child: Padding(
@@ -91,20 +95,35 @@ class CategoryTotalsSection extends StatelessWidget {
               child: Row(
                 children: [
                   if (category != null) ...[
-                    AppIcon(
-                      category.kind == CashflowKind.income
-                          ? shadcn.LucideIcons.trendingUp
-                          : shadcn.LucideIcons.trendingDown,
-                      size: 16,
-                      color: color,
-                      semanticLabel: null,
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: DecoratedBox(
+                        key: ValueKey('category-badge-${category.id}'),
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: AppIcon(
+                            category.kind == CashflowKind.income
+                                ? shadcn.LucideIcons.trendingUp
+                                : shadcn.LucideIcons.trendingDown,
+                            size: 16,
+                            color: contrastOnEntityColor(color),
+                            semanticLabel: null,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                   ],
                   Flexible(
                     child: AppText(
                       _label(total),
-                      style: textTheme.bodyMedium.copyWith(color: color),
+                      style: textTheme.bodyMedium.copyWith(
+                        color: theme.colorScheme.onSurface,
+                      ),
                     ),
                   ),
                   if (category?.archivedAt != null) ...[
@@ -137,7 +156,11 @@ class CategoryTotalsSection extends StatelessWidget {
     return share.isEmpty ? name : '$name ($share)';
   }
 
-  Widget _pie(BuildContext context, List<CategoryTotal> sorted) {
+  Widget _pie(
+    BuildContext context,
+    List<CategoryTotal> sorted,
+    CashflowKind kind,
+  ) {
     final slices = <AppPieSlice>[
       for (var i = 0; i < sorted.length; i++)
         AppPieSlice(
@@ -150,6 +173,9 @@ class CategoryTotalsSection extends StatelessWidget {
     ];
     return AppPieChart(
       slices: slices,
+      centerText: kind == CashflowKind.income
+          ? l10n.analyticsCashflowIncome
+          : l10n.analyticsCashflowExpense,
       accessibleSummary: appPieChartSummary(
         l10n.analyticsCategoriesTitle,
         slices,
@@ -167,7 +193,7 @@ class CategoryTotalsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpacing.xs),
-        _pie(context, sorted),
+        _pie(context, sorted, kind),
         const SizedBox(height: AppSpacing.sm),
         for (var i = 0; i < sorted.length; i++)
           _row(context, sorted[i], _colorFor(context, sorted[i], i)),

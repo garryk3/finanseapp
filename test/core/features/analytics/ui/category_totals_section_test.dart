@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/categories/domain/cashflow_category.dart';
@@ -101,7 +102,7 @@ void main() {
     ),
   ];
 
-  testWidgets('27.4: Все операции — без подписей вида, проценты в скобках', (
+  testWidgets('27.4: Все операции — без заголовков вида, проценты в списке', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -110,9 +111,10 @@ void main() {
 
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    // Заголовки «Доходы»/«Расходы» убраны (27.4) — вид задаёт фильтр.
-    expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
-    expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
+    // Заголовков-секций «Доходы»/«Расходы» нет, но теперь это подписи в
+    // центре кольцевых диаграмм соответствующих групп (29.5).
+    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
     // Доходы по-прежнему выше расходов, процент — в скобках в той же строке.
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (25%)'), findsOneWidget);
@@ -148,7 +150,7 @@ void main() {
     );
 
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
+    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
     expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (25%)'), findsNothing);
@@ -165,7 +167,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
+    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
     expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
     expect(find.text('Продукты (25%)'), findsOneWidget);
     expect(find.text('Транспорт (75%)'), findsOneWidget);
@@ -189,7 +191,7 @@ void main() {
     );
 
     expect(find.text('Зарплата (100%)'), findsOneWidget);
-    expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
+    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
     expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
   });
 
@@ -282,24 +284,39 @@ void main() {
     final pie = tester.widget<AppPieChart>(find.byType(AppPieChart));
     expect(pie.slices.map((s) => s.label), ['Транспорт', 'Продукты']);
     expect(pie.slices.map((s) => s.percentText), ['75%', '25%']);
+    expect(pie.centerText, l10n.analyticsCashflowExpense);
     expect(pie.slices[0].color, isNot(pie.slices[1].color));
 
     final pieRect = tester.getRect(find.byType(AppPieChart));
     final firstRow = tester.getRect(find.text('Транспорт (75%)'));
     expect(pieRect.bottom, lessThanOrEqualTo(firstRow.top));
 
-    // Иконки строк окрашены теми же цветами, что и сектора (по порядку).
+    // Круглый бейдж строки окрашен тем же цветом, что сектор (по порядку),
+    // иконка — контрастная, а описание категории — базовым цветом текста.
     final icons = tester
         .widgetList<Icon>(find.byIcon(shadcn.LucideIcons.trendingDown))
         .toList();
     expect(icons, hasLength(2));
-    expect(icons[0].color, pie.slices[0].color);
-    expect(icons[1].color, pie.slices[1].color);
+    expect(icons[0].color, contrastOnEntityColor(pie.slices[0].color));
+    expect(icons[1].color, contrastOnEntityColor(pie.slices[1].color));
+    final badge = tester.widget<DecoratedBox>(
+      find.byKey(const ValueKey('category-badge-2')),
+    );
+    final decoration = badge.decoration as BoxDecoration;
+    expect(decoration.color, pie.slices[0].color);
+    expect(decoration.shape, BoxShape.circle);
     final label = tester.widget<Text>(find.text('Транспорт (75%)'));
-    expect(label.style?.color, pie.slices[0].color);
+    final scheme = AppTheme.of(
+      tester.element(find.byType(CategoryTotalsSection)),
+    ).colorScheme;
+    expect(label.style?.color, scheme.onSurface);
+    expect(label.style?.color, isNot(pie.slices[0].color));
   });
 
-  testWidgets('иконка категории окрашена её цветом', (tester) async {
+  testWidgets('29.5: бейдж категории — круг с цветом и контрастной иконкой', (
+    tester,
+  ) async {
+    final categoryColor = parseEntityHexColor('#12AB34')!;
     await tester.pumpWidget(
       _app(
         l10n: l10n,
@@ -315,9 +332,71 @@ void main() {
       ),
     );
 
+    final badge = tester.widget<DecoratedBox>(
+      find.byKey(const ValueKey('category-badge-1')),
+    );
+    final decoration = badge.decoration as BoxDecoration;
+    expect(decoration.color, categoryColor);
+    expect(decoration.shape, BoxShape.circle);
     final icon = tester.widget<Icon>(
       find.byIcon(shadcn.LucideIcons.trendingDown),
     );
-    expect(icon.color, parseEntityHexColor('#12AB34'));
+    expect(icon.color, contrastOnEntityColor(categoryColor));
+    final label = tester.widget<Text>(find.text('Продукты (25%)'));
+    final scheme = AppTheme.of(
+      tester.element(find.byType(CategoryTotalsSection)),
+    ).colorScheme;
+    expect(label.style?.color, scheme.onSurface);
+  });
+
+  testWidgets('29.5: 320dp и масштаб 1.3 — длинная категория без overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final category = _category(
+      1,
+      CashflowKind.expense,
+      'Очень длинное название категории расходов',
+      colorKey: '#12AB34',
+    );
+    await tester.pumpWidget(
+      shadcn.ShadcnApp(
+        theme: AppShadcnTheme.light(),
+        darkTheme: AppShadcnTheme.dark(),
+        themeMode: shadcn.ThemeMode.dark,
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: const [Locale('ru')],
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: 320,
+              child: CategoryTotalsSection(
+                totals: const [
+                  CategoryTotal(
+                    categoryId: 1,
+                    total: Money(minorUnits: 2500000, currencyCode: 'RUB'),
+                  ),
+                ],
+                categories: {1: category},
+                cashflowKind: CashflowKind.expense,
+                l10n: l10n,
+                formatMoney: _format,
+                shareOf: (_) => 0.25,
+                showShare: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Очень длинное'), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(find.byType(AppPieChart), findsOneWidget);
   });
 }

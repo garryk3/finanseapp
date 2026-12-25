@@ -573,6 +573,9 @@ void main() {
     expect(_totalsText('Продукты (100%)'), findsOneWidget);
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (100%)'), findsOneWidget);
+    // В центре кольцевых диаграмм — тип группы (29.5).
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
     // Порядок: график денежного потока → итоги → «Детализация» внизу.
     final chart = tester.getRect(find.byType(CashflowChartSection));
     final totals = tester.getRect(find.byType(CategoryTotalsSection));
@@ -600,6 +603,8 @@ void main() {
     expect(_totalsText('Продукты (100%)'), findsNothing);
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (100%)'), findsNothing);
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowExpense), findsNothing);
 
     await tester.tap(filterExpense);
     await tester.pump();
