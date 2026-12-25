@@ -11,6 +11,7 @@ import 'package:finanseapp/uikit/app_card.dart';
 import 'package:finanseapp/uikit/app_dialog.dart';
 import 'package:finanseapp/uikit/app_icon_button.dart';
 import 'package:finanseapp/uikit/app_money_text.dart';
+import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:finanseapp/uikit/app_section.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
@@ -113,6 +114,8 @@ class DashboardTaxEstimate extends StatelessWidget {
             ),
             style: secondary,
           ),
+        if (estimate != null)
+          _limitUsageLine(context, estimate, l10n, secondary),
         if (estimate == null &&
             error == DomainErrorCode.keyRateUnavailable &&
             onEnterKeyRates != null) ...[
@@ -153,35 +156,89 @@ class DashboardTaxEstimate extends StatelessWidget {
   }
 
   Future<void> _showInfo(BuildContext context) {
+    // Диалог уходит в root navigator вне поддерева AppMoneyVisibility
+    // Главной — фиксируем скрытие сумм до открытия и переносим провайдер
+    // внутрь диалога, иначе скрытый доход раскроется (29.9).
+    final hidden = AppMoneyVisibility.of(context);
     return showAppDialog<void>(
       context: context,
-      builder: (context) => AppDialog(
-        title: AppText(l10n.dashboardTaxInfoTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppText(l10n.dashboardTaxInfoBody),
-            if (estimate case final value?) ...[
-              const SizedBox(height: AppSpacing.sm),
-              AppText(
-                l10n.dashboardTaxKeyRateValue(
-                  formatKeyRatePercent(value.maxKeyRatePercent),
-                  formatMoney(value.nonTaxableLimit),
+      builder: (context) => AppMoneyVisibility(
+        hidden: hidden,
+        child: AppDialog(
+          title: AppText(l10n.dashboardTaxInfoTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppText(l10n.dashboardTaxInfoBody),
+              if (estimate case final value?) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppText(
+                  l10n.dashboardTaxKeyRateValue(
+                    formatKeyRatePercent(value.maxKeyRatePercent),
+                    formatMoney(value.nonTaxableLimit),
+                  ),
                 ),
-              ),
+                _limitUsageLine(
+                  context,
+                  value,
+                  l10n,
+                  AppTheme.of(context).textTheme.bodyMedium,
+                ),
+              ],
             ],
+          ),
+          scrollable: true,
+          actions: [
+            AppButton(
+              label: l10n.commonDone,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ],
         ),
-        scrollable: true,
-        actions: [
-          AppButton(
-            label: l10n.commonDone,
-            variant: AppButtonVariant.text,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
       ),
+    );
+  }
+
+  Widget _limitUsageLine(
+    BuildContext context,
+    TaxEstimate estimate,
+    AppLocalizations l10n,
+    TextStyle style,
+  ) {
+    final scheme = AppTheme.of(context).colorScheme;
+    final lineStyle = estimate.exceedsNonTaxableLimit
+        ? style.copyWith(color: scheme.error)
+        : style;
+    final amountAndPercent = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: AppAmountBlur(
+            child: AppText(
+              formatMoney(estimate.base),
+              style: lineStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xxs),
+        AppText(
+          l10n.dashboardTaxLimitUsedPercent(estimate.limitUsagePercent),
+          style: lineStyle,
+        ),
+      ],
+    );
+    return Wrap(
+      spacing: AppSpacing.xxs,
+      runSpacing: AppSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AppText(l10n.dashboardTaxLimitUsedLabel, style: lineStyle),
+        amountAndPercent,
+      ],
     );
   }
 }

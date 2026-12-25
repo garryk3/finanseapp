@@ -29,6 +29,7 @@ import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/currencies/logic/exchange_rate_events.dart';
+import 'package:finanseapp/core/features/currencies/logic/key_rate_refresh_service.dart';
 import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
@@ -38,6 +39,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operation
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
+import 'package:finanseapp/uikit/app_refresh_indicator.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
@@ -520,6 +522,25 @@ final class _KeyRates implements CbrKeyRateRepository {
   Future<List<CbrKeyRate>> getAll() async => rates;
 
   @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async {
+    final sorted = [...rates]
+      ..sort((a, b) {
+        final byDate = b.date.compareTo(a.date);
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+      });
+    final filtered = sorted.where((rate) {
+      if (beforeDate == null || beforeId == null) return true;
+      final cmp = rate.date.compareTo(beforeDate);
+      return cmp < 0 || (cmp == 0 && rate.id < beforeId);
+    });
+    return filtered.take(limit).toList();
+  }
+
+  @override
   Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
     CbrKeyRate? latest;
     for (final rate in rates) {
@@ -544,6 +565,55 @@ final class _KeyRates implements CbrKeyRateRepository {
   @override
   Future<CbrKeyRate> saveManual(LocalDate date, Decimal ratePercent) async =>
       throw UnimplementedError();
+}
+
+final class _MutableKeyRates implements CbrKeyRateRepository {
+  final StreamController<List<CbrKeyRate>> controller =
+      StreamController<List<CbrKeyRate>>.broadcast();
+  List<CbrKeyRate> rates = const [];
+
+  void emit(List<CbrKeyRate> next) {
+    rates = next;
+    controller.add(next);
+  }
+
+  @override
+  Stream<List<CbrKeyRate>> watchAll() => controller.stream;
+
+  @override
+  Future<List<CbrKeyRate>> getAll() async => rates;
+
+  @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => rates.take(limit).toList();
+
+  @override
+  Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async => null;
+
+  @override
+  Future<bool> hasRateInMonth(LocalDate date) async => false;
+
+  @override
+  Future<List<CbrKeyRate>> refreshFromCbr({
+    required LocalDate from,
+    required LocalDate to,
+  }) async => rates;
+
+  @override
+  Future<CbrKeyRate> saveManual(LocalDate date, Decimal ratePercent) async {
+    final rate = CbrKeyRate(
+      id: 1,
+      date: date,
+      ratePercent: ratePercent,
+      source: ExchangeRateSource.manual,
+      fetchedAt: DateTime.now(),
+    );
+    emit([...rates, rate]);
+    return rate;
+  }
 }
 
 final class _Categories implements CategoryRepository {
@@ -576,6 +646,9 @@ final class _Categories implements CategoryRepository {
 
   @override
   Future<void> archive(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restore(int id) => throw UnimplementedError();
 
   @override
   Future<void> moveEntriesAndDelete(int id, int targetId) =>
@@ -782,6 +855,7 @@ void main() {
     int taxRatePercent = defaultTaxRatePercent,
     _Settings? settings,
     RateRefreshService? rateRefreshService,
+    KeyRateRefreshService? keyRateRefreshService,
     CbrKeyRateRepository? keyRateRepository,
   }) => DashboardViewModel(
     queries:
@@ -823,6 +897,7 @@ void main() {
     categoryRepository: _Categories(depositInterestId: depositInterestId),
     now: () => _today,
     rateRefreshService: rateRefreshService,
+    keyRateRefreshService: keyRateRefreshService,
     keyRateRepository: keyRateRepository ?? _KeyRates(),
   );
 
@@ -849,6 +924,7 @@ void main() {
     int taxRatePercent = defaultTaxRatePercent,
     _Settings? settings,
     RateRefreshService? rateRefreshService,
+    KeyRateRefreshService? keyRateRefreshService,
     CbrKeyRateRepository? keyRateRepository,
   }) async {
     final vm = viewModel(
@@ -870,6 +946,7 @@ void main() {
       taxRatePercent: taxRatePercent,
       settings: settings,
       rateRefreshService: rateRefreshService,
+      keyRateRefreshService: keyRateRefreshService,
       keyRateRepository: keyRateRepository,
     );
     tester.view.physicalSize = Size(width, 2000);
@@ -1801,6 +1878,55 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('27.2: pull-to-refresh обновляет курсы на Главной', (
+    tester,
+  ) async {
+    final rates = _Rates();
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: _Queries(_rubles(1000)),
+      rateRefreshService: refreshServiceFor(rates),
+    );
+    expect(find.byType(AppRefreshIndicator), findsOneWidget);
+    expect(rates.fetched, isEmpty);
+
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 400),
+    );
+    await tester.pumpAndSettle();
+
+    expect(rates.fetched, ['USD', 'EUR']);
+    expect(vm.refreshingRates.value, isFalse);
+    expect(find.text(l10n.currenciesRefreshDone(2)), findsNothing);
+  });
+
+  testWidgets(
+    '27.2: ошибка pull-to-refresh показывает тост и не роняет экран',
+    (tester) async {
+      final rates = _Rates()..failFetch = true;
+      await pump(
+        tester,
+        width: 427,
+        queries: _Queries(_rubles(1000)),
+        rateRefreshService: refreshServiceFor(rates),
+      );
+
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, 400),
+      );
+      await tester.pumpAndSettle();
+
+      expect(rates.fetched, ['USD', 'EUR']);
+      expect(find.text(l10n.currenciesRefreshFailed(2)), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('заблокированные: без отметок блок не выводится (22.13)', (
     tester,
@@ -2969,13 +3095,16 @@ void main() {
     expect(find.text(l10n.dashboardTaxTitle), findsOneWidget);
     expect(find.text(vm.formatMoney(_rubles(24700))), findsOneWidget);
     expect(find.text(l10n.dashboardTaxBaseLabel), findsOneWidget);
-    expect(find.text(vm.formatMoney(_rubles(350000))), findsOneWidget);
+    // База показана дважды: в строке процентов и в использовании лимита.
+    expect(find.text(vm.formatMoney(_rubles(350000))), findsNWidgets(2));
     expect(
       find.text(
         l10n.dashboardTaxKeyRateValue('16', vm.formatMoney(_rubles(160000))),
       ),
       findsOneWidget,
     );
+    expect(find.text(l10n.dashboardTaxLimitUsedLabel), findsOneWidget);
+    expect(find.text(l10n.dashboardTaxLimitUsedPercent(219)), findsOneWidget);
     expect(queries.lastTaxFilter?.period?.start, LocalDate(2026, 1, 1));
     expect(queries.lastTaxFilter?.period?.end, _today);
     expect(queries.lastTaxFilter?.categoryId, 1);
@@ -3086,6 +3215,36 @@ void main() {
     expect(vm.taxError.value, DomainErrorCode.keyRateUnavailable);
     expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
     expect(find.text(l10n.dashboardTaxKeyRateAction), findsOneWidget);
+  });
+
+  testWidgets('27.3: ручной ввод ставки пересчитывает налог на Главной', (
+    tester,
+  ) async {
+    final repository = _MutableKeyRates();
+    addTearDown(repository.controller.close);
+    final queries = _Queries(_rubles(3000), taxBase: _rubles(350000));
+    final vm = await pump(
+      tester,
+      width: 427,
+      queries: queries,
+      snapshots: [_snapshot(1, _rubles(3000))],
+      keyRateRepository: repository,
+    );
+
+    expect(vm.taxError.value, DomainErrorCode.keyRateUnavailable);
+    expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsOneWidget);
+
+    await repository.saveManual(_today, Decimal.fromInt(16));
+    await tester.pump();
+    await tester.pump();
+
+    expect(vm.taxError.value, isNull);
+    final estimate = vm.taxEstimate.value;
+    expect(estimate, isNotNull);
+    // Лимит 1 000 000 × 16% = 160 000 ₽; (350 000 − 160 000) × 13% = 24 700 ₽.
+    expect(estimate!.tax, _rubles(24700));
+    expect(find.text(l10n.dashboardTaxKeyRateUnavailable), findsNothing);
+    expect(find.text(vm.formatMoney(estimate.tax)), findsOneWidget);
   });
 
   testWidgets('налог: ошибка курса — inline, блок не исчезает', (tester) async {

@@ -15,6 +15,8 @@ import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_text.dart';
 import 'package:go_router/go_router.dart';
 import 'package:finanseapp/uikit/app_chart_legend.dart';
+import 'package:finanseapp/uikit/app_checkbox.dart';
+import 'package:finanseapp/uikit/app_select.dart';
 import 'package:finanseapp/uikit/app_line_chart.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
 import 'package:finanseapp/uikit/app_segmented_control.dart';
@@ -165,6 +167,40 @@ final class _Settings implements SettingsRepository {
 NetWorthPoint _point(int day, int value) =>
     NetWorthPoint(date: LocalDate(2026, 11, day), value: _rubles(value));
 
+Future<void> _pumpComparison(
+  WidgetTester tester,
+  AssetComparisonViewModel vm, {
+  Size size = const Size(420, 900),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpWidget(
+    shadcn.ShadcnApp(
+      theme: AppShadcnTheme.light(),
+      darkTheme: AppShadcnTheme.dark(),
+      themeMode: shadcn.ThemeMode.light,
+      localizationsDelegates: const [AppLocalizations.delegate],
+      supportedLocales: const [Locale('ru')],
+      home: AssetComparisonScreen(viewModel: vm),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+AssetComparisonViewModel _comparisonVm(
+  List<AssetSnapshot> assets, {
+  Map<int, List<NetWorthPoint>> points = const {},
+}) => AssetComparisonViewModel(
+  queries: _Queries(points),
+  assetRepository: _Assets(assets),
+  settingsRepository: _Settings(),
+  now: () => LocalDate(2026, 11, 20),
+);
+
 void main() {
   test('absolute/normalized и лимит 2–5 активов', () async {
     final queries = _Queries({
@@ -210,6 +246,47 @@ void main() {
     vm.toggleAsset(6);
     expect(vm.selected.value, hasLength(5));
   });
+
+  test(
+    '28.6: setSelectedAssets нормализует порядок и соблюдает лимиты',
+    () async {
+      final vm = AssetComparisonViewModel(
+        queries: _Queries({
+          1: [_point(1, 100)],
+          2: [_point(1, 200)],
+          3: [_point(1, 300)],
+          4: [_point(1, 400)],
+          5: [_point(1, 500)],
+          6: [_point(1, 600)],
+        }),
+        assetRepository: _Assets([
+          for (var i = 1; i <= 6; i++) _account(i, 'Актив $i'),
+        ]),
+        settingsRepository: _Settings(),
+        now: () => LocalDate(2026, 11, 20),
+      );
+      addTearDown(vm.dispose);
+      await vm.init();
+      expect(vm.selected.value, {1, 2});
+
+      vm.setSelectedAssets({3, 2, 99});
+      expect(vm.selected.value, {2, 3});
+      await vm.reload();
+      expect(vm.series.value.map((item) => item.asset.id), [2, 3]);
+
+      vm.setSelectedAssets({2});
+      expect(vm.selected.value, {2, 3});
+      vm.setSelectedAssets({2, 99});
+      expect(vm.selected.value, {2, 3});
+      vm.setSelectedAssets({1, 2, 3, 4, 5, 6});
+      expect(vm.selected.value, {2, 3});
+
+      vm.setSelectedAssets({1, 3, 4, 5, 6});
+      expect(vm.selected.value, {1, 3, 4, 5, 6});
+      await vm.reload();
+      expect(vm.series.value.map((item) => item.asset.id), [1, 3, 4, 5, 6]);
+    },
+  );
 
   test('нормировка от первого ненулевого значения', () async {
     final vm = AssetComparisonViewModel(
@@ -319,8 +396,9 @@ void main() {
           .dy,
       lessThan(tester.getTopLeft(find.byType(AppPeriodField)).dy),
     );
-    expect(find.text('Первый'), findsWidgets);
-    expect(find.text('Второй'), findsWidgets);
+    // 28.6: выбор активов свёрнут по умолчанию.
+    expect(find.text(l10n.comparisonFiltersShow), findsOneWidget);
+    expect(find.byType(AppCheckbox), findsNothing);
     final listScrollable = find.descendant(
       of: find.byType(ListView),
       matching: find.byType(Scrollable),
@@ -331,6 +409,13 @@ void main() {
       scrollable: listScrollable,
     );
     expect(find.byType(AppChartLegend), findsOneWidget);
+    expect(
+      tester
+          .widget<AppChartLegend>(find.byType(AppChartLegend))
+          .items
+          .map((item) => item.label),
+      ['Первый', 'Второй'],
+    );
     await tester.scrollUntilVisible(
       find.textContaining('1\u00A0000'),
       300,
@@ -376,6 +461,173 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(AssetComparisonScreen), findsOneWidget);
   });
+
+  testWidgets('28.6: выбор активов свёрнут, раскрывается мультиселектом', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    final vm = _comparisonVm(
+      [
+        _account(1, 'Первый'),
+        _account(2, 'Второй'),
+        _account(3, 'Третий'),
+        _account(4, 'Четвёртый'),
+      ],
+      points: {
+        1: [_point(1, 1000)],
+        2: [_point(1, 500)],
+        3: [_point(1, 300)],
+        4: [_point(1, 400)],
+      },
+    );
+    addTearDown(vm.dispose);
+    await _pumpComparison(tester, vm);
+
+    expect(find.text(l10n.comparisonFiltersShow), findsOneWidget);
+    expect(find.byType(AppMultiSelect<int>), findsNothing);
+    expect(find.byType(AppCheckbox), findsNothing);
+    expect(
+      find.byType(AppSegmentedControl<AssetComparisonMode>),
+      findsOneWidget,
+    );
+    expect(find.byType(AppPeriodField), findsOneWidget);
+
+    await tester.tap(find.text(l10n.comparisonFiltersShow));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comparisonFiltersHide), findsOneWidget);
+    expect(find.text(l10n.comparisonSelectHint), findsOneWidget);
+    expect(find.byType(AppMultiSelect<int>), findsOneWidget);
+
+    await tester.tap(find.byType(AppMultiSelect<int>));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppCheckbox), findsNWidgets(4));
+    expect(
+      tester
+          .widget<AppCheckbox>(find.widgetWithText(AppCheckbox, 'Первый'))
+          .onChanged,
+      isNull,
+    );
+    await tester.tap(find.widgetWithText(AppCheckbox, 'Третий'));
+    await tester.pumpAndSettle();
+    expect(vm.selected.value, {1, 2, 3});
+    expect(vm.series.value, hasLength(3));
+    // Попап остаётся открыт; минимум 2 — выбранные можно снять, т.к. их 3.
+    expect(find.byType(AppCheckbox), findsNWidgets(4));
+
+    await tester.tap(find.text(l10n.commonDone));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppCheckbox), findsNothing);
+    expect(vm.selected.value, {1, 2, 3});
+
+    await tester.tap(find.text(l10n.comparisonFiltersHide));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.comparisonFiltersShow), findsOneWidget);
+    expect(find.byType(AppMultiSelect<int>), findsNothing);
+    expect(vm.selected.value, {1, 2, 3});
+  });
+
+  testWidgets('28.6: лимиты 2–5 в мультиселекте сравнения соблюдаются', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+    final vm = _comparisonVm(
+      [for (var i = 1; i <= 6; i++) _account(i, 'Актив $i')],
+      points: {
+        for (var i = 1; i <= 6; i++) i: [_point(1, i * 100)],
+      },
+    );
+    addTearDown(vm.dispose);
+    await _pumpComparison(tester, vm);
+
+    await tester.tap(find.text(l10n.comparisonFiltersShow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AppMultiSelect<int>));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(AppCheckbox, 'Актив 3'));
+    await tester.tap(find.widgetWithText(AppCheckbox, 'Актив 4'));
+    await tester.tap(find.widgetWithText(AppCheckbox, 'Актив 5'));
+    await tester.pumpAndSettle();
+    expect(vm.selected.value, {1, 2, 3, 4, 5});
+
+    // Максимум 5: шестой пункт disabled, нажатие не меняет выбор.
+    expect(
+      tester
+          .widget<AppCheckbox>(find.widgetWithText(AppCheckbox, 'Актив 6'))
+          .onChanged,
+      isNull,
+    );
+    await tester.tap(
+      find.widgetWithText(AppCheckbox, 'Актив 6'),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(vm.selected.value, {1, 2, 3, 4, 5});
+
+    // Снимаем до минимума 2: дальше выбранные пункты disabled.
+    for (final name in ['Актив 1', 'Актив 2', 'Актив 3']) {
+      await tester.tap(find.widgetWithText(AppCheckbox, name));
+      await tester.pumpAndSettle();
+    }
+    expect(vm.selected.value, {4, 5});
+    expect(
+      tester
+          .widget<AppCheckbox>(find.widgetWithText(AppCheckbox, 'Актив 4'))
+          .onChanged,
+      isNull,
+    );
+    await tester.tap(
+      find.widgetWithText(AppCheckbox, 'Актив 4'),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(vm.selected.value, {4, 5});
+    expect(vm.series.value, hasLength(2));
+  });
+
+  testWidgets(
+    '28.6: 320dp/1.3 с 15 активами — свёрнутая и раскрытая без overflow',
+    (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = _comparisonVm(
+        [
+          for (var i = 1; i <= 15; i++)
+            _account(i, 'Очень длинное название актива номер $i'),
+        ],
+        points: {
+          1: [_point(1, 1000)],
+          2: [_point(1, 500)],
+        },
+      );
+      addTearDown(vm.dispose);
+      await _pumpComparison(
+        tester,
+        vm,
+        size: const Size(320, 640),
+        textScale: 1.3,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppMultiSelect<int>), findsNothing);
+      final collapsedHeader = tester.getRect(
+        find.byType(AppSegmentedControl<AssetComparisonMode>),
+      );
+      expect(collapsedHeader.bottom, lessThan(640 * 0.55));
+
+      await tester.tap(find.text(l10n.comparisonFiltersShow));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppMultiSelect<int>), findsOneWidget);
+
+      await tester.tap(find.byType(AppMultiSelect<int>));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppCheckbox), findsNWidgets(15));
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('24.17: CTA пустого сравнения ведёт в ветку активов через go', (
     tester,

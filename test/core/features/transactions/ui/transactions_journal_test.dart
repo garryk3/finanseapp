@@ -36,6 +36,7 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_view_model
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_button.dart';
+import 'package:finanseapp/uikit/app_checkbox.dart';
 import 'package:finanseapp/uikit/app_divider.dart';
 import 'package:finanseapp/uikit/app_operation_list_tile.dart';
 import 'package:finanseapp/uikit/app_period_field.dart';
@@ -657,6 +658,36 @@ void main() {
       expect(vm.assetIds.value, {1});
       expect(vm.kind.value, AssetTransactionKind.withdrawal);
       semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    '28.5: «Все активы» — «Готово» в футере закрывает попап, выбор сохранён',
+    (tester) async {
+      final vm = TransactionsViewModel(
+        repository: FakeTransactions([_transaction(id: 1, comment: 'Первая')]),
+        assetRepository: FakeAssets([_account(1, 'Счёт')]),
+        today: LocalDate(2026, 1, 3),
+      );
+      await _pump(
+        tester,
+        TransactionsScreen(viewModel: vm, onTabChanged: (_) {}),
+      );
+
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      await tester.tap(find.byType(AppMultiSelect<int>));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.commonDone), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(AppCheckbox, 'Счёт'));
+      await tester.pumpAndSettle();
+      expect(vm.assetIds.value, {1});
+
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.commonDone), findsNothing);
+      expect(vm.assetIds.value, {1});
     },
   );
 

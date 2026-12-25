@@ -17,6 +17,9 @@ abstract final class CategoryCommands {
   static Future<Result<void>> archive(CategoryRepository repository, int id) =>
       _run(() => repository.archive(id));
 
+  static Future<Result<void>> restore(CategoryRepository repository, int id) =>
+      _run(() => repository.restore(id));
+
   static Future<Result<void>> moveEntriesAndDelete(
     CategoryRepository repository,
     int id,

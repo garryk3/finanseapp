@@ -612,6 +612,10 @@ class AppMultiSelect<T> extends StatefulWidget {
     required this.onChanged,
     required this.placeholder,
     this.resetLabel = 'Сбросить',
+    this.doneLabel = 'Готово',
+    this.showReset = true,
+    this.minSelected = 0,
+    this.maxSelected,
     this.enabled = true,
   });
 
@@ -620,6 +624,18 @@ class AppMultiSelect<T> extends StatefulWidget {
   final ValueChanged<Set<T>> onChanged;
   final String placeholder;
   final String resetLabel;
+
+  /// Кнопка закрытия попапа в правом нижнем углу футера (28.5).
+  final String doneLabel;
+
+  /// Показывать ли кнопку сброса слева от «Готово» (28.6: в сравнении
+  /// активов минимум 2 выбранных, сброс в пустой набор недопустим).
+  final bool showReset;
+
+  /// Минимум/максимум выбранных пунктов (28.6): при минимуме выбранный
+  /// пункт нельзя снять, при максимуме невыбранный нельзя отметить.
+  final int minSelected;
+  final int? maxSelected;
   final bool enabled;
 
   @override
@@ -645,6 +661,10 @@ class _AppMultiSelectState<T> extends State<AppMultiSelect<T>> {
         items: widget.items,
         values: widget.values,
         resetLabel: widget.resetLabel,
+        doneLabel: widget.doneLabel,
+        showReset: widget.showReset,
+        minSelected: widget.minSelected,
+        maxSelected: widget.maxSelected,
         onChanged: widget.onChanged,
       ),
     );
@@ -716,12 +736,19 @@ class _MultiSelectPanel<T> extends StatefulWidget {
     required this.items,
     required this.values,
     required this.resetLabel,
+    required this.doneLabel,
+    required this.showReset,
+    required this.minSelected,
+    required this.maxSelected,
     required this.onChanged,
   });
 
   final List<AppSelectItem<T>> items;
   final Set<T> values;
-  final String resetLabel;
+  final String resetLabel, doneLabel;
+  final bool showReset;
+  final int minSelected;
+  final int? maxSelected;
   final ValueChanged<Set<T>> onChanged;
 
   @override
@@ -731,7 +758,22 @@ class _MultiSelectPanel<T> extends StatefulWidget {
 class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
   late Set<T> _selected = {...widget.values};
 
+  bool _enabled(AppSelectItem<T> item) {
+    if (!item.enabled) return false;
+    final checked = _selected.contains(item.value);
+    if (checked) return _selected.length > widget.minSelected;
+    return widget.maxSelected == null || _selected.length < widget.maxSelected!;
+  }
+
   void _toggle(T value, bool checked) {
+    if (checked) {
+      if (widget.maxSelected != null &&
+          _selected.length >= widget.maxSelected!) {
+        return;
+      }
+    } else if (_selected.length <= widget.minSelected) {
+      return;
+    }
     setState(() {
       if (checked) {
         _selected.add(value);
@@ -803,7 +845,7 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
                             label: widget.items[i].subtitle == null
                                 ? widget.items[i].label
                                 : '${widget.items[i].label} · ${widget.items[i].subtitle}',
-                            onChanged: widget.items[i].enabled
+                            onChanged: _enabled(widget.items[i])
                                 ? (checked) => _toggle(
                                     widget.items[i].value,
                                     checked ?? false,
@@ -823,13 +865,26 @@ class _MultiSelectPanelState<T> extends State<_MultiSelectPanel<T>> {
                   AppSpacing.md,
                   AppSpacing.sm,
                 ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppButton(
-                    label: widget.resetLabel,
-                    variant: AppButtonVariant.text,
-                    onPressed: _selected.isEmpty ? null : _reset,
-                  ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: widget.showReset
+                            ? AppButton(
+                                label: widget.resetLabel,
+                                variant: AppButtonVariant.text,
+                                onPressed: _selected.isEmpty ? null : _reset,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppButton(
+                      label: widget.doneLabel,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
                 ),
               ),
             ],

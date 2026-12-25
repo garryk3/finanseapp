@@ -80,6 +80,9 @@ Future<void> openAssets(WidgetTester tester, AppLocalizations l10n) =>
 Future<void> openOperations(WidgetTester tester, AppLocalizations l10n) =>
     tapTab(tester, l10n.navOperations);
 
+Future<void> openAnalytics(WidgetTester tester, AppLocalizations l10n) =>
+    tapTab(tester, l10n.navAnalytics);
+
 Future<void> openGoals(WidgetTester tester, AppLocalizations l10n) =>
     tapTab(tester, l10n.navGoals);
 

@@ -216,6 +216,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           values: vm.assetIds.value,
                           placeholder: l10n.transactionsFilterAssetsPlaceholder,
                           resetLabel: l10n.assetsKindsClear,
+                          doneLabel: l10n.commonDone,
                           onChanged: vm.setAssetIds,
                         ),
                       ],

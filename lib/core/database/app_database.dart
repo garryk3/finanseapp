@@ -53,7 +53,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x464E4150;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 9;
+const appDatabaseSchemaVersion = 10;
 
 /// Схема v1 FinanseApp (data_schema).
 ///
@@ -189,13 +189,94 @@ class AppDatabase extends _$AppDatabase {
         // Ключевые ставки ЦБ РФ для налога на вклады (26.7).
         await m.createTable(cbrKeyRates);
       }
+      if (from < 10) {
+        // Ключевые ставки ЦБ храним по месяцам (этап 29): сжимаем дневные
+        // строки в одну на месяц с датой 1-го числа.
+        await _compressKeyRatesToMonthly();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
 
+  /// Сжимает дневные `cbr_key_rates` (v9) в месячные строки (v10).
+  ///
+  /// Для каждого месяца, присутствующего в старых данных: ручная строка
+  /// месяца побеждает CBR; иначе берётся ставка CBR, действовавшая на 1-е
+  /// число месяца (последняя строка на/до этой даты), а для самого раннего
+  /// месяца без более ранних строк — первая строка месяца.
+  Future<void> _compressKeyRatesToMonthly() async {
+    final rows = await customSelect(
+      'SELECT date, rate_percent, source, fetched_at '
+      'FROM cbr_key_rates ORDER BY date ASC, id ASC',
+    ).get();
+    if (rows.isEmpty) return;
+
+    final months = <String, List<_KeyRateMigrationRow>>{};
+    for (final row in rows) {
+      final date = row.read<String>('date');
+      final key = date.substring(0, 7);
+      (months[key] ??= []).add(
+        _KeyRateMigrationRow(
+          date: date,
+          ratePercent: row.read<String>('rate_percent'),
+          source: row.read<String>('source'),
+          fetchedAt: row.read<String>('fetched_at'),
+        ),
+      );
+    }
+
+    final compressed = <_KeyRateMigrationRow>[];
+    _KeyRateMigrationRow? previousLast;
+    for (final entry in months.entries) {
+      final group = entry.value;
+      final firstDate = '${entry.key}-01';
+      final manual = group.where((row) => row.source == 'manual').toList();
+      final atFirst = group.where((row) => row.date == firstDate).toList();
+      final chosen = manual.isNotEmpty
+          ? manual.last
+          : atFirst.isNotEmpty
+          ? atFirst.last
+          : previousLast ?? group.first;
+      compressed.add(
+        _KeyRateMigrationRow(
+          date: firstDate,
+          ratePercent: chosen.ratePercent,
+          // Ручная ставка прошлого месяца, перенесённая значением на новый
+          // месяц, не должна навсегда оставаться manual (29.9).
+          source: manual.isNotEmpty ? chosen.source : 'cbr',
+          fetchedAt: chosen.fetchedAt,
+        ),
+      );
+      previousLast = group.last;
+    }
+
+    await customStatement('DELETE FROM cbr_key_rates');
+    for (final row in compressed) {
+      await customStatement(
+        'INSERT INTO cbr_key_rates (date, rate_percent, source, fetched_at) '
+        'VALUES (?, ?, ?, ?)',
+        [row.date, row.ratePercent, row.source, row.fetchedAt],
+      );
+    }
+  }
+
   static DateTime _utcNow() => DateTime.now().toUtc();
+}
+
+final class _KeyRateMigrationRow {
+  const _KeyRateMigrationRow({
+    required this.date,
+    required this.ratePercent,
+    required this.source,
+    required this.fetchedAt,
+  });
+
+  final String date;
+  final String ratePercent;
+  final String source;
+  final String fetchedAt;
 }
 
 /// Объекты, которые нельзя объявить в Drift-таблицах: частичные unique-индексы

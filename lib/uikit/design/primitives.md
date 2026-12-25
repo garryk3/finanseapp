@@ -431,6 +431,7 @@ class AppChip extends StatelessWidget {
   const AppChip({
     super.key, required this.label, this.icon, this.selected = false,
     this.onSelected, this.onDeleted, this.deleteTooltip, this.color,
+    this.compact = false,
   }) : assert(onDeleted == null || deleteTooltip != null);
   final String label;
   final IconData? icon;
@@ -439,7 +440,18 @@ class AppChip extends StatelessWidget {
   final VoidCallback? onDeleted;
   final String? deleteTooltip;
   final Color? color;
+  final bool compact;
 }
+```
+
+Удаляемый `AppChip` (`onDeleted != null`, чипы выбранных фильтров) — компактная
+плашка высотой `AppSpacing.controlHeight` (36dp) с подписью и крестиком на одной
+вертикальной оси и без пустых полей (28.1); остальные чипы — shadcn-`Chip`.
+`compact: true` (этап 29) уменьшает удаляемый чип до
+`AppSpacing.filterChipHeight` (28dp) — для поля «Все фильтры», чтобы один ряд
+чипсов не увеличивал высоту поля относительно пустого (36dp); крестик
+компактного чипа 28dp (≥24dp WCAG 2.2), крестик обычного удаляемого чипа —
+48dp ширины (высота чипа 36dp).
 
 class AppTooltip extends StatelessWidget {
   const AppTooltip({
@@ -470,7 +482,11 @@ title, actions при узком экране располагаются без 
 (`showAppSnackBar` на shadcn `showToast`, `ToastLocation.bottomLeft` — тост не перекрывает FAB справа внизу, 22.9; 4 секунды,
 макс. ширина 420): error использует errorContainer/onErrorContainer и дополнительный
 icon (`LucideIcons.circleAlert`)/текст; требует `ToastLayer` в дереве (ставит
-`ShadcnApp`). Skeleton исключён из semantics и не анимируется при disableAnimations.
+`ShadcnApp`). При наличии плавающего нижнего бара и/или FAB
+(`AppScaffold.bottomContentInsetOf`) тост поднимается на inset контента за
+вычетом нижнего SafeArea (этап 29.6/29.9), чтобы подтверждения архивации/
+отключения категорий и валют не перекрывались баром или FAB. Skeleton исключён
+из semantics и не анимируется при disableAnimations.
 
 ## 4. Selection controls и system gestures
 

@@ -734,6 +734,10 @@
   "@categoryArchiveAction": {
     "description": "Действие архивирования категории."
   },
+  "categoryRestoreAction": "Вернуть из архива",
+  "@categoryRestoreAction": {
+    "description": "Действие возврата архивной категории (этап 29)."
+  },
   "categoryMoveAction": "Перенести и удалить",
   "@categoryMoveAction": {
     "description": "Действие переноса записей и удаления категории."
@@ -769,6 +773,10 @@
   "categoryArchived": "Категория архивирована.",
   "@categoryArchived": {
     "description": "Подтверждение архивации категории."
+  },
+  "categoryRestored": "Категория возвращена из архива.",
+  "@categoryRestored": {
+    "description": "Подтверждение возврата категории из архива (этап 29)."
   },
   "categoryNewTitle": "Новая категория",
   "@categoryNewTitle": {
@@ -3426,6 +3434,18 @@
   "@comparisonSelectTitle": {
     "description": "Заголовок выбора активов."
   },
+  "comparisonFiltersShow": "Показать фильтры",
+  "@comparisonFiltersShow": {
+    "description": "Кнопка раскрытия выбора активов на экране сравнения (28.6)."
+  },
+  "comparisonFiltersHide": "Скрыть фильтры",
+  "@comparisonFiltersHide": {
+    "description": "Кнопка сворачивания выбора активов на экране сравнения (28.6)."
+  },
+  "comparisonAssetsPlaceholder": "Выберите активы",
+  "@comparisonAssetsPlaceholder": {
+    "description": "Плейсхолдер мультиселекта активов на экране сравнения (28.6)."
+  },
   "comparisonChartTitle": "Динамика стоимости",
   "@comparisonChartTitle": {
     "description": "Заголовок графика сравнения."
@@ -3598,21 +3618,34 @@
       }
     }
   },
-  "settingsKeyRatesTitle": "Ключевые ставки ЦБ",
-  "@settingsKeyRatesTitle": {
-    "description": "Пункт настроек для просмотра/редактирования ставок ЦБ (26.7)."
+  "dashboardTaxLimitUsedLabel": "Использовано из лимита:",
+  "@dashboardTaxLimitUsedLabel": {
+    "description": "Подпись строки использования необлагаемого лимита в блоке налога (этап 29)."
   },
-  "settingsKeyRatesSubtitle": "Загруженные ставки для расчёта налога",
-  "@settingsKeyRatesSubtitle": {
-    "description": "Подпись пункта ставок ЦБ в настройках (26.7)."
+  "dashboardTaxLimitUsedPercent": "({percent}%)",
+  "@dashboardTaxLimitUsedPercent": {
+    "description": "Процент использования необлагаемого лимита в блоке налога (этап 29).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "keyRatesTitle": "Ключевые ставки ЦБ",
   "@keyRatesTitle": {
     "description": "Заголовок экрана ключевых ставок ЦБ (26.7)."
   },
-  "keyRatesExplanation": "Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.",
+  "keyRatesExplanation": "Ставки по месяцам, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.",
   "@keyRatesExplanation": {
-    "description": "Пояснение на экране ключевых ставок ЦБ (26.7)."
+    "description": "Пояснение на экране ключевых ставок ЦБ (26.7, этап 29 — месячные ставки)."
+  },
+  "keyRatesLoadMore": "Загрузить ещё",
+  "@keyRatesLoadMore": {
+    "description": "Кнопка догрузки следующей страницы ключевых ставок (по 10 строк, этап 29)."
+  },
+  "keyRatesLoadMorePending": "Загружается…",
+  "@keyRatesLoadMorePending": {
+    "description": "Подпись pending кнопки догрузки ключевых ставок (этап 29.9)."
   },
   "keyRatesEmptyTitle": "Ставок ЦБ пока нет",
   "@keyRatesEmptyTitle": {
@@ -3626,13 +3659,13 @@
   "@keyRatesAdd": {
     "description": "Кнопка ручного добавления ключевой ставки (26.7)."
   },
-  "keyRatesEditTitle": "Ставка на {date}",
+  "keyRatesEditTitle": "Ставка за {date}",
   "@keyRatesEditTitle": {
-    "description": "Заголовок диалога редактирования ставки (26.7).",
+    "description": "Заголовок диалога редактирования ставки по месяцу (26.7, этап 29).",
     "placeholders": {
       "date": {
         "type": "String",
-        "example": "01.01.2026"
+        "example": "Январь 2026"
       }
     }
   },
@@ -3640,9 +3673,9 @@
   "@keyRatesAddTitle": {
     "description": "Заголовок диалога добавления ставки (26.7)."
   },
-  "keyRatesDateLabel": "Дата",
+  "keyRatesDateLabel": "Месяц",
   "@keyRatesDateLabel": {
-    "description": "Поле даты ставки ЦБ (26.7)."
+    "description": "Поле выбора месяца ставки ЦБ (26.7, этап 29)."
   },
   "keyRatesRateLabel": "Ключевая ставка, %",
   "@keyRatesRateLabel": {

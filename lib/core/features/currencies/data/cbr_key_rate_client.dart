@@ -65,7 +65,25 @@ final class CbrKeyRateParser {
 
   static LocalDate? _parseDate(String? raw) {
     if (raw == null) return null;
-    final parts = raw.split('.');
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    // Реальный SOAP-ответ ЦБ отдаёт дату-время в ISO
+    // (`2026-12-24T00:00:00+03:00`); старый формат — `dd.MM.yyyy`; также
+    // поддерживаем ISO-дату без времени `yyyy-MM-dd` (29.9).
+    if (value.contains('T') || value.contains('-')) {
+      final datePart = value.split('T').first.split('-');
+      if (datePart.length != 3) return null;
+      final year = int.tryParse(datePart[0]);
+      final month = int.tryParse(datePart[1]);
+      final day = int.tryParse(datePart[2]);
+      if (year == null || month == null || day == null) return null;
+      try {
+        return LocalDate(year, month, day);
+      } on DomainException {
+        return null;
+      }
+    }
+    final parts = value.split('.');
     if (parts.length != 3) return null;
     final day = int.tryParse(parts[0]);
     final month = int.tryParse(parts[1]);

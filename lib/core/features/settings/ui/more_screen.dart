@@ -114,6 +114,15 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                       onTap: () => context.push(AppRoutes.currencies),
                     ),
+                    const AppDivider(
+                      indent: AppSpacing.md,
+                      endIndent: AppSpacing.md,
+                    ),
+                    AppListTile(
+                      title: l10n.keyRatesTitle,
+                      leading: const AppIcon(shadcn.LucideIcons.percent),
+                      onTap: () => context.push(AppRoutes.keyRates),
+                    ),
                   ],
                 ),
               ),

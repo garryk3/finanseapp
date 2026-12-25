@@ -40,6 +40,8 @@ final class _Queries implements AnalyticsQueries {
   LocalDate? earliest = LocalDate(2024, 3, 5);
   LocalDate? earliestForKind;
   CashflowFilter? lastCashflowFilter;
+  CashflowFilter? lastDetailFilter;
+  int cashflowCalls = 0;
   CashflowSummary cashflowResult = const CashflowSummary(
     income: Money(minorUnits: 0, currencyCode: 'RUB'),
     expense: Money(minorUnits: 0, currencyCode: 'RUB'),
@@ -76,17 +78,23 @@ final class _Queries implements AnalyticsQueries {
   @override
   Future<CashflowSummary> cashflow(CashflowFilter filter) async {
     lastCashflowFilter = filter;
+    cashflowCalls++;
     return cashflowResult;
   }
 
   @override
-  Future<List<CategoryTotal>> cashflowByCategory(CashflowFilter filter) async =>
-      categoryTotalsResult;
+  Future<List<CategoryTotal>> cashflowByCategory(CashflowFilter filter) async {
+    lastDetailFilter = filter;
+    return categoryTotalsResult;
+  }
 
   @override
   Future<List<CashflowPeriodPoint>> cashflowSeries(
     CashflowFilter filter,
-  ) async => cashflowSeriesResult;
+  ) async {
+    lastDetailFilter = filter;
+    return cashflowSeriesResult;
+  }
 }
 
 final class _Settings implements SettingsRepository {
@@ -202,6 +210,9 @@ final class _Categories implements CategoryRepository {
 
   @override
   Future<void> archive(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restore(int id) => throw UnimplementedError();
 
   @override
   Future<void> moveEntriesAndDelete(int id, int targetId) =>
@@ -477,6 +488,29 @@ void main() {
       expect(vm.categoryId.value, isNull);
     },
   );
+
+  test('27.6: сводка не зависит от фильтра вида/категории', () async {
+    final queries = _Queries(points);
+    final income = CashflowCategory(
+      id: 1,
+      kind: CashflowKind.income,
+      name: 'Зарплата',
+      isPreset: false,
+    );
+    final vm = build(queries, categories: [income])..init();
+    await pumpEventQueue();
+
+    vm.selectCashflowKind(CashflowKind.income);
+    await pumpEventQueue();
+    vm.selectCategory(1);
+    await pumpEventQueue();
+
+    // Сводка запрашивается без kind/category, а детали — с фильтром.
+    expect(queries.lastCashflowFilter?.kind, isNull);
+    expect(queries.lastCashflowFilter?.categoryId, isNull);
+    expect(queries.lastDetailFilter?.kind, CashflowKind.income);
+    expect(queries.lastDetailFilter?.categoryId, 1);
+  });
 
   test('cashflow all передаёт period=null, месяц — диапазон', () async {
     final queries = _Queries(points);

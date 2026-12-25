@@ -5,10 +5,14 @@ import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/data/cbr_key_rate_client.dart';
+import 'package:finanseapp/core/features/currencies/data/cbr_key_rate_monthly_aggregator.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate_repository.dart';
 
 /// Реализация репозитория ключевых ставок ЦБ поверх `CbrKeyRatesDao`.
+///
+/// Хранит и отдаёт одну строку на месяц (`YYYY-MM-01`) со ставкой,
+/// действовавшей на 1-е число месяца.
 final class CbrKeyRateRepositoryImpl implements CbrKeyRateRepository {
   const CbrKeyRateRepositoryImpl(this._dao, this._client);
 
@@ -36,36 +40,51 @@ final class CbrKeyRateRepositoryImpl implements CbrKeyRateRepository {
       _dao.hasInMonth(date.year, date.month);
 
   @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async {
+    final rows = await _dao.page(
+      limit: limit,
+      beforeDate: beforeDate,
+      beforeId: beforeId,
+    );
+    return [for (final row in rows) _map(row)];
+  }
+
+  @override
   Future<List<CbrKeyRate>> refreshFromCbr({
     required LocalDate from,
     required LocalDate to,
   }) async {
     final quotes = await _client.fetch(from, to);
-    final saved = <CbrKeyRate>[];
-    for (final quote in quotes) {
-      if (quote.date.compareTo(from) < 0 || quote.date.compareTo(to) > 0) {
-        continue;
-      }
-      final row = await _dao.saveRate(
-        date: quote.date,
-        ratePercent: quote.ratePercent,
-        source: ExchangeRateSource.cbr,
-      );
-      saved.add(_map(row));
-    }
-    if (saved.isEmpty) {
+    final monthly = aggregateMonthlyKeyRates(
+      quotes: quotes,
+      from: from,
+      to: to,
+    );
+    if (monthly.isEmpty) {
       throw const DomainException(
         DomainErrorCode.rateUnavailable,
         fieldErrors: {'rate': 'validationRateUnavailable'},
       );
     }
-    return saved;
+    final rows = await _dao.saveRates(
+      rates: [
+        for (final quote in monthly)
+          (date: quote.date, ratePercent: quote.ratePercent),
+      ],
+      source: ExchangeRateSource.cbr,
+    );
+    return [for (final row in rows) _map(row)];
   }
 
   @override
   Future<CbrKeyRate> saveManual(LocalDate date, Decimal ratePercent) async {
+    final monthStart = LocalDate(date.year, date.month, 1);
     final row = await _dao.saveRate(
-      date: date,
+      date: monthStart,
       ratePercent: ratePercent,
       source: ExchangeRateSource.manual,
     );

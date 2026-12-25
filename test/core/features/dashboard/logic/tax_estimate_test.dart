@@ -40,6 +40,32 @@ void main() {
     expect(estimate.tax, _rubles(18200));
   });
 
+  test('использование необлагаемого лимита: процент и превышение', () {
+    final below = TaxEstimate.calculate(
+      base: _rubles(100000),
+      ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
+    );
+    expect(below.limitUsagePercent, 63);
+    expect(below.exceedsNonTaxableLimit, isFalse);
+
+    final exact = TaxEstimate.calculate(
+      base: _rubles(160000),
+      ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
+    );
+    expect(exact.limitUsagePercent, 100);
+    expect(exact.exceedsNonTaxableLimit, isFalse);
+
+    final exceeded = TaxEstimate.calculate(
+      base: _rubles(350000),
+      ratePercent: 13,
+      maxKeyRatePercent: Decimal.fromInt(16),
+    );
+    expect(exceeded.limitUsagePercent, 219);
+    expect(exceeded.exceedsNonTaxableLimit, isTrue);
+  });
+
   test('2026: лимит 160 000 ₽, доход 390 000 ₽ → 29 900 ₽', () {
     final estimate = TaxEstimate.calculate(
       base: _rubles(390000),
@@ -143,6 +169,28 @@ void main() {
         upToMonth: 1,
       ),
       Decimal.fromInt(21),
+    );
+  });
+
+  test('ручная ставка текущего года перекрывает месяцы до её даты', () {
+    // Единственная ручная ставка на 24 декабря должна дать расчёт за год,
+    // а не «нет ставки ЦБ» (27.3): для месяцев без истории берётся самая
+    // ранняя ставка года не позже конца upToMonth.
+    expect(
+      TaxEstimate.maxKeyRatePercentForYear(
+        rates: [_rate(LocalDate(2026, 12, 24), 14)],
+        year: 2026,
+        upToMonth: 12,
+      ),
+      Decimal.fromInt(14),
+    );
+    expect(
+      TaxEstimate.maxKeyRatePercentForYear(
+        rates: [_rate(LocalDate(2026, 12, 24), 14)],
+        year: 2026,
+        upToMonth: 11,
+      ),
+      isNull,
     );
   });
 

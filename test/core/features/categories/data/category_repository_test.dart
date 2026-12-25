@@ -107,6 +107,83 @@ void main() {
     },
   );
 
+  test(
+    'возврат из архива снимает archivedAt и возвращает в активные',
+    () async {
+      final id = await repository.create(
+        const CashflowCategoryDraft(
+          kind: CashflowKind.expense,
+          name: 'Возврат',
+        ),
+      );
+      await repository.archive(id);
+      var all = await repository
+          .watchByKind(CashflowKind.expense, includeArchived: true)
+          .first;
+      expect(
+        all.singleWhere((category) => category.id == id).archivedAt,
+        isNotNull,
+      );
+
+      await repository.restore(id);
+
+      all = await repository
+          .watchByKind(CashflowKind.expense, includeArchived: true)
+          .first;
+      expect(
+        all.singleWhere((category) => category.id == id).archivedAt,
+        isNull,
+      );
+      final active = await repository.watchByKind(CashflowKind.expense).first;
+      expect(active.map((category) => category.id), contains(id));
+    },
+  );
+
+  test('возврат из архива с занятым именем отклоняется', () async {
+    final archived = await repository.create(
+      const CashflowCategoryDraft(kind: CashflowKind.expense, name: 'Продукты'),
+    );
+    await repository.archive(archived);
+    final active = await repository.create(
+      const CashflowCategoryDraft(kind: CashflowKind.expense, name: 'Продукты'),
+    );
+
+    await expectLater(
+      repository.restore(archived),
+      throwsA(
+        isA<DomainException>().having(
+          (error) => error.fieldErrors['name'],
+          'name',
+          'validationCategoryDuplicate',
+        ),
+      ),
+    );
+    final all = await repository
+        .watchByKind(CashflowKind.expense, includeArchived: true)
+        .first;
+    expect(
+      all.singleWhere((category) => category.id == archived).archivedAt,
+      isNotNull,
+    );
+    expect(
+      all.singleWhere((category) => category.id == active).archivedAt,
+      isNull,
+    );
+  });
+
+  test('возврат несуществующей категории — notFound', () async {
+    await expectLater(
+      repository.restore(999999),
+      throwsA(
+        isA<DomainException>().having(
+          (error) => error.code,
+          'code',
+          DomainErrorCode.notFound,
+        ),
+      ),
+    );
+  });
+
   test('перенос 10 записей и удаление одной транзакцией', () async {
     final source = await repository.create(
       const CashflowCategoryDraft(kind: CashflowKind.expense, name: 'Источник'),

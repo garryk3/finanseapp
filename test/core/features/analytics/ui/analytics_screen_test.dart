@@ -77,6 +77,8 @@ final class _Queries implements AnalyticsQueries {
   final List<CashflowPeriodPoint> cashflowPoints;
   final List<CategoryTotal> categoryTotals;
   CashflowFilter? lastCashflowFilter;
+  CashflowFilter? lastDetailFilter;
+  int summaryCalls = 0;
   AssetKind? lastKind;
 
   /// Удерживает следующую cashflow-загрузку в полёте (22.57).
@@ -113,23 +115,26 @@ final class _Queries implements AnalyticsQueries {
   Future<CashflowSummary> cashflow(CashflowFilter filter) async {
     await cashflowGate?.future;
     lastCashflowFilter = filter;
-    final isAllTime =
-        filter.period == null &&
-        filter.kind == null &&
-        filter.categoryId == null;
-    return isAllTime
+    summaryCalls++;
+    final isSummary = filter.kind == null && filter.categoryId == null;
+    return isSummary
         ? cashflowResult
         : filteredCashflowResult ?? cashflowResult;
   }
 
   @override
-  Future<List<CategoryTotal>> cashflowByCategory(CashflowFilter filter) async =>
-      categoryTotals;
+  Future<List<CategoryTotal>> cashflowByCategory(CashflowFilter filter) async {
+    lastDetailFilter = filter;
+    return categoryTotals;
+  }
 
   @override
   Future<List<CashflowPeriodPoint>> cashflowSeries(
     CashflowFilter filter,
-  ) async => cashflowPoints;
+  ) async {
+    lastDetailFilter = filter;
+    return cashflowPoints;
+  }
 }
 
 final class _Categories implements CategoryRepository {
@@ -158,6 +163,9 @@ final class _Categories implements CategoryRepository {
 
   @override
   Future<void> archive(int id) => throw UnimplementedError();
+
+  @override
+  Future<void> restore(int id) => throw UnimplementedError();
 
   @override
   Future<void> moveEntriesAndDelete(int id, int targetId) =>
@@ -270,8 +278,9 @@ Future<void> _pump(
   WidgetTester tester,
   AnalyticsViewModel viewModel, {
   double width = 1000,
+  double height = 1800,
 }) async {
-  tester.view.physicalSize = Size(width, 1800);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -544,10 +553,11 @@ void main() {
       ],
     );
 
-    await _pump(
-      tester,
-      _viewModel(queries, categories: [incomeCategory, expenseCategory]),
+    final vm = _viewModel(
+      queries,
+      categories: [incomeCategory, expenseCategory],
     );
+    await _pump(tester, vm, height: 2600);
 
     // Вид денежного потока — сегмент-селект (22.36).
     Finder cashflowKindSegment(String label) => find.descendant(
@@ -562,10 +572,13 @@ void main() {
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
     // «Все операции» — обе группы с подписями.
+    expect(_totalsText('Зарплата (100%)'), findsOneWidget);
+    expect(_totalsText('Продукты (100%)'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (100%)'), findsOneWidget);
+    // В центре кольцевых диаграмм — тип группы (29.5).
     expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
     expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsOneWidget);
     // Порядок: график денежного потока → итоги → «Детализация» внизу.
     final chart = tester.getRect(find.byType(CashflowChartSection));
     final totals = tester.getRect(find.byType(CategoryTotalsSection));
@@ -577,7 +590,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(queries.lastCashflowFilter?.kind, CashflowKind.income);
+    expect(queries.lastDetailFilter?.kind, CashflowKind.income);
+    expect(queries.lastCashflowFilter?.kind, isNull);
+    expect(vm.cashflowSummary.value?.income.minorUnits, 100000);
+    expect(vm.cashflowSummary.value?.expense.minorUnits, 40000);
     expect(find.text(l10n.analyticsCategoryFilterLabel), findsOneWidget);
     // Сегмент вида денежного потока выше селекта категории (23.9).
     expect(
@@ -586,29 +602,34 @@ void main() {
         tester.getTopLeft(find.text(l10n.analyticsCategoryFilterLabel)).dy,
       ),
     );
+    expect(_totalsText('Зарплата (100%)'), findsOneWidget);
+    expect(_totalsText('Продукты (100%)'), findsNothing);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (100%)'), findsNothing);
     expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
     expect(_totalsText(l10n.analyticsCashflowExpense), findsNothing);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsNothing);
 
     await tester.tap(filterExpense);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(queries.lastCashflowFilter?.kind, CashflowKind.expense);
-    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
-    expect(_totalsText(l10n.analyticsCashflowIncome), findsNothing);
-    expect(find.text('Продукты'), findsOneWidget);
-    expect(find.text('Зарплата'), findsNothing);
+    expect(queries.lastDetailFilter?.kind, CashflowKind.expense);
+    expect(queries.lastCashflowFilter?.categoryId, isNull);
+    expect(vm.cashflowSummary.value?.income.minorUnits, 100000);
+    expect(vm.cashflowSummary.value?.expense.minorUnits, 40000);
+    expect(_totalsText('Продукты (100%)'), findsOneWidget);
+    expect(_totalsText('Зарплата (100%)'), findsNothing);
+    expect(find.text('Продукты (100%)'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsNothing);
 
     await tester.tap(filterAll);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(queries.lastCashflowFilter?.kind, isNull);
+    expect(queries.lastDetailFilter?.kind, isNull);
     expect(find.text(l10n.analyticsCategoryFilterLabel), findsNothing);
-    expect(find.text('Зарплата'), findsOneWidget);
-    expect(find.text('Продукты'), findsOneWidget);
+    expect(find.text('Зарплата (100%)'), findsOneWidget);
+    expect(find.text('Продукты (100%)'), findsOneWidget);
   });
 
   testWidgets('перед тайлом «Детализация» есть отступ от легенды (22.75)', (
@@ -638,7 +659,7 @@ void main() {
     // Легенда графика не должна прилипать к hover-фону тайла.
     final section = tester.getRect(find.byType(CashflowChartSection));
     final title = tester.getRect(find.text(l10n.analyticsDetailsTitle));
-    expect(title.top - section.bottom, greaterThanOrEqualTo(AppSpacing.sm));
+    expect(title.top - section.bottom, greaterThanOrEqualTo(AppSpacing.lg));
   });
 
   testWidgets('нет активов, но есть cashflow — показывается cashflow', (

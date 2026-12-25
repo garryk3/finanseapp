@@ -115,16 +115,29 @@ class AppMultiSelect<T> extends StatefulWidget {
   const AppMultiSelect({
     super.key, required this.items, required this.values,
     required this.onChanged, required this.placeholder,
-    this.resetLabel = 'Сбросить', this.enabled = true,
+    this.resetLabel = 'Сбросить', this.doneLabel = 'Готово',
+    this.showReset = true, this.minSelected = 0, this.maxSelected,
+    this.enabled = true,
   });
   final List<AppSelectItem<T>> items;
   final Set<T> values;
   final ValueChanged<Set<T>> onChanged;
   final String placeholder;
   final String resetLabel;
+  final String doneLabel;
+  final bool showReset;
+  final int minSelected;
+  final int? maxSelected;
   final bool enabled;
 }
 ```
+
+Футер попапа `AppMultiSelect` — «Сбросить» слева и «Готово» справа на одном
+уровне (28.5); «Готово» закрывает попап, сохраняя применённый на лету выбор.
+`showReset: false` скрывает сброс слева, когда пустой набор недопустим
+(сравнение активов, 28.6). `minSelected`/`maxSelected` не дают снять выбор
+ниже минимума и отметить сверх максимума — прямо в попапе, без расхождения
+состояния панели и ViewModel.
 
 Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвращает DateTime без
 бизнес-конвертации; ViewModel преобразует LocalDate. Диапазон `firstDate..lastDate`
@@ -230,6 +243,33 @@ archived не вызывается. Длинный список searchable фи�
 `disabledReason` доступен Semantics и визуально под currency lock.
 
 ## 4. Segments и filters
+
+Общий фильтр Операций — `AppFilterField` (28.2):
+
+```dart
+class AppFilterField extends StatelessWidget {
+  const AppFilterField({
+    super.key, required this.placeholder, required this.semanticLabel,
+    this.chips = const <Widget>[], this.onTap,
+    this.onReset, this.resetTooltip = 'Сбросить фильтры',
+    this.icon = LucideIcons.filter,
+  });
+  final String placeholder, semanticLabel, resetTooltip;
+  final List<Widget> chips;
+  final VoidCallback? onTap, onReset;
+  final IconData icon;
+}
+```
+
+Пустое поле — 36dp с плейсхолдером; с чипами — `Wrap` выбранных значений.
+Для чипсов в поле используется `AppChip(compact: true)` высотой
+`AppSpacing.filterChipHeight` (28dp): один ряд чипсов и крестик общего сброса
+(хит-зона 48×36dp, видимая иконка 18dp) дают ровно 36dp, как у пустого поля
+(этап 29); при переносе на несколько строк поле растёт, зазоры `Wrap` — 8dp
+(`AppSpacing.xs`). Удаляемый `AppChip` в компактном поле имеет крестик 28dp
+(≥24dp WCAG 2.2), вне компактного — 48dp ширины.
+`onReset` добавляет крестик общего сброса в правом краю поля рядом с чипами
+(отступ `AppSpacing.xs`); тап по нему не открывает попап фильтров.
 
 ```dart
 class AppSegment<T> {

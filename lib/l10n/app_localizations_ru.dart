@@ -542,6 +542,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryArchiveAction => 'Архивировать';
 
   @override
+  String get categoryRestoreAction => 'Вернуть из архива';
+
+  @override
   String get categoryMoveAction => 'Перенести и удалить';
 
   @override
@@ -569,6 +572,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoryArchived => 'Категория архивирована.';
+
+  @override
+  String get categoryRestored => 'Категория возвращена из архива.';
 
   @override
   String get categoryNewTitle => 'Новая категория';
@@ -2517,6 +2523,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get comparisonSelectTitle => 'Активы для сравнения';
 
   @override
+  String get comparisonFiltersShow => 'Показать фильтры';
+
+  @override
+  String get comparisonFiltersHide => 'Скрыть фильтры';
+
+  @override
+  String get comparisonAssetsPlaceholder => 'Выберите активы';
+
+  @override
   String get comparisonChartTitle => 'Динамика стоимости';
 
   @override
@@ -2649,18 +2664,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsKeyRatesTitle => 'Ключевые ставки ЦБ';
+  String get dashboardTaxLimitUsedLabel => 'Использовано из лимита:';
 
   @override
-  String get settingsKeyRatesSubtitle =>
-      'Загруженные ставки для расчёта налога';
+  String dashboardTaxLimitUsedPercent(int percent) {
+    return '($percent%)';
+  }
 
   @override
   String get keyRatesTitle => 'Ключевые ставки ЦБ';
 
   @override
   String get keyRatesExplanation =>
-      'Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.';
+      'Ставки по месяцам, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.';
+
+  @override
+  String get keyRatesLoadMore => 'Загрузить ещё';
+
+  @override
+  String get keyRatesLoadMorePending => 'Загружается…';
 
   @override
   String get keyRatesEmptyTitle => 'Ставок ЦБ пока нет';
@@ -2674,14 +2696,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String keyRatesEditTitle(String date) {
-    return 'Ставка на $date';
+    return 'Ставка за $date';
   }
 
   @override
   String get keyRatesAddTitle => 'Новая ставка ЦБ';
 
   @override
-  String get keyRatesDateLabel => 'Дата';
+  String get keyRatesDateLabel => 'Месяц';
 
   @override
   String get keyRatesRateLabel => 'Ключевая ставка, %';

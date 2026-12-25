@@ -114,6 +114,10 @@ class _CashflowScreenState extends State<CashflowScreen> {
 
   Future<void> _openAdvancedFilters() async {
     final l10n = AppLocalizations.of(context);
+    // 28.4: диалог открывается тапом по не-фокусируемому Clickable; при
+    // возврате Flutter не должен восстанавливать фокус на первом поле экрана
+    // («Поиск по комментарию»).
+    FocusManager.instance.primaryFocus?.unfocus();
     await showAppDialog<void>(
       context: context,
       builder: (context) => AppDialog(
@@ -144,7 +148,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                     for (final property in vm.properties.value)
                       AppSelectItem(value: property.id, label: property.name),
                   ],
-                  searchable: true,
                   onChanged: (value) => vm.setProperty(value),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -160,7 +163,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         subtitle: account.currencyCode,
                       ),
                   ],
-                  searchable: true,
                   onChanged: (value) => vm.setAccount(value),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -186,6 +188,8 @@ class _CashflowScreenState extends State<CashflowScreen> {
         ],
       ),
     );
+    if (!mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   /// Подпись периода в сводке: пресеты — словами, произвольный
@@ -263,7 +267,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         (state.value.isEmpty && !vm.filtersActive)) {
                       return const SizedBox.shrink();
                     }
-                    final listEmpty = state.value.isEmpty;
                     // Под табами только переключатель фильтров (24.5); вид
                     // операций — селект в раскрываемой панели фильтров.
                     final activeFilters = vm.additionalFiltersCount;
@@ -363,6 +366,8 @@ class _CashflowScreenState extends State<CashflowScreen> {
                             placeholder: l10n.cashflowAllFilters,
                             semanticLabel: l10n.cashflowFilters,
                             onTap: _openAdvancedFilters,
+                            onReset: vm.filtersActive ? _resetFilters : null,
+                            resetTooltip: l10n.cashflowResetFilters,
                             chips: [
                               if (vm.categoryId.value case final categoryId?)
                                 AppChip(
@@ -372,6 +377,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                           .firstOrNull
                                           ?.name ??
                                       l10n.cashflowCategoryLabel,
+                                  compact: true,
                                   onDeleted: () => vm.setCategory(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
@@ -383,6 +389,7 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                           .firstOrNull
                                           ?.name ??
                                       l10n.cashflowPropertyLabel,
+                                  compact: true,
                                   onDeleted: () => vm.setProperty(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
@@ -394,26 +401,19 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                           .firstOrNull
                                           ?.name ??
                                       l10n.cashflowAccountLabel,
+                                  compact: true,
                                   onDeleted: () => vm.setAccount(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
                               if (vm.currencyCode.value case final code?)
                                 AppChip(
                                   label: code,
+                                  compact: true,
                                   onDeleted: () => vm.setCurrency(null),
                                   deleteTooltip: l10n.cashflowFilterChipClear,
                                 ),
                             ],
                           ),
-                          if (vm.filtersActive && !listEmpty)
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: AppButton(
-                                label: l10n.cashflowResetFilters,
-                                variant: AppButtonVariant.text,
-                                onPressed: _resetFilters,
-                              ),
-                            ),
                         ],
                       ),
                     );
@@ -475,8 +475,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                   icon: shadcn.LucideIcons.searchX,
                                   title: l10n.cashflowFilteredEmptyTitle,
                                   message: l10n.cashflowFilteredEmptyMessage,
-                                  actionLabel: l10n.cashflowResetFilters,
-                                  onAction: _resetFilters,
                                 )
                               else
                                 AppEmptyState(

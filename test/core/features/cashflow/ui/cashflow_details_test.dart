@@ -98,6 +98,9 @@ final class FakeCategories implements CategoryRepository {
   Future<void> archive(int id) async {}
 
   @override
+  Future<void> restore(int id) async {}
+
+  @override
   Future<void> moveEntriesAndDelete(int id, int targetId) async {}
 
   @override

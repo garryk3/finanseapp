@@ -9,7 +9,6 @@ import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';
 import 'package:finanseapp/core/features/settings/ui/key_rates_view_model.dart';
-import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_breadcrumbs.dart';
@@ -30,8 +29,25 @@ import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:finanseapp/uikit/app_top_app_bar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
+
+LocalDate _monthStart(LocalDate date) => LocalDate(date.year, date.month, 1);
+
+String _monthLabel(
+  BuildContext context,
+  LocalDate date, {
+  bool capitalize = true,
+}) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final formatted = DateFormat(
+    'LLLL yyyy',
+    locale,
+  ).format(date.toUtcDateTime());
+  if (!capitalize || formatted.isEmpty) return formatted;
+  return formatted[0].toUpperCase() + formatted.substring(1);
+}
 
 /// Ключевые ставки ЦБ РФ (26.7): просмотр загруженных/ручных ставок и их
 /// правка (например, если загрузка с сайта ЦБ не удалась).
@@ -50,7 +66,7 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel.init();
+    unawaited(_viewModel.init());
   }
 
   @override
@@ -58,7 +74,8 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.viewModel, widget.viewModel)) {
       oldWidget.viewModel.dispose();
-      _viewModel = widget.viewModel..init();
+      _viewModel = widget.viewModel;
+      unawaited(_viewModel.init());
     }
   }
 
@@ -95,8 +112,8 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
             onTap: () => context.go(AppRoutes.more),
           ),
           AppBreadcrumbItem(
-            label: l10n.settingsTitle,
-            onTap: () => context.go(AppRoutes.settings),
+            label: l10n.currenciesTitle,
+            onTap: () => context.go(AppRoutes.currencies),
           ),
           AppBreadcrumbItem(label: l10n.keyRatesTitle),
         ],
@@ -135,6 +152,8 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
     AppLocalizations l10n,
     List<CbrKeyRate> rates,
   ) {
+    final hasMore = _viewModel.hasMore.value;
+    final loadingMore = _viewModel.loadingMore.value;
     return AppListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
@@ -162,7 +181,7 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
           for (var i = 0; i < rates.length; i++) ...[
             AppListTile(
               key: ValueKey(rates[i].id),
-              title: const DateFormatter().format(rates[i].date),
+              title: _monthLabel(context, rates[i].date),
               subtitle: rates[i].source == ExchangeRateSource.manual
                   ? l10n.keyRatesSourceManual
                   : l10n.ratesHistorySourceCbr,
@@ -180,6 +199,23 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
             if (i < rates.length - 1)
               const AppDivider(indent: AppSpacing.md, endIndent: AppSpacing.md),
           ],
+        if (hasMore)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
+            child: AppButton(
+              label: l10n.keyRatesLoadMore,
+              variant: AppButtonVariant.tonal,
+              expanded: true,
+              pending: loadingMore,
+              pendingLabel: l10n.keyRatesLoadMorePending,
+              onPressed: loadingMore ? null : () => unawaited(_loadMore()),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: AppButton(
@@ -192,6 +228,19 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
         ),
       ],
     );
+  }
+
+  Future<void> _loadMore() async {
+    try {
+      await _viewModel.loadMore();
+    } on Exception {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        message: AppLocalizations.of(context).errorStateMessage,
+        isError: true,
+      );
+    }
   }
 }
 
@@ -211,7 +260,7 @@ class _KeyRateDialog extends StatefulWidget {
 }
 
 class _KeyRateDialogState extends State<_KeyRateDialog> {
-  late LocalDate _date = widget.initial?.date ?? widget.today;
+  late LocalDate _date = _monthStart(widget.initial?.date ?? widget.today);
   late final TextEditingController _rateController = TextEditingController(
     text: widget.initial == null
         ? ''
@@ -259,8 +308,9 @@ class _KeyRateDialogState extends State<_KeyRateDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final edit = widget.initial != null;
+    final monthLabel = _monthLabel(context, _date);
     final title = edit
-        ? l10n.keyRatesEditTitle(const DateFormatter().format(_date))
+        ? l10n.keyRatesEditTitle(_monthLabel(context, _date, capitalize: false))
         : l10n.keyRatesAddTitle;
     return PopScope(
       canPop: !_saving,
@@ -273,12 +323,13 @@ class _KeyRateDialogState extends State<_KeyRateDialog> {
           children: [
             AppDatePickerField(
               label: l10n.keyRatesDateLabel,
-              valueText: const DateFormatter().format(_date),
+              valueText: monthLabel,
               firstDate: DateTime(2013),
               lastDate: DateTime(widget.today.year + 1, 12, 31),
               enabled: !edit,
-              onChanged: (value) =>
-                  setState(() => _date = LocalDate.fromDateTime(value)),
+              onChanged: (value) => setState(
+                () => _date = _monthStart(LocalDate.fromDateTime(value)),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(

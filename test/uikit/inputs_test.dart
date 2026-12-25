@@ -1003,6 +1003,7 @@ void main() {
                     for (final label in labels)
                       AppChip(
                         label: label,
+                        compact: true,
                         onDeleted: () => setState(() => labels.remove(label)),
                         deleteTooltip: 'Сбросить фильтр',
                       ),
@@ -1022,10 +1023,26 @@ void main() {
         greaterThan(AppSpacing.controlHeight),
       );
 
+      final chips = find.byType(AppChip);
+      expect(chips, findsNWidgets(3));
+      final heights = tester
+          .widgetList(chips)
+          .map((chip) => tester.getSize(find.byWidget(chip)).height)
+          .toSet();
+      expect(heights, {AppSpacing.filterChipHeight});
+      final labelRect = tester.getRect(find.text('Продукты'));
+      final xRect = tester.getRect(
+        find.descendant(
+          of: chips.first,
+          matching: find.byIcon(shadcn.LucideIcons.x),
+        ),
+      );
+      expect(labelRect.center.dy, closeTo(xRect.center.dy, 0.5));
+
       await tester.tap(
         find.descendant(
-          of: find.byType(AppChip).first,
-          matching: find.byType(shadcn.IconButton),
+          of: chips.first,
+          matching: find.byIcon(shadcn.LucideIcons.x),
         ),
       );
       await tester.pump();
@@ -1033,6 +1050,121 @@ void main() {
       expect(labels, ['Квартира', 'Второй счёт']);
       expect(taps, 0);
     });
+
+    testWidgets('28.2: крестик общего сброса в правом краю, без попапа', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      var resets = 0;
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: 300,
+                child: AppFilterField(
+                  placeholder: 'Все фильтры',
+                  semanticLabel: 'Фильтры',
+                  onTap: () => taps++,
+                  onReset: () => resets++,
+                  resetTooltip: 'Сбросить фильтры',
+                  chips: [
+                    AppChip(
+                      label: 'Продукты',
+                      compact: true,
+                      onDeleted: () {},
+                      deleteTooltip: 'Сбросить фильтр',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final reset = find.bySemanticsLabel('Сбросить фильтры');
+      expect(reset, findsOneWidget);
+      final fieldRect = tester.getRect(find.byType(AppFilterField));
+      final resetRect = tester.getRect(reset);
+      final chipRect = tester.getRect(find.byType(AppChip));
+      expect(fieldRect.height, closeTo(AppSpacing.controlHeight, 0.5));
+      expect(chipRect.height, closeTo(AppSpacing.filterChipHeight, 0.5));
+      expect(resetRect.width, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      expect(resetRect.height, closeTo(AppSpacing.controlHeight, 0.5));
+      expect(fieldRect.right - resetRect.right, lessThanOrEqualTo(16));
+      expect(
+        resetRect.left - chipRect.right,
+        greaterThanOrEqualTo(AppSpacing.xs),
+      );
+
+      await tester.tap(reset);
+      await tester.pump();
+      expect(resets, 1);
+      expect(taps, 0);
+      semantics.dispose();
+    });
+
+    testWidgets(
+      '29.4: чипсы в одну строку не меняют высоту поля, перенос — растёт',
+      (tester) async {
+        Future<double> fieldHeight(List<Widget> chips) async {
+          await tester.pumpWidget(
+            testApp(
+              Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: 360,
+                    child: AppFilterField(
+                      placeholder: 'Все фильтры',
+                      semanticLabel: 'Фильтры',
+                      onReset: chips.isEmpty ? null : () {},
+                      chips: chips,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          return tester.getRect(find.byType(AppFilterField)).height;
+        }
+
+        final empty = await fieldHeight(const []);
+        final oneRow = await fieldHeight([
+          AppChip(
+            label: 'Продукты',
+            compact: true,
+            onDeleted: () {},
+            deleteTooltip: 'Сбросить фильтр',
+          ),
+        ]);
+        expect(empty, closeTo(AppSpacing.controlHeight, 0.5));
+        expect(oneRow, closeTo(empty, 0.5));
+        expect(
+          tester.getRect(find.byType(AppChip)).height,
+          closeTo(AppSpacing.filterChipHeight, 0.5),
+        );
+
+        final twoRows = await fieldHeight([
+          for (final label in const ['Продукты', 'Квартира', 'Второй счёт'])
+            AppChip(
+              label: label,
+              compact: true,
+              onDeleted: () {},
+              deleteTooltip: 'Сбросить фильтр',
+            ),
+        ]);
+        expect(twoRows, greaterThan(empty));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('AppFormSection', () {
@@ -1314,6 +1446,63 @@ void main() {
       // центрируется по окну (22.50).
       final dialogLeft = tester.getTopLeft(find.byType(AppDialog)).dx;
       expect(dialogLeft, closeTo(fieldLeft, 1));
+    });
+  });
+
+  group('AppMultiSelect: кнопка Готово (28.5)', () {
+    testWidgets('футер: сброс слева, «Готово» справа закрывает попап', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Set<String> selected = <String>{};
+      await tester.pumpWidget(
+        testApp(
+          Center(
+            child: SizedBox(
+              width: 300,
+              child: StatefulBuilder(
+                builder: (context, setState) => AppMultiSelect<String>(
+                  items: const [
+                    AppSelectItem(value: 'a', label: 'Актив A'),
+                    AppSelectItem(value: 'b', label: 'Актив B'),
+                  ],
+                  values: selected,
+                  placeholder: 'Все активы',
+                  doneLabel: 'Готово',
+                  onChanged: (value) => setState(() => selected = value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byType(AppMultiSelect<String>));
+      await tester.pumpAndSettle();
+
+      final reset = find.text('Сбросить');
+      final done = find.text('Готово');
+      expect(reset, findsOneWidget);
+      expect(done, findsOneWidget);
+      expect(
+        tester.getRect(reset).center.dy,
+        closeTo(tester.getRect(done).center.dy, 1),
+      );
+      expect(
+        tester.getRect(done).right,
+        greaterThan(tester.getRect(reset).right),
+      );
+
+      await tester.tap(find.text('Актив A'));
+      await tester.pumpAndSettle();
+      expect(selected, {'a'});
+
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(find.text('Готово'), findsNothing);
+      expect(selected, {'a'});
     });
   });
 

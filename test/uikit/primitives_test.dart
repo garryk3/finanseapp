@@ -630,6 +630,65 @@ void main() {
       await tester.pump();
     });
 
+    testWidgets('29.6: тост поднимается над плавающим нижним баром', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          AppScaffold(
+            bottomNavigationBar: AppNavigationBar(
+              destinations: const [
+                AppNavigationDestination(
+                  label: 'Главная',
+                  icon: shadcn.LucideIcons.house,
+                ),
+                AppNavigationDestination(
+                  label: 'Ещё',
+                  icon: shadcn.LucideIcons.ellipsis,
+                ),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+            floatingActionButton: AppFloatingActionButton(
+              icon: shadcn.LucideIcons.plus,
+              tooltip: 'Добавить',
+            ),
+            body: Builder(
+              builder: (context) => Align(
+                alignment: Alignment.topLeft,
+                child: AppButton(
+                  label: 'Показать',
+                  onPressed: () => showAppSnackBar(context, message: 'Готово.'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Показать'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final toastBox = find
+          .ancestor(
+            of: find.text('Готово.'),
+            matching: find.byType(DecoratedBox),
+          )
+          .first;
+      final toastRect = tester.getRect(toastBox);
+      final barRect = tester.getRect(find.byType(AppNavigationBar));
+      final fabRect = tester.getRect(find.byType(AppFloatingActionButton));
+      expect(toastRect.bottom, lessThanOrEqualTo(barRect.top));
+      expect(toastRect.overlaps(fabRect), isFalse);
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+    });
+
     testWidgets('действие тоста — тап-цель не ниже 48dp (22.30)', (
       tester,
     ) async {

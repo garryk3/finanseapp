@@ -6,6 +6,8 @@ import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/core/features/assets/ui/account_form_screen.dart';
+import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
+import 'package:finanseapp/core/features/settings/ui/more_screen.dart';
 import 'package:finanseapp/uikit/app_button.dart';
 import 'package:finanseapp/uikit/app_floating_action_button.dart';
 import 'package:finanseapp/uikit/app_navigation_bar.dart';
@@ -179,6 +181,76 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets(
+    '27.1: явный тап по «Главной» с другой вкладки открывает Главную',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final locator = await buildTestLocator();
+      await tester.pumpWidget(FinanseApp(locator: locator));
+      await tester.pumpAndSettle();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 20));
+      });
+
+      final bar = find.byType(AppNavigationBar);
+      final items = find.descendant(
+        of: bar,
+        matching: find.byType(shadcn.NavigationItem),
+      );
+      // Главная → Аналитика → Операции → явный тап по Главной.
+      await tester.tap(items.at(3));
+      await tester.pumpAndSettle();
+      await tester.tap(items.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(items.at(0));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byTooltip(l10n.navDashboard), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '27.1: тап по «Главной» с вложенного экрана другой ветки открывает Главную',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final locator = await buildTestLocator();
+      await tester.pumpWidget(FinanseApp(locator: locator));
+      await tester.pumpAndSettle();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 20));
+      });
+
+      final router = GoRouter.of(tester.element(find.byType(AppNavigationBar)));
+      router.go(AppRoutes.keyRates);
+      await tester.pumpAndSettle();
+      expect(find.byType(MoreScreen), findsNothing);
+
+      final bar = find.byType(AppNavigationBar);
+      final items = find.descendant(
+        of: bar,
+        matching: find.byType(shadcn.NavigationItem),
+      );
+      await tester.tap(items.at(0));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(find.byIcon(shadcn.LucideIcons.arrowLeft), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     '24.1.1: форма нового счёта — кнопка сохранения над баром и доступна',

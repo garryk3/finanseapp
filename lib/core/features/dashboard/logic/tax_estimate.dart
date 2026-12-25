@@ -27,6 +27,21 @@ final class TaxEstimate {
   final Money nonTaxableLimit;
   final Decimal maxKeyRatePercent;
 
+  /// Сколько процентов необлагаемого лимита уже занято полученным доходом
+  /// (`base / nonTaxableLimit`), целое с математическим округлением.
+  int get limitUsagePercent {
+    final limit = nonTaxableLimit.minorUnits;
+    final used = base.minorUnits;
+    if (limit <= 0 || used <= 0) return 0;
+    final numerator = BigInt.from(used) * BigInt.from(200) + BigInt.from(limit);
+    final denominator = BigInt.from(limit) * BigInt.two;
+    return (numerator ~/ denominator).toInt();
+  }
+
+  /// Превышает ли полученный доход необлагаемый лимит.
+  bool get exceedsNonTaxableLimit =>
+      base.minorUnits > nonTaxableLimit.minorUnits;
+
   /// Максимальная ключевая ставка ЦБ, действовавшая на 1-е число месяцев
   /// года `year` с января по `upToMonth` включительно; null — данных нет
   /// (хотя бы для одного месяца нет ставки на эту дату).
@@ -39,6 +54,19 @@ final class TaxEstimate {
     required int year,
     required int upToMonth,
   }) {
+    // Ручная ставка текущего года (27.3) может быть одна и датирована
+    // сегодняшним днём — для месяцев до неё используем самую раннюю ставку
+    // года не позже конца upToMonth. Будущие ставки не учитываются.
+    final lastDay = DateTime.utc(year, upToMonth + 1, 0).day;
+    final periodEnd = LocalDate(year, upToMonth, lastDay);
+    CbrKeyRate? fallback;
+    for (final rate in rates) {
+      if (rate.date.year != year) continue;
+      if (rate.date.compareTo(periodEnd) > 0) continue;
+      if (fallback == null || rate.date.compareTo(fallback.date) < 0) {
+        fallback = rate;
+      }
+    }
     Decimal? max;
     for (var month = 1; month <= upToMonth; month++) {
       final first = LocalDate(year, month, 1);
@@ -49,9 +77,10 @@ final class TaxEstimate {
           applicable = rate;
         }
       }
-      if (applicable == null) return null;
-      if (max == null || applicable.ratePercent > max) {
-        max = applicable.ratePercent;
+      final ratePercent = applicable?.ratePercent ?? fallback?.ratePercent;
+      if (ratePercent == null) return null;
+      if (max == null || ratePercent > max) {
+        max = ratePercent;
       }
     }
     return max;

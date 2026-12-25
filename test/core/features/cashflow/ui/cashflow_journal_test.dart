@@ -119,6 +119,9 @@ final class FakeCategories implements CategoryRepository {
   Future<void> archive(int id) async {}
 
   @override
+  Future<void> restore(int id) async {}
+
+  @override
   Future<void> moveEntriesAndDelete(int id, int targetId) async {}
 
   @override
@@ -205,6 +208,7 @@ void main() {
   testWidgets('пустой фильтр даёт reset и восстанавливает журнал', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -264,13 +268,15 @@ void main() {
     expect(find.text(l10n.cashflowFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.cashflowEmptyTitle), findsNothing);
 
-    final resetText = find.text(l10n.cashflowResetFilters).last;
-    await tester.ensureVisible(resetText);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tapAt(tester.getCenter(resetText));
+    // Кнопки внизу нет — сброс крестиком в правом краю поля фильтра (28.2).
+    expect(find.text(l10n.cashflowResetFilters), findsNothing);
+    final resetCross = find.bySemanticsLabel(l10n.cashflowResetFilters);
+    expect(resetCross, findsOneWidget);
+    await tester.tap(resetCross);
     await tester.pump(const Duration(seconds: 1));
     expect(vm.kind.value, isNull);
     expect(find.text('Продукты'), findsOneWidget);
+    semantics.dispose();
   });
 
   CashflowEntry entryAt(
@@ -746,6 +752,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(l10n.cashflowCategoryLabel), findsOneWidget);
+      // 28.3: все целочисленные фильтры (категория/недвижимость/счёт) —
+      // обычные селекты без поиска.
+      expect(
+        tester
+            .widgetList<AppSelect<int>>(find.byType(AppSelect<int>))
+            .where((select) => select.searchable),
+        isEmpty,
+      );
 
       // Тап по селекту категории открывает попап поверх диалога.
       await tester.tap(find.byType(AppSelect<int>).first);
@@ -761,6 +775,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
       expect(vm.categoryId.value, 20);
+
+      // 28.3: «Недвижимость» и «Счёт» — обычные селекты без поиска.
+      await tester.tap(find.byType(AppSelect<int>).at(1));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Поиск'), findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.byType(AppSelect<int>).at(2));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Поиск'), findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
 
       // Строковый селект валюты — тот же попап поверх диалога.
       await tester.tap(find.byType(AppSelect<String>));
@@ -781,6 +812,47 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(l10n.commonDone), findsNothing);
       expect(find.byType(AppChip), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    '28.4: после закрытия фильтров поиск по комментарию не в фокусе',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final l10n = await AppLocalizations.delegate.load(const Locale('ru'));
+      final vm = viewModel([entryAt(LocalDate(2026, 1, 2))]);
+
+      await tester.pumpWidget(
+        shadcn.ShadcnApp(
+          theme: AppShadcnTheme.light(),
+          darkTheme: AppShadcnTheme.dark(),
+          themeMode: shadcn.ThemeMode.light,
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: const [Locale('ru')],
+          home: CashflowScreen(viewModel: vm, onTabChanged: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.text(l10n.operationsFiltersShow));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters).first);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text(l10n.commonDone));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final searchField = find.byType(AppSearchField);
+      expect(searchField, findsOneWidget);
+      final editable = tester.widget<EditableText>(
+        find.descendant(of: searchField, matching: find.byType(EditableText)),
+      );
+      expect(editable.focusNode.hasFocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
     },
   );
 
@@ -811,9 +883,23 @@ void main() {
       // Текстовой кнопки «Фильтры» больше нет — только иконка/чипы.
       expect(find.text(l10n.cashflowFilters), findsNothing);
       expect(find.byType(AppChip), findsNothing);
+      final emptyFilterHeight = tester
+          .getRect(find.byType(AppFilterField))
+          .height;
+      expect(emptyFilterHeight, closeTo(AppSpacing.controlHeight, 0.5));
 
       vm.setCategory(20);
       await tester.pumpAndSettle();
+
+      // 29.4: чипсы в одну строку не увеличивают высоту поля «Все фильтры».
+      expect(
+        tester.getRect(find.byType(AppFilterField)).height,
+        closeTo(emptyFilterHeight, 0.5),
+      );
+      expect(
+        tester.getRect(find.byType(AppChip)).height,
+        closeTo(AppSpacing.filterChipHeight, 0.5),
+      );
 
       final chip = find.descendant(
         of: find.byType(AppChip),
@@ -827,7 +913,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(AppChip),
-          matching: find.byType(shadcn.IconButton),
+          matching: find.byIcon(shadcn.LucideIcons.x),
         ),
       );
       await tester.pumpAndSettle();

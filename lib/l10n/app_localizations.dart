@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// **'Архивировать'**
   String get categoryArchiveAction;
 
+  /// Действие возврата архивной категории (этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из архива'**
+  String get categoryRestoreAction;
+
   /// Действие переноса записей и удаления категории.
   ///
   /// In ru, this message translates to:
@@ -1098,6 +1104,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Категория архивирована.'**
   String get categoryArchived;
+
+  /// Подтверждение возврата категории из архива (этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория возвращена из архива.'**
+  String get categoryRestored;
 
   /// Заголовок формы создания категории.
   ///
@@ -4631,6 +4643,24 @@ abstract class AppLocalizations {
   /// **'Активы для сравнения'**
   String get comparisonSelectTitle;
 
+  /// Кнопка раскрытия выбора активов на экране сравнения (28.6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать фильтры'**
+  String get comparisonFiltersShow;
+
+  /// Кнопка сворачивания выбора активов на экране сравнения (28.6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть фильтры'**
+  String get comparisonFiltersHide;
+
+  /// Плейсхолдер мультиселекта активов на экране сравнения (28.6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите активы'**
+  String get comparisonAssetsPlaceholder;
+
   /// Заголовок графика сравнения.
   ///
   /// In ru, this message translates to:
@@ -4858,17 +4888,17 @@ abstract class AppLocalizations {
   /// **'Ключевая ставка ЦБ: {rate}% · лимит {limit}'**
   String dashboardTaxKeyRateValue(String rate, String limit);
 
-  /// Пункт настроек для просмотра/редактирования ставок ЦБ (26.7).
+  /// Подпись строки использования необлагаемого лимита в блоке налога (этап 29).
   ///
   /// In ru, this message translates to:
-  /// **'Ключевые ставки ЦБ'**
-  String get settingsKeyRatesTitle;
+  /// **'Использовано из лимита:'**
+  String get dashboardTaxLimitUsedLabel;
 
-  /// Подпись пункта ставок ЦБ в настройках (26.7).
+  /// Процент использования необлагаемого лимита в блоке налога (этап 29).
   ///
   /// In ru, this message translates to:
-  /// **'Загруженные ставки для расчёта налога'**
-  String get settingsKeyRatesSubtitle;
+  /// **'({percent}%)'**
+  String dashboardTaxLimitUsedPercent(int percent);
 
   /// Заголовок экрана ключевых ставок ЦБ (26.7).
   ///
@@ -4876,11 +4906,23 @@ abstract class AppLocalizations {
   /// **'Ключевые ставки ЦБ'**
   String get keyRatesTitle;
 
-  /// Пояснение на экране ключевых ставок ЦБ (26.7).
+  /// Пояснение на экране ключевых ставок ЦБ (26.7, этап 29 — месячные ставки).
   ///
   /// In ru, this message translates to:
-  /// **'Ставки, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.'**
+  /// **'Ставки по месяцам, загруженные с сайта ЦБ РФ или введённые вручную. По ним считается необлагаемый лимит для налога на вклады.'**
   String get keyRatesExplanation;
+
+  /// Кнопка догрузки следующей страницы ключевых ставок (по 10 строк, этап 29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё'**
+  String get keyRatesLoadMore;
+
+  /// Подпись pending кнопки догрузки ключевых ставок (этап 29.9).
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружается…'**
+  String get keyRatesLoadMorePending;
 
   /// Пустое состояние экрана ключевых ставок (26.7).
   ///
@@ -4900,10 +4942,10 @@ abstract class AppLocalizations {
   /// **'Добавить ставку'**
   String get keyRatesAdd;
 
-  /// Заголовок диалога редактирования ставки (26.7).
+  /// Заголовок диалога редактирования ставки по месяцу (26.7, этап 29).
   ///
   /// In ru, this message translates to:
-  /// **'Ставка на {date}'**
+  /// **'Ставка за {date}'**
   String keyRatesEditTitle(String date);
 
   /// Заголовок диалога добавления ставки (26.7).
@@ -4912,10 +4954,10 @@ abstract class AppLocalizations {
   /// **'Новая ставка ЦБ'**
   String get keyRatesAddTitle;
 
-  /// Поле даты ставки ЦБ (26.7).
+  /// Поле выбора месяца ставки ЦБ (26.7, этап 29).
   ///
   /// In ru, this message translates to:
-  /// **'Дата'**
+  /// **'Месяц'**
   String get keyRatesDateLabel;
 
   /// Поле значения ключевой ставки (26.7).

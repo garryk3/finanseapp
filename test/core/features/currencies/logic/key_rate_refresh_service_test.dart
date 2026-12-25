@@ -36,6 +36,13 @@ final class _FakeKeyRateRepository implements CbrKeyRateRepository {
   Future<List<CbrKeyRate>> getAll() async => rates;
 
   @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
     CbrKeyRate? latest;
     for (final rate in rates) {
@@ -125,6 +132,33 @@ void main() {
     expect(report.skipped, isFalse);
     expect(repository.requestsFrom, [LocalDate(2025, 1, 1)]);
   });
+
+  test(
+    'ручная ставка текущего года — данных достаточно, сеть не нужна',
+    () async {
+      final repository = _FakeKeyRateRepository(
+        hasCurrentMonth: true,
+        rates: [
+          CbrKeyRate(
+            id: 1,
+            date: today,
+            ratePercent: Decimal.fromInt(14),
+            source: ExchangeRateSource.manual,
+            fetchedAt: DateTime.utc(2026, 11, 19),
+          ),
+        ],
+      );
+      final service = KeyRateRefreshService(
+        repository: repository,
+        today: () => today,
+      );
+
+      final report = await service.refreshIfNeeded();
+
+      expect(report.skipped, isTrue);
+      expect(repository.requestsFrom, isEmpty);
+    },
+  );
 
   test('повторный вызов в тот же день не ходит в сеть без force', () async {
     final repository = _FakeKeyRateRepository(hasCurrentMonth: false);

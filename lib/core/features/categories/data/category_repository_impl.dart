@@ -51,6 +51,9 @@ final class CategoryRepositoryImpl implements CategoryRepository {
   Future<void> archive(int id) => _dao.archiveCategory(id);
 
   @override
+  Future<void> restore(int id) => _dao.restoreCategory(id);
+
+  @override
   Future<void> moveEntriesAndDelete(int id, int targetId) =>
       _dao.moveEntriesAndDelete(id, targetId);
 

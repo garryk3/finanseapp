@@ -25,6 +25,26 @@ void main() {
     expect(quotes[1].ratePercent, Decimal.fromInt(16));
   });
 
+  test('парсер KeyRate: реальный ISO-ответ ЦБ (yyyy-MM-ddTHH:mm:ss+03:00)', () {
+    final quotes = const CbrKeyRateParser().parse(
+      fixture('cbr_key_rate_iso.xml'),
+    );
+    expect(quotes, hasLength(2));
+    expect(quotes[0].date, LocalDate(2026, 3, 1));
+    expect(quotes[0].ratePercent, Decimal.parse('16'));
+    expect(quotes[1].date, LocalDate(2026, 12, 24));
+    expect(quotes[1].ratePercent, Decimal.parse('14'));
+  });
+
+  test('парсер KeyRate: ISO-дата без времени yyyy-MM-dd (29.9)', () {
+    final quotes = const CbrKeyRateParser().parse(
+      '<root><KR><DT>2026-05-01</DT><Rate>15</Rate></KR></root>',
+    );
+    expect(quotes, hasLength(1));
+    expect(quotes.single.date, LocalDate(2026, 5, 1));
+    expect(quotes.single.ratePercent, Decimal.fromInt(15));
+  });
+
   test('парсер KeyRate: пустой/битый ответ → rateUnavailable', () {
     for (final xml in [
       '<broken',
@@ -113,7 +133,12 @@ void main() {
     ]);
     expect(all.first.source, ExchangeRateSource.cbr);
 
-    await repository.saveManual(LocalDate(2026, 1, 1), Decimal.fromInt(15));
+    final manual = await repository.saveManual(
+      LocalDate(2026, 1, 15),
+      Decimal.fromInt(15),
+    );
+    // Ручная ставка нормализуется к 1-му числу месяца.
+    expect(manual.date, LocalDate(2026, 1, 1));
     // Повторная загрузка ЦБ не перетирает ручную ставку.
     await repository.refreshFromCbr(
       from: LocalDate(2025, 12, 1),
@@ -127,5 +152,87 @@ void main() {
       await repository.findLatestOnOrBefore(LocalDate(2026, 1, 1)),
       isNotNull,
     );
+  });
+
+  test(
+    'репозиторий: дневные котировки сохраняются месячными значениями',
+    () async {
+      const xml =
+          '<root>'
+          '<KR><DT>2026-02-16T00:00:00+03:00</DT><Rate>15</Rate></KR>'
+          '<KR><DT>2026-01-20T00:00:00+03:00</DT><Rate>16</Rate></KR>'
+          '<KR><DT>2026-03-02T00:00:00+03:00</DT><Rate>15</Rate></KR>'
+          '</root>';
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repository = CbrKeyRateRepositoryImpl(
+        db.cbrKeyRatesDao,
+        CbrKeyRateClient(
+          client: MockClient(
+            (_) async => http.Response.bytes(utf8.encode(xml), 200),
+          ),
+        ),
+      );
+
+      await repository.refreshFromCbr(
+        from: LocalDate(2026, 1, 1),
+        to: LocalDate(2026, 3, 31),
+      );
+
+      final all = await repository.getAll();
+      expect(all.map((r) => r.date), [
+        LocalDate(2026, 3, 1),
+        LocalDate(2026, 2, 1),
+        LocalDate(2026, 1, 1),
+      ]);
+      expect(all.map((r) => r.ratePercent), [
+        Decimal.fromInt(15),
+        Decimal.fromInt(16),
+        Decimal.fromInt(16),
+      ]);
+    },
+  );
+
+  test('репозиторий: курсорная страница ключевых ставок', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final repository = CbrKeyRateRepositoryImpl(
+      db.cbrKeyRatesDao,
+      CbrKeyRateClient(client: MockClient((_) async => http.Response('', 500))),
+    );
+    for (var month = 1; month <= 12; month++) {
+      await repository.saveManual(
+        LocalDate(2025, month, 15),
+        Decimal.fromInt(month),
+      );
+    }
+
+    final first = await repository.page(limit: 10);
+    expect(first, hasLength(10));
+    expect(first.first.date, LocalDate(2025, 12, 1));
+    expect(first.last.date, LocalDate(2025, 3, 1));
+
+    final second = await repository.page(
+      limit: 10,
+      beforeDate: first.last.date,
+      beforeId: first.last.id,
+    );
+    expect(second.map((r) => r.date), [
+      LocalDate(2025, 2, 1),
+      LocalDate(2025, 1, 1),
+    ]);
+  });
+
+  test('DAO нормализует дату ставки к 1-му числу месяца (29.9)', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+
+    await db.cbrKeyRatesDao.saveRate(
+      date: LocalDate(2026, 3, 17),
+      ratePercent: Decimal.fromInt(16),
+      source: ExchangeRateSource.cbr,
+    );
+    final rows = await db.cbrKeyRatesDao.getAll();
+    expect(rows.single.date, LocalDate(2026, 3, 1));
   });
 }
