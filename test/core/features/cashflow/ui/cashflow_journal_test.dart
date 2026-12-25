@@ -205,6 +205,7 @@ void main() {
   testWidgets('пустой фильтр даёт reset и восстанавливает журнал', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -264,13 +265,15 @@ void main() {
     expect(find.text(l10n.cashflowFilteredEmptyTitle), findsOneWidget);
     expect(find.text(l10n.cashflowEmptyTitle), findsNothing);
 
-    final resetText = find.text(l10n.cashflowResetFilters).last;
-    await tester.ensureVisible(resetText);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tapAt(tester.getCenter(resetText));
+    // Кнопки внизу нет — сброс крестиком в правом краю поля фильтра (28.2).
+    expect(find.text(l10n.cashflowResetFilters), findsNothing);
+    final resetCross = find.bySemanticsLabel(l10n.cashflowResetFilters);
+    expect(resetCross, findsOneWidget);
+    await tester.tap(resetCross);
     await tester.pump(const Duration(seconds: 1));
     expect(vm.kind.value, isNull);
     expect(find.text('Продукты'), findsOneWidget);
+    semantics.dispose();
   });
 
   CashflowEntry entryAt(

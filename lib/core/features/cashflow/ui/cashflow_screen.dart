@@ -263,7 +263,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                         (state.value.isEmpty && !vm.filtersActive)) {
                       return const SizedBox.shrink();
                     }
-                    final listEmpty = state.value.isEmpty;
                     // Под табами только переключатель фильтров (24.5); вид
                     // операций — селект в раскрываемой панели фильтров.
                     final activeFilters = vm.additionalFiltersCount;
@@ -363,6 +362,8 @@ class _CashflowScreenState extends State<CashflowScreen> {
                             placeholder: l10n.cashflowAllFilters,
                             semanticLabel: l10n.cashflowFilters,
                             onTap: _openAdvancedFilters,
+                            onReset: vm.filtersActive ? _resetFilters : null,
+                            resetTooltip: l10n.cashflowResetFilters,
                             chips: [
                               if (vm.categoryId.value case final categoryId?)
                                 AppChip(
@@ -405,15 +406,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                 ),
                             ],
                           ),
-                          if (vm.filtersActive && !listEmpty)
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: AppButton(
-                                label: l10n.cashflowResetFilters,
-                                variant: AppButtonVariant.text,
-                                onPressed: _resetFilters,
-                              ),
-                            ),
                         ],
                       ),
                     );
@@ -475,8 +467,6 @@ class _CashflowScreenState extends State<CashflowScreen> {
                                   icon: shadcn.LucideIcons.searchX,
                                   title: l10n.cashflowFilteredEmptyTitle,
                                   message: l10n.cashflowFilteredEmptyMessage,
-                                  actionLabel: l10n.cashflowResetFilters,
-                                  onAction: _resetFilters,
                                 )
                               else
                                 AppEmptyState(

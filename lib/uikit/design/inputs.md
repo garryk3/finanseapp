@@ -231,6 +231,27 @@ archived не вызывается. Длинный список searchable фи�
 
 ## 4. Segments и filters
 
+Общий фильтр Операций — `AppFilterField` (28.2):
+
+```dart
+class AppFilterField extends StatelessWidget {
+  const AppFilterField({
+    super.key, required this.placeholder, required this.semanticLabel,
+    this.chips = const <Widget>[], this.onTap,
+    this.onReset, this.resetTooltip = 'Сбросить фильтры',
+    this.icon = LucideIcons.filter,
+  });
+  final String placeholder, semanticLabel, resetTooltip;
+  final List<Widget> chips;
+  final VoidCallback? onTap, onReset;
+  final IconData icon;
+}
+```
+
+Пустое поле — 36dp с плейсхолдером; с чипами — `Wrap` выбранных значений.
+`onReset` добавляет крестик общего сброса в правом краю поля рядом с чипами
+(отступ `AppSpacing.xs`); тап по нему не открывает попап фильтров.
+
 ```dart
 class AppSegment<T> {
   const AppSegment({required this.value, required this.label, this.icon});
