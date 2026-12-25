@@ -4,7 +4,8 @@ import 'package:finanseapp/core/database/converters/enum_converters.dart';
 import 'package:finanseapp/core/database/converters/local_date_converter.dart';
 import 'package:finanseapp/core/database/converters/utc_timestamp_converter.dart';
 
-/// Ключевая ставка ЦБ РФ на дату (26.7): процент годовых, уникальность по дате.
+/// Ключевая ставка ЦБ РФ на месяц (26.7, этап 29): процент годовых, дата —
+/// 1-е число месяца (`YYYY-MM-01`), уникальность по дате.
 @DataClassName('CbrKeyRateRow')
 class CbrKeyRates extends Table {
   IntColumn get id => integer().autoIncrement()();

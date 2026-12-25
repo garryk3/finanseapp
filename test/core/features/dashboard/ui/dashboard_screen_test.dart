@@ -522,6 +522,25 @@ final class _KeyRates implements CbrKeyRateRepository {
   Future<List<CbrKeyRate>> getAll() async => rates;
 
   @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async {
+    final sorted = [...rates]
+      ..sort((a, b) {
+        final byDate = b.date.compareTo(a.date);
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+      });
+    final filtered = sorted.where((rate) {
+      if (beforeDate == null || beforeId == null) return true;
+      final cmp = rate.date.compareTo(beforeDate);
+      return cmp < 0 || (cmp == 0 && rate.id < beforeId);
+    });
+    return filtered.take(limit).toList();
+  }
+
+  @override
   Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
     CbrKeyRate? latest;
     for (final rate in rates) {
@@ -563,6 +582,13 @@ final class _MutableKeyRates implements CbrKeyRateRepository {
 
   @override
   Future<List<CbrKeyRate>> getAll() async => rates;
+
+  @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => rates.take(limit).toList();
 
   @override
   Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async => null;

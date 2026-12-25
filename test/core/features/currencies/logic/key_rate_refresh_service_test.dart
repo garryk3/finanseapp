@@ -36,6 +36,13 @@ final class _FakeKeyRateRepository implements CbrKeyRateRepository {
   Future<List<CbrKeyRate>> getAll() async => rates;
 
   @override
+  Future<List<CbrKeyRate>> page({
+    required int limit,
+    LocalDate? beforeDate,
+    int? beforeId,
+  }) async => const [];
+
+  @override
   Future<CbrKeyRate?> findLatestOnOrBefore(LocalDate date) async {
     CbrKeyRate? latest;
     for (final rate in rates) {
