@@ -827,7 +827,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(AppChip),
-          matching: find.byType(shadcn.IconButton),
+          matching: find.byIcon(shadcn.LucideIcons.x),
         ),
       );
       await tester.pumpAndSettle();
