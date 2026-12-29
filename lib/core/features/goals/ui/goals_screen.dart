@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/core/features/goals/ui/goals_view_model.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';

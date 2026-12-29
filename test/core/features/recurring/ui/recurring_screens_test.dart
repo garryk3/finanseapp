@@ -19,7 +19,7 @@ import 'package:finanseapp/core/features/recurring/ui/recurring_rules_screen.dar
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_section.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 

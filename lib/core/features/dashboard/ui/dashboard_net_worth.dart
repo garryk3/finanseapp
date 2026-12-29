@@ -1,4 +1,4 @@
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Одна строка разбивки чистого капитала (label + уже отформатированная сумма).

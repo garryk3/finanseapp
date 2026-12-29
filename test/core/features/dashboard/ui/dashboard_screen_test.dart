@@ -39,7 +39,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operation
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';

@@ -21,7 +21,7 @@ import 'package:finanseapp/core/features/settings/domain/settings_repository.dar
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

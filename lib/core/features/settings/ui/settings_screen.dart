@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:finanseapp/app/app_restart.dart';
 import 'package:finanseapp/app/routes.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/backup/logic/backup_view_model.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/core/features/settings/logic/update_check_view_model.dart';

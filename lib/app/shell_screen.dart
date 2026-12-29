@@ -1,4 +1,4 @@
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 

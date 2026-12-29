@@ -3,7 +3,7 @@ import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/audit/ui/audit_cashflow_view_model.dart';
 import 'package:finanseapp/core/features/audit/ui/cashflow_revision_list.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';

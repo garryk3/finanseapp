@@ -17,7 +17,7 @@ import 'package:finanseapp/core/features/transactions/domain/transaction_filter.
 import 'package:finanseapp/core/features/transactions/ui/transfer_form_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transfer_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/startup_splash.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 

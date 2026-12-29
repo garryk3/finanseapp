@@ -5,7 +5,7 @@ import 'package:finanseapp/app/theme/app_theme_mode.dart';
 import 'package:finanseapp/app/theme/brand_theme.dart';
 import 'package:finanseapp/app/theme/splash_theme.dart';
 import 'package:finanseapp/app/uikit_strings.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';

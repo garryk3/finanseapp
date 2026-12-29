@@ -1,9 +1,9 @@
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 
-/// Мост строк пакета `flutter_uikit` к словарю FinanseApp (`app_ru.arb`).
+/// Мост строк пакета `glfuikit` к словарю FinanseApp (`app_ru.arb`).
 final class AppUIKitStrings extends UIKitStrings {
   const AppUIKitStrings(this._l10n);
 

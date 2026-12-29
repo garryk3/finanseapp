@@ -38,7 +38,7 @@ flutter build apk --release     # подписанный release APK (TEMP_KEY)
 - State management: `signals` + `signals_flutter` (native-first; без Riverpod/Bloc/GetX)
 - SQLite через `drift` (типобезопасный ORM)
 - `go_router` (навигация), `fl_chart` (графики), `flutter_localizations` + `intl` (RU)
-- Дизайн-система: пакет `flutter_uikit` (публичный `garryk3/flutter-uikit`, тег `v0.1.0`, `package:flutter_uikit/flutter_uikit.dart`), в репо — только app-специфичные токены `lib/app/theme/`
+- Дизайн-система: пакет `glfuikit` 0.2.0 (pub.dev, исходный репозиторий `garryk3/flutter-uikit`, `package:glfuikit/glfuikit.dart`), в репо — только app-специфичные токены `lib/app/theme/`
 - Архитектура: MVVM, manual DI, слои UI → logic → data
 - CI: GitHub Actions (format, analyze + analyzer-плагин `restrict_raw_flutter`,
   tests, **release** APK); релизы по тегу `v*` с публикацией APK в GitHub Releases.
@@ -52,7 +52,7 @@ flutter build apk --release     # подписанный release APK (TEMP_KEY)
 
 Перед реализацией читать `docs/architecture/README.md`: там связаны продуктовые правила,
 доменные сигнатуры, Drift-схема, маршруты, безопасный backup/restore и обновления.
-Контракты UI — `docs/design/README.md` (контракты пакета `flutter_uikit`), визуальные правила — `DESIGN.md`.
+Контракты UI — `docs/design/README.md` (контракты пакета `glfuikit`), визуальные правила — `DESIGN.md`.
 Пошаговые TDD-задачи с точными файлами и проверками — `PLAN.md`.
 
 ## Структура проекта
@@ -69,7 +69,7 @@ lib/
   l10n/               # app_ru.arb, gen_l10n
 test/                 # зеркалит lib/
 integration_test/
-vendor/restrict_raw_flutter/  # analyzer-плагин: запрет сырых Material-виджетов вне flutter_uikit/theme
+vendor/restrict_raw_flutter/  # analyzer-плагин: запрет сырых Material-виджетов вне glfuikit/theme
 .agents/              # правила, субагенты и скиллы для агентов (versioned)
 docs/PROJECT.md       # стабильный технический контекст
 PLAN.md / PLAN_ARCHIVE.md     # живой план и архив этапов

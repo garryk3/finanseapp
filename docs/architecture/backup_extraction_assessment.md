@@ -8,7 +8,7 @@
 файлов, method channel `com.example.finanseapp/file_saver` и
 `BackupValidationError.notFinanseApp`). После параметризации это хороший кандидат
 в **отдельный пакет** (рабочее имя `flutter_sqlite_backup`), а **не** в
-`flutter_uikit`: у него нет UI-зависимостей, но есть зависимость от Drift/SQLite,
+`glfuikit`: у него нет UI-зависимостей, но есть зависимость от Drift/SQLite,
 нативных каналов и политики приложения. В FinanseApp должны остаться
 конфигурация, UI/l10n, DI и перезапуск приложения.
 
@@ -22,7 +22,7 @@
 | `lib/core/features/backup/data/local_database_backup_service.dart` | `dart:io`, `drift`, `path`, `path_provider`, `sqlite3`, `app_database.dart` | `AppDatabase` в `_migrateCandidate`; `appDatabaseApplicationId`; дефолт `installedSchemaVersion = appDatabaseSchemaVersion`; имена `finanseapp_backup_*`, `finanseapp.staging.*`, `finanseapp.candidate.*`, `finanseapp.rollback.*`; ошибка `notFinanseApp` | **после параметризации** (см. §2) |
 | `lib/core/features/backup/data/platform_backup_file_gateway.dart` | `dart:io`, `file_picker`, `share_plus`, `flutter/services` | `MethodChannel('com.example.finanseapp/file_saver')`; iOS/desktop ветка на `FilePicker.saveFile` | **после параметризации канала** (конструктор `channelName`/`MethodChannel`) |
 | `android/app/src/main/kotlin/com/example/finanseapp/MainActivity.kt` | Android SDK, Flutter embedding | имя пакета/канала `com.example.finanseapp/file_saver`, `requestCode = 4041`, `saveFile` | нативный host-код остаётся у приложения либо выносится в отдельный плагин; в пакет — только контракт канала |
-| `lib/core/features/settings/ui/widgets/backup_section.dart` | `flutter_uikit`, `signals_flutter`, `AppLocalizations`, `BackupViewModel` | UI-строки `app_ru.arb`, предупреждение, confirm-диалог, restart-диалог, маппинг ошибок | **остаётся в приложении** (это feature UI и app copy) |
+| `lib/core/features/settings/ui/widgets/backup_section.dart` | `glfuikit`, `signals_flutter`, `AppLocalizations`, `BackupViewModel` | UI-строки `app_ru.arb`, предупреждение, confirm-диалог, restart-диалог, маппинг ошибок | **остаётся в приложении** (это feature UI и app copy) |
 | `lib/l10n/app_ru.arb` | — | строки `backup*` | **остаётся в приложении** (пакет не содержит словаря; строки статусов/ошибок передаёт потребитель) |
 | `lib/main.dart` (DI) | `ServiceLocator` | регистрация `BackupServiceFactory`/`BackupViewModel`, `appDatabaseFilePath`, `AppDatabase` | **остаётся в приложении** (конфигурация) |
 | `lib/app/app_restart.dart` | Flutter/DI | перезапуск приложения после импорта | **остаётся в приложении** |
@@ -174,7 +174,7 @@ final class PlatformBackupFileGateway implements BackupFileGateway {
 
 ## 5. Риски и ограничения
 
-- **Публикация/CI:** как и `flutter-uikit`, пакет потребует решения владельца о
+- **Публикация/CI:** как и `glfuikit`, пакет потребует решения владельца о
   видимости/публикации или git-зависимости; локальная `path`-зависимость в CI не
   разрешится без checkout соседнего репозитория.
 - **Drift-версия:** `_migrateCandidate` должен использовать ту же версию Drift,
@@ -191,5 +191,5 @@ final class PlatformBackupFileGateway implements BackupFileGateway {
   enum — breaking change только внутри FinanseApp (внешних потребителей ещё нет).
 
 **Рекомендация:** выносить backup/import-export **в отдельный пакет** после
-параметризации по §2, отдельным этапом (не в рамках `flutter-uikit`). Код 31.3 не
+параметризации по §2, отдельным этапом (не в рамках `glfuikit`). Код 31.3 не
 меняется; эта оценка фиксирует границы и объём будущей задачи.

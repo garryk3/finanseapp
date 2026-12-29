@@ -21,15 +21,17 @@ linter:
     prefer_single_quotes: true
     always_use_package_imports: true
 
-# Запрет сырых Material-виджетов вне пакета flutter_uikit (перенесённый подход
-# референсного проекта). Дизайн-система вынесена в пакет `flutter_uikit`
-# (`garryk3/flutter-uikit`), поэтому в приложении наружу доступны только её обёртки.
+# Запрет сырых Material-виджетов вне пакета glfuikit (перенесённый подход
+# референсного проекта). Дизайн-система вынесена в пакет `glfuikit` (pub.dev,
+# исходный репозиторий `garryk3/flutter-uikit`), поэтому в приложении наружу доступны только её обёртки.
 # Гейт — `dart analyze lib --fatal-infos` (каталог-таргет): на Dart 3.14
 # плагин-диагностики стабильно отдаются только при каталоге-таргете
 # (dart-lang/sdk#64208); `flutter analyze` диагностику плагина не показывает.
 #
 # Точки, где сырые виджеты разрешены (подавление `// ignore_for_file: type=lint`):
 #   lib/app/theme/**        — app-специфичные токены (brand/splash/theme mode);
+#   lib/core/presentation/app_period_field.dart — доменное поле периода (LocalDate/DateRange)
+#                             с сырым shadcn Clickable;
 #   test/**, integration_test/** — тестовые фикстуры.
 # В любом другом файле `lib/` подавление запрещено (CI-шаг «Guard uikit exemptions»).
 plugins:

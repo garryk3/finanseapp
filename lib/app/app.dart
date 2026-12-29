@@ -4,7 +4,7 @@ import 'package:finanseapp/app/router.dart';
 import 'package:finanseapp/app/theme/app_theme_mode.dart';
 import 'package:finanseapp/app/theme/brand_theme.dart';
 import 'package:finanseapp/app/uikit_strings.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';

@@ -1,5 +1,5 @@
 import 'package:finanseapp/app/routes.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/notifications/domain/notification_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';

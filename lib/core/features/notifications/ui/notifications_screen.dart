@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/notifications/domain/notification.dart';
 import 'package:finanseapp/core/features/notifications/ui/notifications_view_model.dart';

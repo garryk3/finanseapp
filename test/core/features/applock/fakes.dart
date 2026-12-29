@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'dart:async';
 
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import 'package:finanseapp/core/features/applock/data/biometric_gateway.dart';

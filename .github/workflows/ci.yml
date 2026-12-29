@@ -59,20 +59,22 @@ jobs:
 
       - name: Guard uikit exemptions
         # `// ignore_for_file: type=lint` — это же и лазейка в обход запрета.
-        # Дизайн-система вынесена в пакет flutter_uikit, поэтому в приложении
-        # подавление разрешено только в `lib/app/theme/**` (app-специфичные токены);
+        # Дизайн-система вынесена в пакет glfuikit, поэтому в приложении
+        # подавление разрешено только в `lib/app/theme/**` (app-специфичные токены)
+        # и `lib/core/presentation/app_period_field.dart` (доменное поле периода
+        # с сырым shadcn Clickable);
         # generated-файлы (*.g.dart, l10n) исключены так же, как в analysis_options.
         run: |
-          violations=$(git grep -n "ignore_for_file:.*type=lint" -- lib ':!lib/app/theme' ':!*.g.dart' ':!*.freezed.dart' ':!*.mocks.dart' ':!lib/l10n' || true)
+          violations=$(git grep -n "ignore_for_file:.*type=lint" -- lib ':!lib/app/theme' ':!lib/core/presentation/app_period_field.dart' ':!*.g.dart' ':!*.freezed.dart' ':!*.mocks.dart' ':!lib/l10n' || true)
           if [ -n "$violations" ]; then
             echo "$violations"
-            echo "::error::Подавление '// ignore_for_file: type=lint' разрешено только в lib/app/theme/**"
+            echo "::error::Подавление '// ignore_for_file: type=lint' разрешено только в lib/app/theme/** и lib/core/presentation/app_period_field.dart"
             exit 1
           fi
 
       - name: Guard raw interactive widgets
         # Этап 56 / 31.2: сырые интерактивные M3-виджеты/функции вне дизайн-системы
-        # запрещены — обязательны обёртки пакета flutter_uikit (AppDialog, AppButton,
+        # запрещены — обязательны обёртки пакета glfuikit (AppDialog, AppButton,
         # AppListTile, …). Разрешённые зоны в приложении: lib/app/theme/** (токены),
         # test/**, integration_test/**; generated-файлы (*.g.dart, l10n) исключены всегда.
         # Список идентификаторов сопровождается здесь же (word-boundary \b).
@@ -81,7 +83,7 @@ jobs:
           violations=$(git grep -nE "$pattern" -- lib ':!lib/app/theme' ':!*.g.dart' ':!*.freezed.dart' ':!*.mocks.dart' ':!lib/l10n' || true)
           if [ -n "$violations" ]; then
             echo "$violations"
-            echo "::error::Сырые интерактивные M3-виджеты вне пакета flutter_uikit запрещены — используйте обёртки flutter_uikit"
+            echo "::error::Сырые интерактивные M3-виджеты вне пакета glfuikit запрещены — используйте обёртки glfuikit"
             exit 1
           fi
 

@@ -1,5 +1,5 @@
 ---
-description: Дизайн-ревьюер UI — оценивает экраны и редизайн по протоколу impeccable (critique + audit.native) и конвенциям репо (DESIGN.md, shadcn_flutter/ShadcnApp, пакет flutter_uikit, токены темы, restrict_raw_flutter), выносит вердикт APPROVE / APPROVE WITH FIXES / REDESIGN REQUIRED. Запускать один раз на релиз, в релизной ветке release/<version> (при UI-изменениях), до слияния в main.
+description: Дизайн-ревьюер UI — оценивает экраны и редизайн по протоколу impeccable (critique + audit.native) и конвенциям репо (DESIGN.md, shadcn_flutter/ShadcnApp, пакет glfuikit, токены темы, restrict_raw_flutter), выносит вердикт APPROVE / APPROVE WITH FIXES / REDESIGN REQUIRED. Запускать один раз на релиз, в релизной ветке release/<version> (при UI-изменениях), до слияния в main.
 mode: subagent
 temperature: 0.2
 permission:
@@ -36,7 +36,7 @@ permission:
 **Платформенный ориентир и границы скилла:**
 - Читайте только **`reference/audit.native.md`** и **`reference/android.md`** (плюс точечно `docs/design/*.md` и `DESIGN.md`, если нужна деталь контракта).
 - **Не открывайте** `critique.md`, `craft-floor.md`, `audit.md` и веб-разделы impeccable: там браузерный live-server/детектор/оверлеи, `65–75ch`, hover, custom scrollbars, `$impeccable`-команды и запись снапшотов `.impeccable/` — к Flutter-приложению это неприменимо.
-- **Material-специфика из `android.md` к проекту не применяется** (Dynamic Color, tonal elevation, Material motion, Roboto, обязательные M3-компоненты): визуальная система — `shadcn_flutter` + `DESIGN.md` + пакет `flutter_uikit`. Из `android.md` берём платформенные принципы: системный Back, window/IME insets, touch targets, снижение анимаций, emulator-скриншоты. Material-специфику в находки не пишите.
+- **Material-специфика из `android.md` к проекту не применяется** (Dynamic Color, tonal elevation, Material motion, Roboto, обязательные M3-компоненты): визуальная система — `shadcn_flutter` + `DESIGN.md` + пакет `glfuikit`. Из `android.md` берём платформенные принципы: системный Back, window/IME insets, touch targets, снижение анимаций, emulator-скриншоты. Material-специфику в находки не пишите.
 
 **Шаг 0:** прочитайте `docs/REPO_CONTEXT.md` и `DESIGN.md` (корень) — дизайн-система проекта, главный ориентир ревью. Если родитель уже передал выжимку/дифф в промпте, достаточно прочитать нужные разделы `DESIGN.md`, не перечитывая всё целиком. Задача ревью — по имени ветки (`task/NN.NN-…`) или запросу родителя.
 
@@ -54,10 +54,10 @@ permission:
 
 **Ось B — техаудит («что ломается в реализации»):**
 1. **A11y** — тап-таргеты ≥48dp + gaps ≥8dp, поддержка text scaling (переполнения при 1.3), `semanticLabel`/tooltip у иконок и icon-only действий, контраст через роли темы (≥4.5:1 текст, ≥3:1 крупный/UI).
-2. **Theming** — ни одного хардкода цвета/размера/радиуса вне пакета `flutter_uikit`/`lib/app/theme`; сырые виджеты вне пакета (`restrict_raw_flutter`).
+2. **Theming** — ни одного хардкода цвета/размера/радиуса вне пакета `glfuikit`/`lib/app/theme`; сырые виджеты вне пакета (`restrict_raw_flutter`).
 3. **Responsive/robust** — overflow'ы при 320dp и 1.3, safe areas/system insets, длинные русские строки, тёмная тема.
 4. **Перф UI** — тяжёлые вычисления в `build()`, списки не через `builder` там, где данных много, лишние rebuild-циклы.
-5. **Консистентность с uikit** — новый UI собран из компонентов `flutter_uikit` (`package:flutter_uikit/flutter_uikit.dart`), паттерны единообразны между экранами.
+5. **Консистентность с uikit** — новый UI собран из компонентов `glfuikit` (`package:glfuikit/glfuikit.dart`), паттерны единообразны между экранами.
 
 **Mobile-обязательное (проверять всегда; не дублирует ось B, это минимум для mobile-финансового UI):**
 - **Motion / Reduce animations** — при `MediaQuery.disableAnimations`/Remove animations нет бесконечных декоративных анимаций; skeleton не читается TalkBack как текст (`DESIGN.md` §8, `foundations.md`).

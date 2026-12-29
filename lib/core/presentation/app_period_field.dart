@@ -6,7 +6,7 @@ import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:glfuikit/glfuikit.dart';
 
 /// Какой пресет выбран в диалоге периода (22.80): экранам с пресетами
 /// важно отличить «Всё время»/«Месяц»/«Год» от произвольного диапазона,

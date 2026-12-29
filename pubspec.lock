@@ -445,15 +445,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_uikit:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: "v0.1.0"
-      resolved-ref: "6bf4feaa237987f7294483bc7b792577712e548b"
-      url: "https://github.com/garryk3/flutter-uikit.git"
-    source: git
-    version: "0.1.0"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
@@ -472,6 +463,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.0"
+  glfuikit:
+    dependency: "direct main"
+    description:
+      name: glfuikit
+      sha256: "7d33f6e6a3b3f95f657fb757ad6808db5ca04cdee13a2a19f4eb183905ff9864"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.0"
   glob:
     dependency: transitive
     description:
