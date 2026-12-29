@@ -9,7 +9,7 @@
 
 - **Git root = Flutter package root** (`pubspec.yaml`, `lib/`, `test/`, `integration_test/`). Все `flutter`/`dart` команды — из корня.
 - Трекеры: `PLAN.md` (живой план), `PLAN_ARCHIVE.md` (архив этапов), `TASKS.md` (ящик пользователя), `TEST_PLAN.md` (накопительный тест-план, ведёт `android-tester`).
-- Дизайн-система — внешний пакет `glfuikit` (`package:glfuikit/glfuikit.dart`, pub.dev `glfuikit 0.2.0`, исходный репозиторий `garryk3/flutter-uikit`); `lib/app/theme/` содержит только app-специфичные токены (`AppBrandTheme.seedColor`, `AppSplashTheme`, `appThemeModeOf`).
+- Дизайн-система — внешний пакет `glfuikit` (`package:glfuikit/glfuikit.dart`, pub.dev `glfuikit 0.3.1`, исходный репозиторий `garryk3/flutter-uikit`); `lib/app/theme/` содержит только app-специфичные токены (`AppBrandTheme.seedColor`, `AppSplashTheme`, `appThemeModeOf`).
 - `.agents/`: `rules/FLUTTER.md` (стиль/state), `skills/` (скиллы), `agents/` (субагенты). `rules/FLUTTER.md` соблюдать: native-first state (signals, `ChangeNotifier`, `ValueNotifier`), **без Riverpod/Bloc/GetX**, MVVM, manual DI.
 
 ## Как читать PLAN.md
@@ -28,7 +28,7 @@ flutter build apk --release
 ```
 
 - Single test: `flutter test test/<path>_test.dart`. e2e (`integration_test/`) в CI не прогоняются — локально `flutter test integration_test -d linux` (долго на холодном прогоне; подробности — детали).
-- Stack: Flutter/Dart stable (без пина), `drift`, `signals`/`signals_flutter`, `go_router`, `fl_chart`, `flutter_localizations`, UI-ядро `shadcn_flutter` (`ShadcnApp`), виджеты и тема — из пакета `glfuikit` (pub-зависимость `glfuikit: ^0.2.0` с pub.dev). Окружение и подводные камни — `docs/AGENTS_DETAILS.md`.
+- Stack: Flutter/Dart stable (без пина), `drift`, `signals`/`signals_flutter`, `go_router`, `fl_chart`, `flutter_localizations`, UI-ядро `shadcn_flutter` (`ShadcnApp`), виджеты и тема — из пакета `glfuikit` (pub-зависимость `glfuikit: ^0.3.1` с pub.dev). Окружение и подводные камни — `docs/AGENTS_DETAILS.md`.
 
 ## Workflow & conventions
 

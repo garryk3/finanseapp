@@ -1,6 +1,6 @@
 # glfuikit — контракты компонентов
 
-> Копия контрактов пакета `glfuikit` 0.2.0 (pub.dev, исходный репозиторий
+> Копия контрактов пакета `glfuikit` 0.3.1 (pub.dev, исходный репозиторий
 > `garryk3/flutter-uikit`, `doc/`). Реализация компонентов находится в пакете
 > (`package:glfuikit/glfuikit.dart`), а не в `lib/` FinanseApp. App-специфичные
 > токены — в `lib/app/theme/`.

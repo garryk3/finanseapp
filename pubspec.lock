@@ -467,10 +467,10 @@ packages:
     dependency: "direct main"
     description:
       name: glfuikit
-      sha256: "7d33f6e6a3b3f95f657fb757ad6808db5ca04cdee13a2a19f4eb183905ff9864"
+      sha256: "479115330d6aa6868cef33ac98452199c7f916938f4566da0aab59d51c95770f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.0"
+    version: "0.3.1"
   glob:
     dependency: transitive
     description:
