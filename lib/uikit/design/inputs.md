@@ -146,11 +146,11 @@ Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвра
 
 Generic select — композиция поверх shadcn `Select` (`AppSelectControl`: триггер,
 попап `SelectItemButton` без `follow` — трекинг якоря ломает `pumpAndSettle` в тестах;
-адаптивная конверсия в mobile-шторку `DrawerConfiguration` включается только
-при наличии `DrawerOverlay` в дереве: у `RawDialogRoute` его нет, поэтому в модалке
-«Все фильтры» на Android выбор падал с assertion — внутри диалога попап идёт
-anchored-слоем поверх диалога (тап вне закрывает только попап, значение
-применяется сразу), вне диалога мобильный drawer и закрытие по BACK сохранены (24.4);
+адаптивная конверсия в mobile-шторку `DrawerConfiguration` отключена
+(`adaptiveOverlay: false`): на всех платформах и в любом контексте, вне и внутри
+диалога, селект открывается anchored-попапом у поля (тап вне закрывает только попап,
+значение применяется сразу; у `RawDialogRoute` нет `DrawerOverlay`, и раньше в модалке
+на Android адаптивный drawer падал с assertion — 24.4);
 `showAppSelectSheet` помечен `@Deprecated`, шторка — только совместимость).
 Generic value сравнивается по equality; отсутствие value среди items — assert в debug
 и безопасный hint, не crash в production. `AppSelectItem.colorKey` (hex `#RRGGBB`

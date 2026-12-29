@@ -1,5 +1,6 @@
 // ignore_for_file: type=lint
 // Тестовая фикстура: raw Material-виджеты разрешены (зона test/**, CI-гард проверяет только lib/).
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -299,6 +300,34 @@ void main() {
       // дефолтного потолка пакета (240dp).
       expect(tester.getSize(find.byType(ListView)).height, lessThan(200));
     });
+
+    testWidgets(
+      'Android вне диалога: AppSelect открывается попапом у поля, а не drawer',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await tester.pumpWidget(
+          testApp(
+            AppSelect<String>(
+              label: 'Категория',
+              value: 'a',
+              items: const [
+                AppSelectItem(value: 'a', label: 'A'),
+                AppSelectItem(value: 'b', label: 'B'),
+              ],
+              onChanged: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('A'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('B'), findsOneWidget);
+        expect(find.byType(shadcn.PopoverOverlayWidget), findsOneWidget);
+        expect(find.byType(shadcn.DrawerWrapper), findsNothing);
+      },
+    );
 
     testWidgets('nullable-селект: выбор пункта null («Все») доходит (22.62)', (
       tester,
