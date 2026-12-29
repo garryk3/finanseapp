@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:math' as math;
 
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/splash_theme.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -91,9 +91,9 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.splashOverlayStyle,
+      value: AppSplashTheme.overlayStyle,
       child: ColoredBox(
-        color: AppTheme.splashBackground,
+        color: AppSplashTheme.background,
         child: Center(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -216,8 +216,8 @@ class _EdgeFade extends StatelessWidget {
           begin: begin,
           end: Alignment(-begin.x, -begin.y),
           colors: const [
-            AppTheme.splashBackground,
-            AppTheme.splashBackgroundTransparent,
+            AppSplashTheme.background,
+            AppSplashTheme.backgroundTransparent,
           ],
         ),
       ),

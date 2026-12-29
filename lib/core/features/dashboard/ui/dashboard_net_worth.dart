@@ -1,9 +1,4 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
-import 'package:finanseapp/uikit/app_money_text.dart';
-import 'package:finanseapp/uikit/app_money_visibility.dart';
-import 'package:finanseapp/uikit/app_summary_card.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Одна строка разбивки чистого капитала (label + уже отформатированная сумма).

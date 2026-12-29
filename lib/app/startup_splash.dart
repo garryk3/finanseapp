@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/splash_screen.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:finanseapp/app/theme/app_theme_mode.dart';
+import 'package:finanseapp/app/theme/brand_theme.dart';
+import 'package:finanseapp/app/theme/splash_theme.dart';
+import 'package:finanseapp/app/uikit_strings.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_spinner.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -185,7 +185,7 @@ class _StartupSplashState extends State<StartupSplash>
       alignment: Alignment.topLeft,
       children: [
         // Непрозрачная база: под фейдом не проступает фон окна (light).
-        const ColoredBox(color: AppTheme.splashBackground),
+        const ColoredBox(color: AppSplashTheme.background),
         if (showSplash)
           _splashApp(
             _done
@@ -215,10 +215,13 @@ class _StartupSplashState extends State<StartupSplash>
     valueListenable: _themePreference,
     builder: (context, preference, _) => shadcn.ShadcnApp(
       debugShowCheckedModeBanner: false,
-      theme: AppShadcnTheme.light(),
-      darkTheme: AppShadcnTheme.dark(),
-      themeMode: AppShadcnTheme.themeModeOf(preference),
-      localizationsDelegates: const [AppLocalizations.delegate],
+      theme: AppShadcnTheme.light(seedColor: AppBrandTheme.seedColor),
+      darkTheme: AppShadcnTheme.dark(seedColor: AppBrandTheme.seedColor),
+      themeMode: appThemeModeOf(preference),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        AppUIKitStringsDelegate(),
+      ],
       supportedLocales: const [Locale('ru')],
       home: home,
     ),
@@ -234,22 +237,22 @@ class StartupLoadingScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = AppTheme.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.splashOverlayStyle,
+      value: AppSplashTheme.overlayStyle,
       child: ColoredBox(
-        color: AppTheme.splashBackground,
+        color: AppSplashTheme.background,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               AppSpinner(
                 semanticLabel: l10n.commonLoading,
-                color: AppTheme.splashForeground,
+                color: AppSplashTheme.foreground,
               ),
               const SizedBox(height: AppSpacing.md),
               AppText(
                 l10n.appTitle,
                 style: tokens.textTheme.headlineMedium.copyWith(
-                  color: AppTheme.splashForeground,
+                  color: AppSplashTheme.foreground,
                 ),
               ),
             ],

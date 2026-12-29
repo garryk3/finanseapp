@@ -1,13 +1,8 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/goals/domain/financial_goal.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_equal_height_row.dart';
-import 'package:finanseapp/uikit/app_goal_card.dart';
-import 'package:finanseapp/uikit/app_section.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 
 /// Блок целей на главной: до трёх карточек и переходы (10.1).

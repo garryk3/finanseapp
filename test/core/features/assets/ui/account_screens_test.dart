@@ -21,15 +21,10 @@ import 'package:finanseapp/core/features/settings/domain/settings_repository.dar
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction.dart';
 import 'package:finanseapp/core/features/transactions/domain/asset_transaction_repository.dart';
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
-import 'package:finanseapp/uikit/app_breadcrumbs.dart';
-import 'package:finanseapp/uikit/app_line_chart.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:go_router/go_router.dart';
-import 'package:finanseapp/uikit/app_button.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

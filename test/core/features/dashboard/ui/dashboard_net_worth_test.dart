@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _parts = [

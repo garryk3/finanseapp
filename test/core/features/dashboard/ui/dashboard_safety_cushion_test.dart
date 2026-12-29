@@ -1,23 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/dashboard/logic/safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_amount_blur.dart';
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_icon_button.dart';
-import 'package:finanseapp/uikit/app_icon.dart';
-import 'package:finanseapp/uikit/app_money_visibility.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:finanseapp/uikit/app_section.dart';
 
 SafetyCushion _cushion({
   required int months,

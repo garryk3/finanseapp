@@ -15,7 +15,7 @@
 - UI-ядро `shadcn_flutter` (`ShadcnApp.router`, пресет Zinc + бренд-токен primary); светлая и тёмная темы, M3-имена ролей сохранены только как совместимость токенов.
 - `video_player` — только видео-заставка холодного старта (`assets/video/finsplash.mp4`,
   muted, ≤2.5 с, Android only); на Linux подменяется статичным/пропускается.
-- UI только через `lib/uikit/`; analyzer guard `restrict_raw_flutter` обязателен.
+- Дизайн-система — пакет `flutter_uikit` (публичный `garryk3/flutter-uikit`, тег `v0.1.0`, `package:flutter_uikit/flutter_uikit.dart`); app-специфичные токены — `lib/app/theme/` (`AppBrandTheme`, `AppSplashTheme`, `appThemeModeOf`). Analyzer guard `restrict_raw_flutter` обязателен.
 - Offline-first; сеть нужна для точных курсов ЦБ РФ и ручной проверки GitHub Updates.
 - Защита доступа (12.5): `local_auth` (биометрия, graceful fallback на PIN),
   `flutter_secure_storage` (хэш PIN и флаги вне БД — backup их не переносит),
@@ -39,8 +39,8 @@
 - `architecture/data_schema.md` — Drift v1, constraints, indexes и DB-транзакции.
 - `architecture/navigation_and_screens.md` — routes, экраны, prefill и состояния.
 - `architecture/backup_and_updates.md` — SQLite export/import, rollback, SAF, GitHub Releases.
-- `../lib/uikit/design/README.md` — контракты всех UI-компонентов.
-- `../DESIGN.md` — визуальная система.
+- `design/README.md` — контракты компонентов пакета `flutter_uikit` (копия `doc/` пакета).
+- `../DESIGN.md` — визуальная система FinanseApp.
 
 ## Ключевые решения
 

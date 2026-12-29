@@ -11,6 +11,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_uikit:
+    git:
+      url: https://github.com/garryk3/flutter-uikit.git
+      ref: v0.1.0
 
   # Пакет 0.0.x: ломающие релизы выходят в патчах, поэтому пиним минор
   # (^0.0.55 не уйдёт в 0.0.56+) и обновляем осознанно в рамках этапа 22.

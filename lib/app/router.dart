@@ -104,7 +104,7 @@ import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dart';
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

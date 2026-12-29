@@ -445,6 +445,15 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_uikit:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: "v0.1.0"
+      resolved-ref: "6bf4feaa237987f7294483bc7b792577712e548b"
+      url: "https://github.com/garryk3/flutter-uikit.git"
+    source: git
+    version: "0.1.0"
   flutter_web_plugins:
     dependency: transitive
     description: flutter

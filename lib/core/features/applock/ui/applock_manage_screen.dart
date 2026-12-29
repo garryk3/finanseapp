@@ -1,17 +1,10 @@
 import 'dart:async';
 
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_settings_view_model.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_dots.dart';
 import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_box.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_list_view.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
-import 'package:finanseapp/uikit/app_switch.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 

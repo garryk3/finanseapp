@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
@@ -23,10 +22,7 @@ import 'package:finanseapp/core/features/categories/domain/category_repository.d
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_summary_card.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

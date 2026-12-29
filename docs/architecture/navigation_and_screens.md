@@ -104,7 +104,7 @@ stack trace и сырое исключение пользователю не в�
 
 1. Первый кадр Flutter — `SplashScreen` с `VideoPlayerController.asset`
    (`assets/video/finsplash.mp4`, звук 0, без цикла): центральный квадрат 1:1
-   исходника 16:9 на фоне `AppTheme.splashBackground`; до готовности видео виден
+   исходника 16:9 на фоне `AppSplashTheme.background`; до готовности видео виден
    постер `assets/video/finsplash_poster.png` (первый кадр), при
    `MediaQuery.disableAnimations` — только постер, ошибка инициализации —
    постер без видео; края растворяются в фоне градиентными шторками.

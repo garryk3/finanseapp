@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -18,17 +18,6 @@ import 'package:finanseapp/core/features/recurring/logic/recurring_schedule.dart
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_chip.dart';
-import 'package:finanseapp/uikit/app_icon.dart';
-import 'package:finanseapp/uikit/app_list_tile.dart';
-import 'package:finanseapp/uikit/app_money_text.dart';
-import 'package:finanseapp/uikit/app_section.dart';
-import 'package:finanseapp/uikit/app_spinner.dart';
-import 'package:finanseapp/uikit/app_text.dart';
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

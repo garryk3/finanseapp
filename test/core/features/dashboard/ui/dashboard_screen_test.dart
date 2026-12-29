@@ -39,7 +39,7 @@ import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operation
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_tax_estimate.dart';
-import 'package:finanseapp/uikit/app_refresh_indicator.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_view_model.dart';
@@ -53,24 +53,8 @@ import 'package:finanseapp/core/features/transactions/domain/asset_transaction_r
 import 'package:finanseapp/core/features/transactions/domain/transaction_filter.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_amount_blur.dart';
-import 'package:finanseapp/uikit/app_cashflow_chart.dart';
-import 'package:finanseapp/uikit/app_cashflow_summary.dart';
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
-import 'package:finanseapp/uikit/app_floating_action_button.dart';
-import 'package:finanseapp/uikit/app_goal_card.dart';
-import 'package:finanseapp/uikit/app_icon_button.dart';
-import 'package:finanseapp/uikit/app_ink_well.dart';
-import 'package:finanseapp/uikit/app_section.dart';
-import 'package:finanseapp/uikit/app_money_visibility.dart';
-import 'package:finanseapp/uikit/app_text.dart';
-import 'package:finanseapp/uikit/app_warning_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

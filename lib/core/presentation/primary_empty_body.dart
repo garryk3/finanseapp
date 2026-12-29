@@ -1,10 +1,6 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_empty_state.dart';
-import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_skeleton.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:flutter/widgets.dart';
 
 /// Единое отображение loading/data/error для root-экранов shell.

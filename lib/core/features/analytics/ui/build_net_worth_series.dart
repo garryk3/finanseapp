@@ -2,8 +2,7 @@ import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/money_math.dart';
 import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart';
-import 'package:finanseapp/app/theme/chart_series_colors.dart';
-import 'package:finanseapp/uikit/app_chart_data.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 
 /// Направление серии для доступного summary.
 enum NetWorthTrend { up, down, flat }

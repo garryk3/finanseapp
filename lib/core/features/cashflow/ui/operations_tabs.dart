@@ -1,5 +1,5 @@
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Переключатель вкладок журнала операций (`/operations?tab=`).

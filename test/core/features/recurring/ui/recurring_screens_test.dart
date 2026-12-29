@@ -19,12 +19,8 @@ import 'package:finanseapp/core/features/recurring/ui/recurring_rules_screen.dar
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_section.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rules_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_list_tile.dart';
-import 'package:finanseapp/uikit/app_list_view.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 import '../../../database/database_fixtures.dart';

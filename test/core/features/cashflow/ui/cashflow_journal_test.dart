@@ -22,20 +22,10 @@ import 'package:finanseapp/core/features/categories/domain/category.dart';
 import 'package:finanseapp/core/features/categories/domain/category_repository.dart';
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_cashflow_summary.dart';
-import 'package:finanseapp/uikit/app_chip.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
-import 'package:finanseapp/uikit/app_filter_field.dart';
-import 'package:finanseapp/uikit/app_operation_list_tile.dart';
-import 'package:finanseapp/uikit/app_period_field.dart';
-import 'package:finanseapp/uikit/app_search_field.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
-import 'package:finanseapp/uikit/app_select.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
+import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

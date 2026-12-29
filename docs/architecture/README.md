@@ -13,7 +13,7 @@
 6. `data_schema.md` — Drift-схема, ревизии, индексы и транзакции записи.
 7. `navigation_and_screens.md` — routes, экраны, поля и состояния.
 8. `backup_and_updates.md` — безопасный import/export БД, SAF, restart и GitHub Updates.
-9. `../uikit/design/` через `lib/uikit/design/README.md` — контракты UI.
+9. `../design/README.md` — контракты UI-компонентов (пакет `flutter_uikit`).
 10. Своя секция `PLAN.md` — TDD-шаги, файлы, проверки и Definition of Done.
 
 ## Канонические решения
@@ -33,8 +33,8 @@
 Разрешено:
 
 ```text
-app → features.ui + core.di + uikit + l10n
-features.*.ui → собственный domain/logic + общие domain/presentation + uikit
+app → features.ui + core.di + flutter_uikit + l10n
+features.*.ui → собственный domain/logic + общие domain/presentation + flutter_uikit
 features.*.logic → domain + interfaces других features через domain
 features.*.data → собственный domain + core.database + внешние пакеты
 core.database → converters + tables + daos

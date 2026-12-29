@@ -1,6 +1,5 @@
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/features/audit/ui/audit_view_model.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/categories/domain/category.dart';
@@ -8,14 +7,6 @@ import 'package:finanseapp/core/features/transactions/domain/asset_transaction.d
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_empty_state.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
-import 'package:finanseapp/uikit/app_list_view.dart';
-import 'package:finanseapp/uikit/app_operation_list_tile.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_scroll_aware_header.dart';
-import 'package:finanseapp/uikit/app_spinner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

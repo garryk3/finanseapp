@@ -2,7 +2,7 @@
 
 Единый визуальный контракт Android/Linux Flutter-приложения на дизайн-системе
 shadcn_flutter (ядро `ShadcnApp`), русская локаль.
-Исполнимые API и тесты компонентов находятся в `lib/uikit/design/`. Продуктовый контекст —
+Исполнимые API и тесты компонентов — в пакете `flutter_uikit` (`garryk3/flutter-uikit`, локальная копия контрактов — `docs/design/`). Продуктовый контекст —
 `PRODUCT.md`.
 
 ## 1. Визуальные принципы
@@ -23,11 +23,11 @@ shadcn_flutter (ядро `ShadcnApp`), русская локаль.
 ## 2. Цветовая система
 
 Provisional seed `#2E7D32` сохраняется до отдельного решения владельца; единственный
-brand literal — `AppTheme.seedColor` в `lib/app/theme/app_theme.dart`. Light/dark темы —
-пресеты Zinc пакета shadcn (`lightZinc`/`darkZinc` в `AppShadcnTheme`) с
-`primary` = seed. Роли приложения (`AppColorScheme`, M3-имена): нейтрали берутся из
-shadcn `ColorScheme`, акценты (primary/secondary/tertiary/error и контейнеры) —
-утверждённая палитра приложения в `lib/app/theme/app_color_scheme.dart`; полную палитру
+brand literal — `AppBrandTheme.seedColor` в `lib/app/theme/brand_theme.dart`. Light/dark темы —
+пресеты Zinc пакета shadcn (`AppShadcnTheme.light/dark(seedColor: AppBrandTheme.seedColor)`
+из пакета `flutter_uikit`) с `primary` = seed. Роли приложения (`AppColorScheme`, M3-имена):
+нейтрали берутся из shadcn `ColorScheme`, акценты (primary/secondary/tertiary/error и
+контейнеры) — в теме пакета `flutter_uikit` (`app_color_scheme.dart`); полную палитру
 не угадывать и не копировать вручную.
 
 Semantic mapping:
@@ -43,12 +43,12 @@ Semantic mapping:
 
 `noReleases`, недоступный курс, отрицательный баланс в аналитике и обычный расход не являются
 destructive и не окрашиваются error. Контраст текст ≥4.5:1, крупный текст/UI ≥3:1;
-проверяется на вычисленных light/dark roles. См. `uikit/design/foundations.md`.
+проверяется на вычисленных light/dark roles. См. `docs/design/foundations.md`.
 
 Пользовательский цвет сущности (категория, банк, брокер) хранится в `colorKey`
 как hex `#RRGGBB`; legacy allowlist-ключи (`primary|secondary|tertiary|
 surfaceContainerHighest`) сохранены. Единый резолвер — `resolveEntityColor`
-(`lib/uikit/app_entity_color.dart`), неизвестный/пустой ключ даёт нейтральный
+(`package:flutter_uikit/flutter_uikit.dart`), неизвестный/пустой ключ даёт нейтральный
 `onSurfaceVariant`. Цвет применяется к иконке/точке сущности (списки, селекты,
 тайлы операций и активов, аналитика, детали) и не заменяет смысл: направление и
 тон суммы остаются знак+подпись+`AppMoneyTone`, архив/удалённое приглушается
@@ -232,7 +232,7 @@ Empty/single/zero range обрабатываются без бесконечны
 - Использованы существующие UIKit contracts; новый primitive добавлен через отдельный
   контракт и тест, а не скопирован локально.
 - Нет сырых виджетов дизайн-систем (`package:flutter/`, `package:shadcn_flutter/`)
-  вне `lib/uikit` и theme-зон, нет hex/gradient/glass в feature UI, нет
+  вне пакета `flutter_uikit` и `lib/app/theme`, нет hex/gradient/glass в feature UI, нет
   error-color для обычного расхода.
 - Все states и accessibility matrix из `patterns.md` проверены; design-reviewer получил
   только diff UI/docs: вердикт не `REDESIGN REQUIRED`, а не закрытые `High` из

@@ -1,7 +1,5 @@
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_dialog.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Выбор действия для используемой категории (BR-CAT-4).

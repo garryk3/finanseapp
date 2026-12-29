@@ -12,14 +12,9 @@ import 'package:finanseapp/core/features/analytics/ui/asset_comparison_screen.da
 import 'package:finanseapp/core/features/analytics/ui/asset_comparison_view_model.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:go_router/go_router.dart';
-import 'package:finanseapp/uikit/app_chart_legend.dart';
-import 'package:finanseapp/uikit/app_checkbox.dart';
-import 'package:finanseapp/uikit/app_select.dart';
-import 'package:finanseapp/uikit/app_line_chart.dart';
-import 'package:finanseapp/uikit/app_period_field.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
+import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_draft.dart';
 import 'package:finanseapp/core/features/assets/domain/asset_repository.dart';
@@ -28,7 +23,6 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_filter.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

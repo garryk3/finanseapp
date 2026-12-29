@@ -4,8 +4,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
@@ -35,22 +34,10 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dar
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_checkbox.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
-import 'package:finanseapp/uikit/app_operation_list_tile.dart';
-import 'package:finanseapp/uikit/app_period_field.dart';
-import 'package:finanseapp/uikit/app_search_field.dart';
-import 'package:finanseapp/uikit/app_segmented_control.dart';
-import 'package:finanseapp/uikit/app_select.dart';
-import 'package:finanseapp/uikit/app_summary_card.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 
 final class FakeAssets implements AssetRepository {
   FakeAssets(this.accounts, {this.delay = Duration.zero});

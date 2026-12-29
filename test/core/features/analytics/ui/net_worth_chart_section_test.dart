@@ -6,7 +6,7 @@ import 'package:finanseapp/core/features/analytics/domain/net_worth_summary.dart
 import 'package:finanseapp/core/features/analytics/ui/net_worth_chart_section.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

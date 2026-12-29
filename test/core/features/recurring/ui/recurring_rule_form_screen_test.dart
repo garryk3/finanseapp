@@ -15,9 +15,8 @@ import 'package:finanseapp/core/features/recurring/logic/recurring_commands.dart
 import 'package:finanseapp/core/features/recurring/ui/recurring_rule_form_screen.dart';
 import 'package:finanseapp/core/features/recurring/ui/recurring_rule_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_spinner.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 const _rub = Currency(

@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/router.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:finanseapp/app/theme/app_theme_mode.dart';
+import 'package:finanseapp/app/theme/brand_theme.dart';
+import 'package:finanseapp/app/uikit_strings.dart';
+import 'package:flutter_uikit/flutter_uikit.dart';
 import 'package:finanseapp/core/di/service_locator.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
@@ -115,9 +118,9 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
     return SignalBuilder(
       builder: (context) => shadcn.ShadcnApp.router(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: AppShadcnTheme.light(),
-        darkTheme: AppShadcnTheme.dark(),
-        themeMode: AppShadcnTheme.themeModeOf(_themePreference.value),
+        theme: AppShadcnTheme.light(seedColor: AppBrandTheme.seedColor),
+        darkTheme: AppShadcnTheme.dark(seedColor: AppBrandTheme.seedColor),
+        themeMode: appThemeModeOf(_themePreference.value),
         routeInformationProvider: _router.routeInformationProvider,
         routeInformationParser: _router.routeInformationParser,
         routerDelegate: _router.routerDelegate,
@@ -137,7 +140,10 @@ class _FinanseAppState extends State<FinanseApp> with WidgetsBindingObserver {
             child: child ?? const SizedBox.shrink(),
           ),
         ),
-        localizationsDelegates: const [AppLocalizations.delegate],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          AppUIKitStringsDelegate(),
+        ],
         locale: const Locale('ru'),
         supportedLocales: const [Locale('ru')],
       ),

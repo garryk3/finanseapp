@@ -420,7 +420,7 @@ fake `CbrExchangeRateClient`, ViewModel-тесты — fake repositories из `m
 - Экран не содержит SQL, HTTP, формулы или маппинг Drift. Такой код переносится в
   `logic`, `domain` или `data` до ревью.
 - Повторяющийся UI сначала остаётся feature widget; перенос в UIKit выполняется после
-  второго реального использования и по контракту из `uikit/design/`.
+  второго реального использования и по контракту из `docs/design/` (пакет `flutter_uikit`).
 - UIKit не принимает `Asset`, `CashflowEntry`, repository или `BuildContext`-dependent
   callback загрузки. Он получает String/num/Decimal presentation values и callbacks.
 - Generated-код не редактируется вручную. Изменения схемы включают `.g.dart` и новый
