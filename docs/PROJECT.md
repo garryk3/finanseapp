@@ -15,7 +15,7 @@
 - UI-ядро `shadcn_flutter` (`ShadcnApp.router`, пресет Zinc + бренд-токен primary); светлая и тёмная темы, M3-имена ролей сохранены только как совместимость токенов.
 - `video_player` — только видео-заставка холодного старта (`assets/video/finsplash.mp4`,
   muted, ≤2.5 с, Android only); на Linux подменяется статичным/пропускается.
-- Дизайн-система — пакет `glfuikit` 0.2.0 (pub.dev, исходный репозиторий `garryk3/flutter-uikit`, `package:glfuikit/glfuikit.dart`); app-специфичные токены — `lib/app/theme/` (`AppBrandTheme`, `AppSplashTheme`, `appThemeModeOf`). Analyzer guard `restrict_raw_flutter` обязателен.
+- Дизайн-система — пакет `glfuikit` 0.3.1 (pub.dev, исходный репозиторий `garryk3/flutter-uikit`, `package:glfuikit/glfuikit.dart`); app-специфичные токены — `lib/app/theme/` (`AppBrandTheme`, `AppSplashTheme`, `appThemeModeOf`). Analyzer guard `restrict_raw_flutter` обязателен.
 - Offline-first; сеть нужна для точных курсов ЦБ РФ и ручной проверки GitHub Updates.
 - Защита доступа (12.5): `local_auth` (биометрия, graceful fallback на PIN),
   `flutter_secure_storage` (хэш PIN и флаги вне БД — backup их не переносит),
