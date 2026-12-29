@@ -289,7 +289,7 @@ class _AppSelectSheetState<T> extends State<_AppSelectSheet<T>> {
 /// поля (`AppSelectField`: заливка, бордер, радиус, padding), попап с
 /// опциональным поиском; disabled-опции видны, но не выбираются.
 /// Сигнатуры специализированных селектов при этом не меняются.
-class AppSelectControl<T> extends StatelessWidget {
+class AppSelectControl<T> extends StatefulWidget {
   const AppSelectControl({
     required this.items,
     required this.value,
@@ -372,158 +372,188 @@ class AppSelectControl<T> extends StatelessWidget {
   }
 
   @override
+  State<AppSelectControl<T>> createState() => _AppSelectControlState<T>();
+}
+
+class _AppSelectControlState<T> extends State<AppSelectControl<T>> {
+  OverlayCompleter<dynamic>? _openCompleter;
+
+  void _handleOpen(OverlayCompleter<dynamic> completer) {
+    if (!mounted) return;
+    setState(() => _openCompleter = completer);
+  }
+
+  void _handleClosed(OverlayCompleter<dynamic> completer) {
+    if (!mounted || !identical(_openCompleter, completer)) return;
+    setState(() => _openCompleter = null);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final scheme = theme.colorScheme;
-    final below = errorText ?? helperText;
+    final below = widget.errorText ?? widget.helperText;
     return AppShadcnLocalTheme(
       // Builder: densityGap нужен из shadcn-темы внутри локального скоупа.
       child: Builder(
         builder: (context) {
           final shadcnTheme = Theme.of(context);
           final densityGap = shadcnTheme.density.baseGap * shadcnTheme.scaling;
-          // 24.4: в модалке (`RawDialogRoute`) нет `DrawerOverlay` — на
-          // Android adaptive-конверсия попапа в drawer падала с assertion.
-          // Вне диалога DrawerOverlay есть (shadcn Scaffold), и мобильный
-          // drawer/BACK-поведение сохраняется; в диалоге — обычный
-          // anchored-попап поверх диалога.
-          final hasDrawerOverlay =
-              DrawerOverlay.maybeFind(context, true) != null ||
-              DrawerOverlay.maybeFindMessenger(context, true) != null;
+          // Единый вид селекта во всех контекстах и на всех платформах:
+          // только anchored-попап у поля. Адаптивная конверсия shadcn в
+          // drawer отключена — иначе на Android селект открывался бы
+          // шторкой вне диалога и попапом внутри диалога (24.4).
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Select<T>(
-                value: value,
-                enabled: enabled,
-                // Триггер не ниже компактной высоты полей 32dp (24.2).
-                constraints: const BoxConstraints(
-                  minHeight: AppSpacing.controlHeight,
-                ),
-                onChanged: enabled
-                    ? (selected) {
-                        // null — легитимный выбор пункта со значением
-                        // null («Все») у nullable-селектов (22.62);
-                        // у не-nullable T (такого пункта нет) null
-                        // означает отмену и не пробрасывается.
-                        if (selected != null ||
-                            items.any((item) => item.value == null)) {
-                          onChanged(selected as T);
+              PopScope(
+                canPop: _openCompleter == null,
+                onPopInvokedWithResult: (didPop, _) {
+                  if (!didPop) _openCompleter?.close();
+                },
+                child: Select<T>(
+                  value: widget.value,
+                  enabled: widget.enabled,
+                  // Триггер не ниже компактной высоты полей 32dp (24.2).
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.controlHeight,
+                  ),
+                  onChanged: widget.enabled
+                      ? (selected) {
+                          // null — легитимный выбор пункта со значением
+                          // null («Все») у nullable-селектов (22.62);
+                          // у не-nullable T (такого пункта нет) null
+                          // означает отмену и не пробрасывается.
+                          if (selected != null ||
+                              widget.items.any((item) => item.value == null)) {
+                            widget.onChanged(selected as T);
+                          }
                         }
-                      }
-                    : null,
-                placeholder: AppText(
-                  placeholder,
-                  style: theme.textTheme.bodyLarge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                // Иконка 16dp: дефолтные 24dp + padding поднимали триггер
-                // выше компактных 32dp (24.2).
-                expandIcon: const Icon(LucideIcons.chevronsUpDown, size: 16),
-                theme: SelectTheme(
-                  // Адаптивная конверсия в drawer — только когда в дереве
-                  // есть DrawerOverlay (24.4): в диалоге её нет, попап
-                  // открывается anchored-слоем поверх диалога.
-                  adaptiveOverlay: hasDrawerOverlay,
-                  // Дефолтная конфигурация попапа Select, но без follow:
-                  // follow тикает каждый кадр за якорем, и на desktop
-                  // `pumpAndSettle` с открытым списком не завершается.
-                  overlayConfiguration: PopoverConfiguration(
-                    follow: false,
-                    offset: Offset(0, densityGap),
-                    alignment: Alignment.topCenter,
-                    widthConstraint: PopoverConstraint.anchorFixedSize,
-                    overlayBarrier: OverlayBarrier(
-                      padding: EdgeInsets.symmetric(vertical: densityGap),
-                      borderRadius: BorderRadius.circular(shadcnTheme.radiusLg),
-                    ),
+                      : null,
+                  placeholder: AppText(
+                    widget.placeholder,
+                    style: theme.textTheme.bodyLarge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  borderRadius: AppRadii.input,
-                  // Padding триггера (24.2); нижняя граница высоты
-                  // 32dp — constraints выше.
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  decoration: (context, states, decoration) {
-                    final base = decoration is BoxDecoration
-                        ? decoration
-                        : const BoxDecoration();
-                    return base.copyWith(
-                      color: scheme.surfaceContainerHighest.withValues(
-                        alpha: 0.4,
-                      ),
-                      border: Border.all(
-                        color: errorText == null
-                            ? scheme.outline
-                            : scheme.error,
-                      ),
-                      borderRadius: AppRadii.input,
-                    );
-                  },
-                ),
-                itemBuilder: (context, itemValue) {
-                  final item = _itemFor(itemValue);
-                  final icon = item == null ? null : triggerIcon?.call(item);
-                  return Row(
-                    children: <Widget>[
-                      if (icon != null) ...<Widget>[
-                        icon,
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                      Expanded(
-                        child: AppText(
-                          item == null
-                              ? '—'
-                              : (triggerLabel?.call(item) ?? item.label),
-                          style: theme.textTheme.bodyLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                  // Иконка 16dp: дефолтные 24dp + padding поднимали триггер
+                  // выше компактных 32dp (24.2).
+                  expandIcon: const Icon(LucideIcons.chevronsUpDown, size: 16),
+                  theme: SelectTheme(
+                    // Всегда anchored-попап: без adaptive-конверсии в шторку
+                    // (единое поведение вне и внутри диалогов на Android).
+                    adaptiveOverlay: false,
+                    // Дефолтная конфигурация попапа Select, но без follow:
+                    // follow тикает каждый кадр за якорем, и на desktop
+                    // `pumpAndSettle` с открытым списком не завершается.
+                    // Обёртка отслеживает открытый попап, чтобы системный
+                    // BACK закрывал именно его (PopScope выше).
+                    overlayConfiguration: _TrackedSelectPopoverConfiguration(
+                      onOpen: _handleOpen,
+                      onClosed: _handleClosed,
+                      follow: false,
+                      offset: Offset(0, densityGap),
+                      alignment: Alignment.topCenter,
+                      widthConstraint: PopoverConstraint.anchorFixedSize,
+                      overlayBarrier: OverlayBarrier(
+                        padding: EdgeInsets.symmetric(vertical: densityGap),
+                        borderRadius: BorderRadius.circular(
+                          shadcnTheme.radiusLg,
                         ),
                       ),
-                    ],
-                  );
-                },
-                popup: SelectPopup<T>.builder(
-                  // shrinkWrap: попап подстраивается под высоту контента —
-                  // при малом числе пунктов нет пустого хвоста до дефолтных
-                  // 240dp (22.35); потолок maxHeight пакета при этом
-                  // сохраняется, длинные списки так же скроллятся.
-                  shrinkWrap: true,
-                  enableSearch: searchable,
-                  searchPlaceholder: AppText(searchLabel, maxLines: 1),
-                  builder: (context, query) {
-                    final normalized = (query ?? '').trim().toLowerCase();
-                    final filtered = normalized.isEmpty
-                        ? items
-                        : items
-                              .where(
-                                (item) =>
-                                    item.label.toLowerCase().contains(
-                                      normalized,
-                                    ) ||
-                                    (item.subtitle?.toLowerCase().contains(
-                                          normalized,
-                                        ) ??
-                                        false),
-                              )
-                              .toList();
-                    return SelectItemList(
+                    ),
+                    borderRadius: AppRadii.input,
+                    // Padding триггера (24.2); нижняя граница высоты
+                    // 32dp — constraints выше.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    decoration: (context, states, decoration) {
+                      final base = decoration is BoxDecoration
+                          ? decoration
+                          : const BoxDecoration();
+                      return base.copyWith(
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: 0.4,
+                        ),
+                        border: Border.all(
+                          color: widget.errorText == null
+                              ? scheme.outline
+                              : scheme.error,
+                        ),
+                        borderRadius: AppRadii.input,
+                      );
+                    },
+                  ),
+                  itemBuilder: (context, itemValue) {
+                    final item = widget._itemFor(itemValue);
+                    final icon = item == null
+                        ? null
+                        : widget.triggerIcon?.call(item);
+                    return Row(
                       children: <Widget>[
-                        for (final item in filtered)
-                          (popupItem ?? _defaultPopupItem)(context, item),
+                        if (icon != null) ...<Widget>[
+                          icon,
+                          const SizedBox(width: AppSpacing.xs),
+                        ],
+                        Expanded(
+                          child: AppText(
+                            item == null
+                                ? '—'
+                                : (widget.triggerLabel?.call(item) ??
+                                      item.label),
+                            style: theme.textTheme.bodyLarge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                     );
                   },
+                  popup: SelectPopup<T>.builder(
+                    // shrinkWrap: попап подстраивается под высоту контента —
+                    // при малом числе пунктов нет пустого хвоста до дефолтных
+                    // 240dp (22.35); потолок maxHeight пакета при этом
+                    // сохраняется, длинные списки так же скроллятся.
+                    shrinkWrap: true,
+                    enableSearch: widget.searchable,
+                    searchPlaceholder: AppText(widget.searchLabel, maxLines: 1),
+                    builder: (context, query) {
+                      final normalized = (query ?? '').trim().toLowerCase();
+                      final filtered = normalized.isEmpty
+                          ? widget.items
+                          : widget.items
+                                .where(
+                                  (item) =>
+                                      item.label.toLowerCase().contains(
+                                        normalized,
+                                      ) ||
+                                      (item.subtitle?.toLowerCase().contains(
+                                            normalized,
+                                          ) ??
+                                          false),
+                                )
+                                .toList();
+                      return SelectItemList(
+                        children: <Widget>[
+                          for (final item in filtered)
+                            (widget.popupItem ?? widget._defaultPopupItem)(
+                              context,
+                              item,
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
               if (below != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.xxs),
                 AppText(
                   below,
-                  style: errorText == null
+                  style: widget.errorText == null
                       ? theme.textTheme.bodySmall
                       : theme.textTheme.bodySmall.copyWith(color: scheme.error),
                 ),
@@ -533,6 +563,31 @@ class AppSelectControl<T> extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+/// Конфигурация попапа селекта, сообщающая владельцу о его открытии и
+/// закрытии: `PopScope` в [AppSelectControl] по BACK закрывает именно попап.
+class _TrackedSelectPopoverConfiguration extends PopoverConfiguration {
+  _TrackedSelectPopoverConfiguration({
+    required this.onOpen,
+    required this.onClosed,
+    required super.alignment,
+    super.follow,
+    super.offset,
+    super.widthConstraint,
+    super.overlayBarrier,
+  });
+
+  final ValueChanged<OverlayCompleter> onOpen;
+  final ValueChanged<OverlayCompleter> onClosed;
+
+  @override
+  OverlayCompleter<T?> show<T>(BuildContext context, WidgetBuilder builder) {
+    final completer = super.show<T>(context, builder);
+    onOpen(completer);
+    completer.future.whenComplete(() => onClosed(completer));
+    return completer;
   }
 }
 

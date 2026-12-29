@@ -91,8 +91,8 @@ void main() {
   testWidgets('онбординг: системный BACK закрывает выбор валюты', (
     tester,
   ) async {
-    // На мобильной платформе попап Select превращается в drawer с
-    // PopScope (BACK сначала закрывает его); в тестовой VM платформа
+    // На мобильной платформе попап Select перехватывает BACK через
+    // PopScope (сначала закрывается попап); в тестовой VM платформа
     // linux, поэтому включаем android явно.
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
