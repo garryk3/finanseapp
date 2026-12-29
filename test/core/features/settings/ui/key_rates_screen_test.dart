@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/features/currencies/domain/cbr_key_rate.dart';

@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
@@ -16,14 +15,8 @@ import 'package:finanseapp/core/features/cashflow/domain/cashflow_repository.dar
 import 'package:finanseapp/core/features/cashflow/logic/cashflow_calculator.dart';
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_cashflow_summary.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
-import 'package:finanseapp/uikit/app_period_field.dart';
-import 'package:finanseapp/uikit/app_metric.dart';
-import 'package:finanseapp/uikit/app_spinner.dart';
-import 'package:finanseapp/uikit/app_section.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 

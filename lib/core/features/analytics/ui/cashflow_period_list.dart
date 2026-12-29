@@ -1,15 +1,9 @@
-import 'package:finanseapp/app/theme/app_semantic_colors.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/features/analytics/domain/cashflow_period_point.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
-import 'package:finanseapp/uikit/app_ink_well.dart';
-import 'package:finanseapp/uikit/app_money_text.dart';
-import 'package:finanseapp/uikit/app_text.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/widgets.dart';
 

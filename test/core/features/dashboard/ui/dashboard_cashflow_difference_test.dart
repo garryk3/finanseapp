@@ -4,14 +4,9 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_amount_blur.dart';
-import 'package:finanseapp/uikit/app_money_text.dart';
-import 'package:finanseapp/uikit/app_money_visibility.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_section.dart';
 
 Money _rubles(int major) => Money(minorUnits: major * 100, currencyCode: 'RUB');
 

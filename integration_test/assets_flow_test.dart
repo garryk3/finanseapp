@@ -1,6 +1,6 @@
 import 'package:finanseapp/core/features/assets/domain/subgroup.dart';
 import 'package:finanseapp/core/features/assets/ui/account_details_screen.dart';
-import 'package:finanseapp/uikit/app_asset_list_tile.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 

@@ -1,5 +1,5 @@
 import 'package:decimal/decimal.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/domain/common/exchange_rate.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -7,9 +7,6 @@ import 'package:finanseapp/core/features/currencies/domain/exchange_rate_reposit
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_screen.dart';
 import 'package:finanseapp/core/features/currencies/ui/exchange_rate_history_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

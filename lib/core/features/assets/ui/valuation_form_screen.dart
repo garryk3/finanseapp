@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
 import 'package:finanseapp/core/domain/common/result.dart';
@@ -10,17 +10,6 @@ import 'package:finanseapp/core/features/assets/ui/valuation_form_view_model.dar
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_amount_field.dart';
-import 'package:finanseapp/uikit/app_breadcrumbs.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_currency_select.dart';
-import 'package:finanseapp/uikit/app_date_picker_field.dart';
-import 'package:finanseapp/uikit/app_error_state.dart';
-import 'package:finanseapp/uikit/app_form_section.dart';
-import 'package:finanseapp/uikit/app_list_view.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_spinner.dart';
-import 'package:finanseapp/uikit/app_text_field.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signals_flutter/signals_flutter.dart';

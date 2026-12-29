@@ -8,9 +8,8 @@ import 'package:finanseapp/core/features/assets/domain/subgroup_repository.dart'
 import 'package:finanseapp/core/features/references/ui/subgroups_screen.dart';
 import 'package:finanseapp/core/features/references/ui/subgroups_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_entity_color.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 /// In-memory repository без Drift-стримов (widget-тест не должен ждать

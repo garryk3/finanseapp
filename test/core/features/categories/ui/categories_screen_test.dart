@@ -11,12 +11,8 @@ import 'package:finanseapp/core/features/categories/ui/categories_view_model.dar
 import 'package:finanseapp/core/features/categories/ui/category_form_screen.dart';
 import 'package:finanseapp/core/features/categories/ui/category_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_entity_color.dart';
-import 'package:finanseapp/uikit/app_floating_action_button.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
 final class FakeCategoryRepository implements CategoryRepository {

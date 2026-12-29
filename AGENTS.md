@@ -9,7 +9,7 @@
 
 - **Git root = Flutter package root** (`pubspec.yaml`, `lib/`, `test/`, `integration_test/`). Все `flutter`/`dart` команды — из корня.
 - Трекеры: `PLAN.md` (живой план), `PLAN_ARCHIVE.md` (архив этапов), `TASKS.md` (ящик пользователя), `TEST_PLAN.md` (накопительный тест-план, ведёт `android-tester`).
-- `lib/uikit/` — единый источник базовых UI-компонентов.
+- Дизайн-система — внешний пакет `glfuikit` (`package:glfuikit/glfuikit.dart`, pub.dev `glfuikit 0.2.0`, исходный репозиторий `garryk3/flutter-uikit`); `lib/app/theme/` содержит только app-специфичные токены (`AppBrandTheme.seedColor`, `AppSplashTheme`, `appThemeModeOf`).
 - `.agents/`: `rules/FLUTTER.md` (стиль/state), `skills/` (скиллы), `agents/` (субагенты). `rules/FLUTTER.md` соблюдать: native-first state (signals, `ChangeNotifier`, `ValueNotifier`), **без Riverpod/Bloc/GetX**, MVVM, manual DI.
 
 ## Как читать PLAN.md
@@ -28,7 +28,7 @@ flutter build apk --release
 ```
 
 - Single test: `flutter test test/<path>_test.dart`. e2e (`integration_test/`) в CI не прогоняются — локально `flutter test integration_test -d linux` (долго на холодном прогоне; подробности — детали).
-- Stack: Flutter/Dart stable (без пина), `drift`, `signals`/`signals_flutter`, `go_router`, `fl_chart`, `flutter_localizations`, UI-ядро `shadcn_flutter` (`ShadcnApp`), виджеты — из `lib/uikit/`. Окружение и подводные камни — `docs/AGENTS_DETAILS.md`.
+- Stack: Flutter/Dart stable (без пина), `drift`, `signals`/`signals_flutter`, `go_router`, `fl_chart`, `flutter_localizations`, UI-ядро `shadcn_flutter` (`ShadcnApp`), виджеты и тема — из пакета `glfuikit` (pub-зависимость `glfuikit: ^0.2.0` с pub.dev). Окружение и подводные камни — `docs/AGENTS_DETAILS.md`.
 
 ## Workflow & conventions
 
@@ -46,5 +46,5 @@ flutter build apk --release
   - **Перед релизом — `plan-review`** (задачи с `[x]`+датой и рабочими планами в `PLAN.md`).
   - **Слияние и публикация — `release-manager`**: `release/<version>` → `main`, версия, тег; **после релиза** сжимает `PLAN.md` (завершённые этапы → `PLAN_ARCHIVE.md`, индекс и нумерация сохраняются).
   - **`android-tester` коротким прогоном** дополняет `TEST_PLAN.md` (только append сценариев) — **пачкой на этап** (перед релизным ревью), не после каждой задачи. Полный QA — по требованию или перед релизом.
-- **UI — только через `lib/uikit/`**: заголовки секций — `AppSectionHeader`/`AppSection`, primary CTA — `AppButton` (без градиентов), карточки/списки — `AppCard`/`AppListTile`. Полный каталог контрактов — `lib/uikit/design/README.md`; правила запрета сырых Material-виджетов (`restrict_raw_flutter`: `Text`→`AppText`, `Scaffold`→`AppScaffold`, `FilledButton`→`AppButton`, `Colors.*`/`Color(...)` вне theme — запрещены и т.д.) — в `analysis_options.yaml` и CI-гейтах; зоны исключения — `lib/uikit/**`, `lib/app/theme/**`, `test/**`, `integration_test/**`.
+- **UI — только через `glfuikit`** (`package:glfuikit/glfuikit.dart`): заголовки секций — `AppSectionHeader`/`AppSection`, primary CTA — `AppButton` (без градиентов), карточки/списки — `AppCard`/`AppListTile`. Полный каталог контрактов — `docs/design/README.md` (копия docs пакета); правила запрета сырых Material-виджетов (`restrict_raw_flutter`: `Text`→`AppText`, `Scaffold`→`AppScaffold`, `FilledButton`→`AppButton`, `Colors.*`/`Color(...)` вне theme — запрещены и т.д.) — в `analysis_options.yaml` и CI-гейтах; зоны исключения — `lib/app/theme/**`, `lib/core/presentation/app_period_field.dart`, `test/**`, `integration_test/**`.
 - Generated-код коммитится (drift, l10n) — команды и тонкости: `docs/AGENTS_DETAILS.md`.

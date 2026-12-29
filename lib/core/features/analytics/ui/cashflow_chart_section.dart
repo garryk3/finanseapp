@@ -1,5 +1,4 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/chart_series_colors.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/domain/common/currency.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
 import 'package:finanseapp/core/domain/common/money.dart';
@@ -8,12 +7,6 @@ import 'package:finanseapp/core/features/analytics/domain/cashflow_period_point.
 import 'package:finanseapp/core/features/cashflow/domain/cashflow_summary.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_cashflow_chart.dart';
-import 'package:finanseapp/uikit/app_cashflow_summary.dart';
-import 'package:finanseapp/uikit/app_chart_data.dart';
-import 'package:finanseapp/uikit/app_chart_frame.dart';
-import 'package:finanseapp/uikit/app_chart_legend.dart';
-import 'package:finanseapp/uikit/app_empty_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 

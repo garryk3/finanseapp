@@ -1,16 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/app/routes.dart';
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_icon.dart';
 import 'package:finanseapp/core/features/assets/ui/account_form_screen.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/more_screen.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_floating_action_button.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

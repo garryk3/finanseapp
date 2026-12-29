@@ -14,14 +14,8 @@ import 'package:finanseapp/core/features/settings/ui/more_view_model.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_screen.dart';
 import 'package:finanseapp/core/features/settings/ui/settings_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
-import 'package:finanseapp/uikit/app_icon.dart';
-import 'package:finanseapp/uikit/app_list_tile.dart';
-import 'package:finanseapp/uikit/app_switch.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:finanseapp/app/theme/app_shadcn_theme.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
 

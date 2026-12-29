@@ -1,8 +1,4 @@
-import 'package:finanseapp/app/theme/app_spacing.dart';
-import 'package:finanseapp/app/theme/app_theme.dart';
-import 'package:finanseapp/uikit/app_card.dart';
-import 'package:finanseapp/uikit/app_divider.dart';
-import 'package:finanseapp/uikit/app_equal_height_row.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Группа информационных блоков Главной (24.13): снаружи — одна карточка

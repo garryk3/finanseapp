@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:finanseapp/app/app.dart';
 import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/core/features/analytics/ui/analytics_screen.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/cashflow/ui/operations_tabs.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
 import 'package:finanseapp/core/features/settings/domain/display_settings_repository.dart';

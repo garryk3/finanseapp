@@ -1,7 +1,4 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
-import 'package:finanseapp/uikit/app_icon.dart';
-import 'package:finanseapp/uikit/app_ink_well.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 

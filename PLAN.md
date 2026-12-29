@@ -62,6 +62,7 @@
 | 28 | Фильтры Операций, мультиселект активов и сравнение активов по TASKS.md | 28.1–28.6 | ✅ | 2026-12-25: все 28.1–28.6 закрыты (`[x]`+дата), PR #234–#239 влиты в `release/0.15.0` (релиз v0.15.0, PR #249) |
 | 29 | Месячные ставки ЦБ с пагинацией, ранняя предзагрузка курсов, лимит налога, чипсы фильтра, диаграммы категорий, тост над баром, перенос ключевых ставок в Справочники, возврат категории из архива и фиксы релизных ревью | 29.1–29.9 | ✅ | 2026-12-25: все 29.1–29.9 закрыты (`[x]`+дата), PR #240–#248 влиты в `release/0.15.0` (релиз v0.15.0, PR #249); полный QA android-tester не проводился (решение владельца) |
 | 30 | Единый вид селектов — anchored-попап | 30.1 | ✅ | 2026-12-29 |
+| 31 | Вынос дизайн-системы в пакет glfuikit | 31.1–31.3 | ✅ | 2026-12-29: все 31.1–31.3 закрыты (`[x]`+дата); пакет переименован в `glfuikit` и опубликован на pub.dev как `glfuikit 0.2.0` (исходный репозиторий `garryk3/flutter-uikit`), FinanseApp на pub-зависимости `glfuikit: ^0.2.0` |
 
 Завершённые этапы 1–29 — `PLAN_ARCHIVE.md`.
 
@@ -81,3 +82,57 @@
 - **DoD:** общий DoD (e2e перед PR не запускались — решение владельца);
   format, analyze-гейты, `flutter test` зелёные.
   Commit: `task/30.1: единый вид селектов — anchored-попап`.
+### 31.1 Вынос дизайн-системы в пакет `glfuikit` — [x] 2026-12-29
+
+- **Суть:** превратить `lib/uikit/` и `lib/app/theme/` в переиспользуемый
+  pub-пакет (переименован в `glfuikit`, опубликован на pub.dev `0.2.0`) в
+  репозитории `/mnt/D/worktrees/flutter-uikit`: тема, компоненты,
+  контракты, тесты, gallery-example и CI. Убрать связность с FinanseApp:
+  локализация через `UIKitStrings` с русскими дефолтами и переопределением,
+  seed/тема параметризуются потребителем, `AppPeriodField` остаётся в
+  приложении из-за доменных `LocalDate`/`DateRange`. Универсальный
+  `AppNavigationBar` входит в пакет и работает только с переданными
+  `IconData`/destinations и callback, без иконок и маршрутов FinanseApp.
+- **Files:** Create: `/mnt/D/worktrees/flutter-uikit/{pubspec.yaml,analysis_options.yaml,README.md,CHANGELOG.md,LICENSE,lib/**,doc/**,test/**,example/**,.github/workflows/ci.yml}`
+  (docs пакета — `doc/` по конвенции pub).
+  Modify: `PLAN.md`.
+- **DoD:** `dart format`/`flutter analyze`/`flutter test` и
+  `dart pub publish --dry-run` в пакете `glfuikit` зелёные (0 warnings, 1 hint
+  про null-safety; репозиторий публичный, публикация `glfuikit 0.2.0` на
+  pub.dev); тесты перенесены из
+  `test/uikit` и `test/app/theme` без потери покрытия (кроме period-field →
+  приложение). `AppNavigationBar` универсален (любые destinations/иконки/
+  callback), есть gallery-example и тест кастомных `selectedIcon`.
+
+### 31.2 Миграция FinanseApp на `glfuikit` — [x] 2026-12-29
+
+- **Суть:** подключить пакет вместо локальных копий `lib/uikit/` и
+  `lib/app/theme/`, перенести app-специфичное (seed/splash, маппинг
+  `AppThemePreference`, `AppPeriodField` с доменными датами, l10n-мост
+  `UIKitStrings` → `AppLocalizations`), заменить импорты и обновить
+  документацию/гейты/CI-исключения.
+- **Files:** Modify: `pubspec.yaml`, `analysis_options.yaml`,
+  `lib/app/{app.dart,startup_splash.dart,splash_screen.dart}`,
+  `lib/l10n/app_ru.arb`, `lib/core/**`, `test/**`, `DESIGN.md`, `AGENTS.md`,
+  `README.md`, `docs/**`, `.github/workflows/ci.yml`, `PLAN.md`.
+  Delete: `lib/uikit/**`, перенесённые `lib/app/theme/*`.
+  Create: `lib/core/presentation/app_period_field.dart`,
+  `lib/app/uikit_strings.dart`, `lib/app/splash_theme.dart`.
+- **DoD:** общий DoD (format, analyze-гейты, `flutter test`, `flutter build apk --release`);
+  `pubspec.yaml` указывает на pub-пакет `glfuikit: ^0.2.0` с pub.dev (исходный
+  репозиторий `garryk3/flutter-uikit`); импорты — `package:glfuikit/glfuikit.dart`;
+  CI резолвит зависимость без локального checkout.
+
+### 31.3 Оценка выноса backup/import-export БД — [x] 2026-12-29
+
+- **Суть:** проверить связность `lib/core/features/backup/**` с FinanseApp и
+  зафиксировать рекомендацию: что параметризовать для отдельного пакета
+  (application_id, schema version, имя файла/БД, channel, DB opener/migrator,
+  тексты ошибок), что остаётся в приложении. Код не переносится.
+- **Files:** Create: `docs/architecture/backup_extraction_assessment.md`.
+  Modify: `PLAN.md`.
+- **DoD:** документ с картой зависимостей, оценкой и предлагаемым API/этапами.
+  Результат: `docs/architecture/backup_extraction_assessment.md` — выносимо в
+  отдельный пакет (не в `glfuikit`) после параметризации
+  `applicationId`/`schemaVersion`/candidate opener/имён файлов/канала/ошибки
+  `otherApplication`; UI, l10n, DI, restart и `MainActivity` остаются в приложении.

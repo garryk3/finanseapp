@@ -1,5 +1,4 @@
-import 'package:finanseapp/app/theme/app_theme.dart';
-import 'package:finanseapp/uikit/app_box.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Индикатор ввода PIN: [length] точек, [filled] заполнено.

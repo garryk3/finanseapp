@@ -5,9 +5,7 @@ import 'package:finanseapp/core/features/applock/ui/applock_back_dispatcher.dart
 import 'package:finanseapp/core/features/applock/ui/applock_gate.dart';
 import 'package:finanseapp/core/features/applock/ui/applock_screen.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
-import 'package:finanseapp/uikit/app_text.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

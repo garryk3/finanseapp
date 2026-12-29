@@ -1,10 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:finanseapp/core/features/currencies/ui/currency_form_view_model.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/uikit/app_button.dart';
-import 'package:finanseapp/uikit/app_dialog.dart';
-import 'package:finanseapp/uikit/app_text.dart';
-import 'package:finanseapp/uikit/app_text_field.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 
 /// Ручной курс к рублю (BR-C-2): возвращает null при отмене.

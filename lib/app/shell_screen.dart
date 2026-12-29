@@ -1,6 +1,4 @@
-import 'package:finanseapp/uikit/app_navigation_back_scope.dart';
-import 'package:finanseapp/uikit/app_navigation_bar.dart';
-import 'package:finanseapp/uikit/app_scaffold.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
