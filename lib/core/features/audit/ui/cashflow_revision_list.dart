@@ -23,36 +23,18 @@ class CashflowRevisionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (revisions.isEmpty) {
-      return AppText(l10n.revisionEmpty);
-    }
-    final theme = AppTheme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < revisions.length; i++) ...[
-          if (i > 0) const AppDivider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  '${l10n.revisionLabel(revisions[i].revisionNo)} · '
-                  '${_actionLabel(l10n, revisions[i].action)}',
-                  style: theme.textTheme.titleSmall,
-                ),
-                AppText(
-                  '${const DateFormatter().format(LocalDate.fromDateTime(revisions[i].changedAt.toLocal()))} · '
-                  '${formatMoney(revisions[i].snapshot.amountRub)}',
-                  style: theme.textTheme.bodySmall.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+    return AppRevisionList(
+      emptyText: l10n.revisionEmpty,
+      items: [
+        for (final revision in revisions)
+          AppRevisionItem(
+            title:
+                '${l10n.revisionLabel(revision.revisionNo)} · '
+                '${_actionLabel(l10n, revision.action)}',
+            subtitle:
+                '${const DateFormatter().format(LocalDate.fromDateTime(revision.changedAt.toLocal()))} · '
+                '${formatMoney(revision.snapshot.amountRub)}',
           ),
-        ],
       ],
     );
   }

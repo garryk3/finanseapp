@@ -93,6 +93,15 @@ class AppListTile extends StatelessWidget {
   final String? semanticLabel;
 }
 
+class AppListCard extends StatelessWidget {
+  const AppListCard({
+    super.key, required this.children,
+    this.dividerIndent = AppSpacing.md,
+  });
+  final List<Widget> children;
+  final double dividerIndent;
+}
+
 class AppListView extends StatelessWidget {
   const AppListView({
     super.key, required this.children, this.padding, this.shrinkWrap = false,
@@ -145,6 +154,28 @@ class AppAdaptiveGrid extends StatelessWidget {
   final double maxWidth;
 }
 
+class AppInfoGrid extends StatelessWidget {
+  const AppInfoGrid({super.key, required this.children});
+  final List<Widget> children;
+}
+
+class AppRevisionItem {
+  const AppRevisionItem({
+    required this.title, this.subtitle, this.lines = const <String>[],
+  });
+  final String title;
+  final String? subtitle;
+  final List<String> lines;
+}
+
+class AppRevisionList extends StatelessWidget {
+  const AppRevisionList({
+    super.key, required this.items, this.emptyText,
+  });
+  final List<AppRevisionItem> items;
+  final String? emptyText;
+}
+
 class AppTapRegion extends StatelessWidget {
   const AppTapRegion({
     super.key, required this.child, this.onTap, this.semanticLabel,
@@ -169,6 +200,31 @@ class AppImage extends StatelessWidget {
   final BoxFit? fit;
   final String? semanticLabel;
 }
+```
+
+`AppListCard` — группа строк списка в одной `AppCard(padding: EdgeInsets.zero)`
+с `Column(crossAxisAlignment: CrossAxisAlignment.stretch)` и разделителями
+`AppDivider(indent: dividerIndent, endIndent: dividerIndent)` только между
+соседними детьми. Пустой `children` рендерит `SizedBox.shrink()` без карточки,
+один ребёнок — без разделителей. Карточка не добавляет собственных подписей,
+сохраняет семантику строк в порядке `children` и работает в светлой/тёмной
+темах; строки должны сами обеспечивать перенос длинного текста.
+
+```dart
+AppListCard(
+  children: [
+    AppListTile(
+      title: 'Профиль',
+      leading: const AppIcon(LucideIcons.user),
+      onTap: () {},
+    ),
+    AppListTile(
+      title: 'Безопасность',
+      leading: const AppIcon(LucideIcons.shield),
+      onTap: () {},
+    ),
+  ],
+)
 ```
 
 `AppListView`/`.builder` — разные constructors, неиспользуемые fields имеют private/default
@@ -226,7 +282,79 @@ fallback-детей; область исходной суммы и layout при
 `IntrinsicHeight`. При одном блоке занимает всю ширину; используется в группе
 «Информация» и целях Главной.
 
+`AppInfoGrid` — информационная карточка-сетка из одной `AppCard(padding:
+EdgeInsets.zero)` с переданными ячейками `List<Widget>`. Пустой список
+рендерит `SizedBox.shrink()` без карточки. Ширина измеряется `LayoutBuilder`
+по фактическим ограничениям контейнера, а не по ширине окна: `<
+AppSpacing.twoColumnBreakpoint` (600dp) — одна колонка с горизонтальными
+`AppDivider`, `>=` — две равные по высоте колонки в строке (`AppEqualHeightRow`)
+с вертикальным разделителем `AppSpacing.dividerThickness` цвета
+`outlineVariant`; нечётная последняя ячейка занимает всю ширину строки.
+Разделители стоят только между ячейками/строками, после последней не
+рисуются. Ячейки задают собственные внутренние отступы; семантика ячеек
+сохраняется в порядке чтения (сверху вниз, слева направо). Сетка не добавляет
+собственных подписей и работает в светлой/тёмной темах.
 
+```dart
+AppInfoGrid(
+  children: [
+    Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          AppText('Капитал'),
+          AppMoneyText('1 250 000,00 ₽'),
+        ],
+      ),
+    ),
+    Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [AppText('Доход'), AppMoneyText('120 000,00 ₽')],
+      ),
+    ),
+    Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [AppText('Расход'), AppMoneyText('80 500,00 ₽')],
+      ),
+    ),
+  ],
+)
+```
+
+
+
+`AppRevisionList` — append-only список ревизий (`AppRevisionItem`: `title`,
+`subtitle`, `lines`) с вертикальным отступом `AppSpacing.sm` у элемента и
+`AppDivider` только между соседними элементами. Заголовок — `titleSmall`,
+подзаголовок — `bodySmall` цветом `onSurfaceVariant`, строки diff — `bodySmall`
+с tabular figures.
+Каждый элемент объединён `MergeSemantics`, поэтому заголовок, подзаголовок и
+строки читаются по порядку без дублирования. Пустой список показывает
+`emptyText` (если задан) стилем `bodySmall`/`onSurfaceVariant` или
+`SizedBox.shrink()`. Diff, форматирование даты/денег и локализация готовятся
+потребителем.
+
+```dart
+AppRevisionList(
+  emptyText: 'Ревизий пока нет',
+  items: const [
+    AppRevisionItem(
+      title: 'Ревизия 2 · Изменение',
+      subtitle: '31.12.2026 · 10:15',
+      lines: ['Сумма: 100,00 ₽ → 120,00 ₽'],
+    ),
+    AppRevisionItem(
+      title: 'Ревизия 1 · Создание',
+      subtitle: '30.12.2026 · 09:00',
+    ),
+  ],
+)
+```
 
 `AppScrollAwareArea`/`AppScrollAwareHeader`/`AppScrollAwareSection` —
 scroll-hide/reveal overlay-шапки фильтров (24.9, 26.5): вертикальный скролл
@@ -416,6 +544,19 @@ class AppSkeleton extends StatelessWidget {
   final double borderRadius;
 }
 
+class AppSkeletonList extends StatelessWidget {
+  const AppSkeletonList({
+    super.key,
+    this.itemCount = 4,
+    this.itemHeight = 56,
+    this.spacing = AppSpacing.sm,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+  }) : assert(itemCount >= 0);
+  final int itemCount;
+  final double itemHeight, spacing;
+  final EdgeInsetsGeometry padding;
+}
+
 class AppProgress extends StatelessWidget {
   const AppProgress({
     super.key, required this.value, this.label, this.semanticLabel,
@@ -456,7 +597,9 @@ class AppChip extends StatelessWidget {
 `AppSpacing.filterChipHeight` (28dp) — для поля «Все фильтры», чтобы один ряд
 чипсов не увеличивал высоту поля относительно пустого (36dp); крестик
 компактного чипа 28dp (≥24dp WCAG 2.2), крестик обычного удаляемого чипа —
-48dp ширины (высота чипа 36dp).
+48dp ширины (высота чипа 36dp). Неинтерактивный `AppChip`
+(`onSelected == null`, `onDeleted == null`) — статический бейдж: его `label`
+доступен в Semantics без tap/focus-action.
 
 class AppTooltip extends StatelessWidget {
   const AppTooltip({
@@ -492,6 +635,26 @@ icon (`LucideIcons.circleAlert`)/текст; требует `ToastLayer` в де
 вычетом нижнего SafeArea (этап 29.6/29.9), чтобы подтверждения архивации/
 отключения категорий и валют не перекрывались баром или FAB. Skeleton исключён
 из semantics и не анимируется при disableAnimations.
+
+`AppSkeletonList` — стандартный список заглушек первичной загрузки: `Column`
+из `itemCount` (по умолчанию 4) блоков `AppSkeleton(width: double.infinity,
+height: itemHeight)` (по умолчанию 56) с вертикальным зазором `spacing`
+(по умолчанию `AppSpacing.sm`) и внешним отступом `padding` (по умолчанию
+`EdgeInsets.all(AppSpacing.md)`). При `itemCount: 0` рендерится
+`SizedBox.shrink()` (без отступа); статичные заглушки наследуют
+`ExcludeSemantics` от `AppSkeleton` и не анимируются. Внутри `AppSection`
+(он уже задаёт 16dp горизонтального отступа) передавайте
+`padding: EdgeInsets.zero`, иначе получится двойной отступ; для нестандартных
+блоков (summary, графики) используется `AppSkeleton` напрямую.
+
+```dart
+AppSkeletonList(
+  itemCount: 4,
+  itemHeight: 56,
+  spacing: AppSpacing.sm,
+  padding: const EdgeInsets.all(AppSpacing.md),
+)
+```
 
 ## 4. Selection controls и system gestures
 
@@ -556,12 +719,70 @@ class AppRefreshIndicator extends StatelessWidget {
   final Widget child;
   final RefreshCallback onRefresh;
 }
+
+class AppPinDots extends StatelessWidget {
+  const AppPinDots({
+    super.key, required this.length, required this.filled,
+    required this.semanticsLabel, this.hasError = false,
+  }) : assert(length > 0),
+       assert(filled >= 0 && filled <= length);
+  final int length, filled;
+  final String semanticsLabel;
+  final bool hasError;
+}
+
+class AppPinKeypad extends StatelessWidget {
+  const AppPinKeypad({
+    super.key, required this.onDigit, required this.onBackspace,
+    required this.backspaceLabel, this.enabled = true,
+  });
+  final ValueChanged<String> onDigit;
+  final VoidCallback onBackspace;
+  final String backspaceLabel;
+  final bool enabled;
+}
 ```
 
 Switch/Checkbox/Radio label кликабелен как одна target ≥48dp, disabled сохраняет readable
-label. Radio group сообщает Semantics selected value и не требует цвета для выбора.
+label. Radio group сообщает Semantics выбранное состояние через `checked` +
+`inMutuallyExclusiveGroup` (плюс `enabled` для disabled) и не требует цвета для выбора;
+`MergeSemantics` объединяет label/subtitle с состоянием.
 Popup не содержит destructive default без AppConfirmDialog. Refresh доступен поверх
 lazy list и не используется как замена первичному skeleton.
+
+`AppPinDots` — индикатор PIN из `length` точек (`AppSpacing.pinDotSize` 14dp,
+зазор `AppSpacing.xs`): заполненные точки `primary`, при `hasError` — `error`,
+пустые — `onSurfaceVariant` (контраст к surface ≥3:1 в обеих темах); при
+нехватке ширины точки переносятся (`Wrap`). Ошибка не передаётся только цветом:
+потребитель показывает текст и передаёт готовую строку `semanticsLabel`;
+`length > 0`, `filled` в `0..length` (assert + clamp).
+`AppPinKeypad` — клавиатура 0–9 и стирание: клавиши
+`AppSpacing.pinKeySize` (64dp ≥ 48dp) с зазором `AppSpacing.xs` (≥ 8dp) и
+круглой областью нажатия/рябью; каждая клавиша — отдельная семантическая
+кнопка (`semanticLabel` цифры или `backspaceLabel`), визуальные текст/иконка
+исключены через `ExcludeSemantics`. При `enabled: false` callback не
+вызываются, клавиши приглушены и semantics disabled. Логика PIN, lockout,
+биометрия и длина кода остаются в приложении.
+
+```dart
+Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    AppPinDots(
+      length: 4,
+      filled: pin.length,
+      hasError: hasError,
+      semanticsLabel: 'Введено ${pin.length} из 4',
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    AppPinKeypad(
+      onDigit: (digit) => setState(() => pin += digit),
+      onBackspace: () => setState(() => pin = pin.substring(0, pin.length - 1)),
+      backspaceLabel: 'Стереть',
+    ),
+  ],
+)
+```
 
 ## 5. Цвет сущностей
 
@@ -569,6 +790,10 @@ lazy list и не используется как замена первично�
 Color? parseEntityHexColor(String? colorKey);
 Color resolveEntityColor(BuildContext context, String? colorKey);
 Color resolveCategoryColor(BuildContext context, String? colorKey);
+Color contrastOnEntityColor(Color background);
+Color resolveCategoryPaletteColor(
+  BuildContext context, String? colorKey, int index,
+);
 
 class AppColorPicker extends StatelessWidget {
   const AppColorPicker({
@@ -586,7 +811,12 @@ class AppColorPicker extends StatelessWidget {
 важен, пробелы по краям игнорируются) или legacy allowlist-ключ
 (`primary|secondary|tertiary|surfaceContainerHighest`). Неизвестный/пустой key —
 нейтральный `onSurfaceVariant`, не exception. `resolveCategoryColor` — алиас
-`resolveEntityColor` для категорий. `AppColorPicker` показывает текущий цвет
+`resolveEntityColor` для категорий. `contrastOnEntityColor` выбирает чёрный или
+белый контент поверх заливки по порогу luminance 0.179 (равный контраст чёрного и
+белого по WCAG). `resolveCategoryPaletteColor(context, colorKey, index)` возвращает
+цвет по явному `colorKey` (hex/legacy), а при его отсутствии — элемент
+`ChartSeriesColors.categoryPalette(context)` с циклическим индексом `index % length`.
+`AppColorPicker` показывает текущий цвет
 свотчем и hex (`colorToHex`), открывает `AppDialog` с shadcn `ColorPicker`
 (`showAlpha: false`, без history), подтверждение возвращает `#RRGGBB`; отмена
 не меняет значение. Новые hex в feature-коде не пишутся: цвет приходит из
@@ -604,8 +834,28 @@ class AppColorPicker extends StatelessWidget {
 - AppListTile и Card onTap имеют 48dp, keyboard activation и label.
 - AppListTile центрирует leading/trailing по вертикали на ось текста
   (не дефолтный topCenter shadcn Basic, 22.12); группы пунктов меню
-  («Ещё», Настройки) оборачиваются в `AppCard(padding: zero)` —
-  в тёмной теме голые строки сливались с фоном.
+  («Ещё», Настройки) собираются через `AppListCard` (одна
+  `AppCard(padding: zero)` + `Column(stretch)` + `AppDivider` с одинаковым
+  `dividerIndent`), потому что в тёмной теме голые строки сливались с фоном.
+- AppListCard: пустой список — `SizedBox.shrink` без карточки; один ребёнок —
+  без разделителя; разделители только между соседними детьми с отступом
+  `dividerIndent` слева и справа; семантика строк в порядке `children`.
+- AppSkeletonList: дефолты `itemCount: 4`, `itemHeight: 56`, `spacing: sm`,
+  `padding: md`; количество/высота/зазор/отступы; `itemCount: 0` —
+  `SizedBox.shrink` без отступа и детей; `itemCount < 0` — assert; заглушки
+  исключены из Semantics; 320dp/1.3 без overflow; светлая/тёмная темы.
+- AppRevisionList: пустой список с/без `emptyText`, один/несколько элементов,
+  разделители только между элементами, `MergeSemantics` читает
+  заголовок/подзаголовок/строки без дублей, длинные строки 320dp/1.3 без
+  overflow, светлая/тёмная темы.
+- AppPinDots: `length` точек, `filled` цветом `primary`, `hasError` — `error`,
+  пустые — `onSurfaceVariant` (контраст ≥3:1 в обеих темах),
+  `Semantics(label: semanticsLabel)`, assert на `length <= 0`/`filled` вне
+  диапазона, перенос на 320dp/1.3, светлая/тёмная темы.
+- AppPinKeypad: все цифры 0–9 и backspace вызывают callbacks ровно один раз,
+  `enabled: false` блокирует callbacks и отдаёт Semantics disabled, каждая
+  клавиша — отдельная семантическая кнопка без дублирования текста/иконки,
+  клавиши ≥48dp с зазором ≥8dp, 320dp/1.3 без overflow, светлая/тёмная темы.
 - Light/dark screenshots для filled/tonal/destructive, Card, Dialog, Switch/Checkbox/Radio;
   расходный AppButton destructive в тестах специально запрещён по semantics variant.
 - Radio selection по label и клавиатуре, disabled state, target ≥48dp и Semantics selected value
@@ -613,5 +863,7 @@ class AppColorPicker extends StatelessWidget {
   доступный deleteTooltip проходит в Semantics.
 - `parseEntityHexColor`: `#RRGGBB` (любой регистр, trim), отклонение невалидных
   значений и legacy-ключей; `resolveEntityColor`: hex, allowlist, fallback
-  onSurfaceVariant; `AppColorPicker` показывает текущий hex, открывает палитру и
+  onSurfaceVariant; `resolveCategoryColor` — алиас; `contrastOnEntityColor`:
+  чёрный/белый по luminance; `resolveCategoryPaletteColor`: явный key или палитра
+  с `index % length`; `AppColorPicker` показывает текущий hex, открывает палитру и
   возвращает выбранный цвет.

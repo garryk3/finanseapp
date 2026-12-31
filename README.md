@@ -38,7 +38,7 @@ flutter build apk --release     # подписанный release APK (TEMP_KEY)
 - State management: `signals` + `signals_flutter` (native-first; без Riverpod/Bloc/GetX)
 - SQLite через `drift` (типобезопасный ORM)
 - `go_router` (навигация), `fl_chart` (графики), `flutter_localizations` + `intl` (RU)
-- Дизайн-система: пакет `glfuikit` 0.3.1 (pub.dev, исходный репозиторий `garryk3/flutter-uikit`, `package:glfuikit/glfuikit.dart`), в репо — только app-специфичные токены `lib/app/theme/`
+- Дизайн-система: пакет `glfuikit` 0.4.0 (pub.dev, исходный репозиторий `garryk3/flutter-uikit`, `package:glfuikit/glfuikit.dart`), в репо — только app-специфичные токены `lib/app/theme/`
 - Архитектура: MVVM, manual DI, слои UI → logic → data
 - CI: GitHub Actions (format, analyze + analyzer-плагин `restrict_raw_flutter`,
   tests, **release** APK); релизы по тегу `v*` с публикацией APK в GitHub Releases.

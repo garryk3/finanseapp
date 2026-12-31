@@ -20,7 +20,6 @@ class BackupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = AppTheme.of(context).colorScheme;
     return SignalBuilder(
       builder: (context) {
         final state = viewModel.state.value;
@@ -61,20 +60,10 @@ class BackupSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppIcon(
-                    shadcn.LucideIcons.lockOpen,
-                    size: 20,
-                    color: resolveStatusToneColor(
-                      context,
-                      AppStatusTone.warning,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(child: AppText(l10n.settingsBackupWarning)),
-                ],
+              AppInlineMessage(
+                message: l10n.settingsBackupWarning,
+                tone: AppStatusTone.warning,
+                icon: shadcn.LucideIcons.lockOpen,
               ),
               const SizedBox(height: AppSpacing.sm),
               LayoutBuilder(
@@ -103,10 +92,10 @@ class BackupSection extends StatelessWidget {
               ),
               if (blocked) ...[
                 const SizedBox(height: AppSpacing.sm),
-                AppText(
-                  l10n.backupRestoreFailed,
-                  style: AppTheme.of(context).textTheme.bodySmall
-                      .copyWith(color: scheme.error),
+                AppInlineMessage(
+                  message: l10n.backupRestoreFailed,
+                  tone: AppStatusTone.error,
+                  liveRegion: true,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
@@ -168,30 +157,10 @@ class BackupSection extends StatelessWidget {
         error != null ||
         state.status == BackupStatusKind.exportFailed ||
         state.status == BackupStatusKind.importFailed;
-    return Semantics(
+    return AppInlineMessage(
+      message: text,
+      tone: isError ? AppStatusTone.error : AppStatusTone.neutral,
       liveRegion: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (isError) ...[
-            AppIcon(
-              shadcn.LucideIcons.circleAlert,
-              size: 18,
-              color: AppTheme.of(context).colorScheme.error,
-            ),
-            const SizedBox(width: AppSpacing.xxs),
-          ],
-          Expanded(
-            child: AppText(
-              text,
-              style: isError
-                  ? AppTheme.of(context).textTheme.bodySmall
-                        .copyWith(color: AppTheme.of(context).colorScheme.error)
-                  : null,
-            ),
-          ),
-        ],
-      ),
     );
   }
 

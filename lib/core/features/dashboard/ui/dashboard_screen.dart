@@ -4,7 +4,6 @@ import 'package:finanseapp/core/features/assets/domain/asset.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_goals.dart';
-import 'package:finanseapp/core/features/dashboard/ui/dashboard_info_grid.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_locked_assets.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_net_worth.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_overdue_accounts.dart';
@@ -338,7 +337,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           emphasized: true,
           header: l10n.dashboardInfoTitle,
           padded: false,
-          child: DashboardInfoGrid(children: infoCells),
+          child: AppInfoGrid(children: infoCells),
         ),
       if (overdue.isNotEmpty)
         DashboardOverdueAccounts(

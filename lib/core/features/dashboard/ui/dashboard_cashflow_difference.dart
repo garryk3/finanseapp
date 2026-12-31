@@ -50,26 +50,15 @@ class DashboardCashflowDifference extends StatelessWidget {
 
     final Widget content;
     if (error != null) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppText(
-            error == DomainErrorCode.rateUnavailable
-                ? l10n.dashboardCashflowDifferenceRateUnavailable
-                : l10n.dashboardCashflowDifferenceUnavailable,
-          ),
-          if (error == DomainErrorCode.rateUnavailable) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(
-                label: l10n.analyticsEnterRate,
-                variant: AppButtonVariant.text,
-                onPressed: onEnterRate,
-              ),
-            ),
-          ],
-        ],
+      content = AppInlineMessage(
+        message: error == DomainErrorCode.rateUnavailable
+            ? l10n.dashboardCashflowDifferenceRateUnavailable
+            : l10n.dashboardCashflowDifferenceUnavailable,
+        tone: AppStatusTone.error,
+        actionLabel: error == DomainErrorCode.rateUnavailable
+            ? l10n.analyticsEnterRate
+            : null,
+        onAction: error == DomainErrorCode.rateUnavailable ? onEnterRate : null,
       );
     } else if (summary == null) {
       content = const SizedBox.shrink();

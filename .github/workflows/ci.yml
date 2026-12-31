@@ -60,15 +60,13 @@ jobs:
       - name: Guard uikit exemptions
         # `// ignore_for_file: type=lint` — это же и лазейка в обход запрета.
         # Дизайн-система вынесена в пакет glfuikit, поэтому в приложении
-        # подавление разрешено только в `lib/app/theme/**` (app-специфичные токены)
-        # и `lib/core/presentation/app_period_field.dart` (доменное поле периода
-        # с сырым shadcn Clickable);
+        # подавление разрешено только в `lib/app/theme/**` (app-специфичные токены);
         # generated-файлы (*.g.dart, l10n) исключены так же, как в analysis_options.
         run: |
-          violations=$(git grep -n "ignore_for_file:.*type=lint" -- lib ':!lib/app/theme' ':!lib/core/presentation/app_period_field.dart' ':!*.g.dart' ':!*.freezed.dart' ':!*.mocks.dart' ':!lib/l10n' || true)
+          violations=$(git grep -n "ignore_for_file:.*type=lint" -- lib ':!lib/app/theme' ':!*.g.dart' ':!*.freezed.dart' ':!*.mocks.dart' ':!lib/l10n' || true)
           if [ -n "$violations" ]; then
             echo "$violations"
-            echo "::error::Подавление '// ignore_for_file: type=lint' разрешено только в lib/app/theme/** и lib/core/presentation/app_period_field.dart"
+            echo "::error::Подавление '// ignore_for_file: type=lint' разрешено только в lib/app/theme/**"
             exit 1
           fi
 

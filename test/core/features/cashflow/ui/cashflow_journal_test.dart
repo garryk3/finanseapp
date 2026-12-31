@@ -23,7 +23,6 @@ import 'package:finanseapp/core/features/categories/domain/category_repository.d
 import 'package:finanseapp/core/features/currencies/domain/currency_repository.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:glfuikit/glfuikit.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -241,7 +240,7 @@ void main() {
 
     // Вид операции — селект в блоке фильтров (24.5): выбираем «Доход».
     await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(AppSelect<CashflowKindFilterOption>));
     await tester.pumpAndSettle();
     final incomeOption = find.descendant(
@@ -326,7 +325,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       Future<void> choose(String label) async {
         await tester.tap(find.byType(shadcn.Select<CashflowKindFilterOption>));
@@ -416,7 +415,7 @@ void main() {
 
       // Раскрытая панель фильтров удерживает шапку видимой при скролле.
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(AppSearchField), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, -400));
       await tester.pumpAndSettle();
@@ -483,10 +482,17 @@ void main() {
     expect(find.byType(AppSelect<CashflowKindFilterOption>), findsNothing);
     expect(find.byType(AppSearchField), findsNothing);
     expect(find.byType(AppPeriodField), findsNothing);
-    expect(find.byType(AppFilterField), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppFilterField &&
+            widget.placeholder == l10n.cashflowAllFilters,
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(
       tester
           .getRect(find.byType(shadcn.Select<CashflowKindFilterOption>))
@@ -510,7 +516,15 @@ void main() {
     );
     expect(tester.getRect(periodField).height, closeTo(expected, 0.5));
     expect(
-      tester.getRect(find.byType(AppFilterField)).height,
+      tester
+          .getRect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is AppFilterField &&
+                  widget.placeholder == l10n.cashflowAllFilters,
+            ),
+          )
+          .height,
       closeTo(expected, 0.5),
     );
     expect(tester.takeException(), isNull);
@@ -544,7 +558,14 @@ void main() {
       expect(find.byType(AppSelect<CashflowKindFilterOption>), findsNothing);
       expect(find.byType(AppSearchField), findsNothing);
       expect(find.byType(AppPeriodField), findsNothing);
-      expect(find.byType(AppFilterField), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is AppFilterField &&
+              widget.placeholder == l10n.cashflowAllFilters,
+        ),
+        findsNothing,
+      );
       expect(find.text(l10n.operationsFiltersShow), findsOneWidget);
       expect(
         tester
@@ -557,12 +578,19 @@ void main() {
       );
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(AppSelect<CashflowKindFilterOption>), findsOneWidget);
       expect(find.text(l10n.cashflowFilterKindLabel), findsOneWidget);
       expect(find.byType(AppSearchField), findsOneWidget);
       expect(find.byType(AppPeriodField), findsOneWidget);
-      expect(find.byType(AppFilterField), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is AppFilterField &&
+              widget.placeholder == l10n.cashflowAllFilters,
+        ),
+        findsOneWidget,
+      );
       expect(find.text(l10n.operationsFiltersHide), findsOneWidget);
       expect(
         tester
@@ -624,14 +652,14 @@ void main() {
       vm.setCategory(20);
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.operationsFiltersHide));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(l10n.operationsFiltersShowCount(2)), findsOneWidget);
       expect(find.byType(AppChip), findsNothing);
       expect(vm.kind.value, CashflowKind.income);
       expect(vm.categoryId.value, 20);
 
       await tester.tap(find.text(l10n.operationsFiltersShowCount(2)));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(AppChip), findsOneWidget);
       expect(vm.kind.value, CashflowKind.income);
       expect(vm.categoryId.value, 20);
@@ -665,8 +693,15 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
-    expect(find.byType(AppFilterField), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppFilterField &&
+            widget.placeholder == l10n.cashflowAllFilters,
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -693,7 +728,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       // Попап открывает иконка фильтров (22.64), а не текстовая кнопка.
       await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters));
       await tester.pump(const Duration(milliseconds: 300));
@@ -737,7 +772,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters).first);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
@@ -828,7 +863,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel(l10n.cashflowFilters).first);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));
@@ -869,12 +904,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       // Текстовой кнопки «Фильтры» больше нет — только иконка/чипы.
       expect(find.text(l10n.cashflowFilters), findsNothing);
       expect(find.byType(AppChip), findsNothing);
       final emptyFilterHeight = tester
-          .getRect(find.byType(AppFilterField))
+          .getRect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is AppFilterField &&
+                  widget.placeholder == l10n.cashflowAllFilters,
+            ),
+          )
           .height;
       expect(emptyFilterHeight, closeTo(AppSpacing.controlHeight, 0.5));
 
@@ -883,7 +924,15 @@ void main() {
 
       // 29.4: чипсы в одну строку не увеличивают высоту поля «Все фильтры».
       expect(
-        tester.getRect(find.byType(AppFilterField)).height,
+        tester
+            .getRect(
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is AppFilterField &&
+                    widget.placeholder == l10n.cashflowAllFilters,
+              ),
+            )
+            .height,
         closeTo(emptyFilterHeight, 0.5),
       );
       expect(

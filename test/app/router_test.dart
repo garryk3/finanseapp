@@ -12,7 +12,7 @@ import 'package:finanseapp/app/routes.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/core/domain/common/date_range.dart';
 import 'package:finanseapp/core/domain/common/local_date.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;

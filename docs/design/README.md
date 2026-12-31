@@ -1,23 +1,29 @@
 # glfuikit — контракты компонентов
 
-> Копия контрактов пакета `glfuikit` 0.3.1 (pub.dev, исходный репозиторий
-> `garryk3/flutter-uikit`, `doc/`). Реализация компонентов находится в пакете
-> (`package:glfuikit/glfuikit.dart`), а не в `lib/` FinanseApp. App-специфичные
-> токены — в `lib/app/theme/`.
-
 Этот каталог содержит контракты дизайн-системы. Реализация — `lib/src/theme/*.dart`
 и `lib/src/widgets/*.dart`, публичный вход — `package:glfuikit/glfuikit.dart`
-(ядро — `ShadcnApp` из пакета `shadcn_flutter`). При расхождении контракта и кода
-контракт правится в той же задаче, что меняет сигнатуру.
+(ядро — `ShadcnApp` из пакета `shadcn_flutter`). Публичный вход реэкспортирует
+потребительские символы ядра (`ShadcnApp`, `ThemeMode`, `LucideIcons`,
+`ThemeData`, `ColorScheme`, `Typography`), поэтому приложению не нужна прямая
+зависимость от `shadcn_flutter`. При расхождении контракта и кода контракт
+правится в той же задаче, что меняет сигнатуру.
+
+## Для пользователей пакета
+
+Начните с [`guide.md`](guide.md) — человекочитаемого гайда: установка, первое
+приложение, тема и токены, локализация, каталог компонентов, рецепты экранов,
+пример и разработка. Остальные файлы этого каталога — подробные контракты
+API и дизайн-правила для разработчиков пакета и агентов.
 
 ## Порядок чтения
 
-1. `foundations.md` — токены темы (`AppTheme.of`, `AppColorScheme`), spacing, shapes, semantic colors, типографика.
-2. `primitives.md` — базовые обёртки, layout, кнопки, навигация, feedback.
-3. `inputs.md` — поля, select, filters и form sections.
-4. `finance.md` — деньги, активы, операции, цели и summary.
-5. `charts.md` — presentation models, line/cashflow charts и доступная альтернатива.
-6. `patterns.md` — empty/error/confirm и обязательные widget-тесты.
+1. `guide.md` — обзор пакета, настройка, рецепты и каталог компонентов.
+2. `foundations.md` — токены темы (`AppTheme.of`, `AppColorScheme`), палитры `AppThemePalette`/`AppThemePaletteScope`, spacing, shapes, semantic colors, типографика.
+3. `primitives.md` — базовые обёртки, layout, кнопки, навигация, feedback.
+4. `inputs.md` — поля, select, filters и form sections.
+5. `finance.md` — деньги, активы, операции, цели и summary.
+6. `charts.md` — presentation models, line/cashflow charts и доступная альтернатива.
+7. `patterns.md` — loading/empty/error/confirm, inline-сообщения, scroll-aware фильтры и обязательные widget-тесты.
 
 ## Обязательные правила
 
@@ -64,27 +70,30 @@
 |---|---|
 | `AppScaffold`, `AppTopAppBar`, `AppBreadcrumbs` | Каркас экрана, шапка, хлебные крошки |
 | `AppBottomInset`, `AppBottomSheet` | Единый нижний отступ над плавающим баром/FAB; шторка |
-| `AppScrollAwareArea`/`AppScrollAwareHeader`, `AppScrollAwareSection` | Закреплённые фильтры/табы, скрывающиеся при скролле |
-| `AppAdaptiveGrid`, `AppEqualHeightRow`, `AppListView`, `AppGridView` | Адаптивная и список/сетка layout-обёртки |
+| `AppScrollAwareArea`/`AppScrollAwareHeader`, `AppScrollAwareSection`, `AppCollapsibleFilterPanel` | Закреплённые фильтры/табы, скрывающиеся при скролле; сворачиваемая панель фильтров с внутренним скроллом |
+| `AppAdaptiveGrid`, `AppEqualHeightRow`, `AppInfoGrid`, `AppListView`, `AppGridView` | Адаптивная и список/сетка layout-обёртки, информационная карточка-сетка |
 | `AppSection`/`AppSectionHeader`, `AppCard`, `AppInkWell` | Секции и поверхности контента |
-| `AppListTile`, `AppFormSection` | Строки списков и группировка форм |
+| `AppListTile`, `AppListCard`, `AppFormSection` | Строки списков, карточка-группа строк и группировка форм |
+| `AppRevisionItem`, `AppRevisionList` | Append-only список ревизий с diff |
 | `AppNavigationBar`, `AppNavigationDestination`, `AppNavigationBackScope` | Универсальная нижняя навигация с произвольными иконками/destinations/callback |
 | `AppButton`, `AppIconButton`, `AppFloatingActionButton` | Кнопки, icon actions, FAB |
 | `AppDialog`, `AppBottomSheet`, `showAppDialog`, `showAppBottomSheet`, `showAppSnackBar` | Подтверждения, выборы, тосты |
-| `AppSpinner`, `AppSkeleton`, `AppProgress` | Loading-состояния |
+| `AppSpinner`, `AppSkeleton`, `AppSkeletonList`, `AppProgress` | Loading-состояния |
 | `AppChip`, `AppCategoryChip`, `AppTooltip`, `AppDivider`, `AppBadge`-роли | Бейджи, подсказки, разделители |
 | `AppSwitch`, `AppCheckbox`, `AppRadioListTile`, `AppSegmentedControl` | Переключатели и сегменты |
+| `AppPinDots`, `AppPinKeypad` | Индикатор и цифровая клавиатура PIN-кода |
 | `AppPopupMenu`, `showAppAnchoredPopup` | Anchored-меню и попапы |
 | `AppRefreshIndicator` | Pull-to-refresh |
 | `AppTextField`, `AppSearchField`, `AppAmountField`, `AppDatePickerField` | Поля ввода и даты |
 | `AppSelect`, `AppMultiSelect`, `AppSelectField` | Универсальные селекты и мультиселекты |
 | `AppCurrencySelect`, `AppCategorySelect`, `AppAssetSelect` | Финансовые presentation-селекты |
-| `AppColorPicker`, `resolveEntityColor`, `parseEntityHexColor` | Выбор цвета сущностей |
-| `AppFilterChip`, `AppFilterBar`, `AppFilterField` | Фильтры |
+| `AppColorPicker`, `parseEntityHexColor`, `resolveEntityColor`, `resolveCategoryColor`, `contrastOnEntityColor`, `resolveCategoryPaletteColor` | Выбор цвета сущностей и производные цвета |
+| `AppFilterChip`, `AppFilterBar`, `AppFilterField`, `AppPeriodField` (+ `AppDateRange`, `AppPeriodPreset`, `AppPeriodSelection`, `showAppPeriodDialog`) | Фильтры и выбор периода: пресеты Месяц/Год/Всё время + произвольный диапазон |
 | `AppMoneyText`, `AppMoneyDelta`, `AppExchangeRateText`, `AppAmountBlur`, `AppMoneyVisibility` | Денежные presentation-виджеты |
 | `AppMetric`, `AppSummaryCard`, `AppCashflowSummary` | Метрики и сводки |
 | `AppAssetListTile`, `AppOperationListTile`, `AppDateHeader`, `AppGoalCard` | Строки и карточки финансовых сущностей |
-| `AppEmptyState`, `AppErrorState`, `AppWarningBanner`, `AppConfirmDialog` | Состояния и подтверждения |
+| `AppBreakdownItem`, `AppBreakdownGroup`, `AppBreakdownSection` | Разбивка сумм по категориям с кольцевой диаграммой и строками |
+| `AppEmptyState`, `AppErrorState`, `AppWarningBanner`, `AppInlineMessage`, `AppConfirmDialog` | Состояния, inline-сообщения и подтверждения |
 | `AppChartFrame`, `AppChartLegend`, `AppChartTooltip`, `AppLineChart`, `AppCashflowChart`, `AppPieChart` | Графики и доступная альтернатива |
 
 ## Общие тестовые фикстуры

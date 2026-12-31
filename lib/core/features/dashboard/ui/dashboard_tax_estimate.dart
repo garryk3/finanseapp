@@ -64,12 +64,20 @@ class DashboardTaxEstimate extends StatelessWidget {
         semanticsLabel: '${l10n.dashboardTaxTitle}: $formattedTax',
       );
     } else {
-      value = AppText(switch (error) {
-        DomainErrorCode.rateUnavailable => l10n.dashboardTaxRateUnavailable,
-        DomainErrorCode.keyRateUnavailable =>
-          l10n.dashboardTaxKeyRateUnavailable,
-        _ => l10n.dashboardNetWorthUnavailable,
-      }, style: textTheme.titleMedium.copyWith(color: scheme.onSurfaceVariant));
+      final actionAvailable =
+          error == DomainErrorCode.keyRateUnavailable &&
+          onEnterKeyRates != null;
+      value = AppInlineMessage(
+        message: switch (error) {
+          DomainErrorCode.rateUnavailable => l10n.dashboardTaxRateUnavailable,
+          DomainErrorCode.keyRateUnavailable =>
+            l10n.dashboardTaxKeyRateUnavailable,
+          _ => l10n.dashboardNetWorthUnavailable,
+        },
+        tone: AppStatusTone.error,
+        actionLabel: actionAvailable ? l10n.dashboardTaxKeyRateAction : null,
+        onAction: actionAvailable ? onEnterKeyRates : null,
+      );
     }
 
     final left = Column(
@@ -106,19 +114,6 @@ class DashboardTaxEstimate extends StatelessWidget {
           ),
         if (estimate != null)
           _limitUsageLine(context, estimate, l10n, secondary),
-        if (estimate == null &&
-            error == DomainErrorCode.keyRateUnavailable &&
-            onEnterKeyRates != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppButton(
-              label: l10n.dashboardTaxKeyRateAction,
-              variant: AppButtonVariant.text,
-              onPressed: onEnterKeyRates,
-            ),
-          ),
-        ],
         const SizedBox(height: AppSpacing.xs),
         AppText(l10n.dashboardTaxRateValue(ratePercent), style: secondary),
       ],

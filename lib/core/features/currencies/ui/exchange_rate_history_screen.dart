@@ -91,21 +91,8 @@ class _ExchangeRateHistoryScreenState extends State<ExchangeRateHistoryScreen> {
             Expanded(
               child: SignalBuilder(
                 builder: (context) => switch (_viewModel.state.value) {
-                  ViewLoading() => AppScrollAwarePadded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < 4; i++) ...[
-                            const AppSkeleton(
-                              width: double.infinity,
-                              height: 56,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                        ],
-                      ),
-                    ),
+                  ViewLoading() => const AppScrollAwarePadded(
+                    child: AppSkeletonList(),
                   ),
                   ViewError() => AppScrollAwarePadded(
                     child: AppErrorState(

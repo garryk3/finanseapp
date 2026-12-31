@@ -72,17 +72,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         builder: (context) {
           final vm = _viewModel;
           return switch (vm.state.value) {
-            ViewLoading() => Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    const AppSkeleton(width: double.infinity, height: 56),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                ],
-              ),
-            ),
+            ViewLoading() => const AppSkeletonList(),
             ViewError() => AppErrorState(
               title: l10n.errorStateTitle,
               message: l10n.errorStateMessage,

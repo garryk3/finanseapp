@@ -30,8 +30,6 @@ linter:
 #
 # Точки, где сырые виджеты разрешены (подавление `// ignore_for_file: type=lint`):
 #   lib/app/theme/**        — app-специфичные токены (brand/splash/theme mode);
-#   lib/core/presentation/app_period_field.dart — доменное поле периода (LocalDate/DateRange)
-#                             с сырым shadcn Clickable;
 #   test/**, integration_test/** — тестовые фикстуры.
 # В любом другом файле `lib/` подавление запрещено (CI-шаг «Guard uikit exemptions»).
 plugins:

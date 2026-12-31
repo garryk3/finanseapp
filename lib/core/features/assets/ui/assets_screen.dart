@@ -84,6 +84,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                   ? Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.sm),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Padding(
@@ -174,18 +175,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
                   : const SizedBox.shrink(),
             ),
             child: switch (vm.state.value) {
-              ViewLoading() => AppScrollAwarePadded(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < 4; i++) ...[
-                        const AppSkeleton(width: double.infinity, height: 56),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                    ],
-                  ),
-                ),
+              ViewLoading() => const AppScrollAwarePadded(
+                child: AppSkeletonList(),
               ),
               ViewError() => AppScrollAwarePadded(
                 child: AppErrorState(

@@ -36,6 +36,29 @@ class AppConfirmDialog extends StatelessWidget {
   final VoidCallback onConfirm, onCancel;
   final bool destructive, pending;
 }
+
+class AppInlineMessage extends StatelessWidget {
+  const AppInlineMessage({
+    super.key,
+    required this.message,
+    this.tone = AppStatusTone.neutral,
+    this.icon,
+    this.actionLabel,
+    this.onAction,
+    this.liveRegion = false,
+    this.semanticLabel,
+  }) : assert(
+         (actionLabel == null) == (onAction == null),
+         'actionLabel и onAction задаются вместе',
+       );
+  final String message;
+  final AppStatusTone tone;
+  final IconData? icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool liveRegion;
+  final String? semanticLabel;
+}
 ```
 
 Empty/error занимают доступную высоту без unbounded constraints и могут скроллиться с
@@ -47,12 +70,38 @@ Pending блокирует оба действия и закрытие по barr
 delete pending не блокирует Cancel до начала commit. Dialog не выполняет async команду
 сам: View владеет mounted check и последовательностью.
 
+`AppInlineMessage` — компактная inline-строка статуса/ошибки/подсказки без
+контейнера-плашки, внутри формы или секции. В отличие от `AppWarningBanner`
+(плашка с рамкой и фоном) и `AppErrorState` (полноценное состояние с
+заголовком/retry), это одна строка: тон `AppStatusTone`, опциональная иконка и
+опциональное текстовое действие. Цвет текста и иконки — из
+`resolveStatusToneColor`; если `icon` не задан, для `error`/`warning`
+показывается ведущая иконка по умолчанию (смысл не только цветом), для
+остальных тонов иконки нет. `actionLabel`/`onAction` задаются только парой,
+действие — `AppButton` text с touch target ≥48dp. Для динамических статусов
+включите `liveRegion`; `semanticLabel` заменяет текст сообщения в семантике (без
+дублирования исходного `message`). Сообщение и кнопка действия — отдельные
+семантические узлы (кнопка не растворяется в тексте сообщения).
+
+```dart
+AppInlineMessage(
+  message: 'Не удалось сохранить резервную копию',
+  tone: AppStatusTone.error,
+  liveRegion: true,
+  actionLabel: 'Повторить',
+  onAction: retryBackup,
+)
+```
+
 ## 1a. Скролл и закреплённые фильтры (24.9)
 
 `AppScrollAwareSection` (или низкоуровневые `AppScrollAwareArea` +
 `AppScrollAwareHeader`) прячет шапку-фильтры/табы/кнопки над списком при
 скролле вниз и возвращает её при скролле вверх; у верха списка, при фокусе в
-поле и у раскрытой панели (`forceVisible`) шапка всегда видна. Заголовок
+поле и у раскрытой панели (`forceVisible`) шапка всегда видна. Фокус внутри
+`header` `AppScrollAwareSection` отслеживает сам и объединяет с внешним
+`forceVisible` по OR: пока фокус в поле шапки, скролл её не прячет, а после
+ухода фокуса контроллер не оставляет шапку скрытой. Заголовок
 `AppTopAppBar` и стрелка назад остаются зафиксированными всегда. Шапка —
 overlay поверх скролла: её измеренная высота передаётся через
 `AppScrollAwareHeaderExtent` в `AppListView` как верхний padding контента,
@@ -61,6 +110,12 @@ overlay поверх скролла: её измеренная высота пе
 блок исключён из семантики и не перехватывает тапы; горизонтальные скроллы
 игнорируются; при `MediaQuery.disableAnimations` анимация отключена. Нижний
 padding списков и FAB-запас сохраняются.
+
+Раскрывающиеся фильтры (Операции, Активы, сравнение активов) строятся на
+`AppCollapsibleFilterPanel`: кнопка с `Semantics(expanded:)`, счётчик активных
+фильтров, ограничение высоты панели доступной высотой минус `minContentExtent`
+и внутренний скролл, чьи `ScrollNotification` не всплывают к скролл-контроллеру
+шапки. В паре с `AppScrollAwareSection` передавайте `forceVisible: expanded`.
 
 Применение (24.10): `NotificationsScreen` (кнопка «Прочитать все»),
 `ExchangeRateHistoryScreen` (пояснение), `AnalyticsScreen` (фильтры),
@@ -72,7 +127,9 @@ padding списков и FAB-запас сохраняются.
 
 ### Первичная загрузка
 
-AppSkeleton повторяет структуру summary + 3 list rows. Не показывается одновременно
+AppSkeletonList стандартизирует список заглушек списка (`itemCount: 4`,
+`itemHeight: 56`, отступы из токенов); `AppSkeleton` напрямую повторяет
+нестандартную структуру summary/графиков. Не показывается одновременно
 ложный empty. При refresh текущие данные остаются, AppProgress сверху.
 
 ### Пустой справочник/журнал

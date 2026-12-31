@@ -143,6 +143,104 @@ Date picker (shadcn `DatePicker` внутри `AppDatePickerField`) возвра
 бизнес-конвертации; ViewModel преобразует LocalDate. Диапазон `firstDate..lastDate`
 кладётся в `stateBuilder` календаря: вне диапазона даты disabled. Поле read-only,
 отображаемое значение — готовый `valueText` из feature (placeholder-подпись).
+На узком портретном экране диалог календаря подгоняется под доступную ширину
+(сначала сокращается padding диалога, затем scaling), чтобы все 7 столбцов дат
+оставались в границах `CalendarGrid` и правый столбец был кликабелен.
+
+### AppPeriodField (period / date range filter)
+
+```dart
+enum AppPeriodPreset { month, year, all, custom }
+
+final class AppDateRange {
+  AppDateRange({required DateTime start, required DateTime end});
+  factory AppDateRange.between(DateTime a, DateTime b);
+  final DateTime start, end; // date-only, inclusive, start <= end
+  bool contains(DateTime date);
+}
+
+final class AppPeriodSelection {
+  const AppPeriodSelection({required this.range, required this.preset});
+  final AppDateRange range;
+  final AppPeriodPreset preset;
+}
+
+class AppPeriodField extends StatelessWidget {
+  const AppPeriodField({
+    super.key, required this.value, required this.today, this.earliest,
+    required this.formatDate, this.onChanged, this.onSelected,
+    this.label, this.enabled = true,
+    this.fromLabel, this.toLabel,
+  }) : assert(onChanged != null || onSelected != null);
+  final AppDateRange value;
+  final DateTime today;
+  final DateTime? earliest;
+  final String Function(DateTime date) formatDate;
+  final ValueChanged<AppDateRange>? onChanged;
+  final ValueChanged<AppPeriodSelection>? onSelected;
+  final String? label;
+  final bool enabled;
+  final String? fromLabel, toLabel;
+}
+
+Future<AppPeriodSelection?> showAppPeriodDialog(
+  BuildContext context, {
+  required AppDateRange value,
+  required DateTime today,
+  DateTime? earliest,
+  required String Function(DateTime date) formatDate,
+  double? anchorLeft,
+  String? fromLabel,
+  String? toLabel,
+});
+```
+
+Поле показывает точный диапазон «дата–дата» (готовые строки через
+`formatDate`; компонент не форматирует бизнес-даты сам) и по тапу открывает
+диалог: пресеты «Месяц» (1-е число текущего месяца…`today`), «Год» (1 января…`today`),
+«Всё время» (`earliest`…`today`, без `earliest` — `today`…`today`) и произвольный
+диапазон из двух `AppDatePickerField`. Границы `AppDateRange` включительные и
+нормализуются `AppDateRange.between`; выбор пресета сразу возвращает
+`AppPeriodSelection` и закрывает диалог, «Готово» возвращает `custom` с черновиком.
+Поля custom-диапазона ограничены `earliest ?? 1900-01-01`…`today` (будущие даты
+и даты вне `earliest` disabled; `today` — верхняя граница). Заголовок диалога —
+`titleLarge`; на ширине <300dp или text scale >1.15 пресеты складываются в
+столбец, а поля диапазона — в столбец при ширине <340dp или text scale >1.15,
+чтобы подписи не обрезались. Подписи `«С»/«По»` по умолчанию берутся из
+`UIKitStrings.periodFrom/periodTo` (переопределяются `fromLabel`/`toLabel`).
+Триггер — `AppFilterField` с семантикой «подпись/диапазон», значением
+`bodyLarge/onSurface` (не приглушённым placeholder-ом), `Semantics(button: true,
+enabled: enabled)` и tap-action; при `enabled: false` поле визуально и
+семантически disabled и не открывает диалог. Нужен хотя бы один из
+`onChanged`/`onSelected` (assert). Если задан `onSelected`, вызывается только он
+и получает и диапазон, и пресет (`AppPeriodSelection`); `onChanged` в этом
+случае не вызывается.
+
+Пример использования (диапазон и пресет хранятся в состоянии экрана):
+
+```dart
+AppPeriodField(
+  label: 'Период',
+  value: period.range,
+  today: DateTime.now(),
+  earliest: DateTime(2020, 1, 1),
+  formatDate: (date) =>
+      '${date.day.toString().padLeft(2, '0')}.'
+      '${date.month.toString().padLeft(2, '0')}.${date.year}',
+  onSelected: (selection) => setState(() => period = selection),
+)
+```
+
+Если пресет не нужен, достаточно `onChanged`:
+
+```dart
+AppPeriodField(
+  value: range,
+  today: DateTime.now(),
+  formatDate: formatDate,
+  onChanged: (next) => setState(() => range = next),
+)
+```
 
 Generic select — композиция поверх shadcn `Select` (`AppSelectControl`: триггер,
 попап `SelectItemButton` без `follow` — трекинг якоря ломает `pumpAndSettle` в тестах;
@@ -227,7 +325,7 @@ class AppAssetSelect extends StatelessWidget {
   const AppAssetSelect({
     super.key, required this.label, required this.items,
     required this.onChanged, this.valueId, this.errorText,
-    this.enabled = true, this.searchable = true,
+    this.enabled = true, this.searchable = true, this.archivedLabel,
   });
   final String label;
   final List<AppAssetOption> items;
@@ -235,12 +333,17 @@ class AppAssetSelect extends StatelessWidget {
   final int? valueId;
   final String? errorText;
   final bool enabled, searchable;
+  final String? archivedLabel;
 }
 ```
 
 Options архивных объектов допустимы только для historical current value; onChanged для
-archived не вызывается. Длинный список searchable фильтрует по name/code без сети.
-`disabledReason` доступен Semantics и визуально под currency lock.
+archived не вызывается, а сами архивные опции остаются видимыми и disabled в попапе.
+`archivedLabel` — подпись для архивных опций в попапе (если `null`, показывается без
+подписи; закрытые акцентом подписи остаются на усмотрение вызывающего кода).
+Длинный список searchable фильтрует по name/code без сети.
+`disabledReason` доступен Semantics и визуально под currency lock ровно одной
+семантической подписью (без дублирования текста).
 
 ## 4. Segments и filters
 
@@ -253,11 +356,14 @@ class AppFilterField extends StatelessWidget {
     this.chips = const <Widget>[], this.onTap,
     this.onReset, this.resetTooltip = 'Сбросить фильтры',
     this.icon = LucideIcons.filter,
+    this.enabled = true,
+    this.placeholderAsValue = false,
   });
   final String placeholder, semanticLabel, resetTooltip;
   final List<Widget> chips;
   final VoidCallback? onTap, onReset;
   final IconData icon;
+  final bool enabled, placeholderAsValue;
 }
 ```
 
@@ -270,6 +376,13 @@ class AppFilterField extends StatelessWidget {
 (≥24dp WCAG 2.2), вне компактного — 48dp ширины.
 `onReset` добавляет крестик общего сброса в правом краю поля рядом с чипами
 (отступ `AppSpacing.xs`); тап по нему не открывает попап фильтров.
+Поле экспортирует `Semantics(button: true, enabled: enabled, onTap: ...)`:
+включённый триггер имеет `SemanticsAction.tap`, disabled — `enabled: false`, без
+tap-action и с приглушёнными фоном/рамкой/текстом/иконкой. Крестик `onReset`
+также уважает `enabled` (disabled не вызывает callback и не имеет tap-action) и
+отдаёт `SemanticsAction.tap` во включённом состоянии. `placeholderAsValue`
+показывает текст значением (`bodyLarge/onSurface`) вместо placeholder;
+используется `AppPeriodField`.
 
 ```dart
 class AppSegment<T> {
@@ -317,6 +430,25 @@ class AppFilterBar extends StatelessWidget {
   final int activeCount;
 }
 
+class AppCollapsibleFilterPanel extends StatelessWidget {
+  const AppCollapsibleFilterPanel({
+    super.key, required this.expanded, required this.onExpandedChanged,
+    required this.showLabel, required this.hideLabel, this.activeCount = 0,
+    this.countLabelBuilder, this.leading, this.minContentExtent = 120,
+    this.panelPadding = const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    required this.child,
+  });
+  final bool expanded;
+  final ValueChanged<bool> onExpandedChanged;
+  final String showLabel, hideLabel;
+  final int activeCount;
+  final String Function(int activeCount)? countLabelBuilder;
+  final Widget? leading;
+  final double minContentExtent;
+  final EdgeInsetsGeometry panelPadding;
+  final Widget child;
+}
+
 class AppFormSection extends StatelessWidget {
   const AppFormSection({
     super.key, required this.title, required this.children,
@@ -344,6 +476,78 @@ FormSection задаёт компактный rhythm 12dp, errors не сдви�
 периодом/активами. Счётчик на свёрнутой кнопке включает вид операции и остальные
 активные фильтры; «Все» — non-null sentinel, сбрасывающий фильтр (ранее вид операции
 был сегментом под табами, 23.3).
+
+### AppCollapsibleFilterPanel
+
+Сворачиваемая панель фильтров объединяет необязательный `leading` (табы/сегменты
+над переключателем), кнопку `AppButton` с иконкой `chevronDown/chevronUp` и
+раскрываемый `child` — готовые поля фильтров потребителя. Переключатель обёрнут
+в `MergeSemantics` + `Semantics(expanded: expanded)`; при `activeCount > 0` и
+заданном `countLabelBuilder` подпись свёрнутой кнопки берётся из него, иначе
+используется `showLabel`; раскрытая кнопка всегда показывает `hideLabel`.
+`onExpandedChanged(!expanded)` вызывается один раз на тап.
+
+В ограниченном по высоте контексте (`AppScrollAwareSection`, тело экрана)
+`LayoutBuilder` + `Flexible` ограничивают раскрытую панель остатком высоты после
+`leading`/переключателя минус `minContentExtent`, сохраняя минимальную высоту для
+контента под шапкой (не меньше `AppSpacing.minTouchTarget`, чтобы на коротком
+экране панель не сжималась до нуля); панель прокручивается внутри через
+`SingleChildScrollView` с `panelPadding`, а её `ScrollNotification` гасятся и не
+всплывают к `AppScrollAwareArea`. Свёрнутый `child` остаётся в дереве через
+`Offstage`/`TickerMode`/`ExcludeFocus`, поэтому неконтролируемые поля сохраняют
+введённое состояние, но скрыты от семантики/тапов и теряют фокус при
+сворачивании. В неограниченном контексте (например,
+внутри `AppListView`) панель не ограничивает высоту и растёт по содержимому.
+Анимация `AnimatedSize` отключается при `MediaQuery.disableAnimationsOf`
+(рендерится без `AnimatedSize`).
+В паре с `AppScrollAwareSection` передавайте `forceVisible: expanded`, чтобы
+раскрытая панель не скрывалась при скролле списка (фокус внутри шапки
+удерживается секцией автоматически).
+
+Пример:
+
+```dart
+AppScrollAwareSection(
+  forceVisible: filtersExpanded,
+  header: AppCollapsibleFilterPanel(
+    expanded: filtersExpanded,
+    onExpandedChanged: (value) => setState(() => filtersExpanded = value),
+    showLabel: 'Show all filters',
+    hideLabel: 'Hide filters',
+    activeCount: activeFilters,
+    countLabelBuilder: (count) => 'Show all filters ($count)',
+    leading: AppSegmentedControl<String>(
+      segments: const [
+        AppSegment(value: 'all', label: 'All'),
+        AppSegment(value: 'transactions', label: 'Transactions'),
+      ],
+      selected: {kind},
+      onSelectionChanged: (values) => setState(() => kind = values.first),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSelect<String>(
+          label: 'Type',
+          value: selectedType,
+          items: typeItems,
+          onChanged: setSelectedType,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppSearchField(
+          controller: searchController,
+          label: 'Search',
+          onChanged: setQuery,
+        ),
+      ],
+    ),
+  ),
+  child: AppListView(children: rows),
+)
+```
+
+Если панель живёт внутри `AppSection` (который уже даёт горизонтальные отступы),
+передайте `panelPadding: EdgeInsets.zero`, чтобы не удваивать inset.
 
 ## 5. Input tests
 

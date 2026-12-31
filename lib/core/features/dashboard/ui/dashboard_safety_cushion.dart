@@ -46,27 +46,13 @@ class DashboardSafetyCushion extends StatelessWidget {
     final scheme = AppTheme.of(context).colorScheme;
     final cushion = this.cushion;
     if (cushion == null) {
-      final errorBody = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppText(
-            error == DomainErrorCode.rateUnavailable
-                ? l10n.assetBaseUnavailable
-                : l10n.dashboardNetWorthUnavailable,
-            style: textTheme.titleMedium.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            AppButton(
-              label: l10n.retry,
-              variant: AppButtonVariant.text,
-              onPressed: onRetry,
-            ),
-          ],
-        ],
+      final errorBody = AppInlineMessage(
+        message: error == DomainErrorCode.rateUnavailable
+            ? l10n.assetBaseUnavailable
+            : l10n.dashboardNetWorthUnavailable,
+        tone: AppStatusTone.error,
+        actionLabel: onRetry != null ? l10n.retry : null,
+        onAction: onRetry,
       );
       if (embedded) {
         return Padding(

@@ -62,7 +62,7 @@
 | 28 | Фильтры Операций, мультиселект активов и сравнение активов по TASKS.md | 28.1–28.6 | ✅ | 2026-12-25: все 28.1–28.6 закрыты (`[x]`+дата), PR #234–#239 влиты в `release/0.15.0` (релиз v0.15.0, PR #249) |
 | 29 | Месячные ставки ЦБ с пагинацией, ранняя предзагрузка курсов, лимит налога, чипсы фильтра, диаграммы категорий, тост над баром, перенос ключевых ставок в Справочники, возврат категории из архива и фиксы релизных ревью | 29.1–29.9 | ✅ | 2026-12-25: все 29.1–29.9 закрыты (`[x]`+дата), PR #240–#248 влиты в `release/0.15.0` (релиз v0.15.0, PR #249); полный QA android-tester не проводился (решение владельца) |
 | 30 | Единый вид селектов — anchored-попап | 30.1 | ✅ | 2026-12-29 |
-| 31 | Вынос дизайн-системы в пакет glfuikit | 31.1–31.4 | ✅ | 2026-12-29: все 31.1–31.4 закрыты (`[x]`+дата); пакет переименован в `glfuikit` и опубликован на pub.dev (исходный репозиторий `garryk3/flutter-uikit`), FinanseApp на pub-зависимости `glfuikit: ^0.3.1` |
+| 31 | Вынос дизайн-системы в пакет glfuikit | 31.1–31.5 | ✅ | 2026-12-29: 31.1–31.4 закрыты (`[x]`+дата), пакет переименован в `glfuikit` и опубликован на pub.dev (исходный репозиторий `garryk3/flutter-uikit`); 2026-12-31: 31.5 — обновление до `glfuikit 0.4.0` и замена локальных копий компонентов |
 
 Завершённые этапы 1–29 — `PLAN_ARCHIVE.md`.
 
@@ -149,3 +149,25 @@
   `docs/design/README.md`, `PLAN.md`.
 - **DoD:** `flutter pub get` резолвит `glfuikit 0.3.1`; релиз v0.15.1
   опубликован тегом и GitHub Release.
+
+### 31.5 Обновить `glfuikit` до 0.4.0 и заменить локальные копии — [x] 2026-12-31
+
+- **Суть:** поднять pub-зависимость `glfuikit` с `^0.3.1` до `^0.4.0`
+  и заменить самописные копии компонентов, вынесенных в пакет, на его
+  компоненты: `AppPeriodField` (доменный адаптер `DateRange`/`LocalDate` —
+  `kit_date_adapter.dart`), `AppPinDots`/`AppPinKeypad`, `AppRevisionList`,
+  `AppInfoGrid`, `AppCollapsibleFilterPanel`, `AppSkeletonList`,
+  `AppInlineMessage`, `AppBreakdownSection`, `AppListCard`; обновить
+  контракты `docs/design/` и документацию версии пакета.
+- **Files:** Modify: `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`,
+  `.github/workflows/ci.yml`, `AGENTS.md`, `README.md`, `DESIGN.md`,
+  `docs/**`, `PLAN.md`, `lib/core/**`, `test/**`, `integration_test/**`.
+  Delete: `lib/core/presentation/app_period_field.dart`,
+  `lib/core/features/applock/ui/pin_dots.dart`,
+  `lib/core/features/applock/ui/pin_keypad.dart`,
+  `lib/core/features/dashboard/ui/dashboard_info_grid.dart`,
+  `test/core/presentation/app_period_field_test.dart`.
+  Create: `lib/core/presentation/kit_date_adapter.dart`.
+- **DoD:** `flutter pub get` резолвит `glfuikit 0.4.0`; `dart format`,
+  `flutter analyze --fatal-infos`, `dart analyze lib --fatal-infos`,
+  `flutter test` зелёные; локальных копий компонентов пакета не осталось.

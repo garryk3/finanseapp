@@ -337,7 +337,11 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    AppText(_error!),
+                    AppInlineMessage(
+                      message: _error!,
+                      tone: AppStatusTone.error,
+                      liveRegion: true,
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.md),
                   AppButton(

@@ -34,7 +34,6 @@ import 'package:finanseapp/core/features/transactions/ui/transactions_screen.dar
 import 'package:finanseapp/core/features/transactions/ui/transactions_view_model.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -407,7 +406,7 @@ void main() {
 
     // 24.6: вид операции — селект в раскрываемой панели фильтров.
     await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(AppSelect<TransactionKindFilterOption>));
     await tester.pumpAndSettle();
     final depositOption = find.descendant(
@@ -480,7 +479,7 @@ void main() {
       expect(find.byType(AppPeriodField), findsNothing);
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       final kindSelect = find.byType(
         shadcn.Select<TransactionKindFilterOption>,
       );
@@ -554,7 +553,7 @@ void main() {
       );
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(
         find.byType(AppSelect<TransactionKindFilterOption>),
         findsOneWidget,
@@ -633,14 +632,14 @@ void main() {
       vm.setAssetIds({1});
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.operationsFiltersHide));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(l10n.operationsFiltersShowCount(2)), findsOneWidget);
       expect(find.byType(AppMultiSelect<int>), findsNothing);
       expect(vm.assetIds.value, {1});
       expect(vm.kind.value, AssetTransactionKind.withdrawal);
 
       await tester.tap(find.text(l10n.operationsFiltersShowCount(2)));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(AppMultiSelect<int>), findsOneWidget);
       expect(vm.assetIds.value, {1});
       expect(vm.kind.value, AssetTransactionKind.withdrawal);
@@ -662,7 +661,7 @@ void main() {
       );
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(AppMultiSelect<int>));
       await tester.pumpAndSettle();
       expect(find.text(l10n.commonDone), findsOneWidget);
@@ -698,7 +697,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(AppSelect<TransactionKindFilterOption>), findsOneWidget);
     expect(find.byType(AppSearchField), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -725,7 +724,7 @@ void main() {
     );
 
     await tester.tap(find.text(l10n.operationsFiltersShow));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text(l10n.transactionsFilterAssets), findsOneWidget);
     expect(find.text(l10n.transactionsFilterAssetsPlaceholder), findsOneWidget);
 
@@ -796,7 +795,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       await tester.tap(find.text(l10n.operationsFiltersShow));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.transactionsFilterAssetsPlaceholder));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 500));

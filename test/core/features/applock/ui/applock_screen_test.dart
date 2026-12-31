@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:finanseapp/core/features/applock/logic/applock_controller.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
 import 'package:finanseapp/core/features/applock/ui/applock_screen.dart';
-import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,7 +162,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.locked.value, isTrue);
-      expect(find.byType(PinKeypad), findsOneWidget);
+      expect(find.byType(AppPinKeypad), findsOneWidget);
       expect(find.text(l10n.appLockEnterPin), findsNothing);
     });
 
@@ -181,13 +181,13 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        expect(find.byType(PinKeypad), findsNothing);
+        expect(find.byType(AppPinKeypad), findsNothing);
         expect(find.text(l10n.appLockEnterPin), findsOneWidget);
 
         await tester.tap(find.text(l10n.appLockEnterPin));
         await tester.pump();
 
-        expect(find.byType(PinKeypad), findsOneWidget);
+        expect(find.byType(AppPinKeypad), findsOneWidget);
         expect(viewModel.pinVisible.value, isTrue);
 
         bio.pending!.complete(false);
@@ -230,7 +230,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(bio.authenticateCount, 0);
-      expect(find.byType(PinKeypad), findsOneWidget);
+      expect(find.byType(AppPinKeypad), findsOneWidget);
     });
   });
 }

@@ -114,13 +114,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_saveFailed) ...[
-              Semantics(
+              AppInlineMessage(
+                message: l10n.onboardingSaveError,
+                tone: AppStatusTone.error,
                 liveRegion: true,
-                child: AppText(
-                  l10n.onboardingSaveError,
-                  style: AppTheme.of(context).textTheme.bodySmall
-                      .copyWith(color: AppTheme.of(context).colorScheme.error),
-                ),
               ),
               const SizedBox(height: AppSpacing.xs),
             ],
