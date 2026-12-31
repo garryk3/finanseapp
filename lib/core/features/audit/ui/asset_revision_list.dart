@@ -16,39 +16,17 @@ class AssetRevisionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (revisions.isEmpty) {
-      return AppText(l10n.revisionEmpty);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < revisions.length; i++) ...[
-          if (i > 0) const AppDivider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  '${l10n.revisionLabel(revisions[i].revisionNo)} · '
-                  '${_actionLabel(l10n, revisions[i])}',
-                  style: AppTheme.of(context).textTheme.titleSmall,
-                ),
-                AppText(
-                  _changedAt(revisions[i]),
-                  style: AppTheme.of(context).textTheme.bodySmall.copyWith(
-                    color: AppTheme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                for (final line in _diffLines(l10n, i))
-                  AppText(
-                    line,
-                    style: AppTheme.of(context).textTheme.bodySmall,
-                  ),
-              ],
-            ),
+    return AppRevisionList(
+      emptyText: l10n.revisionEmpty,
+      items: [
+        for (var i = 0; i < revisions.length; i++)
+          AppRevisionItem(
+            title:
+                '${l10n.revisionLabel(revisions[i].revisionNo)} · '
+                '${_actionLabel(l10n, revisions[i])}',
+            subtitle: _changedAt(revisions[i]),
+            lines: _diffLines(l10n, i),
           ),
-        ],
       ],
     );
   }

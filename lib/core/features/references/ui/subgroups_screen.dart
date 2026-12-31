@@ -99,7 +99,9 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
         ),
         child: SignalBuilder(
           builder: (context) => switch (_viewModel.state.value) {
-            ViewLoading() => const AppScrollAwarePadded(child: _LoadingList()),
+            ViewLoading() => const AppScrollAwarePadded(
+              child: AppSkeletonList(),
+            ),
             ViewError() => AppScrollAwarePadded(
               child: AppErrorState(
                 title: l10n.errorStateTitle,
@@ -321,23 +323,6 @@ class _SubgroupsScreenState extends State<SubgroupsScreen> {
   void _showError(String message) {
     showAppSnackBar(context, message: message, isError: true);
   }
-}
-
-class _LoadingList extends StatelessWidget {
-  const _LoadingList();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.md),
-    child: Column(
-      children: [
-        for (var i = 0; i < 4; i++) ...[
-          const AppSkeleton(width: double.infinity, height: 56),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-      ],
-    ),
-  );
 }
 
 class _NameDialog extends StatefulWidget {

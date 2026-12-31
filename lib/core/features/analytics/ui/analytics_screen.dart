@@ -12,7 +12,7 @@ import 'package:finanseapp/core/domain/common/result.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
+import 'package:finanseapp/core/presentation/kit_date_adapter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -218,6 +218,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget _filters(AppLocalizations l10n, AnalyticsViewModel vm) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Вид активов — табы/сегменты всегда выше полей фильтров (23.9);
@@ -241,12 +242,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           children: [
             Expanded(
               child: AppPeriodField(
-                value: vm.effectiveRange,
-                today: vm.today,
-                earliest: vm.earliestDate.value,
+                value: vm.effectiveRange.toAppDateRange(),
+                today: vm.today.toDateTime(),
+                earliest: vm.earliestDate.value?.toDateTime(),
+                formatDate: formatPeriodDate,
                 onSelected: (selection) {
                   if (selection.preset == AppPeriodPreset.custom) {
-                    vm.setRange(selection.range);
+                    vm.setRange(selection.range.toDateRange());
                   } else {
                     vm.selectPeriod(switch (selection.preset) {
                       AppPeriodPreset.month => AnalyticsPeriod.month,
@@ -255,7 +257,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     });
                   }
                 },
-                onChanged: vm.setRange,
+                onChanged: (range) => vm.setRange(range.toDateRange()),
               ),
             ),
           ],
@@ -274,6 +276,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Вид денежного потока — сегмент-селект (22.36).

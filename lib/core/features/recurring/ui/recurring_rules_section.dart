@@ -376,15 +376,11 @@ class _RecurringRulesSectionState extends State<RecurringRulesSection> {
           if (_loading)
             AppSpinner(semanticLabel: l10n.commonLoading)
           else if (_failed)
-            Column(
-              children: [
-                AppText(l10n.errorStateMessage),
-                AppButton(
-                  label: l10n.retry,
-                  variant: AppButtonVariant.text,
-                  onPressed: _subscribe,
-                ),
-              ],
+            AppInlineMessage(
+              message: l10n.errorStateMessage,
+              tone: AppStatusTone.error,
+              actionLabel: l10n.retry,
+              onAction: _subscribe,
             )
           else ...[
             if (hasAutoCard)

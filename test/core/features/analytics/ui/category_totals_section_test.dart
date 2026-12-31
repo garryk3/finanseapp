@@ -96,7 +96,7 @@ void main() {
     ),
   ];
 
-  testWidgets('27.4: Все операции — без заголовков вида, проценты в списке', (
+  testWidgets('27.4: Все операции — группы с заголовками, проценты в списке', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -105,10 +105,10 @@ void main() {
 
     expect(find.text(l10n.analyticsCategoriesTitle), findsOneWidget);
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    // Заголовков-секций «Доходы»/«Расходы» нет, но теперь это подписи в
-    // центре кольцевых диаграмм соответствующих групп (29.5).
-    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
+    // У каждой группы есть заголовок и подпись в центре кольцевой
+    // диаграммы (29.5).
+    expect(find.text(l10n.analyticsCashflowIncome), findsNWidgets(2));
+    expect(find.text(l10n.analyticsCashflowExpense), findsNWidgets(2));
     // Доходы по-прежнему выше расходов, процент — в скобках в той же строке.
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (25%)'), findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
     );
 
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowIncome), findsNWidgets(2));
     expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (25%)'), findsNothing);
@@ -161,7 +161,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AppSegmentedControl<CashflowKind>), findsNothing);
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowExpense), findsNWidgets(2));
     expect(find.text(l10n.analyticsCashflowIncome), findsNothing);
     expect(find.text('Продукты (25%)'), findsOneWidget);
     expect(find.text('Транспорт (75%)'), findsOneWidget);
@@ -185,7 +185,7 @@ void main() {
     );
 
     expect(find.text('Зарплата (100%)'), findsOneWidget);
-    expect(find.text(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowIncome), findsNWidgets(2));
     expect(find.text(l10n.analyticsCashflowExpense), findsNothing);
   });
 
@@ -287,18 +287,38 @@ void main() {
 
     // Круглый бейдж строки окрашен тем же цветом, что сектор (по порядку),
     // иконка — контрастная, а описание категории — базовым цветом текста.
+    final section = tester.widget<AppBreakdownSection>(
+      find.byType(AppBreakdownSection),
+    );
+    final items = section.groups.single.items;
+    expect(items.map((item) => item.label), ['Транспорт', 'Продукты']);
+    expect(items.map((item) => item.percentText), ['75%', '25%']);
+    expect(items.map((item) => item.color), [
+      pie.slices[0].color,
+      pie.slices[1].color,
+    ]);
     final icons = tester
         .widgetList<Icon>(find.byIcon(shadcn.LucideIcons.trendingDown))
         .toList();
     expect(icons, hasLength(2));
     expect(icons[0].color, contrastOnEntityColor(pie.slices[0].color));
     expect(icons[1].color, contrastOnEntityColor(pie.slices[1].color));
-    final badge = tester.widget<DecoratedBox>(
-      find.byKey(const ValueKey('category-badge-2')),
+    final badgeColors = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AppBreakdownSection),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .where((decoration) => decoration.shape == BoxShape.circle)
+        .map((decoration) => decoration.color)
+        .toList();
+    expect(
+      badgeColors,
+      containsAll(<Color>[pie.slices[0].color, pie.slices[1].color]),
     );
-    final decoration = badge.decoration as BoxDecoration;
-    expect(decoration.color, pie.slices[0].color);
-    expect(decoration.shape, BoxShape.circle);
     final label = tester.widget<Text>(find.text('Транспорт (75%)'));
     final scheme = AppTheme.of(
       tester.element(find.byType(CategoryTotalsSection)),
@@ -326,12 +346,23 @@ void main() {
       ),
     );
 
-    final badge = tester.widget<DecoratedBox>(
-      find.byKey(const ValueKey('category-badge-1')),
+    final section = tester.widget<AppBreakdownSection>(
+      find.byType(AppBreakdownSection),
     );
-    final decoration = badge.decoration as BoxDecoration;
-    expect(decoration.color, categoryColor);
-    expect(decoration.shape, BoxShape.circle);
+    expect(section.groups.single.items.single.color, categoryColor);
+    final badgeColors = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AppBreakdownSection),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .where((decoration) => decoration.shape == BoxShape.circle)
+        .map((decoration) => decoration.color)
+        .toList();
+    expect(badgeColors, contains(categoryColor));
     final icon = tester.widget<Icon>(
       find.byIcon(shadcn.LucideIcons.trendingDown),
     );
@@ -390,7 +421,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Очень длинное'), findsOneWidget);
-    expect(find.text(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(find.text(l10n.analyticsCashflowExpense), findsNWidgets(2));
     expect(find.byType(AppPieChart), findsOneWidget);
   });
 
@@ -404,12 +435,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.bySemanticsLabel('Доходы: Итоги по категориям: Зарплата 100%'),
+      find.bySemanticsLabel('Итоги по категориям: Доходы: Зарплата 100%'),
       findsOneWidget,
     );
     expect(
       find.bySemanticsLabel(
-        'Расходы: Итоги по категориям: Транспорт 75%, Продукты 25%',
+        'Итоги по категориям: Расходы: Транспорт 75%, Продукты 25%',
       ),
       findsOneWidget,
     );

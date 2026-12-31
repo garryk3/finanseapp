@@ -108,16 +108,17 @@ class _SettingsScreenState extends State<SettingsScreen>
                 header: l10n.settingsReportsSection,
                 // Тот же паттерн, что в «Ещё» (22.12): карточка отделяет
                 // пункт от фона в тёмной теме.
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: AppListTile(
-                    title: l10n.baseCurrencyTitle,
-                    subtitle: base == null
-                        ? null
-                        : '${base.code} · ${base.name}',
-                    leading: const AppIcon(shadcn.LucideIcons.star),
-                    onTap: () => context.push(AppRoutes.baseCurrency),
-                  ),
+                child: AppListCard(
+                  children: [
+                    AppListTile(
+                      title: l10n.baseCurrencyTitle,
+                      subtitle: base == null
+                          ? null
+                          : '${base.code} · ${base.name}',
+                      leading: const AppIcon(shadcn.LucideIcons.star),
+                      onTap: () => context.push(AppRoutes.baseCurrency),
+                    ),
+                  ],
                 ),
               ),
               AppSection(

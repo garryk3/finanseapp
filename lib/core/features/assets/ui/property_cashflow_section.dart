@@ -16,7 +16,7 @@ import 'package:finanseapp/core/features/cashflow/logic/cashflow_calculator.dart
 import 'package:finanseapp/core/presentation/money_formatter.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
+import 'package:finanseapp/core/presentation/kit_date_adapter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -244,20 +244,21 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppPeriodField(
-            value: _effectiveRange,
-            today: widget.today,
-            earliest: _earliest,
+            value: _effectiveRange.toAppDateRange(),
+            today: widget.today.toDateTime(),
+            earliest: _earliest?.toDateTime(),
+            formatDate: formatPeriodDate,
             onSelected: (selection) {
               setState(() {
                 _allTime = selection.preset == AppPeriodPreset.all;
-                if (!_allTime) _range = selection.range;
+                if (!_allTime) _range = selection.range.toDateRange();
               });
               _subscribe();
             },
             onChanged: (range) {
               setState(() {
                 _allTime = false;
-                _range = range;
+                _range = range.toDateRange();
               });
               _subscribe();
             },
@@ -266,15 +267,11 @@ class _PropertyCashflowSectionState extends State<PropertyCashflowSection> {
           if (_loading && !_hasLoaded)
             AppSpinner(semanticLabel: l10n.commonLoading)
           else if (_failed)
-            Column(
-              children: [
-                AppText(l10n.errorStateMessage),
-                AppButton(
-                  label: l10n.retry,
-                  variant: AppButtonVariant.text,
-                  onPressed: _subscribe,
-                ),
-              ],
+            AppInlineMessage(
+              message: l10n.errorStateMessage,
+              tone: AppStatusTone.error,
+              actionLabel: l10n.retry,
+              onAction: _subscribe,
             )
           else
             AppCashflowSummary(

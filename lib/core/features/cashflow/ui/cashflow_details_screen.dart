@@ -146,11 +146,10 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                       ),
                     ],
                     if (vm.deleteError.value != null)
-                      AppText(
-                        l10n.cashflowDeleteError,
-                        style: TextStyle(
-                          color: AppTheme.of(context).colorScheme.error,
-                        ),
+                      AppInlineMessage(
+                        message: l10n.cashflowDeleteError,
+                        tone: AppStatusTone.error,
+                        liveRegion: true,
                       ),
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(

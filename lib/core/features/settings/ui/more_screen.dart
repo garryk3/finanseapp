@@ -50,110 +50,76 @@ class _MoreScreenState extends State<MoreScreen> {
             // строки разной ширины (иконки/текст не на одной оси).
             AppSection(
               header: l10n.moreOverviewSection,
-              child: AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppListTile(
-                      title: l10n.comparisonTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.gitCompare),
-                      onTap: () => context.push(AppRoutes.comparison),
-                    ),
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                    AppListTile(
-                      title: l10n.auditTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.history),
-                      onTap: () => context.push(AppRoutes.audit),
-                    ),
-                  ],
-                ),
+              child: AppListCard(
+                children: [
+                  AppListTile(
+                    title: l10n.comparisonTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.gitCompare),
+                    onTap: () => context.push(AppRoutes.comparison),
+                  ),
+                  AppListTile(
+                    title: l10n.auditTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.history),
+                    onTap: () => context.push(AppRoutes.audit),
+                  ),
+                ],
               ),
             ),
             AppSection(
               header: l10n.moreReferencesSection,
-              child: AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppListTile(
-                      title: l10n.categoriesTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.shapes),
-                      onTap: () =>
-                          context.push(AppRoutes.categoriesPath('expense')),
-                    ),
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                    AppListTile(
-                      title: l10n.subgroupsTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.landmark),
-                      onTap: () =>
-                          context.push(AppRoutes.subgroupsPath('bank')),
-                    ),
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                    AppListTile(
-                      title: l10n.currenciesTitle,
-                      leading: const AppIcon(
-                        shadcn.LucideIcons.circleDollarSign,
-                      ),
-                      onTap: () => context.push(AppRoutes.currencies),
-                    ),
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                    AppListTile(
-                      title: l10n.keyRatesTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.percent),
-                      onTap: () => context.push(AppRoutes.keyRates),
-                    ),
-                  ],
-                ),
+              child: AppListCard(
+                children: [
+                  AppListTile(
+                    title: l10n.categoriesTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.shapes),
+                    onTap: () =>
+                        context.push(AppRoutes.categoriesPath('expense')),
+                  ),
+                  AppListTile(
+                    title: l10n.subgroupsTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.landmark),
+                    onTap: () => context.push(AppRoutes.subgroupsPath('bank')),
+                  ),
+                  AppListTile(
+                    title: l10n.currenciesTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.circleDollarSign),
+                    onTap: () => context.push(AppRoutes.currencies),
+                  ),
+                  AppListTile(
+                    title: l10n.keyRatesTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.percent),
+                    onTap: () => context.push(AppRoutes.keyRates),
+                  ),
+                ],
               ),
             ),
             AppSection(
               header: l10n.moreAppSection,
-              child: AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppListTile(
-                      title: l10n.settingsTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.settings),
-                      onTap: () => context.push(AppRoutes.settings),
-                    ),
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                    AppListTile(
-                      title: l10n.aboutTitle,
-                      leading: const AppIcon(shadcn.LucideIcons.info),
-                      onTap: () => context.push(AppRoutes.about),
-                    ),
-                  ],
-                ),
+              child: AppListCard(
+                children: [
+                  AppListTile(
+                    title: l10n.settingsTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.settings),
+                    onTap: () => context.push(AppRoutes.settings),
+                  ),
+                  AppListTile(
+                    title: l10n.aboutTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.info),
+                    onTap: () => context.push(AppRoutes.about),
+                  ),
+                ],
               ),
             ),
             AppSection(
               header: l10n.moreSecuritySection,
-              child: AppCard(
-                padding: EdgeInsets.zero,
-                child: AppListTile(
-                  title: l10n.appLockTitle,
-                  leading: const AppIcon(shadcn.LucideIcons.lock),
-                  onTap: () => context.push(AppRoutes.applockManage),
-                ),
+              child: AppListCard(
+                children: [
+                  AppListTile(
+                    title: l10n.appLockTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.lock),
+                    onTap: () => context.push(AppRoutes.applockManage),
+                  ),
+                ],
               ),
             ),
           ],

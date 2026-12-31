@@ -45,11 +45,18 @@ class AppMoneyDelta extends StatelessWidget {
 class AppExchangeRateText extends StatelessWidget {
   const AppExchangeRateText({
     super.key, required this.formattedRate, required this.sourceLabel,
-    required this.dateText, this.manual = false,
+    required this.dateText, this.manual = false, this.manualLabel,
   });
   final String formattedRate, sourceLabel, dateText;
   final bool manual;
+  final String? manualLabel;
 }
+```
+
+Ручной курс (`manual: true`) показывает иконку карандаша и добавляет в Semantics
+подпись `manualLabel` (по умолчанию `UIKitStrings.manualRate` → «Вручную»), чтобы
+пометка ручного курса была доступна TalkBack; визуальный текст при этом не
+дублируется в Semantics.
 
 class AppMetric extends StatelessWidget {
   const AppMetric({
@@ -188,6 +195,119 @@ Archived/deleted labels (`showDeletedBadge: false` скрывает бейдж �
 Linked label поясняет «Влияет на баланс»/«Связано со счётом», но не создаёт вторую сумму
 в aggregate.
 
+## 2a. Разбивка сумм по категориям
+
+```dart
+final class AppBreakdownItem {
+  const AppBreakdownItem({
+    required this.id,
+    required this.label,
+    required this.amountText,
+    required this.share,
+    this.percentText,
+    this.icon,
+    this.color,
+    this.tone = AppMoneyTone.neutral,
+    this.badgeLabel,
+    this.semanticLabel,
+  });
+  final Object id;
+  final String label, amountText;
+  final double share;
+  final String? percentText, badgeLabel, semanticLabel;
+  final IconData? icon;
+  final Color? color;
+  final AppMoneyTone tone;
+}
+
+final class AppBreakdownGroup {
+  const AppBreakdownGroup({
+    required this.id,
+    required this.title,
+    required this.items,
+    this.centerLabel,
+    this.showPie = true,
+    this.emptyText,
+  });
+  final Object id;
+  final String title;
+  final List<AppBreakdownItem> items;
+  final String? centerLabel, emptyText;
+  final bool showPie;
+}
+
+class AppBreakdownSection extends StatelessWidget {
+  const AppBreakdownSection({
+    super.key,
+    required this.title,
+    required this.groups,
+    this.emptyText,
+  });
+  final String title;
+  final List<AppBreakdownGroup> groups;
+  final String? emptyText;
+}
+```
+
+`AppBreakdownSection` — presentation-секция разбивки сумм по категориям
+(`AppSection(header: title)` + группы). Группировка доходов/расходов, сортировка,
+форматирование сумм и процентов остаются у потребителя: строки
+`AppBreakdownItem` уже готовые (`label`, `amountText`, `percentText`,
+`badgeLabel`), `share` используется только для геометрии диаграммы (берётся
+по модулю; нулевые/нечисловые сектора скрывает `AppPieChart`). Явный `color`
+строки окрашивает и круглый бейдж, и сектор; без него — детерминированная
+палитра категорий по индексу (`resolveCategoryPaletteColor`), бейдж строки и
+сектор всегда одного цвета. Иконка внутри бейджа опциональна и получает
+`contrastOnEntityColor`. `showPie: false` оставляет только строки;
+`centerLabel` — подпись в центре кольца; `AppPieChart` получает текстовую
+альтернативу `appPieChartSummary('$title: $groupTitle', slices)` и уважает
+`MediaQuery.disableAnimations`. Пустые `groups` при `emptyText == null`
+скрывают секцию (`SizedBox.shrink`), при заданном `emptyText` показывают
+сообщение; пустая группа показывает `group.emptyText` под заголовком.
+
+Строка: `MergeSemantics` объединяет подпись (с процентом в скобках), бейдж
+`AppChip` (`badgeLabel`, декоративный — без tap/focus-action), иконку и сумму
+`AppMoneyText` с `tone`; `semanticLabel` переопределяет семантику суммы, по
+умолчанию читается `amountText`. Цветной бейдж декоративен
+(`ExcludeSemantics`). На узкой ширине
+или при крупном тексте (проверяется `TextPainter` по фактической ширине
+суммы) сумма переносится под подпись, выровненная вправо; на широкой — стоит
+в строке справа.
+
+```dart
+AppBreakdownSection(
+  title: 'Cashflow breakdown',
+  emptyText: 'No data yet',
+  groups: [
+    AppBreakdownGroup(
+      id: 'expense',
+      title: 'Expenses',
+      centerLabel: 'Expenses',
+      items: const [
+        AppBreakdownItem(
+          id: 1,
+          label: 'Transport',
+          amountText: '3 000,00 ₽',
+          share: 0.75,
+          percentText: '75%',
+          icon: LucideIcons.car,
+          tone: AppMoneyTone.expense,
+        ),
+        AppBreakdownItem(
+          id: 2,
+          label: 'Groceries',
+          amountText: '1 000,00 ₽',
+          share: 0.25,
+          percentText: '25%',
+          icon: LucideIcons.shoppingCart,
+          tone: AppMoneyTone.expense,
+        ),
+      ],
+    ),
+  ],
+)
+```
+
 ## 3. Цели
 
 ```dart
@@ -215,6 +335,9 @@ Ratio clamp 0…1 для indicator; фактический процент >100 �
   с semantics «Нет данных» осознанно.
 - Base equivalent скрывается, если равен original currency и не нужен; unavailable курс
   отображается текстом «Курс недоступен», не нулём.
+- Ручной курс в `AppExchangeRateText` помечается иконкой и семантической подписью
+  `manualLabel` (дефолт `UIKitStrings.manualRate` → «Вручную»), чтобы отличие от
+  рыночного было доступно TalkBack.
 - Архивный/удалённый стиль использует onSurfaceVariant + badge; disabled != deleted.
 - Touchable tile целиком ≥56dp, trailing popup имеет отдельный 48dp target и label.
 
@@ -232,3 +355,8 @@ Ratio clamp 0…1 для indicator; фактический процент >100 �
   Semantics; missing label при соответствующем flag ловится constructor assertion.
 - CashflowSummary stacked/expanded layouts и AppOperationListTile linked/deleted states
   проходят light/dark и длинный русский текст.
+- AppBreakdownSection: пустые groups/items (с/без emptyText), группа без
+  диаграммы, несколько групп сохраняют порядок, сектора и цвета бейджей
+  совпадают, семантика строки включает подпись, процент, бейдж и сумму,
+  длинные подписи и бейдж на 320dp/1.3 без overflow, светлая/тёмная темы,
+  `disableAnimations` отключает анимацию диаграммы.

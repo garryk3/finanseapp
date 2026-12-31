@@ -105,17 +105,7 @@ class _KeyRatesScreenState extends State<KeyRatesScreen> {
         builder: (context) {
           final state = _viewModel.state.value;
           return switch (state) {
-            ViewLoading() => Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    const AppSkeleton(width: double.infinity, height: 56),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                ],
-              ),
-            ),
+            ViewLoading() => const AppSkeletonList(),
             ViewError() => AppErrorState(
               title: l10n.errorStateTitle,
               message: l10n.errorStateMessage,

@@ -7,7 +7,7 @@
 - Git-корень = Flutter-пакет (`pubspec.yaml`, `lib/`, `test/`, `integration_test/`). Все `flutter`/`dart` команды — из корня репозитория.
 - `lib/main.dart` → `lib/app/` (`ShadcnApp.router`, темы, ru-локаль), `lib/app/router.dart` (go_router), `lib/app/theme/` (дизайн-токены).
 - `lib/core/`: `di/service_locator.dart` (manual DI), `features/<feature>/{data,ui}/` — контекстные виджеты в `ui/`.
-- Дизайн-система — пакет `glfuikit` 0.3.1 с pub.dev (`package:glfuikit/glfuikit.dart`, исходный репозиторий `garryk3/flutter-uikit`; контракты — `docs/design/README.md`): `AppScaffold`, `AppText`, `AppButton`, `AppSection`/`AppSectionHeader`, `AppCard`, `AppListTile`, `AppDialog`, `AppSpinner` и др. Новый UI собирается только из компонентов пакета. App-специфичные токены — `lib/app/theme/` (`AppBrandTheme.seedColor`, `AppSplashTheme`, `appThemeModeOf`), доменный `AppPeriodField` — `lib/core/presentation/app_period_field.dart`.
+- Дизайн-система — пакет `glfuikit` 0.4.0 с pub.dev (`package:glfuikit/glfuikit.dart`, исходный репозиторий `garryk3/flutter-uikit`; контракты — `docs/design/README.md`): `AppScaffold`, `AppText`, `AppButton`, `AppSection`/`AppSectionHeader`, `AppCard`, `AppListTile`, `AppDialog`, `AppSpinner` и др. Новый UI собирается только из компонентов пакета. App-специфичные токены — `lib/app/theme/` (`AppBrandTheme.seedColor`, `AppSplashTheme`, `appThemeModeOf`), `AppPeriodField` — из `glfuikit`, адаптер доменных дат — `lib/core/presentation/kit_date_adapter.dart`.
 - Импорты вне `lib/app/theme/` — `package:flutter/widgets.dart` (базовые виджеты), `package:glfuikit/glfuikit.dart` (дизайн-система); `package:shadcn_flutter/shadcn_flutter.dart` в feature UI только для типов/иконок, не для сырых виджетов (запрещены `restrict_raw_flutter`). Делегаты локализации — `AppLocalizations.delegate` и `AppUIKitStringsDelegate` (мост `UIKitStrings` пакета к `app_ru.arb`).
 - Видимые строки — только через `lib/l10n/app_ru.arb` (ключи, не «голые» строки). Тесты проверяют русские строки `AppLocalizations`.
 
@@ -23,7 +23,7 @@
 Детали — `.agents/rules/FLUTTER.md`. Ключевое:
 
 - State: `signals`/`signals_flutter`, `ChangeNotifier`, `ValueNotifier`. **Запрещены Riverpod/Bloc/GetX.** MVVM, manual DI (зависимости — через конструктор, не создаются внутри).
-- Сырые Material-виджеты запрещены вне пакета `glfuikit` и `lib/app/theme/` (analyzer-плагин `restrict_raw_flutter`, гейт `dart analyze lib --fatal-infos`; список банов — `analysis_options.yaml`). Подавление `// ignore_for_file: type=lint` в `lib/` разрешено только в `lib/app/theme/**` и `lib/core/presentation/app_period_field.dart`; в `test/**`, `integration_test/**` — по правилам фикстур.
+- Сырые Material-виджеты запрещены вне пакета `glfuikit` и `lib/app/theme/` (analyzer-плагин `restrict_raw_flutter`, гейт `dart analyze lib --fatal-infos`; список банов — `analysis_options.yaml`). Подавление `// ignore_for_file: type=lint` в `lib/` разрешено только в `lib/app/theme/**`; в `test/**`, `integration_test/**` — по правилам фикстур.
 - Generated-код коммитится, CI не перегенерирует: drift `*.g.dart` + дамп `drift_schemas/`, l10n `app_localizations*.dart`.
 - Тесты зеркалят `lib/` под `test/`; DB-тесты — `AppDatabase(executor: NativeDatabase.memory())`.
 

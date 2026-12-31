@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_settings_view_model.dart';
-import 'package:finanseapp/core/features/applock/ui/pin_dots.dart';
-import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:signals_flutter/signals_flutter.dart';
@@ -187,7 +185,7 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
           child: AppText(title, textAlign: TextAlign.center),
         ),
         const AppBox(height: 24),
-        PinDots(
+        AppPinDots(
           length: dotsLength,
           filled: viewModel.entered.value.length,
           hasError: error != null,
@@ -207,13 +205,11 @@ class _ApplockManageScreenState extends State<ApplockManageScreen> {
           ),
         ),
         const Spacer(),
-        Opacity(
-          opacity: viewModel.lockoutRemaining.value != null ? 0.4 : 1,
-          child: PinKeypad(
-            onDigit: viewModel.onDigit,
-            onBackspace: viewModel.onBackspace,
-            backspaceLabel: l10n.appLockBackspace,
-          ),
+        AppPinKeypad(
+          onDigit: viewModel.onDigit,
+          onBackspace: viewModel.onBackspace,
+          backspaceLabel: l10n.appLockBackspace,
+          enabled: viewModel.lockoutRemaining.value == null,
         ),
         const AppBox(height: 8),
         Padding(

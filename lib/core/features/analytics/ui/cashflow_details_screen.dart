@@ -9,7 +9,7 @@ import 'package:finanseapp/core/features/currencies/ui/manual_rate_dialog.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
+import 'package:finanseapp/core/presentation/kit_date_adapter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
@@ -92,12 +92,13 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: AppPeriodField(
-                value: vm.effectiveRange,
-                today: vm.today,
-                earliest: vm.earliestDate.value,
+                value: vm.effectiveRange.toAppDateRange(),
+                today: vm.today.toDateTime(),
+                earliest: vm.earliestDate.value?.toDateTime(),
+                formatDate: formatPeriodDate,
                 onSelected: (selection) {
                   if (selection.preset == AppPeriodPreset.custom) {
-                    vm.setCustomPeriod(selection.range);
+                    vm.setCustomPeriod(selection.range.toDateRange());
                   } else {
                     vm.selectPeriod(switch (selection.preset) {
                       AppPeriodPreset.month => AnalyticsPeriod.month,
@@ -106,7 +107,7 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
                     });
                   }
                 },
-                onChanged: vm.setCustomPeriod,
+                onChanged: (range) => vm.setCustomPeriod(range.toDateRange()),
               ),
             ),
             // Унаследованные фильтры — информационная строка, а не чипы
@@ -156,19 +157,10 @@ class _CashflowDetailsScreenState extends State<CashflowDetailsScreen> {
               ),
             const SizedBox(height: AppSpacing.md),
             if (state is ViewLoading)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < 4; i++) ...[
-                      const AppSkeleton(
-                        width: double.infinity,
-                        height: AppSpacing.minTouchTarget,
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                    ],
-                  ],
-                ),
+              const AppSkeletonList(
+                itemHeight: AppSpacing.minTouchTarget,
+                spacing: AppSpacing.xs,
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
               )
             else if (state case ViewError(:final errorCode))
               _errorState(context, l10n, vm, errorCode)

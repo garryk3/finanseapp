@@ -34,7 +34,6 @@ import 'package:finanseapp/core/features/currencies/logic/rate_refresh_service.d
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_cashflow_difference.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_goals.dart';
-import 'package:finanseapp/core/features/dashboard/ui/dashboard_info_grid.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_recent_operations.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_safety_cushion.dart';
 import 'package:finanseapp/core/features/dashboard/ui/dashboard_screen.dart';
@@ -1215,10 +1214,7 @@ void main() {
         tester.getSize(find.byType(DashboardCashflow)).width,
         contentWidth,
       );
-      expect(
-        tester.getSize(find.byType(DashboardInfoGrid)).width,
-        contentWidth,
-      );
+      expect(tester.getSize(find.byType(AppInfoGrid)).width, contentWidth);
       expect(tester.getSize(find.byType(DashboardGoals)).width, contentWidth);
       expect(
         tester.getSize(find.byType(DashboardRecentOperations)).width,
@@ -1263,24 +1259,24 @@ void main() {
       expect(find.byType(DashboardLockedAssets), findsOneWidget);
       expect(find.byType(DashboardTaxEstimate), findsOneWidget);
       expect(find.byType(DashboardSafetyCushion), findsOneWidget);
-      expect(find.byType(DashboardInfoGrid), findsOneWidget);
+      expect(find.byType(AppInfoGrid), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(DashboardInfoGrid),
+          of: find.byType(AppInfoGrid),
           matching: find.byType(AppCard),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byType(DashboardInfoGrid),
+          of: find.byType(AppInfoGrid),
           matching: find.byType(AppSection),
         ),
         findsNothing,
       );
       expect(
         find.descendant(
-          of: find.byType(DashboardInfoGrid),
+          of: find.byType(AppInfoGrid),
           matching: find.byType(AppDivider),
         ),
         findsOneWidget,

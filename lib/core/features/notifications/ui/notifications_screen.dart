@@ -99,17 +99,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    const AppSkeleton(width: double.infinity, height: 56),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                ],
-              ),
-            );
+            return const AppSkeletonList();
           }
           if (vm.error.value != null) {
             return AppErrorState(
@@ -138,6 +128,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
+                      heightFactor: 1,
                       child: AppButton(
                         label: l10n.notificationsMarkAllRead,
                         variant: AppButtonVariant.text,

@@ -239,15 +239,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       }),
                     ),
                   if (_assetsError != null)
-                    Semantics(
+                    AppInlineMessage(
+                      message: _assetsError!,
+                      tone: AppStatusTone.error,
                       liveRegion: true,
-                      child: AppText(
-                        _assetsError!,
-                        style: AppTheme.of(context).textTheme.bodySmall
-                            .copyWith(
-                              color: AppTheme.of(context).colorScheme.error,
-                            ),
-                      ),
                     ),
                   AppButton(
                     label: l10n.commonSave,

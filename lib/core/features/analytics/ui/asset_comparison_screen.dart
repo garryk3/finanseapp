@@ -5,7 +5,7 @@ import 'package:finanseapp/core/features/analytics/ui/asset_comparison_view_mode
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:finanseapp/core/presentation/date_formatter.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
+import 'package:finanseapp/core/presentation/kit_date_adapter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -91,47 +91,39 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                           // 28.6: выбор активов — сворачиваемый мультиселект
                           // как в Операциях; по умолчанию список свёрнут и не
                           // занимает пол-экрана.
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: MergeSemantics(
-                              child: Semantics(
-                                expanded: _filtersExpanded,
-                                child: AppButton(
-                                  label: _filtersExpanded
-                                      ? l10n.comparisonFiltersHide
-                                      : l10n.comparisonFiltersShow,
-                                  icon: _filtersExpanded
-                                      ? shadcn.LucideIcons.chevronUp
-                                      : shadcn.LucideIcons.chevronDown,
-                                  variant: AppButtonVariant.text,
-                                  onPressed: () => setState(
-                                    () => _filtersExpanded = !_filtersExpanded,
-                                  ),
+                          AppCollapsibleFilterPanel(
+                            expanded: _filtersExpanded,
+                            onExpandedChanged: (value) =>
+                                setState(() => _filtersExpanded = value),
+                            showLabel: l10n.comparisonFiltersShow,
+                            hideLabel: l10n.comparisonFiltersHide,
+                            panelPadding: EdgeInsets.zero,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                AppText(l10n.comparisonSelectHint),
+                                const SizedBox(height: AppSpacing.xs),
+                                AppMultiSelect<int>(
+                                  items: [
+                                    for (final asset in vm.assets.value)
+                                      AppSelectItem(
+                                        value: asset.id,
+                                        label: asset.name,
+                                      ),
+                                  ],
+                                  values: vm.selected.value,
+                                  placeholder: l10n.comparisonAssetsPlaceholder,
+                                  doneLabel: l10n.commonDone,
+                                  showReset: false,
+                                  minSelected:
+                                      AssetComparisonViewModel.minAssets,
+                                  maxSelected:
+                                      AssetComparisonViewModel.maxAssets,
+                                  onChanged: vm.setSelectedAssets,
                                 ),
-                              ),
+                              ],
                             ),
                           ),
-                          if (_filtersExpanded) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            AppText(l10n.comparisonSelectHint),
-                            const SizedBox(height: AppSpacing.xs),
-                            AppMultiSelect<int>(
-                              items: [
-                                for (final asset in vm.assets.value)
-                                  AppSelectItem(
-                                    value: asset.id,
-                                    label: asset.name,
-                                  ),
-                              ],
-                              values: vm.selected.value,
-                              placeholder: l10n.comparisonAssetsPlaceholder,
-                              doneLabel: l10n.commonDone,
-                              showReset: false,
-                              minSelected: AssetComparisonViewModel.minAssets,
-                              maxSelected: AssetComparisonViewModel.maxAssets,
-                              onChanged: vm.setSelectedAssets,
-                            ),
-                          ],
                           if (vm.ready) ...[
                             const SizedBox(height: AppSpacing.sm),
                             // Табы режима всегда выше поля периода (23.9).
@@ -152,13 +144,14 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             AppPeriodField(
-                              value: vm.effectiveRange,
-                              today: vm.today,
-                              earliest: vm.earliestDate.value,
+                              value: vm.effectiveRange.toAppDateRange(),
+                              today: vm.today.toDateTime(),
+                              earliest: vm.earliestDate.value?.toDateTime(),
+                              formatDate: formatPeriodDate,
                               onSelected: (selection) {
                                 if (selection.preset ==
                                     AppPeriodPreset.custom) {
-                                  vm.setRange(selection.range);
+                                  vm.setRange(selection.range.toDateRange());
                                 } else {
                                   vm.setPeriod(switch (selection.preset) {
                                     AppPeriodPreset.month =>
@@ -169,7 +162,8 @@ class _AssetComparisonScreenState extends State<AssetComparisonScreen> {
                                   });
                                 }
                               },
-                              onChanged: vm.setRange,
+                              onChanged: (range) =>
+                                  vm.setRange(range.toDateRange()),
                             ),
                           ],
                         ],

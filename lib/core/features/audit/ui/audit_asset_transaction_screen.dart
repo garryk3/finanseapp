@@ -4,7 +4,6 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/presentation/view_state.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Аудит операции: ревизии даже после удаления (6.3).
@@ -85,25 +84,10 @@ class _AuditAssetTransactionScreenState
               if (vm.restoreFailed.value)
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppIcon(
-                        shadcn.LucideIcons.circleX,
-                        size: 16,
-                        color: AppTheme.of(context).colorScheme.error,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: AppText(
-                          l10n.auditRestoreFailed,
-                          style: AppTheme.of(context).textTheme.bodySmall
-                              .copyWith(
-                                color: AppTheme.of(context).colorScheme.error,
-                              ),
-                        ),
-                      ),
-                    ],
+                  child: AppInlineMessage(
+                    message: l10n.auditRestoreFailed,
+                    tone: AppStatusTone.error,
+                    liveRegion: true,
                   ),
                 ),
             ],

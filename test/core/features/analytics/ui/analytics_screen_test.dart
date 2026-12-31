@@ -29,7 +29,6 @@ import 'package:finanseapp/core/features/currencies/domain/currency_repository.d
 import 'package:finanseapp/core/features/currencies/domain/exchange_rate_repository.dart';
 import 'package:finanseapp/core/features/settings/domain/settings_repository.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
-import 'package:finanseapp/core/presentation/app_period_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:go_router/go_router.dart';
@@ -574,8 +573,8 @@ void main() {
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (100%)'), findsOneWidget);
     // В центре кольцевых диаграмм — тип группы (29.5).
-    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
-    expect(_totalsText(l10n.analyticsCashflowExpense), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsNWidgets(2));
+    expect(_totalsText(l10n.analyticsCashflowExpense), findsNWidgets(2));
     // Порядок: график денежного потока → итоги → «Детализация» внизу.
     final chart = tester.getRect(find.byType(CashflowChartSection));
     final totals = tester.getRect(find.byType(CategoryTotalsSection));
@@ -603,7 +602,7 @@ void main() {
     expect(_totalsText('Продукты (100%)'), findsNothing);
     expect(find.text('Зарплата (100%)'), findsOneWidget);
     expect(find.text('Продукты (100%)'), findsNothing);
-    expect(_totalsText(l10n.analyticsCashflowIncome), findsOneWidget);
+    expect(_totalsText(l10n.analyticsCashflowIncome), findsNWidgets(2));
     expect(_totalsText(l10n.analyticsCashflowExpense), findsNothing);
 
     await tester.tap(filterExpense);

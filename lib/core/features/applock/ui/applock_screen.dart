@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:glfuikit/glfuikit.dart';
 import 'package:finanseapp/core/features/applock/logic/applock_view_model.dart';
-import 'package:finanseapp/core/features/applock/ui/pin_dots.dart';
-import 'package:finanseapp/core/features/applock/ui/pin_keypad.dart';
 import 'package:finanseapp/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -87,7 +85,7 @@ class _ApplockScreenState extends State<ApplockScreen> {
     return Column(
       children: <Widget>[
         const AppBox(height: 48),
-        PinDots(
+        AppPinDots(
           length: viewModel.pinLength,
           filled: viewModel.entered.value.length,
           hasError: error != null,
@@ -111,13 +109,11 @@ class _ApplockScreenState extends State<ApplockScreen> {
           ),
         ),
         const Spacer(),
-        Opacity(
-          opacity: remaining != null ? 0.4 : 1,
-          child: PinKeypad(
-            onDigit: viewModel.onDigit,
-            onBackspace: viewModel.onBackspace,
-            backspaceLabel: l10n.appLockBackspace,
-          ),
+        AppPinKeypad(
+          onDigit: viewModel.onDigit,
+          onBackspace: viewModel.onBackspace,
+          backspaceLabel: l10n.appLockBackspace,
+          enabled: remaining == null,
         ),
         const AppBox(height: 16),
         if (viewModel.biometricVisible.value)
